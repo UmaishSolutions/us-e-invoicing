@@ -1,6 +1,6 @@
 {#- Closing of a day, week or month, rule 150R(4)(f) of the Sales Tax Rules 2006. -#}
 {%- from "fbr_e_invoicing/templates/includes/fbr_numbers.html" import amount, count -%}
-{%- from "fbr_e_invoicing/templates/includes/fbr_print_parts.html" import fbr_foot, letterhead, style -%}
+{%- from "fbr_e_invoicing/templates/includes/fbr_print_parts.html" import fbr_foot, letterhead, page_foot, style -%}
 {%- set company = frappe.get_cached_doc("Company", doc.company) -%}
 {%- set head = get_fbr_letterhead(doc) -%}
 {#- Taxes that nobody charged in this period would only make the table wider. -#}
@@ -9,11 +9,10 @@
     {%- if doc.details | selectattr(field) | list %}{% set _x = columns.append((field, label)) %}{% endif -%}
 {%- endfor -%}
 {%- set _x = columns.append(("total", _("Total"))) -%}
-{{ style() }}
+{{ style(head.colors) }}
 <style>
     .fbr-closing { font-size: 12px; }
     .fbr-closing .fbr-label { width: 32%; font-weight: bold; }
-    .fbr-closing .right { text-align: right; }
     .fbr-closing .fbr-box td, .fbr-closing .fbr-box th { padding: 4px 6px !important; }
     .fbr-closing .details { font-size: 10px; }
     .fbr-closing .details.wide { font-size: 8px; }
@@ -87,3 +86,4 @@
         {% if doc.seal %}<br><span class="seal">{{ _("Seal: {0}").format(doc.seal) | e }}</span>{% endif %}
     {% endcall %}
 </div>
+{{ page_foot(doc.name) }}

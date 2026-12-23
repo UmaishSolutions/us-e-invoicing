@@ -59,10 +59,15 @@ CLOSING_MINUTES = 15
 
 
 @frappe.whitelist()
-def post_invoice_to_fbr(doctype: str, docname: str):
-    """Send an invoice now, also if it waits for its next attempt or for a person."""
+def post_invoice_to_fbr(doctype: str, docname: str, confirmed: bool = False):
+    """Send an invoice now, also if it waits for its next attempt or for a person.
+
+    FBR may have it already if its answer was lost. Then it takes somebody who has looked it up
+    in IRIS and says so with `confirmed`. Without that the state is "needs_attention".
+    """
     check_submit_permission(doctype, docname)
-    return {"state": queue_invoice(doctype, docname, send_again=True)}
+    send_again = cint(confirmed) or not is_unconfirmed(doctype, docname)
+    return {"state": queue_invoice(doctype, docname, send_again=bool(send_again))}
 
 
 @frappe.whitelist()
@@ -126,24 +131,31 @@ def queue_invoice(doctype, docname, send_again=False):
     if reason := get_not_reportable_reason(doc):
         frappe.throw(reason)
 
-    item = _get_queue_item(doctype, docname)
+    # Two tills that lock an entry which does not exist would block each other. So look first.
+    is_queued = frappe.db.exists("FBR Queue", {"document_type": doctype, "document_name": docname})
+    item = _get_queue_item(doctype, docname) if is_queued else None
     if item and item.status == PROCESSING:
         return "processing"
     if item and item.status == FAILED and not send_again:
         return "needs_attention"
     now = now_datetime()
     if not item:
-        frappe.get_doc(
-            {
-                "doctype": "FBR Queue",
-                "document_type": doctype,
-                "document_name": docname,
-                "company": doc.company,
-                "status": PENDING,
-                "created_at": now,
-                "next_retry_at": now,
-            }
-        ).insert(ignore_permissions=True)
+        try:
+            frappe.get_doc(
+                {
+                    "doctype": "FBR Queue",
+                    "document_type": doctype,
+                    "document_name": doc.name,
+                    "company": doc.company,
+                    "status": PENDING,
+                    "created_at": now,
+                    "next_retry_at": now,
+                }
+            ).insert(ignore_permissions=True)
+        except frappe.DuplicateEntryError:
+            # Somebody else has added it a moment ago.
+            frappe.clear_last_message()
+            return "queued"
     elif send_again:
         frappe.db.set_value(
             "FBR Queue",
@@ -359,24 +371,33 @@ def process_item(name):
     except Exception as error:
         frappe.db.rollback()
         frappe.log_error(title=f"FBR Queue: {item.document_name}", message=frappe.get_traceback())
-        result = {
-            "failure_type": UNCONFIRMED if item.sent_at else "internal_error",
-            "error": cstr(error),
-            "response": {},
-        }
+        invoice = get_invoice(item.document_type, item.document_name)
+        if invoice and is_reported(invoice):
+            # FBR has accepted it and that is saved. Only something after it went wrong.
+            result = {"failure_type": "", "error": "", "response": {}}
+        else:
+            result = {
+                "failure_type": UNCONFIRMED if item.sent_at else "internal_error",
+                "error": cstr(error),
+                "response": {},
+            }
     if result.get("not_saved"):
         # The scheduler tries again: `recover_dead_items`.
         return result["failure_type"]
-    try:
-        _record_outcome(item, result)
-        note_submission_result(item.company, item.document_type, item.document_name, result)
-        # Each invoice is complete in itself.
-        frappe.db.commit()  # nosemgrep
-    except Exception:
-        # Whatever was accepted has been saved. The scheduler clears up this entry.
-        frappe.db.rollback()
-        frappe.log_error(title=f"FBR Queue: {item.document_name}", message=frappe.get_traceback())
+    for step in (_record_outcome, _note_connection):
+        try:
+            step(item, result)
+            # Each invoice is complete in itself, and an incident does not hold up its outcome.
+            frappe.db.commit()  # nosemgrep
+        except Exception:
+            # Whatever was accepted has been saved. The scheduler clears up this entry.
+            frappe.db.rollback()
+            frappe.log_error(title=f"FBR Queue: {item.document_name}", message=frappe.get_traceback())
     return result["failure_type"]
+
+
+def _note_connection(item, result):
+    note_submission_result(item.company, item.document_type, item.document_name, result)
 
 
 def _record_outcome(item, result):

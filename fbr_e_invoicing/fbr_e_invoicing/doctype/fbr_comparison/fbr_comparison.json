@@ -22,6 +22,7 @@
   "column_break_here",
   "invoice_count",
   "invoice_amount",
+  "without_number_count",
   "column_break_result",
   "match_count",
   "difference_count",
@@ -155,6 +156,14 @@
    "no_copy": 1
   },
   {
+   "fieldname": "without_number_count",
+   "fieldtype": "Int",
+   "label": "Without FBR Invoice Number",
+   "description": "Submitted invoices of this period without a number. Of purchases only those from suppliers with a tax number.",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
    "fieldname": "column_break_result",
    "fieldtype": "Column Break"
   },
@@ -225,7 +234,7 @@
  "index_web_pages_for_search": 0,
  "is_submittable": 0,
  "links": [],
- "modified": "2026-12-23 23:00:00.000000",
+ "modified": "2026-12-24 01:00:00.000000",
  "modified_by": "Administrator",
  "module": "FBR E-Invoicing",
  "name": "FBR Comparison",

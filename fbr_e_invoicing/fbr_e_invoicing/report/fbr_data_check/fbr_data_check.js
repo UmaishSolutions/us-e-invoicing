@@ -1,6 +1,10 @@
 // Copyright (c) 2027, Umaish Solutions and contributors
 // For license information, please see license.txt
 
+// Frappe answers right away for fewer than 20 documents. More are done in the background, without
+// a word about those that could not be saved.
+const FBR_BATCH = 19;
+
 // What can be set for all chosen rows at once.
 const FBR_BULK_FIELDS = {
 	Items: {
@@ -92,12 +96,43 @@ function fbr_fill_in(report) {
 			if (!Object.keys(data).length) return;
 			dialog.hide();
 			// Frappe's own bulk edit: it checks permissions and saves every document.
-			await frappe.call({
-				method: "frappe.desk.doctype.bulk_update.bulk_update.submit_cancel_or_update_docs",
-				args: { doctype: target.doctype, docnames: names, action: "update", data },
-				freeze: true,
-			});
+			const failed = [];
+			for (let start = 0; start < names.length; start += FBR_BATCH) {
+				const r = await frappe.call({
+					method: "frappe.desk.doctype.bulk_update.bulk_update.submit_cancel_or_update_docs",
+					args: {
+						doctype: target.doctype,
+						docnames: names.slice(start, start + FBR_BATCH),
+						action: "update",
+						data,
+					},
+					freeze: true,
+					freeze_message: __("Filling in {0} of {1}...", [
+						Math.min(start + FBR_BATCH, names.length),
+						names.length,
+					]),
+				});
+				failed.push(...(r.message || []));
+			}
 			report.refresh();
+			if (failed.length) {
+				frappe.msgprint({
+					title: __("Not Changed"),
+					indicator: "orange",
+					message: __("Open these and see what else they need: {0}", [
+						failed
+							.map((name) =>
+								frappe.utils.get_form_link(
+									target.doctype,
+									name,
+									true,
+									frappe.utils.escape_html(name)
+								)
+							)
+							.join(", "),
+					]),
+				});
+			}
 		},
 	});
 	dialog.show();

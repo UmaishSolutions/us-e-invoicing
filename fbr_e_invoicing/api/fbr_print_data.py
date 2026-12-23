@@ -13,8 +13,16 @@ from fbr_e_invoicing.api.build_fbr_payload import (
     get_reported_rows,
 )
 from fbr_e_invoicing.api.fbr_advance import get_advance_print_details
+from fbr_e_invoicing.api.fbr_documents import (
+    arrange_terms,
+    get_customer_balance,
+    get_name_beside_description,
+    get_payment_info,
+    get_references,
+)
 from fbr_e_invoicing.api.fbr_encryption import UnreadableRecordError, decrypt_text
-from fbr_e_invoicing.api.fbr_letterhead import get_letterhead
+from fbr_e_invoicing.api.fbr_letterhead import get_letterhead, get_signature_image
+from fbr_e_invoicing.api.fbr_notes import get_changes
 from fbr_e_invoicing.api.fbr_tax import FED, classify_tax_account, get_item_taxes
 from fbr_e_invoicing.api.fbr_validation import is_fbr_applicable
 from fbr_e_invoicing.utils import is_fbr_enabled
@@ -39,18 +47,20 @@ def get_print_data(doc):
     """
     reported = _get_reported_payload(doc)
     invoice = reported or build_invoice_data(doc)
-    totals = {
-        fieldname: flt(sum(flt(item.get(fieldname)) for item in invoice["items"]), 2)
-        for fieldname in TOTAL_FIELDS
-    }
+    totals = _get_totals(invoice)
     grand_total = abs(flt(doc.get("base_grand_total")))
     company = frappe.get_cached_doc("Company", doc.company)
+    is_return = bool(cint(doc.get("is_return")))
     title = _get_title(doc, invoice["invoiceType"])
+    is_note = invoice["invoiceType"] != "Sale Invoice"
+    number_label = _("Invoice No")
+    if is_note:
+        number_label = _("Credit Note No") if is_return else _("Debit Note No")
     notice = _get_notice(doc)
     details = [
         title,
         ("", notice),
-        (_("Invoice No"), doc.name),
+        (number_label, doc.name),
         (_("Date"), " ".join([format_date(invoice["invoiceDate"]), _get_time(doc)])),
         (_("Value"), f"{totals['valueSalesExcludingST']:,.2f}"),
         (_("Sales Tax"), f"{totals['salesTaxApplicable']:,.2f}"),
@@ -66,6 +76,7 @@ def get_print_data(doc):
         letterhead=get_letterhead(doc, details, seller),
         title=title,
         notice=notice,
+        number_label=number_label,
         invoice=invoice,
         totals=totals,
         other_charges=flt(grand_total - totals["totalValues"], 2),
@@ -76,6 +87,11 @@ def get_print_data(doc):
         software_registration_no=company.get("custom_fbr_software_registration_no") or "",
         buyer_stn=frappe.db.get_value("Customer", doc.customer, "stn") or "",
         fed_details=_get_fed_details(doc),
+        item_names={
+            number: name
+            for number, (row, _free_rows) in enumerate(get_reported_rows(doc), 1)
+            if (name := get_name_beside_description(row))
+        },
         # FBR accepts no items without a value, but the customer got them.
         free_items=[
             frappe._dict(
@@ -88,12 +104,27 @@ def get_print_data(doc):
         ],
         note=_get_note_details(doc),
         paid=_get_payments(doc),
+        foreign=_get_foreign_total(doc, company),
+        references=get_references(doc),
+        # Nobody has to pay a credit note.
+        payment=frappe._dict() if is_return else get_payment_info(doc),
+        # Sales at a till are not in the ledger before the shift is closed.
+        balance=get_customer_balance(doc, doc.customer) if doc.doctype == "Sales Invoice" else None,
+        terms=arrange_terms("" if is_return else doc.get("terms")),
+        signature_image=get_signature_image(doc),
         advance=get_advance_print_details(doc),
         signature=_get_signature(doc),
-        income_tax_note=_get_income_tax_note(company),
+        income_tax_note="" if is_return else _get_income_tax_note(company),
         # It takes the size of the paper from the page. Later versions have it in the print format.
         uses_wkhtmltopdf="wkhtmltopdf" in cstr(frappe.get_meta("Print Format").get_options("pdf_generator")),
     )
+
+
+def _get_totals(invoice):
+    return {
+        fieldname: flt(sum(flt(item.get(fieldname)) for item in invoice["items"]), 2)
+        for fieldname in TOTAL_FIELDS
+    }
 
 
 def _get_time(doc):
@@ -197,18 +228,42 @@ def _get_fed_details(doc):
 
 
 def _get_payments(doc):
-    """[(label, amount)]: what was paid at the till."""
-    rows = [
-        (row.mode_of_payment, abs(flt(row.base_amount)))
+    """[(label, amount)]: from the total to what is still to be paid."""
+    to_pay = abs(flt(doc.base_grand_total))
+    rows = []
+    # The amount in words is this one.
+    if (rounded := abs(flt(doc.get("base_rounded_total")))) and rounded != to_pay:
+        to_pay = rounded
+        rows.append((_("Rounded Total"), rounded))
+    paid = [
+        (_(row.mode_of_payment), abs(flt(row.base_amount)))
         for row in doc.get("payments") or []
         if flt(row.base_amount)
     ]
-    rounded = abs(flt(doc.get("base_rounded_total")))
-    if rows and rounded and rounded != abs(flt(doc.base_grand_total)):
-        rows.insert(0, (_("Rounded Total"), rounded))
-    if change := flt(doc.get("base_change_amount")):
+    change = flt(doc.get("base_change_amount"))
+    company_currency = frappe.get_cached_value("Company", doc.company, "default_currency")
+    if flt(doc.get("total_advance")) and doc.get("party_account_currency") == company_currency:
+        paid.append((_("Paid in Advance"), flt(doc.total_advance)))
+    rows += paid
+    if change:
         rows.append((_("Change"), change))
+    due = flt(
+        to_pay - sum(amount for _label, amount in paid) + change - flt(doc.get("base_write_off_amount")), 2
+    )
+    if paid and due > 0:
+        rows.append((_("Balance Due"), due))
     return rows
+
+
+def _get_foreign_total(doc, company):
+    """FBR only knows rupees, but the customer pays in the currency of the invoice."""
+    if doc.currency == company.default_currency:
+        return None
+    return frappe._dict(
+        currency=doc.currency,
+        total=abs(flt(doc.get("rounded_total")) or flt(doc.grand_total)),
+        rate=flt(doc.conversion_rate),
+    )
 
 
 def _get_note_details(doc):
@@ -218,4 +273,11 @@ def _get_note_details(doc):
         reason=doc.get("custom_fbr_note_reason") or "",
         original=doc.return_against,
         original_date=frappe.db.get_value(doc.doctype, doc.return_against, "posting_date"),
+        changes=get_changes(doc, _get_amounts),
     )
+
+
+def _get_amounts(doc):
+    """(value, sales tax) of an invoice, as FBR has it."""
+    totals = _get_totals(_get_reported_payload(doc) or build_invoice_data(doc))
+    return totals["valueSalesExcludingST"], totals["salesTaxApplicable"]

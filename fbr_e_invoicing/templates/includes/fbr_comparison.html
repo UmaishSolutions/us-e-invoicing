@@ -1,0 +1,52 @@
+{#- An FBR Comparison, to file with the tax return. -#}
+{%- from "fbr_e_invoicing/templates/includes/fbr_numbers.html" import amount, count -%}
+{%- from "fbr_e_invoicing/templates/includes/fbr_print_parts.html" import card, letterhead, page_foot, style, title -%}
+{%- set head = get_fbr_letterhead(doc) -%}
+{{ style(head.colors) }}
+<style>
+    .fbr-comparison .differences { font-size: 10px; }
+    .fbr-comparison .differences .fbr-no { word-break: break-all; }
+</style>
+<div class="fbr-print fbr-comparison">
+    {{ letterhead(head) }}
+    {{ title(doc.get_heading()) }}
+    <table class="fbr-columns">
+        <tr>
+            <td class="first">{{ card(_("Details"), doc.get_facts()) }}</td>
+            <td class="second">
+                <table class="fbr-box">
+                    <tr><th></th><th class="right">{{ _("Invoices") }}</th><th class="right">{{ _("Amount") }} ({{ doc.currency }})</th></tr>
+                    <tr><td>{{ _("At FBR") }}</td><td class="num">{{ count(doc.listed_count) }}</td><td class="num">{{ amount(doc.listed_amount) }}</td></tr>
+                    <tr><td>{{ _("In ERPNext") }}</td><td class="num">{{ count(doc.invoice_count) }}</td><td class="num">{{ amount(doc.invoice_amount) }}</td></tr>
+                    {% if doc.without_number_count %}
+                    <tr><td>{{ _("Without FBR Invoice Number") }}</td><td class="num">{{ count(doc.without_number_count) }}</td><td></td></tr>
+                    {% endif %}
+                    <tr><td>{{ _("Match") }}</td><td class="num">{{ count(doc.match_count) }}</td><td></td></tr>
+                    <tr class="strong"><td>{{ _("Differences") }}</td><td class="num">{{ count(doc.difference_count) }}</td><td></td></tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+    {% if doc.differences %}
+    <table class="fbr-box differences">
+        <thead><tr>
+            <th>{{ _("Difference") }}</th><th>{{ _("Buyer or Supplier") }}</th><th>{{ _("Invoice") }}</th><th>{{ _("FBR Invoice No") }}</th>
+            <th class="right">{{ _("At FBR") }}</th><th class="right">{{ _("In ERPNext") }}</th>
+        </tr></thead>
+        <tbody>
+        {% for row in doc.differences %}
+            <tr>
+                <td>{{ _(row.kind) }}</td>
+                <td>{{ (row.party or "") | e }}{% if row.invoice_date %}<div class="small">{{ frappe.format(row.invoice_date, "Date") }}</div>{% endif %}</td>
+                <td>{{ (row.document_name or "-") | e }}</td>
+                <td class="fbr-no">{{ (row.number or "-") | e }}</td>
+                <td class="num">{{ amount(row.amount_at_fbr) if row.amount_at_fbr else "-" }}</td>
+                <td class="num">{{ amount(row.amount_here) if row.amount_here else "-" }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% if doc.difference_count > doc.differences | length %}<p>{{ _("Only the first {0} are listed.").format(doc.differences | length) }}</p>{% endif %}
+    {% endif %}
+</div>
+{{ page_foot(doc.name) }}

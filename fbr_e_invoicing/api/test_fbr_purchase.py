@@ -261,6 +261,19 @@ class TestTaxpayers(LiveTestCase):
         self.assertEqual(asked, ["7654321", SELLER, "7654321"])
         self.assertEqual(self.get_status("Customer", self.customer), ACTIVE)
 
+    def test_numbers_that_cannot_be_checked(self):
+        """They come first every night, so they must not use up what can be asked in a day."""
+        asked = []
+        self.fbr_knows(lambda tax_id, company: asked.append(tax_id) or "Active")
+        for doctype, name in (("Customer", self.customer), ("Supplier", self.supplier)):
+            frappe.db.set_value(doctype, {"name": ["!=", name]}, "disabled", 1)
+        frappe.db.set_single_value(SETTINGS, "check_taxpayers", 1)
+        for number in range(3):
+            self._party("Customer", f"_FBR Buyer {number}", tax_id="12")
+        with patch.object(fbr_taxpayer, "MAX_PER_DAY", 1):
+            fbr_taxpayer.check_due_taxpayers()
+        self.assertEqual(asked, ["7654321", SELLER])
+
     def test_no_answer_from_fbr(self):
         self.fbr_knows()
         names = [

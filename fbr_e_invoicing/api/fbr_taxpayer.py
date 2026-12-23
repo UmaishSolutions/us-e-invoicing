@@ -5,6 +5,8 @@ tax is at risk on purchases from them. FBR changes its list all the time, so eve
 number is asked about once a week, in the background.
 """
 
+import random
+
 import frappe
 from frappe import _
 from frappe.utils import add_to_date, cint, now_datetime
@@ -24,6 +26,7 @@ STATUS_FIELD, CHECKED_FIELD = "custom_fbr_taxpayer_status", "custom_fbr_checked_
 NUMBER_FIELDS = {"Customer": ("tax_id", "ntn", "nic"), "Supplier": ("tax_id",)}
 
 VALID_DAYS = 7
+# Customers and suppliers each, so that many customers do not keep the suppliers waiting.
 MAX_PER_DAY = 500
 # More than this takes longer than a user waits.
 MAX_AT_ONCE = 20
@@ -125,18 +128,23 @@ def check_due_taxpayers():
     company = get_company_to_ask()
     if not company or not is_live(company):
         return
-    left = MAX_PER_DAY
     for doctype, fields in NUMBER_FIELDS.items():
         rows = frappe.get_all(
             doctype,
             filters={"disabled": 0},
             or_filters={fieldname: ["is", "set"] for fieldname in fields},
-            fields=["name", CHECKED_FIELD],
+            fields=["name", CHECKED_FIELD, *fields],
         )
         due_before = add_to_date(now_datetime(), days=-VALID_DAYS)
-        due = [row for row in rows if not row[CHECKED_FIELD] or row[CHECKED_FIELD] < due_before]
+        due = [
+            row
+            for row in rows
+            if (not row[CHECKED_FIELD] or row[CHECKED_FIELD] < due_before)
+            and len(get_tax_id(doctype, row)) in BUYER_TAX_ID_LENGTHS
+        ]
+        # In another order every night: a few that FBR never answers must not end it each time.
+        random.shuffle(due)
         due.sort(key=lambda row: (row[CHECKED_FIELD] is not None, row[CHECKED_FIELD] or 0))
-        statuses = check_parties(doctype, [row.name for row in due[:left]], company)
-        left -= len(statuses)
-        if not left or None in list(statuses.values())[-1:]:
+        statuses = check_parties(doctype, [row.name for row in due[:MAX_PER_DAY]], company)
+        if None in list(statuses.values())[-1:]:
             return

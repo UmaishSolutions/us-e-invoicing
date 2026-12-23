@@ -1,0 +1,57 @@
+{#- The debit note a buyer issues for goods that go back, rule 20 of the Sales Tax Rules 2006. The same
+    note acknowledges the credit note of a supplier whose price went down, rule 21(3). -#}
+{%- from "fbr_e_invoicing/templates/includes/fbr_numbers.html" import amount, quantity -%}
+{%- from "fbr_e_invoicing/templates/includes/fbr_print_parts.html" import card, letterhead, note_changes, page_foot, signatures, style, title -%}
+{%- set data = get_fbr_debit_note(doc) -%}
+{%- set supplier = [] -%}
+{%- if data.supplier_address %}{% set _x = supplier.append((_("Address"), data.supplier_address)) %}{% endif -%}
+{%- set _x = supplier.append((_("NTN"), data.supplier_ntn or "-")) -%}
+{%- set facts = [(_("Debit Note No"), doc.name), (_("Date"), frappe.format(doc.posting_date, "Date"))] -%}
+{%- if data.original -%}
+    {%- set _x = facts.append((_("Original Invoice"), data.original.number ~ ", " ~ frappe.format(data.original.date, "Date"))) -%}
+    {%- if data.original.fbr_number %}{% set _x = facts.append((_("FBR Invoice No"), data.original.fbr_number)) %}{% endif -%}
+{%- endif -%}
+{%- if data.credit_note -%}
+    {%- set _x = facts.append((_("Supplier's Credit Note"), data.credit_note.number ~ (", " ~ frappe.format(data.credit_note.date, "Date") if data.credit_note.date else ""))) -%}
+{%- endif -%}
+{%- set _x = facts.append((_("Reason"), _(data.reason) if data.reason else "-")) -%}
+<meta name="pdfkit-disable-smart-shrinking" content="">
+{{ style(data.letterhead.colors) }}
+<div class="fbr-print">
+    {{ letterhead(data.letterhead) }}
+    {{ title(data.title, data.notice, copy_label) }}
+    <table class="fbr-columns">
+        <tr>
+            <td class="first">{{ card(_("Supplier"), supplier, data.supplier) }}</td>
+            <td class="second">{{ card(_("Details"), facts) }}</td>
+        </tr>
+    </table>
+
+    <table class="fbr-box">
+        <thead><tr>
+            <th>#</th><th>{{ _("Description") }}</th><th>{{ _("HS Code") }}</th><th class="right">{{ _("Quantity") }}</th>
+            <th class="right">{{ _("Value Excluding Sales Tax") }}</th><th class="right">{{ _("Sales Tax Rate") }}</th>
+            <th class="right">{{ _("Sales Tax") }}</th><th class="right">{{ _("Total") }}</th>
+        </tr></thead>
+        <tbody>
+        {% for item in data["items"] %}
+            <tr>
+                <td>{{ loop.index }}</td><td>{% if item.name %}<b>{{ item.name | e }}</b><br>{% endif %}{{ item.description | e }}</td><td>{{ item.hs_code | e }}</td>
+                <td class="right">{{ quantity(item.qty) }}<div class="small">{{ (item.uom or "") | e }}</div></td>
+                <td class="num">{{ amount(item.value) }}</td>
+                <td class="num">{% if item.rate %}{{ quantity(item.rate) }}%{% else %}-{% endif %}</td>
+                <td class="num">{{ amount(item.tax) }}</td><td class="num">{{ amount(item.value + item.tax) }}</td>
+            </tr>
+        {% endfor %}
+        {% if data.other %}
+            <tr><td></td><td colspan="6">{{ _("Other Charges and Rounding") }}</td><td class="num">{{ amount(data.other) }}</td></tr>
+        {% endif %}
+            <tr class="total"><td></td><td colspan="3">{{ _("Total") }} ({{ data.currency }})</td><td class="num">{{ amount(data.value) }}</td><td></td><td class="num">{{ amount(data.tax) }}</td><td class="num">{{ amount(data.total) }}</td></tr>
+        </tbody>
+    </table>
+    {% if data.changes %}{{ note_changes(data.changes, data.currency) }}{% endif %}
+
+    {{ signatures([_("Signature and Seal, for {0}").format(data.letterhead.name)], data.signature) }}
+    <p class="small">{{ _("Issued by the buyer under rule 20 or 21(3) of the Sales Tax Rules, 2006. The supplier gets the original, the buyer keeps the duplicate.") }}</p>
+</div>
+{{ page_foot(doc.name) }}

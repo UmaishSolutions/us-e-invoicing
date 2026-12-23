@@ -214,7 +214,7 @@
    "fieldtype": "Section Break",
    "label": "Printing",
    "insert_after": "custom_fbr_advance_account",
-   "depends_on": "custom_fbr_enabled",
+   "depends_on": "eval:doc.custom_fbr_enabled || doc.country === 'Pakistan'",
    "hidden": 0,
    "reqd": 0
   },
@@ -241,13 +241,35 @@
    "print_hide": 1
   },
   {
+   "name": "Company-custom_fbr_print_color",
+   "dt": "Company",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_fbr_print_color",
+   "fieldtype": "Color",
+   "label": "Print Color",
+   "description": "For the headings and tables of all prints of this app. Blank is dark gray.",
+   "insert_after": "custom_fbr_software_registration_no",
+   "print_hide": 1
+  },
+  {
+   "name": "Company-custom_fbr_signature_image",
+   "dt": "Company",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_fbr_signature_image",
+   "fieldtype": "Attach Image",
+   "label": "Signature and Stamp",
+   "description": "A picture of both, attached as a private file. Printed on submitted documents.",
+   "insert_after": "custom_fbr_print_color",
+   "print_hide": 1
+  },
+  {
    "name": "Company-custom_fbr_print_income_tax_note",
    "dt": "Company",
    "module": "FBR E-Invoicing",
    "fieldname": "custom_fbr_print_income_tax_note",
    "fieldtype": "Check",
    "label": "Print Income Tax Note",
-   "insert_after": "custom_fbr_software_registration_no",
+   "insert_after": "custom_fbr_signature_image",
    "default": "1",
    "print_hide": 1
   },
@@ -262,13 +284,35 @@
    "reqd": 0
   },
   {
+   "name": "Company-custom_fbr_payment_details",
+   "dt": "Company",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_fbr_payment_details",
+   "fieldtype": "Small Text",
+   "label": "Payment Details",
+   "description": "How customers pay you, for example bank, account title and IBAN, or a Raast ID. Printed on invoices, quotations and orders.",
+   "insert_after": "custom_fbr_print_column",
+   "print_hide": 1
+  },
+  {
+   "name": "Company-custom_fbr_print_customer_balance",
+   "dt": "Company",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_fbr_print_customer_balance",
+   "fieldtype": "Check",
+   "label": "Print Balance of the Customer",
+   "description": "What the customer owes altogether on the day of printing, on Sales Invoices and payment receipts.",
+   "insert_after": "custom_fbr_payment_details",
+   "print_hide": 1
+  },
+  {
    "name": "Company-custom_fbr_income_tax_note",
    "dt": "Company",
    "module": "FBR E-Invoicing",
    "fieldname": "custom_fbr_income_tax_note",
    "fieldtype": "Small Text",
    "label": "Income Tax Note",
-   "insert_after": "custom_fbr_print_column",
+   "insert_after": "custom_fbr_print_customer_balance",
    "depends_on": "custom_fbr_print_income_tax_note",
    "description": "Blank prints a note on section 153 without a rate. Rates change every July and depend on the seller. FBR's card for tax year 2027: goods 5% (5.5% if the seller is not a company), most services 14%, IT services 4%, all doubled if the seller is not on the Active Taxpayers List.",
    "print_hide": 1

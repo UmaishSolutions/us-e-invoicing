@@ -1,0 +1,90 @@
+{#- Quotation, Sales Order, delivery challan and Purchase Order, in the design of the invoice. -#}
+{%- from "fbr_e_invoicing/templates/includes/fbr_numbers.html" import amount, quantity -%}
+{%- from "fbr_e_invoicing/templates/includes/fbr_print_parts.html" import card, letterhead, page_foot, payment_info, signatures, style, terms, title -%}
+{%- set data = get_pak_print_data(doc) -%}
+<meta name="pdfkit-disable-smart-shrinking" content="">
+{{ style(data.letterhead.colors) }}
+<style>
+    .pak-document .items .number { width: 4%; }
+    .pak-document .items .quantity { width: 16%; }
+</style>
+<div class="fbr-print pak-document">
+    {{ letterhead(data.letterhead) }}
+    {{ title(data.title, data.notice, copy_label) }}
+    <table class="fbr-columns">
+        <tr>
+            <td class="first">{{ card(data.party.label, data.party.rows, data.party.name) }}</td>
+            <td class="second">{{ card(_("Details"), data.facts) }}</td>
+        </tr>
+    </table>
+
+    <table class="fbr-box items">
+        <thead>
+            <tr>
+                <th class="number">#</th>
+                <th>{{ _("Description") }}</th>
+                <th class="right quantity">{{ _("Quantity") }}</th>
+                {% if data.priced %}
+                <th class="right">{{ _("Unit Price") }}</th>
+                <th class="right">{{ _("Amount") }} ({{ doc.currency }})</th>
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in data["items"] %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>
+                    <b>{{ item.name | e }}</b>
+                    <div class="small">
+                        {% if item.description %}<div class="lines">{{ item.description | e }}</div>{% endif %}
+                        {% if item.hs_code %}<div>{{ _("HS Code") }}: {{ item.hs_code | e }}</div>{% endif %}
+                        {% for part in item.parts %}<div>{{ quantity(part.qty) }} {{ (part.uom or "") | e }} {{ part.name | e }}</div>{% endfor %}
+                        {% if item.batches %}<div>{{ item.batches | e }}</div>{% endif %}
+                    </div>
+                </td>
+                <td class="right">{{ quantity(item.qty) }}<div class="small">{{ (item.uom or "") | e }}</div></td>
+                {% if data.priced %}
+                <td class="num">{{ amount(item.rate) }}</td>
+                <td class="num">{{ amount(item.amount) }}</td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+            {% if not data.priced %}
+            <tr class="strong"><td></td><td>{{ _("Total Quantity") }}</td><td class="num">{{ quantity(data.total_qty) }}</td></tr>
+            {% endif %}
+        </tbody>
+    </table>
+
+    {#- A single signature stands below the totals, which often saves a page. #}
+    {% set beside = data.priced and data.signatures | length == 1 and not data.terms.below %}
+    {% if data.priced %}
+    <table class="fbr-columns">
+        <tr>
+            <td class="first">
+                {% if data.in_words %}<div class="small">{{ _("Amount in Words") }}</div><b>{{ data.in_words | e }}</b>{% endif %}
+                {{ payment_info(data.payment, doc.currency) }}
+                {{ terms(data.terms.beside) }}
+            </td>
+            <td class="second">
+                <table class="fbr-box">
+                    {% for row in data.totals %}
+                    <tr{% if row.strong %} class="total"{% endif %}><td>{{ row.label | e }}</td><td class="num">{{ amount(row.amount) }}</td></tr>
+                    {% endfor %}
+                </table>
+                {% if beside %}{{ signatures(data.signatures, data.signature, spare=1) }}{% endif %}
+            </td>
+        </tr>
+    </table>
+    {% else %}
+    {% if doc.instructions %}
+    <div class="fbr-heading">{{ _("Instructions") }}</div>
+    <div class="lines">{{ doc.instructions | e }}</div>
+    {% endif %}
+    {{ terms(data.terms.beside) }}
+    {% endif %}
+
+    {{ terms(data.terms.below) }}
+    {% if not beside %}{{ signatures(data.signatures, data.signature) }}{% endif %}
+</div>
+{{ page_foot(doc.name) }}

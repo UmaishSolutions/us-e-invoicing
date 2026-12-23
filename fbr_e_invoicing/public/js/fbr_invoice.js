@@ -70,7 +70,7 @@ Object.assign(fbr_e_invoicing, {
 				label: __("Post to FBR"),
 				show: state.can_post && may_submit,
 				run: async () => {
-					if (await fbr_e_invoicing.post(doctype, docname, state.unconfirmed)) reload();
+					if (await fbr_e_invoicing.post(doctype, docname)) reload();
 				},
 			},
 			check: {

@@ -1,12 +1,10 @@
 {
  "actions": [],
  "allow_rename": 0,
- "autoname": "naming_series:",
  "creation": "2025-08-28 15:38:32.243160",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "naming_series",
   "document_section",
   "document_type",
   "document_name",
@@ -26,14 +24,6 @@
   "sent_at"
  ],
  "fields": [
-  {
-   "fieldname": "naming_series",
-   "fieldtype": "Select",
-   "hidden": 1,
-   "label": "Naming Series",
-   "options": "FBR-QUEUE-.YYYY.-.MM.-.DD.-.#####.",
-   "reqd": 1
-  },
   {
    "fieldname": "document_section",
    "fieldtype": "Section Break"
@@ -160,11 +150,11 @@
  "in_create": 1,
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-23 18:00:00.000000",
+ "modified": "2026-12-24 01:00:00.000000",
  "modified_by": "Administrator",
  "module": "FBR E-Invoicing",
  "name": "FBR Queue",
- "naming_rule": "By \"Naming Series\" field",
+ "naming_rule": "By script",
  "owner": "Administrator",
  "permissions": [
   {

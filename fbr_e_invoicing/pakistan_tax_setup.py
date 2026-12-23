@@ -122,6 +122,9 @@ def _create(result, **values):
         # Accounts of a subsidiary need not exist in its parent company.
         doc.flags.ignore_root_company_validation = True
         doc.insert(ignore_permissions=True)
+    except frappe.QueryDeadlockError:
+        # The database has undone everything that was created so far.
+        raise
     except Exception as error:
         frappe.db.rollback(save_point=save_point)
         frappe.clear_last_message()

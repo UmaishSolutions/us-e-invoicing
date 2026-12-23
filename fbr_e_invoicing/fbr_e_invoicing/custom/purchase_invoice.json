@@ -31,6 +31,20 @@
    "print_hide": 1,
    "depends_on": "custom_fbr_match",
    "description": "Result of the last FBR Comparison of purchases."
+  },
+  {
+   "name": "Purchase Invoice-custom_fbr_note_reason",
+   "dt": "Purchase Invoice",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_fbr_note_reason",
+   "fieldtype": "Select",
+   "label": "Reason for Note",
+   "options": "\nReturn of goods\nCancellation of supply\nChange in value of supply\nChange in nature of supply\nOther",
+   "insert_after": "custom_fbr_match",
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "depends_on": "is_return",
+   "description": "Why the goods go back. Printed on the FBR Debit Note."
   }
  ],
  "property_setters": []

@@ -109,11 +109,18 @@ class TestLetterhead(FBRTestCase):
         for kind, start in (("PNG", "data:image/png;"), ("JPEG", "data:image/jpeg;")):
             self.set_company(company_logo=self.picture(kind).file_url)
             self.assertTrue(self.head().logo.startswith(start))
+        # A picture that can also be read as text, which early releases of version 16 then do.
+        output = BytesIO()
+        Image.new("RGB", (3, 3), "green").save(output, "BMP")
+        output.getvalue().decode("cp1252")
+        self.set_company(company_logo=self.picture("BMP", output.getvalue()).file_url)
+        self.assertTrue(self.head().logo.startswith("data:image/png;"))
         svg = (
             '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"><rect width="9" height="9"/></svg>'
         )
-        self.set_company(company_logo=self.picture("SVG", svg.encode()).file_url)
-        self.assertTrue(self.head().logo.startswith("data:image/svg+xml;"))
+        for start in (b"", b"\xef\xbb\xbf", b"\r\n"):
+            self.set_company(company_logo=self.picture("SVG", start + svg.encode()).file_url)
+            self.assertTrue(self.head().logo.startswith("data:image/svg+xml;"))
         self.set_company(company_logo="https://example.com/logo.png")
         self.assertEqual(self.head().logo, "https://example.com/logo.png")
 

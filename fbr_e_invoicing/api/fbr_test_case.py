@@ -283,9 +283,10 @@ class FBRTestCase(IntegrationTestCase):
         name = frappe.db.get_value("FBR Queue", {"document_name": doc.name})
         return frappe.get_doc("FBR Queue", name) if name else None
 
-    def process(self, doc, answer):
+    def process(self, doc, answer, confirmed=False):
         """Queue `doc` and send it. `answer` is what FBR says, or how the connection fails."""
-        fbr_queue.post_invoice_to_fbr(doc.doctype, doc.name)
+        result = fbr_queue.post_invoice_to_fbr(doc.doctype, doc.name, confirmed=confirmed)
+        self.assertEqual(result, {"state": "queued"})
         return self.send(doc, answer)
 
     def send(self, doc, answer):

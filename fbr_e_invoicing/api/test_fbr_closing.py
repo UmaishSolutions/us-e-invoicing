@@ -496,6 +496,13 @@ class TestClosings(ClosingTestCase):
             frappe.db.set_value("Sales Invoice", {"company": self.company.name}, "posting_date", nowdate())
             frappe.db.set_value("FBR Logs", {"fbr_invoice_number": "7654321DI1"}, "submitted_at", nowdate())
 
+    def test_draft_does_not_stop_the_others(self):
+        draft = frappe.get_doc(
+            doctype="FBR Closing", company=self.company.name, period_type="Day", from_date=self.day
+        ).insert()
+        closing = self.close()
+        self.assertEqual((closing.name, closing.docstatus), (draft.name, 1))
+
     def test_days_before_the_first_closing_are_not_missing(self):
         _start, end = fbr_closing.get_period("Week", add_days(nowdate(), -8))
         self.close(date=end)

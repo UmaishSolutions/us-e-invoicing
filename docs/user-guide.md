@@ -142,6 +142,18 @@ ERPNext's own debit notes, with `Is Rate Adjustment Entry (Debit Note)` ticked, 
 
 A note that goes to FBR needs the original invoice in `Return Against`, the FBR Invoice Number of that invoice, and a `Reason for Note`. FBR rejects notes more than 180 days after the original.
 
+Both kinds of notes show the value and the tax of the original invoice, of the note, and what is left (rule 21). They have a line for the signature and seal. Print them twice: the buyer gets the original and you keep the duplicate.
+
+### Goods you send back to a supplier
+
+If you are registered, you issue a debit note for goods you return (rule 20). In ERPNext this is a return of the Purchase Invoice:
+
+1. On the Purchase Invoice, use `Create > Return / Debit Note` and enter the quantities you return.
+2. Choose the `Reason for Note` and submit.
+3. Print it with the format `FBR Debit Note`, sign and stamp it, and send it to the supplier.
+
+If the supplier has given you a credit note for it, enter its number in `Supplier Invoice No`.
+
 ## Correcting an invoice FBR has accepted
 
 FBR has no API for this. The correction is made in FBR's portal first and then recorded here:
@@ -206,12 +218,17 @@ FBR has no interface that tells ERPNext which invoices it has. But you can downl
 | --- | --- |
 | `Only at FBR` | The answer to a sale got lost, a sale was reported twice, or a purchase was not entered yet. |
 | `Only in ERPNext` | A supplier has not reported the invoice. Ask for it before you claim the tax. |
+| `Not Reported` | A sale of this period that has no FBR Invoice Number yet, so it cannot be in the list. |
 | `Status Differs` | The invoice was cancelled or edited on one side only. |
 | `Amount Differs` | The amounts are not the same, with or without taxes. |
 
 ![A comparison of purchases with made-up sample data: one invoice is missing in ERPNext, one at FBR, and one has another amount](images/fbr-comparison.png)
 
 If an invoice in ERPNext fits a number that is only at FBR, `Enter Numbers` gives it that number. You see the list first, and nothing is sent to FBR. When you have corrected something, use `Compare Again`.
+
+`Without FBR Invoice Number` counts all sales of the period that FBR should have but does not. For purchases, it counts invoices of suppliers with an NTN or CNIC on which nobody has entered the supplier's number.
+
+To file the result with your tax return, print it with the format `FBR Comparison Report`.
 
 The file can be Excel or CSV. It needs one row for each invoice or item and a column with the FBR Invoice Numbers. The app finds the columns for the amount and the status by their headings. If it takes the wrong ones, choose others under `Columns of the List` and save. FBR does not describe its file and may change it, so check the totals the first time.
 
@@ -287,20 +304,41 @@ Sales tax can be due on goods you give away, even though the app charges none. A
 
 ## Printing
 
+All prints of the app have the same design. At the top is the company, with its logo, address, phone, NTN and STRN. The QR code next to it holds the details of the document as plain text. What belongs to FBR is at the bottom.
+
+An administrator [chooses once](administration.md#printing) which formats are used. In the print view you can always pick another one.
+
+**With FBR's data.** Their names begin with `FBR`.
+
 | Print format | For |
 | --- | --- |
-| `FBR Sales Invoice` | Sales Invoices |
+| `FBR Sales Invoice` | Sales Invoices, credit notes and debit notes to customers |
 | `FBR Receipt` | sales at the till, on 80 mm paper |
+| `FBR Sales Receipt` | the same receipt, if your till creates Sales Invoices instead of POS Invoices |
 | `FBR POS Invoice` | sales at the till, on A4 paper |
+| `FBR Debit Note` | [goods you send back](#goods-you-send-back-to-a-supplier) to a supplier |
+| `FBR Comparison Report` | a [comparison with FBR's list](#comparing-with-fbrs-list) |
 | `FBR Closing Report` | a [closing](#closings) |
 | `FBR Failure Report` | the [24-hour report](#failures-and-the-24-hour-report) |
 | `FBR Signboard` | the sign that has to be displayed at each [outlet](administration.md#outlets-signboard-and-camera) |
 
-![Sales invoice and receipt](images/fbr-prints.png)
+![A sales invoice and a receipt of a made-up company](images/fbr-prints.png)
 
-All of them have the company at the top, with its logo, address, phone, NTN and STRN. The QR code next to it holds the details of the document as plain text. What belongs to FBR is at the bottom.
+The first four have the particulars of rule 150R(13), FBR's logo and FBR's own QR code of 1 x 1 inch. ERPNext's own formats do not.
 
-The first three have the particulars of rule 150R(13), FBR's logo and FBR's own QR code of 1 x 1 inch. ERPNext's own formats do not. An administrator [chooses once](administration.md#printing) which format is used.
+**The papers around an invoice.** FBR has nothing to do with them, and their names begin with `Pak`.
+
+| Print format | For |
+| --- | --- |
+| `Pak Quotation` | Quotations |
+| `Pak Sales Order` | Sales Orders, with a line for the customer's signature |
+| `Pak Delivery Challan` | Delivery Notes. It shows transporter, vehicle, driver, bilty, serial numbers and batches, but no prices. |
+| `Pak Purchase Order` | Purchase Orders |
+| `Pak Payment Receipt` | Payment Entries: a receipt for money you get, a voucher for money you pay or move |
+
+![A quotation, a delivery challan, a payment receipt and a debit note of a made-up company](images/pak-documents.png)
+
+A receipt also shows income tax that the customer has withheld, if you enter it under `Deductions or Loss` of the Payment Entry.
 
 | The print says | Because |
 | --- | --- |

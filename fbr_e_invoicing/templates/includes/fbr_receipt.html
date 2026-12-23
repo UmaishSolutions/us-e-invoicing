@@ -1,6 +1,6 @@
 {#- For the 80 mm paper of a till. The particulars are those of fbr_invoice.html: rule 150R(13),
     Sales Tax Rules 2006. -#}
-{%- from "fbr_e_invoicing/templates/includes/fbr_numbers.html" import amount, quantity -%}
+{%- from "fbr_e_invoicing/templates/includes/fbr_numbers.html" import amount, quantity, unit -%}
 {%- from "fbr_e_invoicing/templates/includes/fbr_print_parts.html" import tax_numbers -%}
 {%- set data = get_fbr_print_data(doc) -%}
 {%- set inv = data.invoice -%}
@@ -60,7 +60,7 @@
     <div class="part">
         <div class="title center">{{ data.title }}</div>
         {% if data.notice %}<div class="notice">{{ data.notice }}</div>{% endif %}
-        {{ _("Invoice No") }}: <b>{{ doc.name | e }}</b><br>
+        {{ data.number_label }}: <b>{{ doc.name | e }}</b><br>
         {{ _("Date of Issue") }}: {{ frappe.format(inv.invoiceDate, "Date") }}{% if data.time %} {{ data.time }}{% endif %}<br>
         {{ _("Tax Period") }}: {{ data.tax_period }}
         {% if inv.invoiceRefNo %}<br>{{ _("Invoice Reference No") }}: {{ inv.invoiceRefNo | e }}{% endif %}
@@ -76,9 +76,9 @@
 
     <table class="items">
         {% for item in inv["items"] %}
-        <tr class="first"><td>{{ item.productDescription | e }}</td><td class="num">{{ amount(item.totalValues) }}</td></tr>
+        <tr class="first"><td>{% if data.item_names.get(loop.index) %}{{ data.item_names[loop.index] | e }}<br>{% endif %}{{ item.productDescription | e }}</td><td class="num">{{ amount(item.totalValues) }}</td></tr>
         <tr class="small"><td colspan="2">
-            {{ quantity(item.quantity) }} {{ item.uoM | e }}, {{ _("HS Code") }} {{ item.hsCode | e }}<br>
+            {{ quantity(item.quantity) }} {{ unit(item.uoM) }}, {{ _("HS Code") }} {{ item.hsCode | e }}<br>
             {{ item.saleType | e }}
             {% if item.fixedNotifiedValueOrRetailPrice %}<br>{{ _("Retail / notified value") }}: {{ amount(item.fixedNotifiedValueOrRetailPrice) }}{% endif %}
             {% if item.sroScheduleNo %}<br>{{ _("SRO") }}: {{ item.sroScheduleNo | e }}, {{ _("serial") }} {{ (item.sroItemSerialNo or "-") | e }}{% endif %}

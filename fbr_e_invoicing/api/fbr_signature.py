@@ -21,7 +21,7 @@ from cryptography.x509.oid import NameOID
 from frappe import _
 from frappe.utils import cstr, format_date, now_datetime
 
-from fbr_e_invoicing.api.permissions import CERTIFICATE_FIELD
+from fbr_e_invoicing.api.permissions import CERTIFICATE_FIELD, SIGNATURE_FIELD
 
 PASSWORD_FIELD = "custom_fbr_signing_password"
 
@@ -42,6 +42,12 @@ def validate_certificate(doc, method=None):
     )
     _check_expiry(certificate)
     set_certificate_details(doc, certificate)
+
+
+def validate_signature_image(doc, method=None):
+    """Company validate: anybody on the internet could open a public file and sign with it."""
+    if cstr(doc.get(SIGNATURE_FIELD)).startswith("/files/"):
+        frappe.throw(_("Attach the picture of the signature as a private file."))
 
 
 def set_certificate_details(doc, certificate):

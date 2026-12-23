@@ -10,12 +10,16 @@ from collections import defaultdict
 
 import frappe
 from frappe import _
+from frappe.core.doctype.file.utils import find_file_by_url
 from frappe.utils import add_days, cint, create_batch, cstr, flt, formatdate, getdate
 
 from fbr_e_invoicing.api import fbr_list
+from fbr_e_invoicing.api.build_fbr_payload import get_not_reportable_reason
 from fbr_e_invoicing.api.fbr_client import UNCONFIRMED
 from fbr_e_invoicing.api.fbr_closing import get_amounts
 from fbr_e_invoicing.api.fbr_correction import CANCELLED, EDITED
+from fbr_e_invoicing.api.fbr_dashboard import UNCONFIRMED as LOST
+from fbr_e_invoicing.api.fbr_dashboard import WAITING, get_open_invoices
 from fbr_e_invoicing.api.fbr_purchase import (
     AMOUNT_DIFFERS,
     MATCH_FIELD,
@@ -33,9 +37,10 @@ from fbr_e_invoicing.api.fbr_submission import record_fbr_invoice_number
 SALES, PURCHASES = "Sales", "Purchases"
 PURCHASE_INVOICE = "Purchase Invoice"
 # Kinds of differences, in the order in which they are listed.
-ONLY_AT_FBR, ONLY_HERE, STATUS_DIFFERS, OTHER_AMOUNT = KINDS = (
+ONLY_AT_FBR, ONLY_HERE, NOT_REPORTED, STATUS_DIFFERS, OTHER_AMOUNT = KINDS = (
     "Only at FBR",
     "Only in ERPNext",
+    "Not Reported",
     "Status Differs",
     "Amount Differs",
 )
@@ -72,6 +77,7 @@ def compare(doc):
             "listed_amount": flt(sum(comparison.listed_amounts), 2),
             "invoice_count": len(comparison.here),
             "invoice_amount": flt(sum(comparison.get_total(name) for name in comparison.here), 2),
+            "without_number_count": comparison.without_number_count,
             "match_count": comparison.match_count,
             "difference_count": len(rows),
             "result": NEEDS_ATTENTION if rows else BALANCED,
@@ -81,9 +87,10 @@ def compare(doc):
 
 
 def _get_content(doc):
-    file = frappe.get_doc("File", {"file_url": doc.file})
-    # Somebody else's file may not be read by entering its address here.
-    if not file.is_downloadable():
+    # Somebody else's file may not be read by entering its address here. Of the same file there
+    # can be several records, and one that the user may open is enough.
+    file = find_file_by_url(doc.file)
+    if not file:
         frappe.throw(_("You may not read this file."), frappe.PermissionError)
     content = file.get_content(encodings=[])
     return content.encode() if isinstance(content, str) else content
@@ -95,7 +102,7 @@ class _Comparison:
     def __init__(self, doc, listed):
         self.doc, self.listed = doc, listed
         self.differences, self.listed_amounts, self.results = [], [], {}
-        self.match_count = 0
+        self.match_count = self.without_number_count = 0
         self.here, self.by_number, self.amounts = {}, {}, {}
 
     def run(self):
@@ -115,6 +122,10 @@ class _Comparison:
             if invoice.number not in self.listed and self.is_expected(invoice):
                 self.add(ONLY_HERE, invoice.number, key, None, self.describe_missing(invoice))
                 self.note(key, NOT_IN_LIST)
+        self.add_without_number()
+
+    def add_without_number(self):
+        """What is in ERPNext without an FBR Invoice Number, so that it cannot be in the list."""
 
     def note(self, key, result):
         """What a Purchase Invoice is told about this comparison."""
@@ -301,7 +312,10 @@ class _Sales(_Comparison):
             return
         candidates = self._get_around(entry, self.unsent)
         same = self.find_same_amount(entry, candidates)
-        same = [key for key in same if key in self.unconfirmed] or same
+        # Not one that never goes to FBR, a return without a note for example.
+        same = [key for key in same if key in self.unconfirmed] or [
+            key for key in same if not get_not_reportable_reason(frappe.get_doc(*key))
+        ]
         if len(same) == 1:
             text = _(
                 "This is probably the FBR Invoice Number of {0}, whose answer was lost. Use Enter Numbers."
@@ -318,6 +332,26 @@ class _Sales(_Comparison):
         else:
             text = _("ERPNext does not know this invoice. Look at it in FBR's portal.")
         self.add(ONLY_AT_FBR, entry.number, None, entry, text)
+
+    def add_without_number(self):
+        from_date, to_date = getdate(self.doc.from_date), getdate(self.doc.to_date)
+        found = {(row["document_type"], row["document_name"]) for row in self.differences}
+        for row in get_open_invoices(self.doc.company):
+            key = (row.doctype, row.name)
+            if key in self.invoices and from_date <= getdate(row.posting_date) <= to_date:
+                self.without_number_count += 1
+                if key not in found:
+                    self.add(NOT_REPORTED, "", key, None, self._describe_state(row))
+
+    def _describe_state(self, row):
+        return (
+            {
+                WAITING: _("It is waiting for the connection to FBR."),
+                LOST: _("The answer to it was lost. Look it up in FBR's portal, then open it here."),
+            }.get(row.state)
+            or row.message
+            or _("FBR does not have it yet. Open it and use FBR > Post to FBR.")
+        )
 
     def _get_around(self, entry, keys, days=SEARCH_DAYS):
         date = getdate(entry.date)
@@ -355,6 +389,7 @@ class _Purchases(_Comparison):
             "bill_date",
             "base_net_total",
             "base_grand_total",
+            "is_return",
             NUMBER_FIELD,
         ]
         filters = {"company": doc.company, "docstatus": 1, "is_opening": ["!=", "Yes"]}
@@ -376,6 +411,7 @@ class _Purchases(_Comparison):
         self.suppliers = defaultdict(list)
         for row in frappe.get_all("Supplier", filters={"tax_id": ["is", "set"]}, fields=["name", "tax_id"]):
             self.suppliers[normalise_tax_id(row.tax_id)].append(row.name)
+        with_tax_id = {name for names in self.suppliers.values() for name in names}
         for row in rows.values():
             row.update(
                 number=row[NUMBER_FIELD], date=row.bill_date or row.posting_date, party=row.supplier_name
@@ -383,10 +419,13 @@ class _Purchases(_Comparison):
             key = (PURCHASE_INVOICE, row.name)
             self.invoices[key] = row
             self.amounts[key] = [flt(row.base_net_total), flt(row.base_grand_total)]
+            is_in_period = getdate(doc.from_date) <= getdate(row.date) <= getdate(doc.to_date)
+            if is_in_period and not row.number and not row.is_return and row.supplier in with_tax_id:
+                self.without_number_count += 1
             # Numbers of FBR's older POS system are in no list of digital invoices.
             if FBR_NUMBER.fullmatch(cstr(row.number)):
                 self.by_number.setdefault(row.number, key)
-                if getdate(doc.from_date) <= getdate(row.date) <= getdate(doc.to_date):
+                if is_in_period:
                     self.here[key] = row
         # Withholding tax and freight are not in FBR's amounts.
         for batch in create_batch(list(rows), BATCH_SIZE):
@@ -417,7 +456,11 @@ class _Purchases(_Comparison):
         without_number = [
             key for key, row in self.invoices.items() if row.supplier in suppliers and not row.number
         ]
-        same = self.find_same_amount(entry, without_number)
+        found = self.find_same_amount(entry, without_number)
+        # The list does not say what is a note of the supplier, unless its amount is negative.
+        is_note = sum(entry.amounts) < 0
+        same = [key for key in found if bool(self.invoices[key].is_return) == is_note]
+        returns = [name for (_doctype, name) in found if self.invoices[(_doctype, name)].is_return]
         if len(same) == 1:
             text = _("This is probably the FBR Invoice Number of {0}. Use Enter Numbers.").format(same[0][1])
             return self.add(ONLY_AT_FBR, entry.number, same[0], entry, text, suggested=True)
@@ -427,6 +470,10 @@ class _Purchases(_Comparison):
             )
         elif suppliers:
             text = _("There is no Purchase Invoice for it yet from {0}.").format(", ".join(suppliers[:3]))
+            if returns:
+                text += " " + _("If it is their note for the return {0}, enter the number there.").format(
+                    ", ".join(returns[:3])
+                )
         else:
             text = _("No Supplier has the NTN or CNIC {0}.").format(seller)
         self.add(ONLY_AT_FBR, entry.number, None, entry, text)

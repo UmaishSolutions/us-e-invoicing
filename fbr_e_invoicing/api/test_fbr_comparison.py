@@ -2,12 +2,19 @@ import csv
 import io
 
 import frappe
+from erpnext.controllers.sales_and_purchase_return import make_return_doc
 from frappe.utils import add_days, add_months, get_first_day, get_last_day, getdate, now_datetime, nowdate
 from frappe.utils.xlsxutils import make_xlsx
 
 from fbr_e_invoicing.api import fbr_list
 from fbr_e_invoicing.api.fbr_client import UNCONFIRMED
-from fbr_e_invoicing.api.fbr_comparison import ONLY_AT_FBR, ONLY_HERE, OTHER_AMOUNT, STATUS_DIFFERS
+from fbr_e_invoicing.api.fbr_comparison import (
+    NOT_REPORTED,
+    ONLY_AT_FBR,
+    ONLY_HERE,
+    OTHER_AMOUNT,
+    STATUS_DIFFERS,
+)
 from fbr_e_invoicing.api.fbr_correction import record_fbr_correction
 from fbr_e_invoicing.api.fbr_dashboard import get_dashboard
 from fbr_e_invoicing.api.fbr_purchase import MATCH_FIELD, MATCHES, NOT_IN_LIST, NUMBER_FIELD
@@ -190,9 +197,11 @@ class TestSales(ComparisonTestCase):
         self.process(lost, fbr_answer(http_status=500, body={"message": "Oops"}))
         self.queue_item(lost).db_set({"failure_type": UNCONFIRMED, "status": "Failed"})
         # Never sent, but with the same amount.
-        self.invoice(submit=True)
+        unsent = self.invoice(submit=True)
         doc = self.compare((number, 236, "Valid"))
-        self.assertEqual(self.get_kinds(doc), [(ONLY_AT_FBR, number, lost.name)])
+        self.assertEqual(
+            self.get_kinds(doc), [(ONLY_AT_FBR, number, lost.name), (NOT_REPORTED, "", unsent.name)]
+        )
         self.assertTrue(doc.differences[0].suggested)
 
         with self.set_user(self.user("Employee")):
@@ -203,7 +212,40 @@ class TestSales(ComparisonTestCase):
         lost.reload()
         self.assertEqual((lost.custom_fbr_status, lost.custom_fbr_invoice_number), ("Valid", number))
         self.assertFalse(self.queue_item(lost))
-        self.assertEqual((doc.result, doc.match_count), ("Balanced", 1))
+        # The other one is still to be reported.
+        self.assertEqual((doc.result, doc.match_count), ("Needs Attention", 1))
+        self.assertEqual(self.get_kinds(doc), [(NOT_REPORTED, "", unsent.name)])
+
+    def test_returns_that_never_go_to_fbr(self):
+        """Not proposed for the number of a sale, and not something to do."""
+        self.set_company(custom_fbr_return_posting="Do Not Post")
+        doc, number = self.reported(), self.fbr_number(extra=9)
+        note = make_return_doc(doc.doctype, doc.name).insert().submit()
+        doc = self.compare((doc.custom_fbr_invoice_number, 236, "Valid"), (number, 236, "Valid"))
+        self.assertEqual(self.get_kinds(doc), [(ONLY_AT_FBR, number, None)])
+        self.assertNotIn(note.name, doc.differences[0].what_to_do)
+        self.assertEqual(doc.without_number_count, 0)
+
+    def test_invoices_without_a_number(self):
+        reported, unsent = self.reported(), self.invoice(submit=True)
+        listed = (reported.custom_fbr_invoice_number, 236, "Valid")
+        doc = self.compare(listed)
+        self.assertEqual((doc.result, doc.without_number_count), ("Needs Attention", 1))
+        self.assertEqual(self.get_kinds(doc), [(NOT_REPORTED, "", unsent.name)])
+        self.assertIn("Post to FBR", doc.differences[0].what_to_do)
+        self.assertEqual(doc.differences[0].amount_here, 236)
+        # Before the period, or none of FBR's business.
+        unsent.db_set("posting_date", add_days(nowdate(), -1))
+        self.invoice(submit=True, custom_submit_to_fbr=0)
+        doc = self.compare(listed)
+        self.assertEqual((doc.result, doc.without_number_count), ("Balanced", 0))
+
+    def test_print(self):
+        self.invoice(submit=True)
+        doc = self.compare((self.fbr_number(), 77, "Valid"))
+        page = frappe.get_print(doc.doctype, doc.name, "FBR Comparison Report", no_letterhead=1)
+        for text in (self.company.name, ONLY_AT_FBR, NOT_REPORTED, "Needs Attention", "77.00"):
+            self.assertIn(text, page)
 
     def test_numbers_that_cannot_be_entered(self):
         lost, number = self.invoice(submit=True), self.fbr_number()
@@ -236,6 +278,11 @@ class TestSales(ComparisonTestCase):
                 file=file.file_url,
             )
             self.compare((doc.custom_fbr_invoice_number, 236, "Valid"))
+            # The same file, uploaded by both of them, has one address and two records.
+            own = frappe.get_doc(
+                doctype="File", file_name="own.csv", content=file.get_content(), is_private=1
+            ).insert()
+            self.compare(file=own.file_url)
         self.assertRaisesRegex(
             frappe.ValidationError,
             "before To Date",
@@ -280,6 +327,31 @@ class TestPurchases(ComparisonTestCase):
         self.assertEqual(doc.enter_suggested_numbers()["entered"], 1)
         waiting.reload()
         self.assertEqual((waiting.get(NUMBER_FIELD), waiting.get(MATCH_FIELD)), (numbers[4], MATCHES))
+
+    def test_returned_goods(self):
+        """The list does not say which numbers are notes of the supplier."""
+        supplier = self._party("Supplier", "_FBR Supplier", tax_id=SELLER)
+        number = self.fbr_number(SELLER)
+        original = self.purchase(supplier, **{NUMBER_FIELD: number})
+        note = make_return_doc(original.doctype, original.name)
+        note.update({NUMBER_FIELD: "", "bill_no": "CN-1"})
+        note.insert().submit()
+        listed, other = (number, 1180, "Valid"), self.fbr_number(SELLER, extra=1)
+        doc = self.compare(listed, (other, 1180, "Valid"), kind="Purchases")
+        self.assertEqual(self.get_kinds(doc), [(ONLY_AT_FBR, other, None)])
+        self.assertIn(f"their note for the return {note.name}", doc.differences[0].what_to_do)
+        doc = self.compare(listed, (other, -1180, "Valid"), kind="Purchases")
+        self.assertEqual(self.get_kinds(doc), [(ONLY_AT_FBR, other, note.name)])
+
+    def test_purchases_without_a_number(self):
+        """Counted, but the supplier may not have to give one."""
+        supplier = self._party("Supplier", "_FBR Supplier", tax_id=SELLER)
+        number = self.fbr_number(SELLER)
+        self.purchase(supplier, **{NUMBER_FIELD: number})
+        self.purchase(supplier, rate=700)
+        self.purchase(self._party("Supplier", "_FBR Small Shop"), rate=50)
+        doc = self.compare((number, 1180, "Valid"), kind="Purchases")
+        self.assertEqual((doc.result, doc.without_number_count), ("Balanced", 1))
 
     def test_checks_before_the_tax_return(self):
         start = get_first_day(add_months(nowdate(), -1))

@@ -124,6 +124,20 @@ def get_fbr_print_data(doc):
     return get_print_data(doc)
 
 
+def get_pak_print_data(doc):
+    """The papers around an invoice: a quotation, an order, a delivery challan or a payment."""
+    from fbr_e_invoicing.api.fbr_documents import get_document_data, get_payment_data
+
+    return get_payment_data(doc) if doc.doctype == "Payment Entry" else get_document_data(doc)
+
+
+def get_fbr_debit_note(doc):
+    """The note a buyer issues for returned goods, rule 20 of the Sales Tax Rules."""
+    from fbr_e_invoicing.api.fbr_notes import get_debit_note_data
+
+    return get_debit_note_data(doc)
+
+
 def get_fbr_letterhead(doc):
     """The top of a closing, a failure report or a signboard."""
     from fbr_e_invoicing.api.fbr_letterhead import get_letterhead

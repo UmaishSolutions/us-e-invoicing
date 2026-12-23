@@ -4,7 +4,7 @@ import frappe
 
 from fbr_e_invoicing.api import fbr_acceptance
 from fbr_e_invoicing.api.fbr_dashboard import get_notices
-from fbr_e_invoicing.api.fbr_setup import INVOICE_FORMAT
+from fbr_e_invoicing.api.fbr_print_formats import PRINT_FORMATS
 from fbr_e_invoicing.api.fbr_test_case import FBRTestCase, LiveTestCase, fbr_answer
 
 EMAIL = "buyer@example.com"
@@ -41,7 +41,7 @@ class TestAcceptance(LiveTestCase):
     def test_invoice_by_email(self):
         doc = self.accepted()
         pdf = self.run_steps(doc)
-        self.assertEqual(pdf.call_args.kwargs["print_format"], INVOICE_FORMAT)
+        self.assertEqual(pdf.call_args.kwargs["print_format"], PRINT_FORMATS["Sales Invoice"])
         email = self.sendmail.call_args.kwargs
         self.assertEqual(email["recipients"], [EMAIL])
         self.assertIn(doc.name, email["subject"])

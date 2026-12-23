@@ -4,6 +4,11 @@ import frappe
 from frappe import _
 from frappe.utils import cint, cstr, nowdate
 
+from fbr_e_invoicing.api.fbr_print_formats import (
+    get_default_format,
+    get_tills_without_qr_code,
+    shows_qr_code,
+)
 from fbr_e_invoicing.master_data import SALE_TYPES
 from fbr_e_invoicing.utils import (
     SETTINGS,
@@ -17,7 +22,6 @@ from fbr_e_invoicing.utils import (
 )
 
 PRODUCTION = "Production"
-INVOICE_FORMAT = "FBR Sales Invoice"
 
 
 def follow_mode(doc, method=None):
@@ -55,12 +59,10 @@ def get_setup_steps(company):
     form = ["Form", "Company", company]
     mode = get_mode(company)
     items = count_items_without_data()
-    format_to_change = get_print_without_qr_code(company)
     missing = get_missing_details(doc)
     choose_formats = _(
-        "What you print has to show FBR's logo and QR code. Open {0} and click Set as Default. "
-        "In each POS Profile, choose {1} or {2}."
-    ).format(INVOICE_FORMAT, "FBR Receipt", "FBR POS Invoice")
+        "What you print has to show FBR's logo and QR code. Open {0} and click Choose Print Formats."
+    ).format(SETTINGS)
     steps = [
         (
             _("Tax ID"),
@@ -104,8 +106,8 @@ def get_setup_steps(company):
         (
             _("Print Formats"),
             choose_formats,
-            not format_to_change,
-            ["Form", *(format_to_change or ("Print Format", INVOICE_FORMAT))],
+            has_print_formats(company),
+            ["Form", SETTINGS],
         ),
         (
             _("Header of Prints"),
@@ -147,25 +149,9 @@ def count_items_without_data():
     )[0]["items"]
 
 
-def get_print_without_qr_code(company):
-    """(DocType, name) of what to change first, or None if every invoice is printed with it."""
-    if not shows_qr_code(frappe.get_meta("Sales Invoice").default_print_format):
-        return "Print Format", INVOICE_FORMAT
-    for profile in frappe.get_all(
-        "POS Profile",
-        filters={"company": company, "disabled": 0},
-        fields=["name", "print_format"],
-        order_by="name",
-    ):
-        if not shows_qr_code(profile.print_format or frappe.get_meta("POS Invoice").default_print_format):
-            return "POS Profile", profile.name
-    return None
-
-
-def shows_qr_code(print_format):
-    """It is one of this app, or somebody has built the FBR Invoice Number into it."""
-    content = print_format and frappe.db.get_value("Print Format", print_format, ["html", "format_data"])
-    return any("fbr_" in cstr(text) for text in content or ())
+def has_print_formats(company):
+    """Everything this Company prints for its customers shows FBR's logo and QR code."""
+    return shows_qr_code(get_default_format("Sales Invoice")) and not get_tills_without_qr_code(company)
 
 
 def get_scenarios(company):

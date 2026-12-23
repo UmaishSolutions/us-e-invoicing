@@ -26,6 +26,12 @@ The app is called `Pak Compliance` on the desk. Its technical name, used for ins
 - taxes goods at their own rate, 3rd Schedule goods on their retail price, and services by the province of the buyer
 - has a check for missing HS Codes, provinces and rates
 
+**Printing**
+- invoices and receipts with everything rule 150R(13) asks for, on A4 or 80 mm paper
+- quotations, sales orders, delivery challans, purchase orders and payment receipts in the same design
+- debit notes for goods you send back, and credit notes with the original and the revised amounts
+- your logo, color, signature and bank details on all of them
+
 **The monthly sales tax return**
 - shows on the dashboard what is still open before you file
 - reports the sales tax by item, and the input tax with what could keep FBR from accepting it
@@ -44,9 +50,10 @@ The app is called `Pak Compliance` on the desk. Its technical name, used for ins
 | Frappe and ERPNext | 16.0.0 or newer, including 17 |
 | Python | 3.14 or newer, as version 16 itself needs |
 
-The tests pass on 16.0.0, 16.55 and the development version of 17. On version 16, use the newest release:
+The tests pass on 16.0.0, 16.64 and the development version of 17. On version 16, use the newest release:
 - Before 16.33, ERPNext cannot calculate the tax on the retail price of 3rd Schedule goods. You would have to [enter it by hand](docs/administration.md#tax-on-the-retail-price).
 - ERPNext 16.0.0 refuses a credit note for an invoice with allocated payments until you clear its Advance Payments table.
+- ERPNext 16.0.0 refuses some invoices in a foreign currency (`Item Wise Tax Details do not match with Taxes and Charges`), because it takes its own rounding for a mistake.
 
 ## Installation
 
@@ -72,7 +79,7 @@ The FBR Dashboard and the workspace show the steps and tick off what is done.
 5. Choose `Sales Invoice Posting`: `Manual`, or `Automatic` to send invoices when they are submitted. POS Invoices are always sent on submit.
 6. Open `FBR E-Invoicing Setup` and click `Fetch from FBR` to get HS Codes and units.
 7. Open the report `FBR Data Check`. It lists the items and customers that still lack something, and can fill in many at once.
-8. Choose the [print formats](docs/administration.md#printing) with FBR's logo and QR code.
+8. Go back to `FBR E-Invoicing Setup`, click `Choose Print Formats` and then `Use Selected`. Invoices and receipts need FBR's logo and QR code. [More about printing](docs/administration.md#printing).
 9. Submit an invoice and use `FBR > Post to FBR`.
 
 PRAL asks for some of FBR's test cases before it hands out the token for production. IRIS shows which ones. The FBR Dashboard lists all 28 and marks those that were accepted.

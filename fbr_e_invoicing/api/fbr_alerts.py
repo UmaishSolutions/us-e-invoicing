@@ -84,6 +84,9 @@ def tell_staff(company, subject, lines, doctype, name, details=""):
             subject=subject,
             message=f"{message}<br><br>{details or link}",
         )
+    except frappe.QueryDeadlockError:
+        # The database has undone more than this email, so whoever asked for it has to know.
+        raise
     except Exception:
         frappe.clear_last_message()
         frappe.log_error(title="FBR: alert not emailed", message=frappe.get_traceback())
@@ -114,7 +117,10 @@ def send_daily_summary():
             continue
         try:
             _send_summary(company)
+            # One Company that fails must not take back the summary of another.
+            frappe.db.commit()  # nosemgrep
         except Exception:
+            frappe.db.rollback()
             frappe.log_error(title=f"FBR: summary for {company}", message=frappe.get_traceback())
 
 

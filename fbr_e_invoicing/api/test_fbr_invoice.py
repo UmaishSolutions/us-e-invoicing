@@ -8,9 +8,10 @@ from frappe.utils import add_days, nowdate, random_string
 from fbr_e_invoicing.api import fbr_queue
 from fbr_e_invoicing.api.build_fbr_payload import build_invoice_payload
 from fbr_e_invoicing.api.fbr_dashboard import get_open_invoices
+from fbr_e_invoicing.api.fbr_print_formats import get_tills_without_qr_code
 from fbr_e_invoicing.api.fbr_rejection import correct_rejected_invoices
 from fbr_e_invoicing.api.fbr_retail_price import is_offered
-from fbr_e_invoicing.api.fbr_setup import get_print_without_qr_code
+from fbr_e_invoicing.api.fbr_setup import has_print_formats
 from fbr_e_invoicing.api.fbr_status import get_fbr_status
 from fbr_e_invoicing.api.fbr_test_case import FBRTestCase, fbr_answer
 from fbr_e_invoicing.api.fbr_validation import (
@@ -540,9 +541,11 @@ class TestPOS(FBRTestCase):
         company, profile = self.company.name, self.profile.name
         self.set_default_print_format("Sales Invoice", "FBR Sales Invoice")
         self.set_default_print_format("POS Invoice", "")
-        self.assertEqual(get_print_without_qr_code(company), ("POS Profile", profile))
+        self.assertEqual([till.name for till in get_tills_without_qr_code(company)], [profile])
+        self.assertFalse(has_print_formats(company))
         frappe.db.set_value("POS Profile", profile, "print_format", "FBR Receipt")
-        self.assertIsNone(get_print_without_qr_code(company))
+        self.assertEqual(get_tills_without_qr_code(company), [])
+        self.assertTrue(has_print_formats(company))
 
     def test_only_who_may_print_the_receipt_waits(self):
         doc = self.sale()

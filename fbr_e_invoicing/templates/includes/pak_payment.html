@@ -1,0 +1,68 @@
+{#- Receipt for a payment that came in, voucher for one that went out. -#}
+{%- from "fbr_e_invoicing/templates/includes/fbr_numbers.html" import amount -%}
+{%- from "fbr_e_invoicing/templates/includes/fbr_print_parts.html" import card, letterhead, page_foot, signatures, style, title -%}
+{%- set data = get_pak_print_data(doc) -%}
+{%- set party = [] -%}
+{%- if data.party.ntn %}{% set _x = party.append((_("NTN / CNIC"), data.party.ntn)) %}{% endif -%}
+{%- if data.party.strn %}{% set _x = party.append((_("STRN"), data.party.strn)) %}{% endif -%}
+<meta name="pdfkit-disable-smart-shrinking" content="">
+{{ style(data.letterhead.colors) }}
+<style>
+    .pak-payment .sum { background: {{ data.letterhead.colors.fill }} !important; color: {{ data.letterhead.colors.on_fill }}; margin-bottom: 10px; padding: 8px 10px; }
+    .pak-payment .sum .figure { font-size: 20px; line-height: 1.2; font-weight: bold; }
+</style>
+<div class="fbr-print pak-payment">
+    {{ letterhead(data.letterhead) }}
+    {{ title(data.title, data.notice, copy_label) }}
+    <table class="fbr-columns">
+        <tr>
+            <td class="first">
+                <div class="sum"><div class="figure">{{ data.amount | e }}</div><div>{{ data.in_words | e }}</div></div>
+                {% if data.party_label %}{{ card(data.party_label, party, data.party.name) }}{% endif %}
+            </td>
+            <td class="second">{{ card(_("Details"), data.facts) }}</td>
+        </tr>
+    </table>
+
+    {% if data.references %}
+    <table class="fbr-box">
+        <thead><tr>
+            <th>{{ _("For") }}</th><th>{{ _("Number") }}</th>
+            <th class="right">{{ _("Total") }} ({{ data.party_currency }})</th><th class="right">{{ _("Settled by This Payment") }}</th>
+        </tr></thead>
+        <tbody>
+        {% for row in data.references %}
+            <tr>
+                <td>{{ row.kind | e }}</td><td>{{ row.name | e }}{% if row.bill_no %} ({{ row.bill_no | e }}){% endif %}</td>
+                <td class="num">{{ amount(row.total) }}</td><td class="num">{{ amount(row.allocated) }}</td>
+            </tr>
+        {% endfor %}
+        {% if data.unallocated %}
+            <tr><td colspan="3">{{ _("In Advance, for Later Invoices") }}</td><td class="num">{{ amount(data.unallocated) }}</td></tr>
+        {% endif %}
+        </tbody>
+    </table>
+    {% endif %}
+
+    {% if data.deductions %}
+    <table class="fbr-columns">
+        <tr>
+            <td class="first"></td>
+            <td class="second">
+                <table class="fbr-box">
+                    <tr><td>{{ _("Amount Paid") }}</td><td class="num">{{ amount(data.paid) }}</td></tr>
+                    {% for label, value in data.deductions %}
+                    <tr><td>{{ label | e }}</td><td class="num">{{ amount(value) }}</td></tr>
+                    {% endfor %}
+                    <tr class="strong"><td>{{ _("Settled Altogether") }}</td><td class="num">{{ amount(data.settled) }}</td></tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+    {% endif %}
+
+    {% if data.remarks %}<div class="lines">{{ data.remarks | e }}</div>{% endif %}
+    {% if data.balance %}<div class="fbr-heading">{{ data.balance[0] | e }}: {{ amount(data.balance[1]) }}</div>{% endif %}
+    {{ signatures(data.signatures, data.signature if doc.payment_type == "Receive" else "") }}
+</div>
+{{ page_foot(doc.name) }}

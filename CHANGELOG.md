@@ -1,5 +1,47 @@
 # Changelog
 
+## 1.11.0 (December 2026)
+
+Print formats for every document between you and your customers and suppliers, and important corrections for tills that sell at the same time.
+
+### After upgrading
+
+1. **Upgrade soon if several tills or users submit invoices at the same moment.** A sale could be lost although the till showed it as submitted, above all with MariaDB 11.6.2 or newer in its standard settings. See the first point under `Fixed` below. The invoice of such a sale is still a draft, or it does not exist at all. So look for old drafts of Sales Invoices and POS Invoices, and compare the cash of each shift.
+2. **Print formats.** Open `FBR E-Invoicing Setup`, click `Choose Print Formats` and tick what you want to use. Until you do, only the formats that you already use change: they have a new design.
+3. **Your own look.** On the FBR tab of the Company, under `Printing`, you can now choose a color, add a picture of the signature and stamp, and enter how customers pay you. [What each setting does](docs/administration.md#color-signature-and-payment).
+4. If your till creates Sales Invoices instead of POS Invoices (`POS Settings`), use the new `FBR Sales Receipt` in the POS Profile. `Choose Print Formats` does this for you.
+
+### New
+
+- `Pak Quotation`, `Pak Sales Order`, `Pak Delivery Challan`, `Pak Purchase Order` and `Pak Payment Receipt`: the papers around an invoice, in the same design
+- `FBR Debit Note` for goods you send back to a supplier (rule 20), with a `Reason for Note` on the Purchase Invoice
+- `FBR Sales Receipt` for tills that create Sales Invoices
+- `FBR Comparison Report` to file with the tax return
+- `Choose Print Formats` on `FBR E-Invoicing Setup`: changes all documents and POS Profiles at once
+- `Print Color`, `Signature and Stamp`, `Payment Details` and `Print Balance of the Customer` on the Company
+- `FBR Comparison` lists sales of the period that FBR does not have as `Not Reported`, and counts invoices without a number
+
+### Changed
+
+- A new design for all prints. Totals, signature and FBR's block always stay together on one page, the heading of the table is repeated, and every page of a PDF says which one it is.
+- Invoices show the name of the item, the customer's order, the delivery challan, the due date, the payment schedule, the terms, and the total in a foreign currency. Taxes that are zero share one line.
+- Credit and debit notes show the original invoice, earlier notes, this note and the revised amounts (rule 21), and a line for signature and seal.
+- The number on a return is called `Credit Note No` instead of `Invoice No`.
+- Every invoice has only one entry in the `FBR Queue`, and it is named after the invoice.
+
+### Fixed
+
+- **Two tills that submitted at the same moment could lose a sale.** The database undid one of them, but the app went on and the till said that it was submitted. Now ERPNext reports the error and the cashier submits again. It also happens far less often, because tills no longer wait for a common counter.
+- `Post to FBR` and `Send Now` could send an invoice a second time without a warning, if its answer got lost after the form was opened.
+- An invoice that FBR had accepted could be marked as an error if the database was busy while its record was written.
+- An `FBR Closing` that somebody left as a draft stopped the automatic one of the same day. It is now completed, and drafts can be deleted.
+- `FBR Comparison` said that everything matches although some sales had no FBR Invoice Number.
+- `FBR Comparison` could propose the number of a sale for a return that never goes to FBR.
+- `FBR Comparison` could refuse a file that the user had uploaded, if somebody else had uploaded the same one before.
+- The nightly check of taxpayers got stuck if many customers had an NTN or CNIC of the wrong length, or if FBR did not answer for a few of them.
+- `Fill In for Selected` changed 20 or more rows in the background and did not say which ones failed.
+- On early releases of version 16, some logos were missing on prints, because Frappe took the picture for text.
+
 ## 1.10.0 (December 2026)
 
 Everything for the monthly sales tax return: purchases, a comparison with FBR's own list, and a card on the dashboard that shows what is still open.

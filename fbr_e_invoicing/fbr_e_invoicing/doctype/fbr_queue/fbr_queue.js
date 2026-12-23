@@ -24,7 +24,7 @@ frappe.ui.form.on("FBR Queue", {
 			fbr_e_invoicing.record_number(document_type, document_name, open_invoice)
 		);
 		frm.add_custom_button(unconfirmed ? __("Send Again") : __("Send Now"), async () => {
-			if (await fbr_e_invoicing.post(document_type, document_name, unconfirmed)) open_invoice();
+			if (await fbr_e_invoicing.post(document_type, document_name)) open_invoice();
 		});
 	},
 });

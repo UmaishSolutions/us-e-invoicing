@@ -38,7 +38,7 @@ Each Company has its own settings and tokens. The top of the tab shows what it d
 | `Returns` | Whether returns go to FBR, and as what. See the [User Guide](user-guide.md#returns-and-debit-notes). |
 | `Sales Taxes on Invoices` | Where the tax comes from. See [Taxes](#which-tax-an-invoice-gets). |
 | `Advance Receipt Invoice Account` | A liability account. It holds the value of advance receipt invoices until the supply is invoiced. Blank uses the `Default Deferred Revenue Account`. |
-| `Sales Tax Registration No (STRN)`, `Software Registration No`, `Print Income Tax Note`, `Income Tax Note` | See [Printing](#printing). |
+| Everything under `Printing` | See [Printing](#printing). |
 | `Signing Certificate`, `Certificate Password` | See [Digital signatures](#digital-signatures). |
 | `Email Invoices to Customers`, `Email Template` | See [Invoices by email](#invoices-by-email). |
 | `Failure Reports` | See [Notifications](#notifications). |
@@ -148,7 +148,7 @@ Sales at a till and invoices in `Sandbox Testing` are never emailed. You need an
 
 ## Active taxpayers
 
-Every night, the app asks FBR about up to 500 customers and suppliers whose status is unknown or older than a week. It shows the answer as `Taxpayer Status at FBR` on them, warns about it on invoices and uses it in the `FBR Input Tax Report`. It never adds or removes a tax by itself.
+Every night, the app asks FBR about up to 500 customers and 500 suppliers whose status is unknown or older than a week. It shows the answer as `Taxpayer Status at FBR` on them, warns about it on invoices and uses it in the `FBR Input Tax Report`. It never adds or removes a tax by itself.
 
 This needs a Company in `Production` mode. FBR gets nothing but the NTN or CNIC and the date. To stop it, untick `Check Customers and Suppliers with FBR` on `FBR E-Invoicing Setup`.
 
@@ -171,19 +171,17 @@ Some actions follow the rights on ERPNext's own documents:
 | Record a number from IRIS | the right to submit it |
 | Record a correction made in IRIS | the right to cancel it |
 | Change the settings, test the connection | the right to edit the Company |
-
-| Get the file of the signing certificate | the right to edit the Company |
+| Get the file of the signing certificate, or the picture of the signature | the right to edit the Company |
 
 The dashboard and the reports only show invoices that the user may see in ERPNext's lists. An `FBR Comparison` looks at all invoices of the Company, because it would otherwise report invoices as missing that are only hidden.
 
 ## Printing
 
-ERPNext's own print formats show neither FBR's logo nor the QR code. So choose those of this app, which have everything rule 150R(13) asks for:
+ERPNext's own print formats show neither FBR's logo nor the QR code. Those of this app have everything rule 150R(13) asks for. The [User Guide](user-guide.md#printing) lists them.
 
-- **Sales Invoices:** open the `Print Format` named `FBR Sales Invoice` and click `Set as Default`.
-- **Sales at the till:** choose the `Print Format` in each `POS Profile`. `FBR Receipt` is for 80 mm paper, `FBR POS Invoice` for A4.
+To use them, open `FBR E-Invoicing Setup` and click `Choose Print Formats`. It shows what each document is printed with now, and which `POS Profile` has a receipt without FBR's QR code. Untick what you want to keep and click `Use Selected`. For receipts on A4 paper, choose `FBR POS Invoice` in the POS Profile yourself.
 
-The setup steps on the FBR Dashboard show whether one is missing.
+The setup steps on the FBR Dashboard show whether FBR's data is missing on invoices or receipts.
 
 ### The top of every print
 
@@ -197,7 +195,20 @@ The setup steps on the FBR Dashboard show whether one is missing.
 
 What you leave blank is not printed. An invoice that FBR has accepted always shows the name, address and NTN that were sent to FBR.
 
-The print formats do not use ERPNext's `Letter Head`.
+The email address and website of the Company are printed as well. The print formats do not use ERPNext's `Letter Head`.
+
+### Color, signature and payment
+
+These are on the FBR tab of the Company, under `Printing`. All of them are optional.
+
+| Setting | What it does |
+| --- | --- |
+| `Print Color` | The color of headings and tables. The text on it turns black or white, so that it stays readable. A color that is too light for text on white paper is only used for areas. |
+| `Signature and Stamp` | A picture of both, printed above the line `For <Company>`. Attach it as a private file. It is never on a draft or a cancelled document. |
+| `Payment Details` | How customers pay you: bank, account title and IBAN, or a Raast ID. On invoices, quotations and orders. |
+| `Print Balance of the Customer` | What the customer owes altogether on the day of printing. On Sales Invoices and payment receipts. |
+
+Everybody who may print a document gets the signature on it, also as a PDF. So leave the picture out if you want to sign by hand.
 
 ### The two QR codes
 
@@ -213,6 +224,8 @@ This prints FBR's QR code in the size of 1 x 1 inch:
 ```jinja
 {{ fbr_qr_code(doc.custom_fbr_invoice_number) }}
 ```
+
+To change one of the app's formats, duplicate it and edit the copy, because an update replaces the original. On version 17, the copy can print several copies at once: enter `Original` and `Duplicate` under `Copies`, and each page says which one it is.
 
 ### Other details
 

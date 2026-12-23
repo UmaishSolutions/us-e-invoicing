@@ -18,6 +18,56 @@ frappe.ui.form.on("FBR E-Invoicing Setup", {
 		frm.reload_doc();
 	},
 
+	async choose_print_formats() {
+		const method = (name) => `fbr_e_invoicing.api.fbr_print_formats.${name}`;
+		const { message: choices } = await frappe.call({ method: method("get_choices"), type: "GET" });
+		const dialog = new frappe.ui.Dialog({
+			title: __("Choose Print Formats"),
+			fields: [
+				{
+					fieldname: "doctypes",
+					fieldtype: "MultiCheck",
+					label: __("Print these documents in the design of this app"),
+					columns: 1,
+					options: choices.documents.map(({ doctype, now, print_format }) => ({
+						value: doctype,
+						label:
+							now === print_format
+								? __("{0}: {1}, already in use", [__(doctype), print_format])
+								: __("{0}: {1}, now {2}", [__(doctype), print_format, now || __("Standard")]),
+						checked: 1,
+					})),
+				},
+				{
+					fieldname: "tills",
+					fieldtype: "MultiCheck",
+					label: __("POS Profiles without FBR's QR code. They get {0}.", [choices.receipt]),
+					columns: 1,
+					options: choices.tills.map(({ name, company }) => ({
+						value: name,
+						label: `${name} (${company})`,
+						checked: 1,
+					})),
+					hidden: !choices.tills.length,
+				},
+			],
+			primary_action_label: __("Use Selected"),
+			async primary_action() {
+				await frappe.call({
+					method: method("use_print_formats"),
+					args: {
+						doctypes: dialog.fields_dict.doctypes.get_checked_options(),
+						tills: choices.tills.length ? dialog.fields_dict.tills.get_checked_options() : [],
+					},
+					freeze: true,
+				});
+				dialog.hide();
+				frappe.show_alert({ message: __("The print formats are in use."), indicator: "green" });
+			},
+		});
+		dialog.show();
+	},
+
 	async setup_tax_accounts_templates() {
 		const { message: result } = await frappe.call({
 			method: "fbr_e_invoicing.pakistan_tax_setup.create_missing",

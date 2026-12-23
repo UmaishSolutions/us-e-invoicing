@@ -10,7 +10,7 @@ from frappe import _
 from frappe.core.doctype.communication.email import _make as make_communication
 from frappe.utils import cint, escape_html, fmt_money, format_date, validate_email_address
 
-from fbr_e_invoicing.api.fbr_setup import INVOICE_FORMAT, shows_qr_code
+from fbr_e_invoicing.api.fbr_print_formats import PRINT_FORMATS, get_default_format, shows_qr_code
 from fbr_e_invoicing.api.fbr_status import get_invoice_number, is_till_sale
 from fbr_e_invoicing.utils import get_company_field, is_live
 
@@ -103,8 +103,8 @@ def email_invoice(doc):
 
 def get_print_format(doctype):
     """The default one if it has FBR's logo and QR code, else the one of this app."""
-    default = frappe.get_meta(doctype).default_print_format
-    return default if shows_qr_code(default) else INVOICE_FORMAT
+    default = get_default_format(doctype)
+    return default if shows_qr_code(default) else PRINT_FORMATS[doctype]
 
 
 def _get_text(doc):

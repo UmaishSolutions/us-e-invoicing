@@ -1,12 +1,11 @@
 {
  "actions": [],
  "allow_rename": 0,
- "autoname": "naming_series:",
+ "autoname": "hash",
  "creation": "2025-08-28 15:39:08.472896",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "naming_series",
   "document_section",
   "document_type",
   "document_name",
@@ -36,14 +35,6 @@
   "retry_attempt"
  ],
  "fields": [
-  {
-   "fieldname": "naming_series",
-   "fieldtype": "Select",
-   "label": "Naming Series",
-   "options": "FBR-LOG-.YYYY.-.MM.-.DD.-.#####.",
-   "read_only": 1,
-   "reqd": 1
-  },
   {
    "fieldname": "document_section",
    "fieldtype": "Section Break",
@@ -234,11 +225,11 @@
  "in_create": 1,
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-23 18:00:00.000000",
+ "modified": "2026-12-24 01:00:00.000000",
  "modified_by": "Administrator",
  "module": "FBR E-Invoicing",
  "name": "FBR Logs",
- "naming_rule": "By \"Naming Series\" field",
+ "naming_rule": "Random",
  "owner": "Administrator",
  "permissions": [
   {

@@ -119,13 +119,13 @@ def get_due_closings(company):
 
 
 def make_closing(company, period_type, date):
-    doc = frappe.get_doc(
-        {
-            "doctype": "FBR Closing",
-            "company": company,
-            "period_type": period_type,
-            "from_date": date,
-        }
+    values = {"company": company, "period_type": period_type, "from_date": get_period(period_type, date)[0]}
+    # Somebody may have started it by hand and left it as a draft.
+    draft = frappe.db.get_value("FBR Closing", {**values, "docstatus": 0})
+    doc = (
+        frappe.get_doc("FBR Closing", draft)
+        if draft
+        else frappe.get_doc({"doctype": "FBR Closing", **values})
     )
     doc.flags.ignore_permissions = True
     doc.submit()

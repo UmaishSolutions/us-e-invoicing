@@ -92,14 +92,22 @@ Object.assign(fbr_e_invoicing, {
 
 	// ------------------------------------------------------------ sending
 
-	// Send one invoice now, and return whether it was. `unconfirmed`: FBR may have it already.
-	async post(doctype, docname, unconfirmed = false) {
-		if (unconfirmed && !(await fbr_e_invoicing.confirm_second_post(docname))) return false;
-		const { state } = await fbr_e_invoicing.call(
-			"fbr_queue.post_invoice_to_fbr",
-			{ doctype, docname },
-			__("Adding the invoice to the queue...")
-		);
+	// Send one invoice now, and return whether it was. FBR may have it already if an answer was
+	// lost, also since the form was opened. So the server says when to ask.
+	async post(doctype, docname) {
+		const post = async (confirmed) => {
+			const { state } = await fbr_e_invoicing.call(
+				"fbr_queue.post_invoice_to_fbr",
+				{ doctype, docname, confirmed },
+				__("Adding the invoice to the queue...")
+			);
+			return state;
+		};
+		let state = await post(false);
+		if (state === "needs_attention") {
+			if (!(await fbr_e_invoicing.confirm_second_post(docname))) return false;
+			state = await post(true);
+		}
 		const [message, indicator] = {
 			queued: [__("{0} is on its way to FBR.", [docname]), "blue"],
 			processing: [__("{0} is being sent right now.", [docname]), "blue"],

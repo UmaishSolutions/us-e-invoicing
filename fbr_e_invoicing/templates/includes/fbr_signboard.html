@@ -1,6 +1,7 @@
 {#- Rule 150R(11), Sales Tax Rules 2006: FBR's logo, this text and the registration number. -#}
 {%- from "fbr_e_invoicing/templates/includes/fbr_print_parts.html" import letterhead, style -%}
-{{ style() }}
+{%- set head = get_fbr_letterhead(doc) -%}
+{{ style(head.colors) }}
 <style>
     .fbr-signboard { font-size: 14px; }
     .fbr-signboard .fbr-company { font-size: 26px; }
@@ -9,11 +10,11 @@
     .fbr-signboard .fbr-part { border: 6px solid #0b4ea2; padding: 55px 25px; text-align: center; page-break-inside: avoid; }
     .fbr-signboard .fbr-logo { width: 100%; max-width: 540px; }
     .fbr-signboard .text { font-size: 58px; line-height: 1.15; font-weight: bold; color: #0b4ea2; margin: 55px 0; }
-    .fbr-signboard .fbr-label { font-size: 20px; }
+    .fbr-signboard .fbr-label { width: auto; font-size: 20px; }
     .fbr-signboard .number { font-size: 34px; line-height: 1.3; font-weight: bold; word-break: break-all; }
 </style>
 <div class="fbr-print fbr-signboard">
-    {{ letterhead(get_fbr_letterhead(doc)) }}
+    {{ letterhead(head) }}
     <div class="outlet">
         <div class="name">{{ doc.outlet_name | e }}</div>
         {% if doc.address %}{{ doc.address | e }}{% endif %}

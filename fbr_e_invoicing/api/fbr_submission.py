@@ -62,6 +62,9 @@ def queue_on_submit(doc, method=None):
         queue_invoice(doc.doctype, doc.name)
         if not is_till_sale(doc):
             frappe.msgprint(_("The invoice is on its way to FBR."), alert=True, indicator="blue")
+    except frappe.QueryDeadlockError:
+        # The database has already undone the whole sale, so it must not look as if it was saved.
+        raise
     except Exception:
         # The sale itself must not fail. The dashboard lists it as not reported.
         frappe.log_error(title=f"FBR Queue: {doc.name}", message=frappe.get_traceback())
@@ -109,7 +112,7 @@ def submit_single_invoice(doctype, docname, attempt=1, before_send=None):
     status = VALID if not failure_type else INVALID if failure_type in fbr_client.REJECTED else ERROR
     # FBR's answer comes first: it stays even if something below fails.
     saved = status == ERROR or _save_at_once(doc, status, result["response"])
-    log = log_attempt(
+    log = _log_answer(
         doc,
         status,
         payload,
@@ -241,38 +244,60 @@ def _parse_datetime(text):
         return now_datetime()
 
 
-def log_attempt(doc, status, payload, response, status_code="", attempt=0, processing_time=0):
-    """One entry in FBR Logs per attempt. FBR may have the invoice, so this never raises."""
+def log_attempt(doc, status, payload, response, **details):
+    """One entry in FBR Logs per attempt. What it is about goes on, with or without the entry."""
     save_point = f"fbr_{frappe.generate_hash(length=8)}"
     frappe.db.savepoint(save_point)
     try:
-        log = frappe.new_doc("FBR Logs")
-        log.update(
-            {
-                "document_type": doc.doctype,
-                "document_name": doc.name,
-                "company": doc.company,
-                "sandbox": cint(not is_production(doc.company)),
-                "scenario_id": payload.get("scenarioId"),
-                "request_payload": json.dumps(payload, indent=2) if payload else "",
-                "response_data": json.dumps(response, indent=2) if response else "",
-                "status": LOG_STATUS[status],
-                "submitted_at": now_datetime(),
-                "fbr_invoice_number": cstr(response.get("invoiceNumber")) if status == VALID else "",
-                "response_status_code": cstr(status_code),
-                "retry_attempt": attempt,
-                "processing_time": processing_time,
-                "api_version": cstr(response.get("apiVersion") or response.get("api_version")),
-                "validation_errors": "" if status == VALID else as_text(get_messages(response)),
-            }
-        )
-        if status == VALID:
-            log.update(sign_invoice(doc.company, log.fbr_invoice_number, log.request_payload))
-        log.insert(ignore_permissions=True)
-        return log.name
+        return _insert_log(doc, status, payload, response, **details)
+    except frappe.QueryDeadlockError:
+        # The database has undone everything since the last commit, not only this entry.
+        raise
     except Exception:
         frappe.db.rollback(save_point=save_point)
-        frappe.log_error(title=f"FBR Logs: {doc.name} not logged", message=frappe.get_traceback())
+        _note_missing_log(doc)
+
+
+def _log_answer(doc, *args, **details):
+    """`log_attempt` right after a commit, when an entry can simply be tried again. Never raises."""
+    for last_try in (False, True):
+        try:
+            return log_attempt(doc, *args, **details)
+        except frappe.QueryDeadlockError:
+            frappe.db.rollback()
+            if last_try:
+                _note_missing_log(doc)
+
+
+def _note_missing_log(doc):
+    frappe.log_error(title=f"FBR Logs: {doc.name} not logged", message=frappe.get_traceback())
+
+
+def _insert_log(doc, status, payload, response, status_code="", attempt=0, processing_time=0):
+    log = frappe.new_doc("FBR Logs")
+    log.update(
+        {
+            "document_type": doc.doctype,
+            "document_name": doc.name,
+            "company": doc.company,
+            "sandbox": cint(not is_production(doc.company)),
+            "scenario_id": payload.get("scenarioId"),
+            "request_payload": json.dumps(payload, indent=2) if payload else "",
+            "response_data": json.dumps(response, indent=2) if response else "",
+            "status": LOG_STATUS[status],
+            "submitted_at": now_datetime(),
+            "fbr_invoice_number": cstr(response.get("invoiceNumber")) if status == VALID else "",
+            "response_status_code": cstr(status_code),
+            "retry_attempt": attempt,
+            "processing_time": processing_time,
+            "api_version": cstr(response.get("apiVersion") or response.get("api_version")),
+            "validation_errors": "" if status == VALID else as_text(get_messages(response)),
+        }
+    )
+    if status == VALID:
+        log.update(sign_invoice(doc.company, log.fbr_invoice_number, log.request_payload))
+    log.insert(ignore_permissions=True)
+    return log.name
 
 
 # ============================================================

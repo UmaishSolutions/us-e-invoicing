@@ -31,7 +31,9 @@ In the folder `fbr_e_invoicing`:
 | `api/fbr_purchase.py`, `fbr_taxpayer.py` | input tax, and the status of customers and suppliers |
 | `api/fbr_comparison.py`, `fbr_list.py` | the comparison with the list from FBR's portal |
 | `api/fbr_closing.py`, `fbr_alerts.py` | closings, and reports about failures |
-| `templates/`, `fbr_e_invoicing/print_format/` | everything that is printed |
+| `api/fbr_print_data.py`, `fbr_notes.py`, `fbr_documents.py` | what is printed on invoices, on debit and credit notes, and on the papers around them |
+| `api/fbr_letterhead.py`, `fbr_print_formats.py` | the top of every print with its color and signature, and choosing the print formats |
+| `templates/`, `fbr_e_invoicing/print_format/` | how it is printed |
 | `public/js/` | the additions to ERPNext's forms and lists |
 | `patches/` | what `migrate` changes on existing sites |
 
@@ -40,6 +42,8 @@ Scripts that several forms share are pulled in with a line such as `// {% includ
 ## Rules
 
 - **An invoice is never sent twice and an answer is never lost.** If you change the queue or the submission, think about what happens when the server stops, the database is locked or FBR does not answer at each line, and add a test.
+- **Never swallow a `frappe.QueryDeadlockError` during a request.** The database has then undone everything since the last commit, also what ERPNext did. If the request goes on, the user is told that an invoice was submitted although it was not.
+- Prints have to work with wkhtmltopdf on version 16 and with Chrome and PlutoPrint on version 17. So use tables for columns, not flex or grid.
 - One Company's trouble does not stop the others, and nothing about FBR stops a cashier.
 - Texts that users read go through `_()` or `__()`. Say what to do, not only what is wrong.
 - Changes that FBR asks for name the rule in a comment, for example `rule 150XC`.
@@ -59,5 +63,5 @@ GitHub runs the same checks, [Frappe's rules for Semgrep](https://github.com/fra
 ## Releases
 
 1. Set `__version__` in `fbr_e_invoicing/__init__.py` and describe the changes in `CHANGELOG.md`.
-2. When the tests on `develop` have passed, tag the commit: `git tag v1.10.0 && git push upstream v1.10.0`.
+2. When the tests on `develop` have passed, tag the commit: `git tag v1.11.0 && git push upstream v1.11.0`.
 3. GitHub publishes the release with the text from `CHANGELOG.md`.

@@ -45,6 +45,7 @@ doc_events = {
         "validate": [
             "fbr_e_invoicing.api.fbr_setup.follow_mode",
             "fbr_e_invoicing.api.fbr_signature.validate_certificate",
+            "fbr_e_invoicing.api.fbr_signature.validate_signature_image",
         ],
         # ERPNext creates the chart of accounts first.
         "on_update": "fbr_e_invoicing.pakistan_tax_setup.on_company_update",
@@ -155,8 +156,10 @@ doctype_list_js = {
 jinja = {
     "methods": [
         "fbr_e_invoicing.api.fbr_print.fbr_qr_code",
+        "fbr_e_invoicing.api.fbr_print.get_fbr_debit_note",
         "fbr_e_invoicing.api.fbr_print.get_fbr_letterhead",
         "fbr_e_invoicing.api.fbr_print.get_fbr_print_data",
+        "fbr_e_invoicing.api.fbr_print.get_pak_print_data",
     ],
 }
 

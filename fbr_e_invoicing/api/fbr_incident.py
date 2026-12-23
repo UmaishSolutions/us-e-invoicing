@@ -55,37 +55,32 @@ def get_report_deadline(started_on):
 
 
 def note_submission_result(company, doctype, docname, result):
-    """Called by the queue after each attempt to send an invoice. Never raises."""
-    try:
-        failure_type = result["failure_type"]
-        failed = failure_type in CONNECTION_FAILURES
-        if not (failed or failure_type in ANSWERED_BY_FBR) or not is_live(company):
-            return
+    """Called by the queue after each attempt to send an invoice."""
+    failure_type = result["failure_type"]
+    failed = failure_type in CONNECTION_FAILURES
+    if not (failed or failure_type in ANSWERED_BY_FBR) or not is_live(company):
+        return
 
-        ongoing = frappe.db.get_value(
-            "FBR Incident",
-            {
-                "company": company,
-                "incident_type": OPERATIONAL_FAILURE,
-                "detected_automatically": 1,
-                "restored_on": ["is", "not set"],
-            },
+    ongoing = frappe.db.get_value(
+        "FBR Incident",
+        {
+            "company": company,
+            "incident_type": OPERATIONAL_FAILURE,
+            "detected_automatically": 1,
+            "restored_on": ["is", "not set"],
+        },
+    )
+    if failed and not ongoing:
+        record_incident(
+            company,
+            OPERATIONAL_FAILURE,
+            _("Invoices could not be sent to FBR. The first one was {0} {1}.").format(_(doctype), docname),
+            reason=cstr(result.get("error"))[:500],
         )
-        if failed and not ongoing:
-            record_incident(
-                company,
-                OPERATIONAL_FAILURE,
-                _("Invoices could not be sent to FBR. The first one was {0} {1}.").format(
-                    _(doctype), docname
-                ),
-                reason=cstr(result.get("error"))[:500],
-            )
-        elif ongoing and not failed:
-            doc = frappe.get_doc("FBR Incident", ongoing)
-            doc.restored_on = now_datetime()
-            doc.save(ignore_permissions=True)
-    except Exception:
-        frappe.log_error(title="FBR Incident", message=frappe.get_traceback())
+    elif ongoing and not failed:
+        doc = frappe.get_doc("FBR Incident", ongoing)
+        doc.restored_on = now_datetime()
+        doc.save(ignore_permissions=True)
 
 
 def record_incident(company, incident_type, description, reason="", reference=None):
@@ -143,6 +138,9 @@ def _run_safely(method, name):
     frappe.db.savepoint(save_point)
     try:
         method(frappe.get_doc("FBR Incident", name))
+    except frappe.QueryDeadlockError:
+        # The database has undone everything since the last commit. The next run starts over.
+        raise
     except Exception:
         frappe.db.rollback(save_point=save_point)
         frappe.log_error(title=f"FBR Incident {name}", message=frappe.get_traceback())

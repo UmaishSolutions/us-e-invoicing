@@ -4,7 +4,7 @@
 {%- set company = frappe.get_cached_doc("Company", doc.company) -%}
 {%- set head = get_fbr_letterhead(doc) -%}
 {%- set affected = doc.get_affected_invoices() -%}
-{{ style() }}
+{{ style(head.colors) }}
 <style>
     .fbr-report { font-size: 13px; }
     .fbr-report p { margin: 0 0 12px; }

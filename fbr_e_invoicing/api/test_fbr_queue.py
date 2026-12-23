@@ -66,6 +66,34 @@ class TestFBRQueue(FBRTestCase):
             doc = self.invoice(submit=True)
         self.assertEqual(doc.docstatus, 1)
 
+    def test_a_deadlock_stops_the_sale(self):
+        """By then the database has undone the sale. Nobody may be told that it was submitted."""
+        self.set_company(custom_fbr_sales_invoice_posting="Automatic")
+        doc = self.invoice()
+        with patch("fbr_e_invoicing.api.fbr_queue.queue_invoice", side_effect=frappe.QueryDeadlockError):
+            self.assertRaises(frappe.QueryDeadlockError, doc.submit)
+
+    def test_one_entry_per_invoice(self):
+        doc = self.queued()
+        self.assertEqual(self.queue_item(doc).name, f"Sales Invoice: {doc.name}")
+        # Somebody adds it a moment after this one has looked.
+        exists = frappe.db.exists
+        with patch.object(
+            frappe.db, "exists", lambda dt, *args, **kw: dt != "FBR Queue" and exists(dt, *args, **kw)
+        ):
+            self.assertEqual(fbr_queue.queue_invoice(doc.doctype, doc.name), "queued")
+        self.assertEqual(frappe.db.count("FBR Queue", {"document_name": doc.name}), 1)
+
+    def test_entries_from_before_version_1_11(self):
+        """They have a number of a series as their name."""
+        doc = self.queued()
+        frappe.db.set_value("FBR Queue", self.queue_item(doc).name, "name", "FBR-Q-00001")
+        self.assertEqual(fbr_queue.queue_invoice(doc.doctype, doc.name), "queued")
+        self.assertEqual(frappe.db.count("FBR Queue", {"document_name": doc.name}), 1)
+        self.send(doc, fbr_answer())
+        self.assertEqual(doc.custom_fbr_status, "Valid")
+        self.assertFalse(self.queue_item(doc))
+
     def test_disabled_company_never_queues(self):
         doc = self.invoice(submit=True)
         self.set_company(custom_fbr_enabled=0)
@@ -238,10 +266,14 @@ class TestFBRQueue(FBRTestCase):
             self.assertEqual((result["queued"], len(result["skipped"])), ([], 1))
             self.assertTrue(fbr_queue.is_unconfirmed(doc.doctype, doc.name))
             self.assertRaisesRegex(frappe.ValidationError, "IRIS", doc.cancel)
+            # Not even if somebody presses Post: they may not know that the answer was lost.
+            result = fbr_queue.post_invoice_to_fbr(doc.doctype, doc.name)
+            self.assertEqual(result, {"state": "needs_attention"})
+            self.assertTrue(fbr_queue.is_unconfirmed(doc.doctype, doc.name))
 
         # Only when somebody has looked in IRIS and asks for it.
         doc.reload()
-        self.process(doc, fbr_answer())
+        self.process(doc, fbr_answer(), confirmed=True)
         self.assertEqual(doc.custom_fbr_status, "Valid")
 
     def test_error_after_acceptance_keeps_the_number(self):
@@ -295,6 +327,32 @@ class TestFBRQueue(FBRTestCase):
             self.send(doc, fbr_answer())
         self.assertEqual((len(tries), doc.custom_fbr_status), (2, "Valid"))
         self.assertFalse(self.queue_item(doc))
+
+    def test_deadlock_while_logging(self):
+        doc, insert_log, tries = self.queued(), fbr_submission._insert_log, []
+
+        def fail_once(*args, **kwargs):
+            tries.append(1)
+            if len(tries) == 1:
+                raise frappe.QueryDeadlockError
+            return insert_log(*args, **kwargs)
+
+        with patch("fbr_e_invoicing.api.fbr_submission._insert_log", side_effect=fail_once):
+            self.send(doc, fbr_answer())
+        self.assertEqual((len(tries), doc.custom_fbr_status), (2, "Valid"))
+        self.assertEqual(frappe.db.count("FBR Logs", {"document_name": doc.name}), 1)
+        # In the middle of what a user does, it has to stop there.
+        with patch("fbr_e_invoicing.api.fbr_submission._insert_log", side_effect=frappe.QueryDeadlockError):
+            self.assertRaises(frappe.QueryDeadlockError, fbr_submission.log_attempt, doc, "Valid", {}, {})
+
+    def test_accepted_invoice_does_not_become_an_error(self):
+        """Something after it was saved goes wrong."""
+        for name in ("fbr_submission._log_answer", "fbr_queue.note_submission_result"):
+            doc = self.queued()
+            with patch(f"fbr_e_invoicing.api.{name}", side_effect=Exception("boom")):
+                self.send(doc, fbr_answer())
+            self.assertEqual((doc.custom_fbr_status, doc.custom_fbr_invoice_number), ("Valid", "7654321DI1"))
+            self.assertFalse(self.queue_item(doc))
 
     def test_old_copy_of_an_invoice_does_not_undo_the_answer(self):
         self.go_live()

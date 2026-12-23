@@ -1,17 +1,24 @@
 {#- What the prints of this app have in common: the company at the top, FBR at the bottom.
     wkhtmltopdf knows neither flex nor grid, so tables make the columns. -#}
+{%- from "fbr_e_invoicing/templates/includes/fbr_numbers.html" import amount -%}
 
-{%- macro style() -%}
+{#- `colors`: from get_colors. -#}
+{%- macro style(colors) -%}
 <style>
     .fbr-print { color: #111; font-family: Helvetica, Arial, sans-serif; font-size: 11px; line-height: 1.45; }
+    .fbr-print * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .fbr-print table { width: 100%; border-collapse: collapse; margin: 0; font-size: inherit; }
     .fbr-print td, .fbr-print th { color: #111 !important; border: 0 !important; padding: 0 !important; text-align: left; vertical-align: top; }
     .fbr-print tr { page-break-inside: avoid; }
-    .fbr-print .num { text-align: right; white-space: nowrap; }
-    .fbr-print .small { font-size: 0.85em; color: #444; }
-    .fbr-print .caption { font-size: 9px; line-height: 1.2; text-align: center; color: #444; }
+    .fbr-print .num, .fbr-print .fbr-box .right { text-align: right; }
+    .fbr-print .num { white-space: nowrap; }
+    .fbr-print .small { font-size: 0.85em; color: #4b5563; }
+    .fbr-print .lines { white-space: pre-line; }
+    .fbr-print .fbr-piece { white-space: nowrap; }
+    .fbr-print .fbr-together { page-break-inside: avoid; }
+    .fbr-print .caption { font-size: 9px; line-height: 1.2; text-align: center; color: #4b5563; }
 
-    .fbr-print .fbr-head { border-bottom: 2px solid #1f2937; margin-bottom: 10px; }
+    .fbr-print .fbr-head { border-bottom: 3px solid {{ colors.fill }}; margin-bottom: 10px; }
     .fbr-print .fbr-head td { vertical-align: middle; padding-bottom: 6px !important; }
     .fbr-print .fbr-head .logo { width: 1%; padding-right: 14px !important; }
     .fbr-print .fbr-head .logo img { max-width: 48mm !important; max-height: 27mm !important; }
@@ -19,18 +26,43 @@
     .fbr-print .fbr-company { font-size: 20px; line-height: 1.2; font-weight: bold; margin-bottom: 3px; }
     .fbr-print .fbr-numbers span { white-space: nowrap; margin-right: 14px; }
 
-    .fbr-print .fbr-title { font-size: 19px; line-height: 1.2; font-weight: bold; letter-spacing: 0.5px; margin: 0 0 10px; color: #111; }
+    .fbr-print .fbr-title { font-size: 19px; line-height: 1.2; font-weight: bold; letter-spacing: 0.5px; margin: 0 0 8px; color: {{ colors.text }}; }
+    .fbr-print .fbr-copy { float: right; font-size: 11px; letter-spacing: 0; color: #4b5563; padding-top: 6px; }
     .fbr-print .fbr-notice { border: 2px solid #111; font-weight: bold; margin: 0 0 10px; padding: 4px; text-align: center; }
 
-    .fbr-print .fbr-box { border: 1px solid #9ca3af !important; margin-bottom: 10px; }
-    .fbr-print .fbr-box td, .fbr-print .fbr-box th { border: 1px solid #d1d5db !important; padding: 2px 6px !important; }
-    .fbr-print .fbr-box th { background: #eef0f3 !important; font-weight: bold; vertical-align: bottom; }
-    .fbr-print .fbr-box .num { text-align: right; }
+    .fbr-print .fbr-columns { margin-bottom: 10px; }
+    .fbr-print .fbr-columns > tbody > tr > td { width: 50%; }
+    .fbr-print .fbr-columns .first { padding-right: 6px !important; }
+    .fbr-print .fbr-columns .second { padding-left: 6px !important; }
 
-    .fbr-print .fbr-foot { border: 1px solid #1f2937; margin-top: 10px; page-break-inside: avoid; }
+    .fbr-print .fbr-card { background: #f3f4f6 !important; border-left: 3px solid {{ colors.fill }} !important; }
+    .fbr-print .fbr-card th { color: {{ colors.text }} !important; font-size: 0.9em; letter-spacing: 0.4px; padding: 5px 8px 2px !important; }
+    .fbr-print .fbr-card td { padding: 1px 8px !important; }
+    .fbr-print .fbr-card tr:last-child td { padding-bottom: 6px !important; }
+    .fbr-print .fbr-label { width: 36%; color: #4b5563 !important; }
+
+    .fbr-print .fbr-box { border-bottom: 1px solid #6b7280 !important; margin-bottom: 10px; }
+    .fbr-print .fbr-box td { border-bottom: 1px solid #d1d5db !important; padding: 3px 6px !important; }
+    .fbr-print .fbr-box th { background: {{ colors.fill }} !important; color: {{ colors.on_fill }} !important; font-weight: bold; padding: 4px 6px !important; vertical-align: bottom; }
+    .fbr-print .fbr-box .strong td { font-weight: bold; }
+    .fbr-print .fbr-box .total td { background: {{ colors.fill }} !important; color: {{ colors.on_fill }} !important; font-size: 1.15em; font-weight: bold; }
+
+    .fbr-print .fbr-payment { margin-top: 8px; }
+    .fbr-print .fbr-heading { font-weight: bold; color: {{ colors.text }}; margin-top: 8px; }
+    .fbr-print .fbr-terms { margin: 10px 0; page-break-inside: auto; }
+    .fbr-print .fbr-terms p { margin: 0 0 4px; }
+
+    .fbr-print .fbr-signatures { margin-top: 14px; page-break-inside: avoid; }
+    .fbr-print .fbr-signatures td { padding: 0 10px !important; text-align: center; vertical-align: bottom; }
+    .fbr-print .fbr-signatures .space { height: 20mm; }
+    .fbr-print .fbr-signatures img { max-width: 55mm !important; max-height: 20mm !important; }
+    .fbr-print .fbr-signatures .line { border-top: 1px solid #111 !important; padding-top: 3px !important; }
+
+    .fbr-print .fbr-foot { border-collapse: separate !important; border-spacing: 0; border: 1px solid {{ colors.fill }}; margin-top: 10px; page-break-inside: avoid; }
     .fbr-print .fbr-foot td { vertical-align: middle; padding: 4px 8px !important; }
     .fbr-print .fbr-foot .mark { width: 1in; }
     .fbr-print .fbr-foot .number { font-size: 1.3em; font-weight: bold; word-break: break-all; }
+    .fbr-page { color: #4b5563; font-family: Helvetica, Arial, sans-serif; font-size: 9px; padding-top: 6px; text-align: right; }
 </style>
 {%- endmacro -%}
 
@@ -43,6 +75,7 @@
             <div class="fbr-company">{{ head.name | e }}</div>
             {% if head.address %}<div>{{ head.address | e }}</div>{% endif %}
             {% if head.phone %}<div>{{ _("Phone") }}: {{ head.phone | e }}</div>{% endif %}
+            {% if head.online %}<div>{{ head.online | e }}</div>{% endif %}
             {{ tax_numbers(head) }}
         </td>
         {% if pictures %}<td class="code">{{ head.qr_code }}<div class="caption">{{ _("Document Details") }}</div></td>{% endif %}
@@ -57,6 +90,69 @@
 </div>
 {%- endmacro -%}
 
+{#- `copy`: "Original" or "Duplicate", if the print format prints several copies. -#}
+{%- macro title(text, notice="", copy="") -%}
+<div class="fbr-title">{% if copy %}<span class="fbr-copy">{{ copy | e }}</span>{% endif %}{{ text | e }}</div>
+{% if notice %}<div class="fbr-notice">{{ notice }}</div>{% endif %}
+{%- endmacro -%}
+
+{#- A line may end after a comma, but not in the middle of a date. -#}
+{%- macro pieces(text) -%}
+{% for piece in text.split(", ") %}{% if piece | length < 20 %}<span class="fbr-piece">{{ piece | e }}</span>{% else %}{{ piece | e }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}
+{%- endmacro -%}
+
+{#- `rows`: (label, text or list of lines). -#}
+{%- macro card(heading, rows, name="") -%}
+<table class="fbr-card">
+    <tr><th colspan="2">{{ heading | e }}</th></tr>
+    {% if name %}<tr><td colspan="2"><b>{{ name | e }}</b></td></tr>{% endif %}
+    {% for label, value in rows %}
+    <tr><td class="fbr-label">{{ label | e }}</td><td>{% if value is string %}{{ pieces(value) }}{% else %}{% for line in value %}{{ line | e }}{% if not loop.last %}<br>{% endif %}{% endfor %}{% endif %}</td></tr>
+    {% endfor %}
+</table>
+{%- endmacro -%}
+
+{#- How to pay, what is due when, and what the customer owes altogether. -#}
+{%- macro payment_info(payment, currency, balance=none) -%}
+{% if payment.schedule %}
+<div class="fbr-heading">{{ _("Payment Schedule") }}</div>
+{% for row in payment.schedule %}<div>{{ row.due_date }}: {{ currency | e }} {{ amount(row.amount) }}{% if row.term %} ({{ row.term | e }}){% endif %}</div>{% endfor %}
+{% endif %}
+{% if payment.details %}
+<div class="fbr-heading">{{ _("How to Pay") }}</div>
+<div class="lines">{{ payment.details | e }}</div>
+{% endif %}
+{% if balance %}<div class="fbr-heading">{{ balance[0] | e }}: {{ amount(balance[1]) }}</div>{% endif %}
+{%- endmacro -%}
+
+{%- macro terms(text) -%}
+{% if text %}<div class="fbr-terms"><div class="fbr-heading">{{ _("Terms and Conditions") }}</div>{{ text }}</div>{% endif %}
+{%- endmacro -%}
+
+{#- A line for each label. The picture of the signature stands above the last one, the Company's. -#}
+{#- `spare`: empty columns on the left, by default so many that there are three altogether. -#}
+{%- macro signatures(labels, image="", spare=none) -%}
+{%- set spare = 3 - labels | length if spare is none else spare -%}
+<table class="fbr-signatures">
+    <tr>{% for _label in range(spare) %}<td></td>{% endfor %}{% for _label in labels %}<td class="space">{% if loop.last and image %}<img src="{{ image | e }}" alt="">{% endif %}</td>{% endfor %}</tr>
+    <tr>{% for _label in range(spare) %}<td></td>{% endfor %}{% for label in labels %}<td width="{{ 33 if spare + labels | length > 2 else 66 }}%"><div class="line">{{ label | e }}</div></td>{% endfor %}</tr>
+</table>
+{%- endmacro -%}
+
+{#- What a note changes, rule 21(1)(iv) to (vi). -#}
+{%- macro note_changes(changes, currency) -%}
+<table class="fbr-box">
+    <thead><tr>
+        <th>{{ _("Change") }} ({{ currency | e }})</th><th class="right">{{ _("Value Excluding Sales Tax") }}</th><th class="right">{{ _("Sales Tax") }}</th>
+    </tr></thead>
+    <tbody>
+    {% for row in changes %}
+        <tr{% if row.strong %} class="strong"{% endif %}><td>{{ row.label | e }}</td><td class="num">{{ amount(row.value) }}</td><td class="num">{{ amount(row.tax) }}</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{%- endmacro -%}
+
 {#- Around what the caller writes: FBR's logo on the left and its QR code of 1 x 1 inch on the right. -#}
 {%- macro fbr_foot(number="", logo=true) -%}
 <table class="fbr-foot">
@@ -66,4 +162,16 @@
         {% if number %}<td class="mark">{{ fbr_qr_code(number) }}</td>{% endif %}
     </tr>
 </table>
+{%- endmacro -%}
+
+{#- The foot of every page of a PDF, so that nobody mixes up the pages of two documents. -#}
+{%- macro page_foot(name) -%}
+{#- Without a margin of its own for the foot, wkhtmltopdf drops the one at the top of the page. It takes
+    the margin from the first rule, and the second one keeps it from being added to the text again. And
+    without the class `letter-head-footer`, Frappe moves the foot out of that margin. -#}
+<style>
+    .print-format { margin-bottom: 15mm; }
+    @media print { .print-format { margin-bottom: 0 !important; } }
+</style>
+<div id="footer-html" class="visible-pdf"><div class="letter-head-footer fbr-page">{{ name | e }}, {{ _("page") }} <span class="page"></span> {{ _("of") }} <span class="topage"></span></div></div>
 {%- endmacro -%}

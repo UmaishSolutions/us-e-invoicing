@@ -216,7 +216,7 @@
  "index_web_pages_for_search": 0,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-23 20:00:00.000000",
+ "modified": "2026-12-24 01:00:00.000000",
  "modified_by": "Administrator",
  "module": "FBR E-Invoicing",
  "name": "FBR Closing",
@@ -232,7 +232,8 @@
    "share": 1,
    "create": 1,
    "write": 1,
-   "submit": 1
+   "submit": 1,
+   "delete": 1
   },
   {
    "role": "Accounts Manager",
@@ -244,7 +245,8 @@
    "share": 1,
    "create": 1,
    "write": 1,
-   "submit": 1
+   "submit": 1,
+   "delete": 1
   },
   {
    "role": "Accounts User",

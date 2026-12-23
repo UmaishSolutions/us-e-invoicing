@@ -49,17 +49,23 @@ Object.assign(fbr_e_invoicing, {
 	DIFFERENCE_COLORS: {
 		"Only at FBR": "red",
 		"Only in ERPNext": "red",
+		"Not Reported": "red",
 		"Status Differs": "orange",
 		"Amount Differs": "orange",
 	},
 
 	show_comparison(frm) {
 		const { listed_count, invoice_count, difference_count, match_count, result } = frm.doc;
+		const { without_number_count } = frm.doc;
 		const counts = [
 			__("At FBR: {0}", [listed_count]),
 			__("In ERPNext: {0}", [invoice_count]),
 			__("Match: {0}", [match_count]),
-		].join(" · ");
+			// Not every supplier reports to FBR yet, so these purchases are only counted.
+			without_number_count && __("Without FBR Invoice Number: {0}", [without_number_count]),
+		]
+			.filter(Boolean)
+			.join(" · ");
 		const text =
 			result === "Balanced"
 				? __("FBR and ERPNext have the same invoices.")
