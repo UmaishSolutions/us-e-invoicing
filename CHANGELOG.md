@@ -1,5 +1,41 @@
 # Changelog
 
+## 1.10.0 (December 2026)
+
+Everything for the monthly sales tax return: purchases, a comparison with FBR's own list, and a card on the dashboard that shows what is still open.
+
+### After upgrading
+
+1. **Purchases.** Ask whoever enters Purchase Invoices to fill in the new field `Supplier's FBR Invoice Number`. Since July 2026, input tax that FBR's system cannot match costs a penalty of 20% on top of the tax. [How it works](docs/user-guide.md#purchases-and-input-tax).
+2. **Customers and suppliers.** If a Company is in `Production` mode, the app now asks FBR every week whether they are active taxpayers. To stop this, untick `Check Customers and Suppliers with FBR` on `FBR E-Invoicing Setup`.
+3. **Emails to customers** are off. Switch them on per Company, see [Invoices by email](docs/administration.md#invoices-by-email).
+4. **Signing certificate.** Until now, everybody who may read the Company could download its file. To use it, they would also need its password. If you do not trust everybody who had access, renew the certificate.
+
+### New
+
+- `FBR Comparison`: compares sales or purchases with the list you download from FBR's portal, says what to do about each difference, and enters numbers whose answers got lost
+- `FBR Input Tax Report`: purchases with the taxes on them, and what could keep FBR from accepting the input tax
+- `Supplier's FBR Invoice Number` on the Purchase Invoice, to scan or type, with a warning if it belongs to somebody else or was used before
+- a card `Sales Tax Return` on the FBR Dashboard
+- `Taxpayer Status at FBR` on customers and suppliers, and a hint on invoices when further tax is usually due
+- accepted invoices go to customers by email as a PDF, with your own text if you want
+- the document event `on_fbr_accepted` [for other apps and Notifications](docs/administration.md#connecting-other-apps)
+- a filter for the FBR Invoice Number in the lists of invoices
+- a group `Tax Return` in the menu of the workspace. `Reports` and `Records` are one group now.
+- [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md)
+
+### Fixed
+
+- If the database was locked at the moment FBR's answer was saved, the invoice could be marked for looking up in IRIS although the answer was known. It is now saved again, and from the log if that fails as well.
+- Somebody who saved an invoice that was opened before FBR had answered could remove its FBR Invoice Number. The same could happen when a shift was closed. The answer now stays, and POS Invoices wait until the shift is closed.
+- Posting many invoices at once could fail as a whole if one of them changed at the same time.
+- Two final invoices submitted at the same time could use up the same advance twice.
+- Invoices in a foreign currency could be stopped because ERPNext rounds taxes in that currency.
+- The dashboard counted freight, advances and other amounts that FBR does not get as sales of the month.
+- The file of the signing certificate could be downloaded by everybody who may read the Company. Now only those who may change it can.
+- Sales figures of the month and the limit for corrections are only shown to those who may see the invoices.
+- `FBR Sales Tax Report` added up tax by item wrongly for invoices whose tax was entered with `Don't Recompute Tax`.
+
 ## 1.9.0 (December 2026)
 
 A new design for everything the app prints.

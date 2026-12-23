@@ -35,6 +35,7 @@ from fbr_e_invoicing.api.fbr_tax import (
     get_template_rates,
     has_sales_tax_row,
 )
+from fbr_e_invoicing.api.fbr_taxpayer import INACTIVE, NOT_REGISTERED, STATUS_FIELD
 from fbr_e_invoicing.utils import get_company_field, get_configuration_error, is_fbr_enabled
 
 # Rule 22(4) of the Sales Tax Rules, DI API error 0034
@@ -209,7 +210,14 @@ def get_messages(doc):
         frappe.clear_last_message()
         return [str(error)], []
 
-    errors, warnings = check_payload(payload, _get_paid_rows(doc), at_till=is_till_sale(doc))
+    errors, warnings = check_payload(
+        payload,
+        _get_paid_rows(doc),
+        at_till=is_till_sale(doc),
+        exchange_rate=flt(doc.get("conversion_rate")) or 1,
+    )
+    if warning := _get_taxpayer_warning(doc, payload):
+        warnings.append(warning)
     errors.extend(_get_tax_template_mismatches(doc))
     warnings.extend(_get_other_retail_prices(doc))
     if free_rows := get_free_rows_left_out(doc):
@@ -226,6 +234,22 @@ def get_messages(doc):
         errors.extend(note_errors)
         warnings.extend(note_warnings)
     return errors, warnings
+
+
+def _get_taxpayer_warning(doc, payload):
+    """From what FBR said about the customer the last time it was asked."""
+    if (
+        is_till_sale(doc)
+        or payload["buyerRegistrationType"] != "Registered"
+        or any(item["furtherTax"] for item in payload["items"])
+    ):
+        return ""
+    status = frappe.db.get_value("Customer", doc.customer, STATUS_FIELD)
+    if status == INACTIVE:
+        return _("The customer is not on the Active Taxpayers List. Further Tax is usually due.")
+    if status == NOT_REGISTERED:
+        return _("FBR does not know the customer as registered for sales tax. Further Tax is usually due.")
+    return ""
 
 
 def _get_paid_rows(doc):

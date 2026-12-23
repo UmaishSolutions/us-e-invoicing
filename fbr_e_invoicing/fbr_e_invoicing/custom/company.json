@@ -274,13 +274,56 @@
    "print_hide": 1
   },
   {
+   "name": "Company-custom_fbr_email_section",
+   "dt": "Company",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_fbr_email_section",
+   "fieldtype": "Section Break",
+   "label": "Invoices by Email",
+   "insert_after": "custom_fbr_income_tax_note",
+   "depends_on": "custom_fbr_enabled",
+   "collapsible": 1,
+   "collapsible_depends_on": "custom_fbr_email_invoices",
+   "description": "Only invoices that FBR has accepted in Production mode, and no sales at a till."
+  },
+  {
+   "name": "Company-custom_fbr_email_invoices",
+   "dt": "Company",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_fbr_email_invoices",
+   "fieldtype": "Check",
+   "label": "Email Invoices to Customers",
+   "insert_after": "custom_fbr_email_section",
+   "description": "As soon as FBR has accepted an invoice, it goes to the contact of the invoice or the email address of the Customer, as a PDF with FBR's QR code."
+  },
+  {
+   "name": "Company-custom_fbr_email_column",
+   "dt": "Company",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_fbr_email_column",
+   "fieldtype": "Column Break",
+   "insert_after": "custom_fbr_email_invoices"
+  },
+  {
+   "name": "Company-custom_fbr_email_template",
+   "dt": "Company",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_fbr_email_template",
+   "fieldtype": "Link",
+   "label": "Email Template",
+   "options": "Email Template",
+   "insert_after": "custom_fbr_email_column",
+   "depends_on": "custom_fbr_email_invoices",
+   "description": "Blank uses a short standard text."
+  },
+  {
    "name": "Company-custom_fbr_signature_section",
    "dt": "Company",
    "module": "FBR E-Invoicing",
    "fieldname": "custom_fbr_signature_section",
    "fieldtype": "Section Break",
    "label": "Digital Signature",
-   "insert_after": "custom_fbr_income_tax_note",
+   "insert_after": "custom_fbr_email_template",
    "collapsible": 1,
    "depends_on": "custom_fbr_enabled",
    "description": "Invoices are signed once FBR has accepted them (rule 150R(4)(b)). Leave this blank to print them without a signature."

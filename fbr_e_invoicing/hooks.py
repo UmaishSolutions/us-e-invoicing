@@ -49,6 +49,12 @@ doc_events = {
         # ERPNext creates the chart of accounts first.
         "on_update": "fbr_e_invoicing.pakistan_tax_setup.on_company_update",
     },
+    "Customer": {"validate": "fbr_e_invoicing.api.fbr_taxpayer.forget_status"},
+    "Supplier": {"validate": "fbr_e_invoicing.api.fbr_taxpayer.forget_status"},
+    "Purchase Invoice": {
+        "validate": "fbr_e_invoicing.api.fbr_purchase.check_supplier_invoice",
+        "before_update_after_submit": "fbr_e_invoicing.api.fbr_purchase.check_supplier_invoice",
+    },
     "Payment Entry": {
         "onload": "fbr_e_invoicing.api.fbr_advance.show_whether_fbr_is_used",
         "on_submit": "fbr_e_invoicing.api.fbr_advance.remind_about_advance",
@@ -73,10 +79,14 @@ doc_events = {
         ],
         "on_submit": "fbr_e_invoicing.api.fbr_submission.queue_on_submit",
         "before_update_after_submit": [
+            "fbr_e_invoicing.api.fbr_correction.keep_fbr_result",
             "fbr_e_invoicing.api.fbr_validation.follow_submit_to_fbr",
             "fbr_e_invoicing.api.fbr_rejection.protect_reported_rows",
         ],
-        "before_cancel": "fbr_e_invoicing.api.fbr_correction.check_cancellation",
+        "before_cancel": [
+            "fbr_e_invoicing.api.fbr_correction.keep_fbr_result",
+            "fbr_e_invoicing.api.fbr_correction.check_cancellation",
+        ],
     },
     "POS Invoice": {
         "onload": "fbr_e_invoicing.api.fbr_status.show_state",
@@ -93,21 +103,28 @@ doc_events = {
         ],
         "on_submit": "fbr_e_invoicing.api.fbr_submission.queue_on_submit",
         "before_update_after_submit": [
+            "fbr_e_invoicing.api.fbr_correction.keep_fbr_result",
             "fbr_e_invoicing.api.fbr_validation.follow_submit_to_fbr",
             "fbr_e_invoicing.api.fbr_rejection.protect_reported_rows",
         ],
-        "before_cancel": "fbr_e_invoicing.api.fbr_correction.check_cancellation",
+        "before_cancel": [
+            "fbr_e_invoicing.api.fbr_correction.keep_fbr_result",
+            "fbr_e_invoicing.api.fbr_correction.check_cancellation",
+        ],
     },
     "Transaction Deletion Record": {
         "before_submit": "fbr_e_invoicing.fbr_e_invoicing.doctype.fbr_logs.fbr_logs.protect_from_bulk_deletion",
     },
 }
 
+has_permission = {"File": "fbr_e_invoicing.api.permissions.may_open_file"}
+
 # 3rd Schedule goods are taxed on their retail price.
 extend_doctype_class = {
     doctype: ["fbr_e_invoicing.api.fbr_retail_price.TaxOnRetailPrice"]
     for doctype in ("Quotation", "Sales Order", "Delivery Note", "Sales Invoice", "POS Invoice")
 }
+extend_doctype_class["File"] = ["fbr_e_invoicing.api.permissions.ProtectedFile"]
 erpnext_taxable_base_resolvers = {
     "On Retail Price": "fbr_e_invoicing.api.fbr_retail_price.get_taxable_base",
 }
@@ -117,6 +134,7 @@ company_data_to_be_ignored = ["FBR Outlet"]
 
 doctype_js = {
     "Company": "public/js/company.js",
+    "Customer": "public/js/customer.js",
     "Delivery Note": "public/js/delivery_note.js",
     "Item": "public/js/item.js",
     "Payment Entry": "public/js/payment_entry.js",
@@ -124,11 +142,14 @@ doctype_js = {
     "Quotation": "public/js/quotation.js",
     "Sales Invoice": "public/js/sales_invoice.js",
     "Sales Order": "public/js/sales_order.js",
+    "Supplier": "public/js/supplier.js",
 }
 
 doctype_list_js = {
+    "Customer": "public/js/customer_list.js",
     "POS Invoice": "public/js/pos_invoice_list.js",
     "Sales Invoice": "public/js/sales_invoice_list.js",
+    "Supplier": "public/js/supplier_list.js",
 }
 
 jinja = {
@@ -151,7 +172,10 @@ scheduler_events = {
         "*/15 * * * *": ["fbr_e_invoicing.api.fbr_incident.check_incidents"],
         "0 8 * * *": ["fbr_e_invoicing.api.fbr_alerts.send_daily_summary"],
     },
-    "daily_long": ["fbr_e_invoicing.api.fbr_closing.close_periods"],
+    "daily_long": [
+        "fbr_e_invoicing.api.fbr_closing.close_periods",
+        "fbr_e_invoicing.api.fbr_taxpayer.check_due_taxpayers",
+    ],
     "weekly_long": ["fbr_e_invoicing.master_data.sync_weekly"],
     "monthly_long": ["fbr_e_invoicing.pakistan_tax_setup.extend_withholding_rates"],
 }

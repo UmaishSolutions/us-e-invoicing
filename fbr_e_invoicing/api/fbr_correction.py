@@ -26,6 +26,7 @@ from frappe.utils import (
 )
 
 from fbr_e_invoicing.api.fbr_status import SUPPORTED_DOCTYPES, get_invoice_number, get_sandbox_flag
+from fbr_e_invoicing.api.permissions import check_app_permission
 from fbr_e_invoicing.utils import describe_user, is_fbr_enabled
 
 CANCELLED = "Cancelled"
@@ -93,6 +94,13 @@ def _get_reported_value(company, from_date, to_date):
     return total
 
 
+def may_see_allowance():
+    """It tells the sales of a whole month, so not everybody who may read a Company sees it."""
+    return check_app_permission() and all(
+        frappe.has_permission(doctype, "read") for doctype in SUPPORTED_DOCTYPES
+    )
+
+
 def get_correction_allowance(company, date=None):
     """How much may still be corrected in FBR's portal in the month of `date`.
 
@@ -154,7 +162,8 @@ def get_correction_info(doctype: str, docname: str):
     if doctype not in SUPPORTED_DOCTYPES:
         frappe.throw(_("Unsupported document type for FBR: {0}").format(doctype))
     doc = frappe.get_doc(doctype, docname)
-    doc.check_permission("read")
+    # The same right as for the correction: the message tells the sales of the last month.
+    doc.check_permission("cancel")
     return {"message": _get_allowance_text(doc.company), "value": _get_value_at_fbr(doc)}
 
 
@@ -377,6 +386,13 @@ def validate_edited_invoice(doc, method=None):
                 doc.amended_from
             )
         )
+
+
+def keep_fbr_result(doc, method=None):
+    """`before_update_after_submit` and `before_cancel`: FBR may have answered since `doc` was
+    loaded. Its answer is never entered here, so what the database has is right."""
+    if before := doc.get_doc_before_save():
+        doc.update({fieldname: before.get(fieldname) for fieldname in RESULT_FIELDS})
 
 
 def check_cancellation(doc, method=None):

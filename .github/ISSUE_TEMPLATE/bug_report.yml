@@ -1,0 +1,42 @@
+name: Something does not work
+description: An error, a rejected invoice that should have been accepted, or a wrong amount
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This page is public. Remove tokens, names, tax numbers and FBR Invoice Numbers from everything you paste here.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: message
+    attributes:
+      label: Message
+      description: The error, or what FBR answered. It is in `Messages from FBR` on the invoice, in `FBR Logs` or in `Error Log`.
+      render: text
+  - type: dropdown
+    id: mode
+    attributes:
+      label: FBR Mode of the Company
+      options:
+        - Sandbox Testing
+        - Production
+        - Not about sending invoices
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: From `Help > About`
+      placeholder: |
+        Pak Compliance 1.10.0
+        ERPNext 16.33.0
+        Frappe Framework 16.33.0
+    validations:
+      required: true

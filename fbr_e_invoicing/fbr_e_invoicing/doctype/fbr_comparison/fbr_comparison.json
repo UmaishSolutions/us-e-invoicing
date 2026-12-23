@@ -1,0 +1,274 @@
+{
+ "actions": [],
+ "allow_import": 0,
+ "creation": "2026-12-23 22:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "compare",
+  "column_break_period",
+  "from_date",
+  "to_date",
+  "column_break_file",
+  "file",
+  "result",
+  "differences_section",
+  "differences_html",
+  "differences",
+  "totals_section",
+  "listed_count",
+  "listed_amount",
+  "column_break_here",
+  "invoice_count",
+  "invoice_amount",
+  "column_break_result",
+  "match_count",
+  "difference_count",
+  "compared_on",
+  "columns_section",
+  "amount_column",
+  "column_break_status",
+  "status_column",
+  "columns",
+  "currency"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "compare",
+   "fieldtype": "Select",
+   "label": "Compare",
+   "options": "Sales\nPurchases",
+   "default": "Sales",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_break_period",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "From Date",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To Date",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "column_break_file",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "file",
+   "fieldtype": "Attach",
+   "label": "FBR's List",
+   "reqd": 1,
+   "no_copy": 1,
+   "description": "Excel or CSV, downloaded from FBR's portal. One row for each invoice or item."
+  },
+  {
+   "fieldname": "result",
+   "fieldtype": "Select",
+   "label": "Result",
+   "options": "\nBalanced\nNeeds Attention",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "hidden": 1,
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "differences_section",
+   "fieldtype": "Section Break",
+   "label": "Differences",
+   "depends_on": "difference_count"
+  },
+  {
+   "fieldname": "differences_html",
+   "fieldtype": "HTML"
+  },
+  {
+   "fieldname": "differences",
+   "fieldtype": "Table",
+   "label": "Differences",
+   "options": "FBR Comparison Difference",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "totals_section",
+   "fieldtype": "Section Break",
+   "label": "Totals",
+   "depends_on": "compared_on"
+  },
+  {
+   "fieldname": "listed_count",
+   "fieldtype": "Int",
+   "label": "Invoices at FBR",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "listed_amount",
+   "fieldtype": "Currency",
+   "label": "Amount at FBR",
+   "options": "currency",
+   "description": "As it is in the list. FBR does not say whether it includes taxes.",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "column_break_here",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "invoice_count",
+   "fieldtype": "Int",
+   "label": "Invoices in ERPNext",
+   "description": "Submitted invoices of this period with an FBR Invoice Number.",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "invoice_amount",
+   "fieldtype": "Currency",
+   "label": "Amount in ERPNext Including Taxes",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "column_break_result",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "match_count",
+   "fieldtype": "Int",
+   "label": "Invoices That Match",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "difference_count",
+   "fieldtype": "Int",
+   "label": "Differences",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "compared_on",
+   "fieldtype": "Datetime",
+   "label": "Compared On",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "columns_section",
+   "fieldtype": "Section Break",
+   "label": "Columns of the List",
+   "depends_on": "compared_on",
+   "collapsible": 1,
+   "description": "Found by their headings. Choose others if the amounts or statuses are not the right ones, and save."
+  },
+  {
+   "fieldname": "amount_column",
+   "fieldtype": "Autocomplete",
+   "label": "Amount",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "column_break_status",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status_column",
+   "fieldtype": "Autocomplete",
+   "label": "Status",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "columns",
+   "fieldtype": "Small Text",
+   "label": "Columns",
+   "hidden": 1,
+   "print_hide": 1,
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "hidden": 1,
+   "print_hide": 1,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "is_submittable": 0,
+ "links": [],
+ "modified": "2026-12-23 23:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "FBR E-Invoicing",
+ "name": "FBR Comparison",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

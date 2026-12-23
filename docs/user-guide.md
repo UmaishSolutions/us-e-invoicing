@@ -15,6 +15,11 @@ For the people who write invoices and file returns. Setup, taxes, permissions an
 - [Returns and debit notes](#returns-and-debit-notes)
 - [Correcting an invoice FBR has accepted](#correcting-an-invoice-fbr-has-accepted)
 
+**Before the sales tax return**
+- [What to look at](#before-the-sales-tax-return)
+- [Purchases and input tax](#purchases-and-input-tax)
+- [Comparing with FBR's list](#comparing-with-fbrs-list)
+
 **Items, customers and records**
 - [Preparing items and customers](#preparing-items-and-customers)
 - [What is reported](#what-is-reported)
@@ -48,7 +53,7 @@ If FBR does not accept an invoice you sent, ERPNext notifies you as well.
 1. Write and save the invoice. Its FBR tab says `Ready for FBR`, or lists what FBR would not accept.
 2. Submit it. The posting date becomes today.
 3. If your Company sends invoices automatically, it now goes to FBR. Otherwise use `FBR > Post to FBR`.
-4. Once the FBR tab says `Accepted by FBR`, print the invoice. It has FBR's number and QR code.
+4. Once the FBR tab says `Accepted by FBR`, print the invoice. It has FBR's number and QR code. If your Company [emails invoices](administration.md#invoices-by-email), the customer gets it as a PDF by itself.
 
 In the list of Sales Invoices, tick several and use `Actions > Post to FBR` to send them together.
 
@@ -97,7 +102,7 @@ They have to be uploaded within 24 hours after the connection is back (rule 150X
 If the connection breaks right after an invoice was sent, nobody knows whether FBR recorded it. The app does not send it again by itself, because FBR might then have the sale twice.
 
 1. Look for the invoice in IRIS.
-2. If it is there, use `FBR > Record FBR Invoice Number` and enter the number FBR gave it.
+2. If it is there, use `FBR > Record FBR Invoice Number` and enter the number FBR gave it. For many invoices at once, [compare with FBR's list](#comparing-with-fbrs-list).
 3. If it is not there, use `FBR > Post to FBR`, and confirm that you looked.
 
 ## Advance receipt invoices
@@ -152,6 +157,64 @@ FBR lets each item be edited once. An invoice that was edited can no longer be c
 
 **The monthly limit:** corrections may not exceed 10% of last month's sales. The dashboard, the dialog and `FBR Invoice Status` show how much is left. This is an estimate from the records in ERPNext, so it warns you but blocks nothing. FBR's portal decides. Corrections approved by the Commissioner do not count.
 
+## Before the sales tax return
+
+FBR fills in the sales of your return (Annexure-C) from the invoices it has, and matches your purchases with what your suppliers have reported. What is missing on either side has to be found before you file.
+
+The FBR Dashboard has a card `Sales Tax Return` for last month, which shows what is done and what is still open:
+
+| It checks | More about it |
+| --- | --- |
+| whether FBR has all sales of the month | [The FBR Dashboard](#the-fbr-dashboard) |
+| whether the month is closed, and balanced | [Closings](#closings) |
+| whether sales and purchases match FBR's own lists | [Comparing with FBR's list](#comparing-with-fbrs-list) |
+| whether something on a purchase could cost you its input tax | [Purchases and input tax](#purchases-and-input-tax) |
+
+The card changes nothing at FBR and does not file the return.
+
+## Purchases and input tax
+
+You can only claim the sales tax on a purchase if the supplier has reported the same invoice to FBR. Since July 2026, input tax that FBR's system cannot match costs a penalty of 20% on top of the tax (section 33 of the Sales Tax Act, serial 30).
+
+**When you enter a Purchase Invoice**, fill in `Supplier's FBR Invoice Number`. Click into the field and scan the QR code on the supplier's invoice, or type the number below it. You can also add it after submitting. The app warns you if the number belongs to another NTN than the supplier's, or is on another purchase already. It never stops a purchase.
+
+**Before you file**, open the report `FBR Input Tax Report`. It lists the purchases with the taxes on them. Tick `Only Invoices to Check` to see those with a problem:
+
+| What it finds | Rule |
+| --- | --- |
+| No FBR Invoice Number, one of somebody else, or one that is used twice | section 7 |
+| Supplier without an NTN or CNIC, not registered, or not on the Active Taxpayers List | sections 7 and 21A |
+| Supplier Invoice No is missing, or the invoice is older than six tax periods | section 7 |
+| More than Rs 50,000 a month from one supplier, but paid in cash or not paid within 180 days | section 73 |
+| FBR's list does not have the invoice, or has another amount | [Comparison](#comparing-with-fbrs-list) |
+
+Good to know:
+- `Sales Tax on Services` is provincial. It has its own column, because it does not belong in FBR's return as input tax.
+- Tax that you book to an expense account counts as not claimed and is left out.
+- Imports have a goods declaration instead of an FBR Invoice Number, so none is asked for.
+- The report cannot know whether the law lets you claim the tax on a purchase at all. Section 8 lists what is excluded. Ask your tax adviser.
+
+## Comparing with FBR's list
+
+FBR has no interface that tells ERPNext which invoices it has. But you can download the list from its portal and compare it here.
+
+1. In FBR's portal, open the Invoice Dashboard, search for the invoices of the month and download the list.
+2. In ERPNext, create an `FBR Comparison`. Choose `Sales` or `Purchases`, check the period, attach the file and save.
+3. Go through the table. It says what to do about each difference:
+
+| Difference | What it usually means |
+| --- | --- |
+| `Only at FBR` | The answer to a sale got lost, a sale was reported twice, or a purchase was not entered yet. |
+| `Only in ERPNext` | A supplier has not reported the invoice. Ask for it before you claim the tax. |
+| `Status Differs` | The invoice was cancelled or edited on one side only. |
+| `Amount Differs` | The amounts are not the same, with or without taxes. |
+
+![A comparison of purchases with made-up sample data: one invoice is missing in ERPNext, one at FBR, and one has another amount](images/fbr-comparison.png)
+
+If an invoice in ERPNext fits a number that is only at FBR, `Enter Numbers` gives it that number. You see the list first, and nothing is sent to FBR. When you have corrected something, use `Compare Again`.
+
+The file can be Excel or CSV. It needs one row for each invoice or item and a column with the FBR Invoice Numbers. The app finds the columns for the amount and the status by their headings. If it takes the wrong ones, choose others under `Columns of the List` and save. FBR does not describe its file and may change it, so check the totals the first time.
+
 ## Preparing items and customers
 
 The report `FBR Data Check` lists the items, customers and tax templates whose invoices FBR would reject, and what is missing. Tick rows and use `Fill In for Selected` to complete many at once.
@@ -175,6 +238,8 @@ The report `FBR Data Check` lists the items, customers and tax templates whose i
 | `Tax ID` or `NTN`, and an address | For registered buyers. |
 | `NIC` | For buyers who are not registered, if you have it. The Sales Tax Act (section 23) asks for it when a manufacturer or importer supplies a distributor. |
 | `FBR Registration` | Only for special cases. The app asks FBR whether a buyer is registered, and uses this field when FBR does not answer. |
+
+`Taxpayer Status at FBR` shows whether a customer or supplier is on FBR's Active Taxpayers List. The app asks about each of them every week. To ask right away, use `Actions > Check Taxpayer Status at FBR` on the form or in the list. If a customer is not on the list, further tax is usually due, and `Check FBR Data` on the invoice says so.
 
 **Units:** if FBR has another name for a unit, enter it in `FBR UOM` on the UOM.
 
@@ -249,6 +314,7 @@ The first three have the particulars of rule 150R(13), FBR's logo and FBR's own 
 | --- | --- |
 | `FBR Invoice Status` | Every invoice with its status at FBR, its number, how long it has been waiting, and why. |
 | `FBR Sales Tax Report` | Sales and taxes by item, for the monthly return. Filter by province to get the sales tax on services of each provincial authority. |
+| `FBR Input Tax Report` | Purchases with the taxes on them, and what could keep FBR from accepting the [input tax](#purchases-and-input-tax). |
 | `FBR Data Check` | Items, customers and tax templates that need attention. |
 
 ## Closings

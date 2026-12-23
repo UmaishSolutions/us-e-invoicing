@@ -1,0 +1,33 @@
+{
+ "doctype": "Supplier",
+ "sync_on_migrate": 1,
+ "custom_fields": [
+  {
+   "name": "Supplier-custom_fbr_taxpayer_status",
+   "dt": "Supplier",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_fbr_taxpayer_status",
+   "fieldtype": "Select",
+   "label": "Taxpayer Status at FBR",
+   "options": "\nActive\nInactive\nNot Registered",
+   "insert_after": "tax_category",
+   "description": "Whether FBR's Active Taxpayers List has the supplier. Input tax from others is at risk.",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "name": "Supplier-custom_fbr_checked_on",
+   "dt": "Supplier",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_fbr_checked_on",
+   "fieldtype": "Datetime",
+   "label": "FBR Asked On",
+   "insert_after": "custom_fbr_taxpayer_status",
+   "read_only": 1,
+   "no_copy": 1,
+   "depends_on": "custom_fbr_checked_on"
+  }
+ ],
+ "property_setters": []
+}

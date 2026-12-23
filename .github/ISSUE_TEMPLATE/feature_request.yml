@@ -1,0 +1,17 @@
+name: Idea or new rule of FBR
+description: Something the app should do, or a rule that has changed
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you need?
+      description: Describe the work you want to get done, not only the button you are missing.
+    validations:
+      required: true
+  - type: input
+    id: rule
+    attributes:
+      label: Rule
+      description: If FBR asks for it, the number and date of the SRO, circular or section, or a link
+      placeholder: S.R.O. 709(I)/2025 of 22 April 2025

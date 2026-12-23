@@ -21,7 +21,8 @@ from cryptography.x509.oid import NameOID
 from frappe import _
 from frappe.utils import cstr, format_date, now_datetime
 
-CERTIFICATE_FIELD = "custom_fbr_signing_certificate"
+from fbr_e_invoicing.api.permissions import CERTIFICATE_FIELD
+
 PASSWORD_FIELD = "custom_fbr_signing_password"
 
 

@@ -32,7 +32,7 @@ from fbr_e_invoicing.api.fbr_status import (
 )
 from fbr_e_invoicing.api.fbr_tax import classify_tax_account
 from fbr_e_invoicing.api.fbr_test_case import FBRTestCase, fbr_answer
-from fbr_e_invoicing.api.fbr_validation import validate_fbr_document
+from fbr_e_invoicing.api.fbr_validation import get_messages, validate_fbr_document
 from fbr_e_invoicing.master_data import start_sync
 from fbr_e_invoicing.pakistan_tax_setup import create_missing
 from fbr_e_invoicing.patches.v1_8.clear_copied_results import execute as clear_copied_results
@@ -96,6 +96,13 @@ class TestFBRFlow(FBRTestCase):
             "Customer", f"_FBR USD {random_string(5)}", tax_id="7654321", default_currency="USD"
         )
         self._address("Customer", customer)
+        # A cent of tax is 2.80 rupees, so ERPNext's rounding is more than a rupee.
+        row = {"item_code": self.item, "qty": 1, "rate": 10.03, "item_tax_template": self.template()}
+        doc = self.invoice(
+            items=[row], customer=customer, currency="USD", conversion_rate=280, debit_to=receivable.name
+        )
+        self.assertEqual(doc.taxes[0].base_tax_amount, 506.8)
+        self.assertEqual(get_messages(doc)[0], [])
         doc = self.invoice(customer=customer, currency="USD", conversion_rate=280, debit_to=receivable.name)
         item = build_invoice_payload(frappe.get_doc(doc.doctype, doc.name))["items"][0]
         self.assertEqual(item["valueSalesExcludingST"], 56000)

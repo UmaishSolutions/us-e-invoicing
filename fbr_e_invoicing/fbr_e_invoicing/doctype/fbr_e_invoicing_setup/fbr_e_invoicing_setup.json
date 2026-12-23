@@ -17,6 +17,7 @@
   "column_break_queue",
   "notify_submitter",
   "daily_summary",
+  "check_taxpayers",
   "tax_setup_section",
   "setup_tax_accounts_templates"
  ],
@@ -97,6 +98,13 @@
    "label": "Daily Summary of Invoices That Need Attention"
   },
   {
+   "default": "1",
+   "fieldname": "check_taxpayers",
+   "fieldtype": "Check",
+   "label": "Check Customers and Suppliers with FBR",
+   "description": "Asks FBR every week whether they are active taxpayers. Needs a Company in Production mode."
+  },
+  {
    "description": "Creates the tax accounts, tax templates and withholding categories that Pakistani companies need. What exists already is not changed.",
    "fieldname": "tax_setup_section",
    "fieldtype": "Section Break",
@@ -111,7 +119,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-23 18:00:00.000000",
+ "modified": "2026-12-23 23:00:00.000000",
  "modified_by": "Administrator",
  "module": "FBR E-Invoicing",
  "name": "FBR E-Invoicing Setup",

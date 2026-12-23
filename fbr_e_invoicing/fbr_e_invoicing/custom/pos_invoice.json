@@ -75,6 +75,7 @@
    "label": "FBR Invoice Number",
    "insert_after": "custom_fbr_details_section",
    "hidden": 0,
+   "in_standard_filter": 1,
    "no_copy": 1,
    "read_only": 1,
    "reqd": 0,

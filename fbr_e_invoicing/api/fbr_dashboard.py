@@ -7,13 +7,15 @@ from collections import defaultdict
 
 import frappe
 from frappe import _
+from frappe.email.doctype.email_account.email_account import EmailAccount
 from frappe.utils import (
     add_days,
     cint,
+    create_batch,
     cstr,
-    flt,
     formatdate,
     get_first_day,
+    get_last_day,
     getdate,
     nowdate,
 )
@@ -25,8 +27,14 @@ from fbr_e_invoicing.api.build_fbr_payload import (
     get_not_reportable_reason,
 )
 from fbr_e_invoicing.api.fbr_client import UNCONFIRMED as NO_ANSWER
-from fbr_e_invoicing.api.fbr_correction import CANCELLED_ONLY_HERE, get_correction_allowance
+from fbr_e_invoicing.api.fbr_closing import get_amounts
+from fbr_e_invoicing.api.fbr_correction import (
+    CANCELLED_ONLY_HERE,
+    get_correction_allowance,
+    may_see_allowance,
+)
 from fbr_e_invoicing.api.fbr_errors import as_text, get_messages
+from fbr_e_invoicing.api.fbr_purchase import get_purchases
 from fbr_e_invoicing.api.fbr_queue import FAILED as NEEDS_PERSON
 from fbr_e_invoicing.api.fbr_queue import get_pause
 from fbr_e_invoicing.api.fbr_setup import get_reporting_start, get_scenarios, get_setup_steps
@@ -60,6 +68,7 @@ UNCONFIRMED, REJECTED, FAILED, NOT_REPORTED, WAITING = STATES = (
 )
 MAX_OPEN = 5000
 MAX_LISTED = 100
+BATCH_SIZE = 1000
 # Today and the 30 days before it: a number of columns at which the labels of the chart fit.
 TREND_DAYS = 31
 CERTIFICATE_NOTICE_DAYS = 30
@@ -104,7 +113,7 @@ def get_open_invoices(company):
             doctype,
             filters=filters,
             or_filters=not_reported,
-            fields=["name", "custom_fbr_status"],
+            fields=["name", "posting_date", "custom_fbr_status"],
             order_by="posting_date asc, creation asc",
             limit=MAX_OPEN,
         ):
@@ -113,6 +122,7 @@ def get_open_invoices(company):
                 frappe._dict(
                     doctype=doctype,
                     name=row.name,
+                    posting_date=row.posting_date,
                     state=_get_state(row.custom_fbr_status, item),
                     message=cstr(item.error_message) if item else "",
                 )
@@ -166,6 +176,8 @@ def get_attention_list(company, limit=MAX_LISTED, invoices=None):
 @frappe.whitelist()
 def get_dashboard(company: str | None = None):
     """Everything on the FBR Dashboard. Without a Company, the user's own one."""
+    if not check_app_permission():
+        frappe.throw(_("Your roles do not let you open the FBR Dashboard."), frappe.PermissionError)
     companies = [
         name for name in get_enabled_companies() if frappe.has_permission("Company", "read", doc=name)
     ]
@@ -186,9 +198,10 @@ def get_dashboard(company: str | None = None):
         "invoices": get_attention_list(company, invoices=invoices),
         "month": get_month(company),
         "trend": get_trend(company, invoices),
-        "allowance": get_correction_allowance(company) if production else None,
+        "allowance": get_correction_allowance(company) if production and may_see_allowance() else None,
         "scenarios": [] if production else get_scenarios(company),
         "closing": _get_last_closing(company) if production else None,
+        "tax_return": get_return_checks(company, invoices) if production else None,
     }
 
 
@@ -247,21 +260,24 @@ def get_month(company):
     """What FBR accepted this month, in company currency."""
     month = frappe._dict(from_date=get_first_day(nowdate()), invoices=0, value=0.0, tax=0.0)
     for doctype in SUPPORTED_DOCTYPES:
-        for row in _get_reported(
-            doctype,
-            company,
-            month.from_date,
-            [
-                {"COUNT": "name", "as": "invoices"},
-                {"SUM": "base_net_total", "as": "value"},
-                {"SUM": "base_total_taxes_and_charges", "as": "tax"},
-            ],
-            order_by=None,
-        ):
-            month.invoices += cint(row.invoices)
-            month.value += flt(row.value)
-            month.tax += flt(row.tax)
+        names = [row.name for row in _get_reported(doctype, company, month.from_date, ["name"])]
+        month.invoices += len(names)
+        for batch in create_batch(names, BATCH_SIZE):
+            for amounts in get_amounts(doctype, frappe.qb.DocType(doctype).name.isin(batch)).values():
+                value = amounts.pop("value")
+                month.value += value
+                month.tax += sum(amounts.values())
     return month
+
+
+def count_accepted(company):
+    return sum(
+        cint(row.invoices)
+        for doctype in SUPPORTED_DOCTYPES
+        for row in _get_reported(
+            doctype, company, get_first_day(nowdate()), [{"COUNT": "name", "as": "invoices"}], order_by=None
+        )
+    )
 
 
 def get_trend(company, invoices=None):
@@ -278,18 +294,8 @@ def get_trend(company, invoices=None):
             order_by="posting_date",
         ):
             accepted[getdate(row.posting_date)] += cint(row.invoices)
-    open_invoices = defaultdict(list)
     for row in get_open_invoices(company) if invoices is None else invoices:
-        open_invoices[row.doctype].append(row.name)
-    for doctype, names in open_invoices.items():
-        for row in frappe.get_all(
-            doctype,
-            filters={"name": ["in", names], "posting_date": [">=", from_date]},
-            fields=["posting_date", {"COUNT": "name", "as": "invoices"}],
-            group_by="posting_date",
-            order_by="posting_date",
-        ):
-            missing[getdate(row.posting_date)] += cint(row.invoices)
+        missing[getdate(row.posting_date)] += 1
     dates = [getdate(add_days(from_date, day)) for day in range(TREND_DAYS)]
     return {
         "dates": [cstr(date) for date in dates],
@@ -345,6 +351,11 @@ def get_notices(company):
                 filters,
             )
 
+    if cint(get_company_field(company, "custom_fbr_email_invoices")) and not EmailAccount.find_outgoing(
+        match_by_doctype="Sales Invoice"
+    ):
+        add("orange", _("Invoices cannot be emailed to customers: there is no outgoing Email Account."))
+
     valid_until = get_company_field(company, "custom_fbr_certificate_valid_until")
     if valid_until and getdate(valid_until) < getdate(nowdate()):
         add(
@@ -379,6 +390,90 @@ def get_notices(company):
                 row.name,
             )
     return notices
+
+
+def get_return_checks(company, invoices):
+    """What to look at before the sales tax return of last month is filed: {from_date, checks}.
+
+    `checks`: [{text, state, route}], the state is "done", "open" or "missing".
+    """
+    from_date = get_first_day(add_days(get_first_day(nowdate()), -1))
+    to_date = get_last_day(from_date)
+    period = {"company": company, "from_date": cstr(from_date), "to_date": cstr(to_date)}
+    checks = []
+
+    def add(text, state, *route):
+        checks.append({"text": text, "state": state, "route": list(route)})
+
+    if may_read_invoices() and getdate(get_reporting_start(company)) <= getdate(to_date):
+        count = sum(from_date <= getdate(row.posting_date) <= to_date for row in invoices)
+        add(
+            _("Sales that FBR does not have: {0}").format(count) if count else _("FBR has all sales"),
+            "open" if count else "done",
+            *("query-report", "FBR Invoice Status", period),
+        )
+    if frappe.has_permission("FBR Closing", "read"):
+        closing = frappe.db.get_value(
+            "FBR Closing",
+            {"company": company, "docstatus": 1, "period_type": "Month", "from_date": from_date},
+            ["name", "result"],
+            as_dict=True,
+        )
+        if closing:
+            balanced = closing.result == "Balanced"
+            text = _("Monthly closing is balanced") if balanced else _("Monthly closing needs attention")
+            add(text, "done" if balanced else "open", "Form", "FBR Closing", closing.name)
+        else:
+            add(_("Month not closed yet"), "missing", "List", "FBR Closing")
+    if frappe.has_permission("FBR Comparison", "read"):
+        for kind, matches, differs, not_done in (
+            (
+                "Sales",
+                _("Sales match FBR's list"),
+                _("Sales differ from FBR's list: {0}"),
+                _("Sales not compared with FBR's list yet"),
+            ),
+            (
+                "Purchases",
+                _("Purchases match FBR's list"),
+                _("Purchases differ from FBR's list: {0}"),
+                _("Purchases not compared with FBR's list yet"),
+            ),
+        ):
+            comparison = _get_comparison(company, kind, from_date, to_date)
+            if not comparison:
+                add(not_done, "missing", "List", "FBR Comparison", {"company": company, "compare": kind})
+            elif comparison.difference_count:
+                text = differs.format(comparison.difference_count)
+                add(text, "open", "Form", "FBR Comparison", comparison.name)
+            else:
+                add(matches, "done", "Form", "FBR Comparison", comparison.name)
+    if frappe.has_permission("Purchase Invoice", "read"):
+        count = sum(bool(row.problems) for row in get_purchases(company, from_date, to_date))
+        text = _("Purchases to check for input tax: {0}").format(count)
+        add(
+            text if count else _("Nothing to check on purchases"),
+            "open" if count else "done",
+            *("query-report", "FBR Input Tax Report", {**period, "only_to_check": cint(count > 0)}),
+        )
+    return {"from_date": cstr(from_date), "checks": checks}
+
+
+def _get_comparison(company, kind, from_date, to_date):
+    """The last one that covers the whole month."""
+    rows = frappe.get_all(
+        "FBR Comparison",
+        filters={
+            "company": company,
+            "compare": kind,
+            "from_date": ["<=", from_date],
+            "to_date": [">=", to_date],
+        },
+        fields=["name", "difference_count"],
+        order_by="compared_on desc",
+        limit=1,
+    )
+    return rows[0] if rows else None
 
 
 def _get_last_closing(company):
@@ -435,4 +530,4 @@ def get_waiting_card(filters: dict | str | None = None):
 
 @frappe.whitelist()
 def get_accepted_card(filters: dict | str | None = None):
-    return _get_card(lambda company: get_month(company).invoices, "query-report", "FBR Invoice Status")
+    return _get_card(count_accepted, "query-report", "FBR Invoice Status")

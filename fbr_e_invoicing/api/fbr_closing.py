@@ -345,7 +345,6 @@ def _get_invoices(doctype, company, date):
     In company currency and negative for returns. What was already invoiced on advance
     receipt invoices is left out.
     """
-    is_sales_invoice = doctype == "Sales Invoice"
     # Opening invoices are no sales of the day.
     filters = {
         "company": company,
@@ -363,13 +362,18 @@ def _get_invoices(doctype, company, date):
         "custom_fbr_sandbox",
         "custom_fbr_correction",
     ]
-    if is_sales_invoice:
+    if doctype == "Sales Invoice":
         # POS Invoices are counted one by one.
         filters["is_consolidated"] = 0
         fields += ["is_debit_note", "custom_fbr_is_advance"]
     invoices = {row.name: row for row in frappe.get_all(doctype, filters=filters, fields=fields)}
+    invoice = frappe.qb.DocType(doctype)
+    amounts = get_amounts(
+        doctype,
+        (invoice.company == company) & (invoice.posting_date == date) & (invoice.docstatus == 1),
+    )
     for row in invoices.values():
-        row.update(dict.fromkeys(AMOUNT_FIELDS, 0.0))
+        row.update(amounts[row.name])
         row.fbr_status = get_fbr_status(row)
         # What only the test system accepted has not been reported.
         row.custom_fbr_invoice_number = get_invoice_number(row)
@@ -379,22 +383,26 @@ def _get_invoices(doctype, company, date):
             row.kind = "Advance Receipt Invoice"
         else:
             row.kind = "Debit Note" if cint(row.is_debit_note) else "Invoice"
+    return list(invoices.values())
 
+
+def get_amounts(doctype, condition):
+    """{invoice: its `AMOUNT_FIELDS`} in company currency, without what advance receipt invoices
+    have covered."""
     invoice, item = frappe.qb.DocType(doctype), frappe.qb.DocType(f"{doctype} Item")
+    amounts = defaultdict(lambda: dict.fromkeys(AMOUNT_FIELDS, 0.0))
     value = item.base_net_amount
-    if is_sales_invoice:
+    if doctype == "Sales Invoice":
         value = value - IfNull(item.custom_fbr_advance_value, 0) * invoice.conversion_rate
-    of_the_day = (invoice.company == company) & (invoice.posting_date == date) & (invoice.docstatus == 1)
     for name, amount in (
         frappe.qb.from_(invoice)
         .inner_join(item)
         .on(item.parent == invoice.name)
         .select(invoice.name, Sum(value))
-        .where(of_the_day)
+        .where(condition)
         .groupby(invoice.name)
     ).run():
-        if name in invoices:
-            invoices[name].value = flt(amount, 2)
+        amounts[name]["value"] = flt(amount, 2)
 
     tax = frappe.qb.DocType("Sales Taxes and Charges")
     buckets = {}
@@ -403,14 +411,14 @@ def _get_invoices(doctype, company, date):
         .inner_join(tax)
         .on((tax.parent == invoice.name) & (tax.parenttype == doctype))
         .select(invoice.name, tax.account_head, Sum(tax.base_tax_amount_after_discount_amount))
-        .where(of_the_day)
+        .where(condition)
         .groupby(invoice.name, tax.account_head)
     ).run():
         if account not in buckets:
             buckets[account] = TAX_FIELDS.get(classify_tax_account(account))
-        if name in invoices and (fieldname := buckets[account]):
-            invoices[name][fieldname] = flt(invoices[name][fieldname] + flt(amount), 2)
-    return list(invoices.values())
+        if fieldname := buckets[account]:
+            amounts[name][fieldname] = flt(amounts[name][fieldname] + flt(amount), 2)
+    return amounts
 
 
 def _get_reported_amounts(doctype, company, date):

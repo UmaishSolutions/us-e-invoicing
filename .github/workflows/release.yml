@@ -1,0 +1,47 @@
+name: Release
+
+# Pushing a tag like v1.10.0 publishes a release with the text from CHANGELOG.md.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Check the version and find its changes
+        run: |
+          python3 - <<'EOF'
+          import os
+          import re
+          import sys
+          from pathlib import Path
+
+          tag = os.environ["GITHUB_REF_NAME"]
+          version = re.search(r'"(.+)"', Path("fbr_e_invoicing/__init__.py").read_text()).group(1)
+          if tag != f"v{version}":
+              sys.exit(f"The tag is {tag}, but the app has version {version}.")
+          changes = re.search(
+              rf"^## {re.escape(version)}\b.*?\n(.*?)(?=^## |\Z)",
+              Path("CHANGELOG.md").read_text(),
+              re.MULTILINE | re.DOTALL,
+          )
+          if not changes:
+              sys.exit(f"CHANGELOG.md has nothing about version {version}.")
+          # Links to other files work on the page of a release only with the whole address.
+          files = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/blob/{tag}/"
+          text = re.sub(r"\]\((?!https?://|#)", f"]({files}", changes.group(1))
+          Path(os.environ["RUNNER_TEMP"], "changes.md").write_text(text.strip() + "\n")
+          EOF
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/changes.md"

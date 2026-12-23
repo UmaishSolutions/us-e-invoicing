@@ -1,0 +1,37 @@
+{
+ "doctype": "Purchase Invoice",
+ "sync_on_migrate": 1,
+ "custom_fields": [
+  {
+   "name": "Purchase Invoice-custom_fbr_invoice_number",
+   "dt": "Purchase Invoice",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_fbr_invoice_number",
+   "fieldtype": "Data",
+   "label": "Supplier's FBR Invoice Number",
+   "options": "Barcode",
+   "insert_after": "bill_date",
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "search_index": 1,
+   "in_standard_filter": 1,
+   "description": "Scan the QR code on the supplier's invoice, or type the number below it. FBR only accepts input tax that the supplier has reported."
+  },
+  {
+   "name": "Purchase Invoice-custom_fbr_match",
+   "dt": "Purchase Invoice",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_fbr_match",
+   "fieldtype": "Data",
+   "label": "Comparison with FBR",
+   "insert_after": "custom_fbr_invoice_number",
+   "allow_on_submit": 1,
+   "read_only": 1,
+   "no_copy": 1,
+   "print_hide": 1,
+   "depends_on": "custom_fbr_match",
+   "description": "Result of the last FBR Comparison of purchases."
+  }
+ ],
+ "property_setters": []
+}

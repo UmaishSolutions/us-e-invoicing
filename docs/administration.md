@@ -7,6 +7,8 @@ For those who set up the app and keep it running. The first setup is in the [REA
 - [Taxes](#taxes)
 - [How invoices are sent](#how-invoices-are-sent)
 - [Notifications](#notifications)
+- [Invoices by email](#invoices-by-email)
+- [Active taxpayers](#active-taxpayers)
 - [Permissions](#permissions)
 - [Printing](#printing)
 
@@ -17,6 +19,7 @@ For those who set up the app and keep it running. The first setup is in the [REA
 
 **Keeping it running**
 - [Background jobs](#background-jobs)
+- [Connecting other apps](#connecting-other-apps)
 - [Troubleshooting](#troubleshooting)
 - [Removing the app](#removing-the-app)
 
@@ -37,6 +40,7 @@ Each Company has its own settings and tokens. The top of the tab shows what it d
 | `Advance Receipt Invoice Account` | A liability account. It holds the value of advance receipt invoices until the supply is invoiced. Blank uses the `Default Deferred Revenue Account`. |
 | `Sales Tax Registration No (STRN)`, `Software Registration No`, `Print Income Tax Note`, `Income Tax Note` | See [Printing](#printing). |
 | `Signing Certificate`, `Certificate Password` | See [Digital signatures](#digital-signatures). |
+| `Email Invoices to Customers`, `Email Template` | See [Invoices by email](#invoices-by-email). |
 | `Failure Reports` | See [Notifications](#notifications). |
 
 ## Taxes
@@ -131,13 +135,30 @@ You can switch off the first two on `FBR E-Invoicing Setup`. The last two only h
 - FBR has not published an address for these reports. Ask PRAL and the office of your Commissioner before you enter one.
 - `Report Connection Failures From (Minutes)` is 30. Shorter failures are only logged. The rule itself sets no minimum, so 0 reports every one of them.
 
+## Invoices by email
+
+Tick `Email Invoices to Customers` on the FBR tab of the Company. From then on, a customer gets each Sales Invoice as a PDF as soon as FBR has accepted it, so it always has the FBR Invoice Number and the QR code.
+
+- It goes to the contact of the invoice, or else to the `Email Id` of the Customer. Without an address nothing is sent.
+- The PDF uses the default print format if that has FBR's QR code, otherwise `FBR Sales Invoice`.
+- The text is short and standard. For your own, choose an `Email Template`. It can use every field of the invoice, such as `{{ custom_fbr_invoice_number }}`.
+- The email is in the history of the invoice.
+
+Sales at a till and invoices in `Sandbox Testing` are never emailed. You need an outgoing `Email Account`. The dashboard says so if there is none.
+
+## Active taxpayers
+
+Every night, the app asks FBR about up to 500 customers and suppliers whose status is unknown or older than a week. It shows the answer as `Taxpayer Status at FBR` on them, warns about it on invoices and uses it in the `FBR Input Tax Report`. It never adds or removes a tax by itself.
+
+This needs a Company in `Production` mode. FBR gets nothing but the NTN or CNIC and the date. To stop it, untick `Check Customers and Suppliers with FBR` on `FBR E-Invoicing Setup`.
+
 ## Permissions
 
 The app uses ERPNext's own roles. You can change them in the `Role Permissions Manager`.
 
 | Role | What it can do |
 | --- | --- |
-| `Accounts User` | Open the dashboard and the reports, read closings and the queue, record failures and send their report. |
+| `Accounts User` | Open the dashboard and the reports, compare with FBR's lists, read closings and the queue, record failures and send their report. |
 | `Accounts Manager` | All of that. Also create closings, manage outlets and the queue, read `FBR Logs`, and create missing tax accounts and templates. |
 | `Sales Manager` | Manage the queue. |
 | `System Manager` | Everything, including the settings and `Fetch from FBR`. |
@@ -147,10 +168,13 @@ Some actions follow the rights on ERPNext's own documents:
 | Action | Needs |
 | --- | --- |
 | Post an invoice to FBR | the right to submit it |
-| Record a correction or a number from IRIS | the right to cancel it |
+| Record a number from IRIS | the right to submit it |
+| Record a correction made in IRIS | the right to cancel it |
 | Change the settings, test the connection | the right to edit the Company |
 
-The dashboard and the reports only show invoices that the user may see in ERPNext's lists.
+| Get the file of the signing certificate | the right to edit the Company |
+
+The dashboard and the reports only show invoices that the user may see in ERPNext's lists. An `FBR Comparison` looks at all invoices of the Company, because it would otherwise report invoices as missing that are only hidden.
 
 ## Printing
 
@@ -248,10 +272,27 @@ Create an `FBR Outlet` for each shop or counter. Its `To Do` shows what is missi
 | Follow up on failures and their reports | every 15 minutes |
 | Daily summary | 8:00 |
 | Closings of the days, weeks and months that ended | every night |
+| Ask FBR about [customers and suppliers](#active-taxpayers) | every night |
 | Update HS Codes and units from FBR | every week |
 | Withholding rates for a new tax year | every month |
 
 They need the scheduler and at least one worker for each of the queues `short` and `long`. `bench doctor` shows whether both are running. If the scheduler is off, the FBR Dashboard says so.
+
+## Connecting other apps
+
+When FBR has accepted a Sales Invoice or POS Invoice in `Production` mode, the document event `on_fbr_accepted` runs in the background. The FBR Invoice Number is saved by then.
+
+**Without code:** create a `Notification` for `Sales Invoice` with `Send Alert On` = `Method` and `Trigger Method` = `on_fbr_accepted`, for example to send an SMS.
+
+**In your own app**, add this to `hooks.py`:
+
+```python
+doc_events = {
+    "Sales Invoice": {"on_fbr_accepted": "my_app.invoices.tell_the_warehouse"},
+}
+```
+
+The function gets the invoice as `doc` and the name of the event as `method`. An error in it is written to the `Error Log` and does not affect the invoice.
 
 ## Troubleshooting
 

@@ -149,7 +149,7 @@ def count_items_without_data():
 
 def get_print_without_qr_code(company):
     """(DocType, name) of what to change first, or None if every invoice is printed with it."""
-    if not _shows_qr_code(frappe.get_meta("Sales Invoice").default_print_format):
+    if not shows_qr_code(frappe.get_meta("Sales Invoice").default_print_format):
         return "Print Format", INVOICE_FORMAT
     for profile in frappe.get_all(
         "POS Profile",
@@ -157,12 +157,12 @@ def get_print_without_qr_code(company):
         fields=["name", "print_format"],
         order_by="name",
     ):
-        if not _shows_qr_code(profile.print_format or frappe.get_meta("POS Invoice").default_print_format):
+        if not shows_qr_code(profile.print_format or frappe.get_meta("POS Invoice").default_print_format):
             return "POS Profile", profile.name
     return None
 
 
-def _shows_qr_code(print_format):
+def shows_qr_code(print_format):
     """It is one of this app, or somebody has built the FBR Invoice Number into it."""
     content = print_format and frappe.db.get_value("Print Format", print_format, ["html", "format_data"])
     return any("fbr_" in cstr(text) for text in content or ())

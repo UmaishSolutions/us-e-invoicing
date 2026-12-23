@@ -255,11 +255,91 @@ class TestFBRQueue(FBRTestCase):
 
     def test_answer_that_cannot_be_saved(self):
         doc = self.queued()
-        with patch("fbr_e_invoicing.api.fbr_submission.save_answer", side_effect=Exception("disk full")):
+        with patch(
+            "fbr_e_invoicing.api.fbr_submission.save_answer", side_effect=frappe.QueryTimeoutError
+        ) as save:
             self.send(doc, fbr_answer())
-        self.assertTrue(fbr_queue.is_unconfirmed(doc.doctype, doc.name))
+        self.assertEqual(save.call_count, fbr_submission.SAVE_ATTEMPTS)
+        self.assertFalse(doc.custom_fbr_invoice_number)
+        self.assertEqual(self.queue_item(doc).status, "Processing")
         log = frappe.get_last_doc("FBR Logs", {"document_name": doc.name})
         self.assertEqual(log.fbr_invoice_number, "7654321DI1")
+        # The scheduler brings it to the invoice, and nothing is sent again.
+        with self.fbr_says(fbr_answer()) as post:
+            fbr_queue.recover_dead_items()
+        doc.reload()
+        self.assertEqual((doc.custom_fbr_status, doc.custom_fbr_invoice_number), ("Valid", "7654321DI1"))
+        self.assertTrue(doc.custom_fbr_sandbox)
+        self.assertFalse(self.queue_item(doc) or post.called)
+
+    def test_answer_that_is_not_even_logged(self):
+        doc = self.queued()
+        with (
+            patch("fbr_e_invoicing.api.fbr_submission.save_answer", side_effect=[Exception("disk full")] * 2),
+            patch("fbr_e_invoicing.api.fbr_submission.sign_invoice", side_effect=Exception("disk full")),
+        ):
+            self.send(doc, fbr_answer())
+        # Only the portal knows the number now.
+        self.assertTrue(fbr_queue.is_unconfirmed(doc.doctype, doc.name))
+
+    def test_locked_invoice_is_tried_again(self):
+        doc, save_answer, tries = self.queued(), fbr_submission.save_answer, []
+
+        def fail_once(*args, **kwargs):
+            tries.append(1)
+            if len(tries) == 1:
+                raise frappe.QueryDeadlockError
+            return save_answer(*args, **kwargs)
+
+        with patch("fbr_e_invoicing.api.fbr_submission.save_answer", side_effect=fail_once):
+            self.send(doc, fbr_answer())
+        self.assertEqual((len(tries), doc.custom_fbr_status), (2, "Valid"))
+        self.assertFalse(self.queue_item(doc))
+
+    def test_old_copy_of_an_invoice_does_not_undo_the_answer(self):
+        self.go_live()
+        doc = self.queued()
+        old, cancelled = (frappe.get_doc(doc.doctype, doc.name) for _count in range(2))
+        self.send(doc, fbr_answer(number=NUMBER))
+        # As ERPNext does with every POS Invoice when a shift is closed.
+        old.po_no = "PO-1"
+        old.save()
+        doc.reload()
+        self.assertEqual(
+            (doc.custom_fbr_status, doc.custom_fbr_invoice_number, doc.po_no), ("Valid", NUMBER, "PO-1")
+        )
+        old = frappe.get_doc(doc.doctype, doc.name)
+        old.custom_fbr_invoice_number, old.custom_fbr_status = None, ""
+        old.items[0].custom_sale_type = "Exempt goods"
+        self.assertRaisesRegex(frappe.ValidationError, "already has this invoice", old.save)
+        # Version 16 and later refuse to cancel an outdated copy anyway.
+        cancelled.modified = frappe.db.get_value(doc.doctype, doc.name, "modified")
+        self.assertRaisesRegex(frappe.ValidationError, "FBR", cancelled.cancel)
+        self.assertEqual(frappe.db.get_value(doc.doctype, doc.name, "custom_fbr_invoice_number"), NUMBER)
+
+    def test_pos_invoices_wait_until_the_shift_is_closed(self):
+        doc = self.queued()
+        self.queue_item(doc).db_set("document_type", "POS Invoice")
+        closing = frappe.new_doc("POS Closing Entry")
+        closing.update({"name": "_FBR Closing", "company": self.company.name, "status": "Queued"})
+        closing.modified = closing.creation = now_datetime()
+        closing.db_insert()
+        self.assertFalse(fbr_queue._claim_next(self.company.name))
+        # Others go on, and so does the queue if the job that closes the shift is lost.
+        other = self.queued()
+        self.assertEqual(fbr_queue._claim_next(self.company.name), self.queue_item(other).name)
+        frappe.db.delete("FBR Queue", {"document_name": other.name})
+        closing.db_set("modified", add_to_date(now_datetime(), minutes=-20), update_modified=False)
+        self.assertEqual(
+            fbr_queue._claim_next(self.company.name),
+            frappe.db.get_value("FBR Queue", {"document_name": doc.name}),
+        )
+
+    def test_many_invoices_are_queued_one_by_one(self):
+        docs = [self.invoice(submit=True) for _count in range(2)]
+        with patch.object(frappe.db, "commit", wraps=frappe.db.commit) as commit:
+            fbr_queue.post_many([(doc.doctype, doc.name) for doc in docs])
+        self.assertEqual(commit.call_count, 2)
 
     def test_crashes_before_and_after_sending(self):
         doc = self.queued()

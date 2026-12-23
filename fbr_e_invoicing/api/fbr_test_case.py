@@ -2,12 +2,13 @@
 
 import json
 from unittest.mock import Mock, patch
+from zoneinfo import ZoneInfo
 
 import frappe
 import requests
 from erpnext.setup.setup_wizard.setup_wizard import setup_complete
 from frappe.tests import IntegrationTestCase
-from frappe.utils import getdate, nowdate, random_string
+from frappe.utils import get_datetime, get_system_timezone, getdate, now_datetime, nowdate, random_string
 
 from fbr_e_invoicing.api import fbr_queue
 from fbr_e_invoicing.master_data import create_fixed_lists
@@ -84,9 +85,11 @@ class FBRTestCase(IntegrationTestCase):
     def _party(cls, doctype, name, **values):
         values = {
             "doctype": doctype,
-            "customer_name": name,
-            "customer_type": "Company",
-            "custom_province": "SINDH",
+            **(
+                {"customer_name": name, "customer_type": "Company", "custom_province": "SINDH"}
+                if doctype == "Customer"
+                else {"supplier_name": name, "supplier_type": "Company", "country": "Pakistan"}
+            ),
             **values,
         }
         return frappe.get_doc(values).insert().name
@@ -229,6 +232,40 @@ class FBRTestCase(IntegrationTestCase):
         if submit:
             doc.submit()
         return doc
+
+    def purchase(self, supplier, rate=1000, taxes=(("GST 18%", 18),), submit=True, **values):
+        """A Purchase Invoice for one item."""
+        doc = frappe.get_doc(
+            {
+                "doctype": "Purchase Invoice",
+                "company": self.company.name,
+                "supplier": supplier,
+                "currency": "PKR",
+                "posting_date": nowdate(),
+                "bill_no": random_string(6),
+                "bill_date": values.get("posting_date") or nowdate(),
+                "set_posting_time": 1,
+                "items": [{"item_code": self.item, "qty": 1, "rate": rate}],
+                "taxes": [
+                    {
+                        "category": "Total",
+                        "add_deduct_tax": "Add",
+                        "charge_type": "On Net Total",
+                        "account_head": self.account(name),
+                        "description": name,
+                        "rate": rate,
+                    }
+                    for name, rate in taxes
+                ],
+                **values,
+            }
+        ).insert()
+        return doc.submit() if submit else doc
+
+    def fbr_number(self, seller="1234567", date=None, extra=0):
+        """An FBR Invoice Number as FBR gives them out: who sold, and when."""
+        time = get_datetime(date or now_datetime()).replace(tzinfo=ZoneInfo(get_system_timezone()))
+        return f"{seller}DI{int(time.timestamp() * 1000) + extra}"
 
     def user(self, *roles):
         """A new user. As on a real site, the name is random from version 17 on."""

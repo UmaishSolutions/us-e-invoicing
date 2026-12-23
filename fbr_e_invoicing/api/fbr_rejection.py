@@ -81,7 +81,7 @@ def _get_rows(doctype, invoices, item_code):
     )
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def correct_rejected_invoices(item_code: str):
     """Give them the HS Code and Sale Type of the item, and send them again.
 

@@ -21,7 +21,7 @@ from fbr_e_invoicing.api.fbr_retail_price import is_third_schedule
 from fbr_e_invoicing.api.fbr_tax import FED, SALES_TAX, classify_tax_account
 from fbr_e_invoicing.master_data import UP_TO_DATE
 from fbr_e_invoicing.pakistan_tax_setup import get_former_rates
-from fbr_e_invoicing.utils import get_setting, resolve_company
+from fbr_e_invoicing.utils import get_report_column, get_setting, resolve_company
 
 ITEMS, CUSTOMERS, TAX_TEMPLATES = "Items", "Customers", "Tax Templates"
 HS_CODE = re.compile(r"\d{4}\.\d{4}")
@@ -55,18 +55,8 @@ def _get_doctype(check_for):
     return {CUSTOMERS: "Customer", TAX_TEMPLATES: "Sales Taxes and Charges Template"}.get(check_for, "Item")
 
 
-def _column(label, fieldname, width, fieldtype="Data", options=None):
-    return {
-        "label": label,
-        "fieldname": fieldname,
-        "fieldtype": fieldtype,
-        "options": options,
-        "width": width,
-    }
-
-
 def _get_columns(*columns):
-    return [*columns, _column(_("What Is Missing"), "problems", 520)]
+    return [*columns, get_report_column(_("What Is Missing"), "problems", 520)]
 
 
 # ============================================================
@@ -76,11 +66,11 @@ def _get_columns(*columns):
 
 def _check_items(company):
     columns = _get_columns(
-        _column(_("Item"), "name", 170, "Link", "Item"),
-        _column(_("Item Name"), "item_name", 200),
-        _column(_("Item Group"), "item_group", 130, "Link", "Item Group"),
-        _column(_("HS Code"), "custom_hs_code", 100, "Link", "HS Code"),
-        _column(_("Sale Type"), "custom_sale_type", 200, "Link", "FBR Sale Type"),
+        get_report_column(_("Item"), "name", 170, "Link", "Item"),
+        get_report_column(_("Item Name"), "item_name", 200),
+        get_report_column(_("Item Group"), "item_group", 130, "Link", "Item Group"),
+        get_report_column(_("HS Code"), "custom_hs_code", 100, "Link", "HS Code"),
+        get_report_column(_("Sale Type"), "custom_sale_type", 200, "Link", "FBR Sale Type"),
     )
     items = frappe.get_list(
         "Item",
@@ -139,12 +129,12 @@ def _get_unknown_units(units):
 
 def _check_customers(company):
     columns = _get_columns(
-        _column(_("Customer"), "name", 180, "Link", "Customer"),
-        _column(_("Customer Name"), "customer_name", 200),
-        _column(_("Customer Group"), "customer_group", 130, "Link", "Customer Group"),
-        _column(_("NTN / CNIC"), "tax_id", 130),
-        _column(_("Registration"), "custom_fbr_registration_type", 110),
-        _column(_("Province"), "custom_province", 140, "Link", "Province"),
+        get_report_column(_("Customer"), "name", 180, "Link", "Customer"),
+        get_report_column(_("Customer Name"), "customer_name", 200),
+        get_report_column(_("Customer Group"), "customer_group", 130, "Link", "Customer Group"),
+        get_report_column(_("NTN / CNIC"), "tax_id", 130),
+        get_report_column(_("Registration"), "custom_fbr_registration_type", 110),
+        get_report_column(_("Province"), "custom_province", 140, "Link", "Province"),
     )
     customers = frappe.get_list(
         "Customer",
@@ -200,10 +190,10 @@ def _get_customer_problems(customer, has_address, company_tax_id):
 
 def _check_tax_templates(company):
     columns = _get_columns(
-        _column(_("Type"), "doctype", 210),
-        _column(_("Template"), "name", 260, "Dynamic Link", "doctype"),
-        _column(_("Tax Category"), "tax_category", 160, "Link", "Tax Category"),
-        _column(_("Sales Tax"), "rate", 90, "Percent"),
+        get_report_column(_("Type"), "doctype", 210),
+        get_report_column(_("Template"), "name", 260, "Dynamic Link", "doctype"),
+        get_report_column(_("Tax Category"), "tax_category", 160, "Link", "Tax Category"),
+        get_report_column(_("Sales Tax"), "rate", 90, "Percent"),
     )
     return columns, [*_check_sales_templates(company), *_check_item_templates(company)]
 

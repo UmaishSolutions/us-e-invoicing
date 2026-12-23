@@ -7,7 +7,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint, cstr, get_datetime, now_datetime
 
-from fbr_e_invoicing.api import fbr_client
+from fbr_e_invoicing.api import fbr_acceptance, fbr_client
 from fbr_e_invoicing.api.build_fbr_payload import (
     build_invoice_payload,
     get_invoice_waited_for,
@@ -28,6 +28,8 @@ from fbr_e_invoicing.api.fbr_status import (
 from fbr_e_invoicing.utils import describe_user, get_company_field, is_fbr_enabled, is_production
 
 WAITING = "waiting"
+# Somebody else may be saving the invoice at that moment, the closing of a POS shift for example.
+SAVE_ATTEMPTS = 2
 LOG_STATUS = {VALID: "Success", INVALID: "Invalid", ERROR: "Error"}
 
 
@@ -78,7 +80,8 @@ def queue_on_submit(doc, method=None):
 def submit_single_invoice(doctype, docname, attempt=1, before_send=None):
     """Send one invoice and save the answer. Only the queue calls this.
 
-    Returns the outcome described in `fbr_client.send`.
+    Returns the outcome described in `fbr_client.send`. `not_saved` in it: FBR's answer could
+    only be kept in FBR Logs, `save_kept_answer` has to bring it to the invoice.
     """
     started = perf_counter()
     doc = frappe.get_doc(doctype, docname)
@@ -104,20 +107,9 @@ def submit_single_invoice(doctype, docname, attempt=1, before_send=None):
 
     failure_type = result["failure_type"]
     status = VALID if not failure_type else INVALID if failure_type in fbr_client.REJECTED else ERROR
-    if status in (VALID, INVALID):
-        try:
-            save_answer(doc, status, result["response"])
-            # FBR's answer comes first: it stays even if something below fails.
-            frappe.db.commit()  # nosemgrep
-        except Exception:
-            frappe.db.rollback()
-            frappe.log_error(title=f"FBR: answer for {doc.name} not saved", message=frappe.get_traceback())
-            result["failure_type"] = fbr_client.UNCONFIRMED
-            result["error"] = _(
-                "FBR's answer could not be saved on the invoice. Open FBR Logs for the FBR Invoice "
-                "Number and enter it with FBR > Record FBR Invoice Number."
-            )
-    log_attempt(
+    # FBR's answer comes first: it stays even if something below fails.
+    saved = status == ERROR or _save_at_once(doc, status, result["response"])
+    log = log_attempt(
         doc,
         status,
         payload,
@@ -126,16 +118,70 @@ def submit_single_invoice(doctype, docname, attempt=1, before_send=None):
         attempt=attempt,
         processing_time=round((perf_counter() - started) * 1000, 2),
     )
+    frappe.db.commit()  # nosemgrep
+    if not saved:
+        result.update(
+            failure_type=fbr_client.UNCONFIRMED,
+            not_saved=bool(log),
+            error=_(
+                "FBR's answer could not be saved on the invoice. Look the invoice up in IRIS and enter "
+                "its number with FBR > Record FBR Invoice Number."
+            ),
+        )
     return result
+
+
+def _save_at_once(doc, status, response):
+    """Save FBR's answer and nothing else. Returns whether that was possible."""
+    for attempt in range(1, SAVE_ATTEMPTS + 1):
+        try:
+            # From here on the database shows the invoice as it is now.
+            frappe.db.rollback()
+            save_answer(doc, status, response)
+            frappe.db.commit()  # nosemgrep
+            return True
+        except Exception:
+            frappe.db.rollback()
+            if attempt == SAVE_ATTEMPTS:
+                frappe.log_error(
+                    title=f"FBR: answer for {doc.name} not saved", message=frappe.get_traceback()
+                )
+    return False
+
+
+def save_kept_answer(doctype, docname, since):
+    """Bring an answer that only FBR Logs has to its invoice. Returns whether there was one."""
+    name = frappe.db.get_value(
+        "FBR Logs",
+        {
+            "document_type": doctype,
+            "document_name": docname,
+            "status": ["in", [LOG_STATUS[VALID], LOG_STATUS[INVALID]]],
+            "submitted_at": [">=", since],
+        },
+        order_by="submitted_at desc",
+    )
+    if not name:
+        return False
+    log = frappe.get_doc("FBR Logs", name)
+    status = VALID if log.status == LOG_STATUS[VALID] else INVALID
+    save_answer(log_to_invoice(log), status, json.loads(log.response_data), sandbox=log.sandbox)
+    return True
+
+
+def log_to_invoice(log):
+    return frappe._dict(doctype=log.document_type, name=log.document_name, company=log.company)
 
 
 def _get_row_numbers(doc):
     return [row.idx for row, _free in get_reported_rows(doc)]
 
 
-def save_answer(doc, status, response):
+def save_answer(doc, status, response, sandbox=None):
     """Store FBR's answer on the invoice and show it on forms that are open."""
     accepted = status == VALID
+    if sandbox is None:
+        sandbox = not is_production(doc.company)
     frappe.db.set_value(
         doc.doctype,
         doc.name,
@@ -143,12 +189,14 @@ def save_answer(doc, status, response):
             "custom_fbr_status": status,
             "custom_fbr_invoice_number": cstr(response.get("invoiceNumber")).strip() if accepted else None,
             "custom_fbr_datetime": _parse_datetime(response.get("dated")) if accepted else None,
-            "custom_fbr_sandbox": cint(accepted and not is_production(doc.company)),
+            "custom_fbr_sandbox": cint(accepted and cint(sandbox)),
             "custom_fbr_response": json.dumps(response, indent=2) if response else "",
         },
         update_modified=False,
     )
     announce(doc.doctype, doc.name)
+    if accepted and not cint(sandbox):
+        fbr_acceptance.follow_up(doc.doctype, doc.name)
 
 
 def clear_answer(doc):

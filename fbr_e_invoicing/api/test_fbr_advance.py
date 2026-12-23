@@ -10,6 +10,7 @@ from cryptography.hazmat.primitives.serialization import pkcs12
 from cryptography.x509.oid import NameOID
 from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
 from erpnext.controllers.sales_and_purchase_return import make_return_doc
+from frappe.core.doctype.file.utils import find_file_by_url
 from frappe.utils import add_months, flt, get_first_day, getdate, now_datetime, nowdate, random_string
 
 from fbr_e_invoicing.api.build_fbr_payload import build_invoice_payload, get_not_reportable_reason
@@ -584,6 +585,16 @@ class TestDigitalSignature(FBRTestCase):
             self.assertIn("Digitally signed by _FBR Signer", html)
             log.db_set("request_payload", log.request_payload.replace("200", "100"))
             self.assertFalse(verify_signature(log.name)["valid"])
+
+    def test_only_who_may_change_the_company_gets_the_private_key(self):
+        url = self.attach(make_certificate("secret")).custom_fbr_signing_certificate
+        for role, allowed in (("Accounts User", False), ("Accounts Manager", True)):
+            with self.set_user(self.user(role)):
+                self.assertTrue(frappe.has_permission("Company", "read", doc=self.company.name))
+                self.assertEqual(bool(find_file_by_url(url)), allowed, role)
+                self.assertEqual(
+                    frappe.get_doc("File", {"file_url": url}).has_permission("read"), allowed, role
+                )
 
     def test_bad_certificates_are_refused(self):
         for content, password, private, message in (

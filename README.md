@@ -4,7 +4,7 @@ FBR digital invoicing for ERPNext. The app reports Sales Invoices and POS Invoic
 
 The app is called `Pak Compliance` on the desk. Its technical name, used for installing, is `fbr_e_invoicing`.
 
-![The FBR Dashboard with made-up sample data: how many invoices need attention, which ones FBR does not have and why, and the invoices of the last 31 days](docs/images/fbr-dashboard.png)
+![The FBR Dashboard with made-up sample data: how many invoices need attention, which ones FBR does not have and why, what is open for last month's tax return, and the invoices of the last 31 days](docs/images/fbr-dashboard.png)
 
 ## What It Does
 
@@ -14,6 +14,7 @@ The app is called `Pak Compliance` on the desk. Its technical name, used for ins
 - keeps invoices in a queue while FBR cannot be reached, and never sends one twice by itself
 - shows on the FBR Dashboard which invoices FBR does not have, and why
 - corrects rejected invoices from the item and sends them again
+- emails accepted invoices to customers as a PDF, if you want that
 
 **Special cases**
 - advance receipt invoices for payments received before the supply
@@ -23,7 +24,13 @@ The app is called `Pak Compliance` on the desk. Its technical name, used for ins
 **Taxes**
 - creates the tax accounts, tax templates and withholding categories that Pakistani companies need
 - taxes goods at their own rate, 3rd Schedule goods on their retail price, and services by the province of the buyer
-- has a sales tax report for the monthly return, and a check for missing HS Codes, provinces and rates
+- has a check for missing HS Codes, provinces and rates
+
+**The monthly sales tax return**
+- shows on the dashboard what is still open before you file
+- reports the sales tax by item, and the input tax with what could keep FBR from accepting it
+- compares sales and purchases with the list from FBR's portal
+- asks FBR every week whether customers and suppliers are active taxpayers
 
 **Records FBR asks for**
 - daily, weekly and monthly closings of all sales
@@ -99,6 +106,8 @@ If you pull the code yourself, run `bench --site <site-name> migrate` and `bench
 ## Not Covered
 
 - **Cancelling or editing invoices at FBR.** This is only possible in FBR's portal. The app records what was done there.
+- **Filing the sales tax return.** The app prepares it. You file it in IRIS.
+- **Downloading FBR's list of invoices.** FBR has no interface for it. Download the file from the portal and attach it to an `FBR Comparison`.
 - **Alerts sent directly into FBR's system**, rule 150R(6). FBR has published no interface for them, so they go by email or through PRAL's portal.
 - **Noticing that the server itself is off.** Create an `FBR Incident` yourself.
 - **Sending the reason for a note and detailed FED particulars.** They are printed, but FBR's API has no fields for them.
@@ -107,7 +116,7 @@ If you pull the code yourself, run `bench --site <site-name> migrate` and `bench
 ## Rules This App Follows
 
 - [Technical Documentation for DI API v1.12](https://download1.fbr.gov.pk/Docs/20257301172130815TechnicalDocumentationforDIAPIV1.12.pdf), 24 July 2025
-- [Sales Tax Act 1990](https://download1.fbr.gov.pk/Docs/20267171373418951SalesTaxAct1990updatedupto30.06.2026.pdf), sections 23 and 24, updated to 30 June 2026
+- [Sales Tax Act 1990](https://download1.fbr.gov.pk/Docs/20267171373418951SalesTaxAct1990updatedupto30.06.2026.pdf), mainly sections 3, 7, 23, 24, 33 and 73, updated to 30 June 2026
 - [Sales Tax Rules 2006](https://download1.fbr.gov.pk/Docs/202691810951482SalesTaxRules.pdf), Chapters III and XIV
 - [SRO 1666(I)/2026](https://download1.fbr.gov.pk/SROs/202693089244653SRO1666dated29-09-2026.pdf), 29 September 2026
 - [SRO 2063(I)/2026](https://download1.fbr.gov.pk/SROs/202611512115850979SRO2063dated5-11-2026.pdf), 5 November 2026, on advance receipt invoices
@@ -119,33 +128,7 @@ The app helps you follow these rules. It does not replace a tax adviser.
 
 ## Development
 
-| Folder | Content |
-| --- | --- |
-| `fbr_e_invoicing/api` | building, checking and sending invoices, the queue, corrections, closings |
-| `fbr_e_invoicing/fbr_e_invoicing` | doctypes, reports, print formats, the dashboard and custom fields |
-| `fbr_e_invoicing/public/js` | the additions to ERPNext's forms and lists |
-| `fbr_e_invoicing/data` | the tax accounts, templates and rates the app creates |
-| `fbr_e_invoicing/patches` | what `migrate` changes on existing sites |
-
-Run the tests on a site you can throw away, never on a live one:
-
-```bash
-bench --site <test-site> set-config allow_tests true
-bench --site <test-site> run-tests --app fbr_e_invoicing
-```
-
-They need no token and send nothing to FBR.
-
-Before your first commit, install the formatting and lint checks:
-
-```bash
-cd apps/fbr_e_invoicing
-pre-commit install
-```
-
-Scripts that several forms share are pulled in with a line such as `// {% include "fbr_e_invoicing/public/js/fbr_actions.js" %}`. It stands in a comment so that linters can read the file, which means that the first line of the included file has to be a comment too.
-
-Report problems in the [issue tracker](https://github.com/UmaishSolutions/us-e-invoicing/issues). Leave out tokens, tax numbers and customer names.
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how to set up a test site, where things are, and how a release is made. Report problems in the [issue tracker](https://github.com/UmaishSolutions/us-e-invoicing/issues), and security problems [in private](SECURITY.md). Leave out tokens, tax numbers and customer names.
 
 ## License
 

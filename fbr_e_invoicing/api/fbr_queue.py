@@ -34,6 +34,7 @@ from fbr_e_invoicing.api.fbr_submission import (
     announce,
     clear_answer,
     save_answer,
+    save_kept_answer,
     submit_single_invoice,
 )
 from fbr_e_invoicing.utils import get_first_wait_minutes, get_max_attempts, is_fbr_enabled
@@ -49,6 +50,7 @@ WORKER_SECONDS = 60
 # New sales go before a backlog, because the customer is waiting for the receipt.
 NEW_SALE_MINUTES = 10
 STUCK_AFTER_MINUTES = 30
+CLOSING_MINUTES = 15
 
 
 # ============================================================
@@ -70,7 +72,7 @@ def add_to_queue(doctype: str, docname: str):
     return {"state": queue_invoice(doctype, docname)}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def post_invoices_to_fbr(doctype: str, docnames: list[str] | str):
     """Send several invoices now. Returns which ones were queued, and why others were not."""
     return post_many([(doctype, docname) for docname in dict.fromkeys(frappe.parse_json(docnames))])
@@ -88,8 +90,10 @@ def post_many(invoices, prepare=None):
         try:
             check_submit_permission(doctype, docname)
             if prepare:
-                prepare(frappe.get_doc(doctype, docname))
+                prepare(frappe.get_doc(doctype, docname, for_update=True))
             state = queue_invoice(doctype, docname, send_again=not is_unconfirmed(doctype, docname))
+            # The next one is read as it is by then: others may be sending invoices as well.
+            frappe.db.commit()  # nosemgrep
         except (frappe.ValidationError, frappe.PermissionError, frappe.DoesNotExistError) as error:
             frappe.db.rollback(save_point=save_point)
             frappe.clear_last_message()
@@ -110,7 +114,7 @@ def post_many(invoices, prepare=None):
 
 def queue_invoice(doctype, docname, send_again=False):
     """Returns "queued", "processing", "already_submitted" or "needs_attention"."""
-    doc = frappe.get_doc(doctype, docname)
+    doc = frappe.get_doc(doctype, docname, for_update=True)
     if doc.docstatus != 1:
         frappe.throw(_("Only submitted invoices are reported to FBR."))
     if not is_fbr_enabled(doc.company):
@@ -298,6 +302,8 @@ def _claim_next(company):
         return None
     now = now_datetime()
     due = {"company": company, "status": PENDING, "next_retry_at": ["<=", now]}
+    if is_shift_closing(company):
+        due["document_type"] = ["!=", "POS Invoice"]
     new_sales = {
         **due,
         "retry_count": 0,
@@ -315,6 +321,21 @@ def _claim_next(company):
                 frappe.db.commit()  # nosemgrep
                 return name
     return None
+
+
+def is_shift_closing(company):
+    """ERPNext merges the POS Invoices of a shift right now, and stops if one of them changes."""
+    return bool(
+        frappe.db.exists(
+            "POS Closing Entry",
+            {
+                "company": company,
+                "status": "Queued",
+                # One whose job was lost must not hold the invoices back for good.
+                "modified": [">", add_to_date(now_datetime(), minutes=-CLOSING_MINUTES)],
+            },
+        )
+    )
 
 
 def process_item(name):
@@ -343,6 +364,9 @@ def process_item(name):
             "error": cstr(error),
             "response": {},
         }
+    if result.get("not_saved"):
+        # The scheduler tries again: `recover_dead_items`.
+        return result["failure_type"]
     try:
         _record_outcome(item, result)
         note_submission_result(item.company, item.document_type, item.document_name, result)
@@ -436,6 +460,8 @@ def recover_dead_items():
             continue
         invoice = get_invoice(item.document_type, item.document_name)
         if not invoice or invoice.docstatus != 1 or is_reported(invoice):
+            _delete(item.name)
+        elif item.sent_at and save_kept_answer(item.document_type, item.document_name, item.sent_at):
             _delete(item.name)
         elif item.sent_at:
             _record_outcome(

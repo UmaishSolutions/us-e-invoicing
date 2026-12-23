@@ -32,7 +32,11 @@ def classify_tax_account(account):
     if row.get("custom_fbr_tax_type"):
         return row.custom_fbr_tax_type
 
-    name = cstr(row.get("account_name") or account).casefold()
+    return get_bucket_by_name(row.get("account_name") or account, row.get("account_type"), on_sales=True)
+
+
+def get_bucket_by_name(name, account_type, on_sales=False):
+    name = cstr(name).casefold()
     if re.search(r"\b23[67][a-z]?\b|income tax|\bwht\b", name):
         return NOT_REPORTED
     if "further" in name:
@@ -43,9 +47,9 @@ def classify_tax_account(account):
         return FED
     if "withheld" in name:
         return SALES_TAX_WITHHELD
-    if "withholding" in name or "input" in name or "purchase" in name:
+    if "withholding" in name or (on_sales and ("input" in name or "purchase" in name)):
         return NOT_REPORTED
-    if row.get("account_type") == "Tax" or re.search(r"sales tax|\bgst\b", name):
+    if account_type == "Tax" or re.search(r"sales tax|\bgst\b", name):
         return SALES_TAX
     return NOT_REPORTED
 

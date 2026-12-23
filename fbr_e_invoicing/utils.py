@@ -130,3 +130,19 @@ def describe_user(user=None):
     user = user or frappe.session.user
     full_name, email = frappe.db.get_value("User", user, ["full_name", "email"]) or (None, None)
     return f"{full_name} ({email})" if full_name and email else full_name or email or user
+
+
+def get_report_column(label, fieldname, width, fieldtype="Data", options=None, **values):
+    """A column of a query report."""
+    column = {
+        "label": label,
+        "fieldname": fieldname,
+        "fieldtype": fieldtype,
+        "options": options,
+        "width": width,
+        **values,
+    }
+    if fieldtype == "Data":
+        # Otherwise a column whose first cell is empty or looks like a number goes to the right.
+        column["align"] = "left"
+    return column

@@ -50,7 +50,7 @@ fbr_e_invoicing.Dashboard = class {
 			},
 		});
 		page.set_secondary_action(__("Refresh"), () => this.refresh());
-		for (const doctype of ["FBR Queue", "FBR Logs", "FBR Incident", "FBR Closing"]) {
+		for (const doctype of ["FBR Queue", "FBR Logs", "FBR Incident", "FBR Closing", "FBR Comparison"]) {
 			if (frappe.model.can_read(doctype)) {
 				page.add_menu_item(__(doctype), () => frappe.set_route("List", doctype));
 			}
@@ -150,7 +150,7 @@ fbr_e_invoicing.Dashboard = class {
 		const main = data.may_read_invoices
 			? `<section class="fbr-card fbr-invoices"></section>${this.get_trend()}`
 			: this.get_empty(__("Your roles do not let you read invoices."));
-		const side = [this.get_steps(), this.get_scenarios(), this.get_closing()].join("");
+		const side = [this.get_steps(), this.get_scenarios(), this.get_return(), this.get_closing()].join("");
 		this.$body.html(`
 			${this.get_notices()}
 			${data.may_read_invoices ? this.get_tiles() : ""}
@@ -492,6 +492,27 @@ fbr_e_invoicing.Dashboard = class {
 				<summary>${__("{0} of {1} accepted", [accepted, scenarios.length])}</summary>
 				<div class="fbr-table"><table class="table small"><tbody>${rows.join("")}</tbody></table></div>
 			</details>
+		</section>`;
+	}
+
+	// What to look at before the sales tax return of last month is filed.
+	get_return() {
+		const { tax_return } = this.data;
+		if (!tax_return?.checks.length) return "";
+		const states = {
+			done: [__("Done"), "green"],
+			open: [__("Check"), "orange"],
+			missing: [__("To Do"), "gray"],
+		};
+		const rows = tax_return.checks.map(({ text, state, route }) => {
+			const [label, color] = states[state];
+			return `<li>${fbr_e_invoicing.pill(label, color)}
+				<a ${this.get_route(...route)}>${fbr_e_invoicing.escape(text)}</a></li>`;
+		});
+		const month = moment(tax_return.from_date).format("MMMM YYYY");
+		return `<section class="fbr-card">
+			<h2>${__("Sales Tax Return for {0}", [fbr_e_invoicing.escape(month)])}</h2>
+			<ul class="fbr-checks">${rows.join("")}</ul>
 		</section>`;
 	}
 

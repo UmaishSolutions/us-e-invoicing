@@ -8,7 +8,7 @@ from frappe import _
 from frappe.utils import cint, cstr, flt, get_datetime, now_datetime, time_diff_in_hours
 
 from fbr_e_invoicing.api.fbr_advance import get_advances_without_invoice
-from fbr_e_invoicing.api.fbr_correction import get_correction_allowance
+from fbr_e_invoicing.api.fbr_correction import get_correction_allowance, may_see_allowance
 from fbr_e_invoicing.api.fbr_errors import as_text, get_messages
 from fbr_e_invoicing.api.fbr_status import (
     ERROR,
@@ -20,6 +20,7 @@ from fbr_e_invoicing.api.fbr_status import (
     get_fbr_status,
     get_invoice_number,
 )
+from fbr_e_invoicing.utils import get_report_column
 
 NO_ADVANCE_INVOICE = "Advance, No Invoice"
 # Rule 150XC: invoices issued offline are uploaded within 24 hours of restoration.
@@ -36,45 +37,17 @@ def execute(filters=None):
 
 
 def get_columns():
+    currency = "Company:company:default_currency"
     return [
-        {"label": _("Type"), "fieldname": "doctype", "fieldtype": "Data", "width": 110},
-        {
-            "label": _("Invoice"),
-            "fieldname": "name",
-            "fieldtype": "Dynamic Link",
-            "options": "doctype",
-            "width": 180,
-        },
-        {"label": _("Date"), "fieldname": "posting_date", "fieldtype": "Date", "width": 100},
-        {
-            "label": _("Customer"),
-            "fieldname": "customer",
-            "fieldtype": "Link",
-            "options": "Customer",
-            "width": 180,
-        },
-        {
-            "label": _("Grand Total"),
-            "fieldname": "base_grand_total",
-            "fieldtype": "Currency",
-            "options": "Company:company:default_currency",
-            "width": 120,
-        },
-        {"label": _("FBR Status"), "fieldname": "fbr_status", "fieldtype": "Data", "width": 120},
-        {
-            "label": _("FBR Invoice Number"),
-            "fieldname": "fbr_invoice_number",
-            "fieldtype": "Data",
-            "width": 220,
-        },
-        {
-            "label": _("Hours Waiting"),
-            "fieldname": "hours_waiting",
-            "fieldtype": "Float",
-            "precision": 1,
-            "width": 110,
-        },
-        {"label": _("Message"), "fieldname": "message", "fieldtype": "Data", "width": 350},
+        get_report_column(_("Type"), "doctype", 110),
+        get_report_column(_("Invoice"), "name", 200, fieldtype="Dynamic Link", options="doctype"),
+        get_report_column(_("Date"), "posting_date", 110, fieldtype="Date"),
+        get_report_column(_("Customer"), "customer", 180, fieldtype="Link", options="Customer"),
+        get_report_column(_("Grand Total"), "base_grand_total", 120, fieldtype="Currency", options=currency),
+        get_report_column(_("FBR Status"), "fbr_status", 120),
+        get_report_column(_("FBR Invoice Number"), "fbr_invoice_number", 220),
+        get_report_column(_("Hours Waiting"), "hours_waiting", 110, fieldtype="Float", precision=1),
+        get_report_column(_("Message"), "message", 350),
     ]
 
 
@@ -168,8 +141,7 @@ def get_summary(data, filters):
         counts[row.fbr_status] = counts.get(row.fbr_status, 0) + 1
     colors = {VALID: "Green", INVALID: "Red", ERROR: "Orange"}
     overdue = sum(cint(flt(row.get("hours_waiting")) > UPLOAD_LIMIT_HOURS) for row in data)
-    allowance = get_correction_allowance(filters.company)
-    return [
+    summary = [
         {
             "label": _(status),
             "value": count,
@@ -184,11 +156,16 @@ def get_summary(data, filters):
             "datatype": "Int",
             "indicator": "Red" if overdue else "Green",
         },
-        {
-            "label": _("Left to Correct at FBR This Month (Estimate)"),
-            "value": allowance.left,
-            "datatype": "Currency",
-            "currency": allowance.currency,
-            "indicator": "Green" if allowance.left else "Red",
-        },
     ]
+    if may_see_allowance():
+        allowance = get_correction_allowance(filters.company)
+        summary.append(
+            {
+                "label": _("Left to Correct This Month"),
+                "value": allowance.left,
+                "datatype": "Currency",
+                "currency": allowance.currency,
+                "indicator": "Green" if allowance.left else "Red",
+            }
+        )
+    return summary

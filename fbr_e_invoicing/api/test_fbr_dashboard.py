@@ -152,6 +152,31 @@ class TestDashboard(LiveTestCase):
             data = fbr_dashboard.get_dashboard(self.company.name)
             self.assertEqual((data["invoices"], data["month"].invoices), ([], 0))
 
+    def test_only_accounts_see_the_sales_of_a_month(self):
+        self.process(self.invoice(submit=True), fbr_answer())
+        with self.set_user(self.user("Accounts User")):
+            self.assertIsNotNone(fbr_dashboard.get_dashboard(self.company.name)["allowance"])
+        with self.set_user(self.user("System Manager")):
+            self.assertIsNone(fbr_dashboard.get_dashboard(self.company.name)["allowance"])
+        with self.set_user(self.user("Employee")):
+            self.assertRaises(frappe.PermissionError, fbr_dashboard.get_dashboard, self.company.name)
+
+    def test_month_only_counts_what_fbr_was_told(self):
+        freight = {
+            "charge_type": "Actual",
+            "account_head": self.account("Freight and Forwarding Charges"),
+            "description": "Freight",
+            "tax_amount": 50,
+        }
+        doc = self.invoice()
+        doc.append("taxes", freight)
+        doc.submit()
+        self.process(doc, fbr_answer())
+        self.assertEqual(doc.base_total_taxes_and_charges, 86)
+        month = fbr_dashboard.get_month(self.company.name)
+        self.assertEqual((month.invoices, month.value, month.tax), (1, 200, 36))
+        self.assertEqual(fbr_dashboard.count_accepted(self.company.name), 1)
+
     def test_nobody_is_told_that_all_is_well_without_access(self):
         self.one_of_each()
         status = fbr_dashboard.get_company_status(self.company.name)

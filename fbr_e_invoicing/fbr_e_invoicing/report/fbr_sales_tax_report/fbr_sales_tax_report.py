@@ -33,7 +33,7 @@ from fbr_e_invoicing.api.fbr_tax import (
     get_item_taxes,
     get_template_rates,
 )
-from fbr_e_invoicing.utils import is_fbr_enabled
+from fbr_e_invoicing.utils import get_report_column, is_fbr_enabled
 
 TAX_COLUMNS = {
     "sales_tax": SALES_TAX,
@@ -56,28 +56,26 @@ def execute(filters=None):
 
 
 def get_columns():
-    def text(label, fieldname, width, **values):
-        return {"label": label, "fieldname": fieldname, "fieldtype": "Data", "width": width, **values}
-
     def amount(label, fieldname, width=110):
-        return text(label, fieldname, width, fieldtype="Currency", options="Company:company:default_currency")
+        currency = "Company:company:default_currency"
+        return get_report_column(label, fieldname, width, fieldtype="Currency", options=currency)
 
     return [
-        text(_("Type"), "doctype", 110),
-        text(_("Invoice"), "name", 170, fieldtype="Dynamic Link", options="doctype"),
-        text(_("Date"), "posting_date", 100, fieldtype="Date"),
-        text(_("Customer"), "customer", 150, fieldtype="Link", options="Customer"),
-        text(_("Name of Buyer"), "customer_name", 180),
-        text(_("NTN / CNIC"), "buyer_tax_id", 120),
-        text(_("Registration"), "registration", 110),
-        text(_("Province"), "province", 140),
-        text(_("Item"), "item_name", 160),
-        text(_("HS Code"), "hs_code", 100, fieldtype="Link", options="HS Code"),
-        text(_("Sale Type"), "sale_type", 180),
-        text(_("Quantity"), "qty", 90, fieldtype="Float", disable_total=1),
+        get_report_column(_("Type"), "doctype", 110),
+        get_report_column(_("Invoice"), "name", 170, fieldtype="Dynamic Link", options="doctype"),
+        get_report_column(_("Date"), "posting_date", 100, fieldtype="Date"),
+        get_report_column(_("Customer"), "customer", 150, fieldtype="Link", options="Customer"),
+        get_report_column(_("Name of Buyer"), "customer_name", 180),
+        get_report_column(_("NTN / CNIC"), "buyer_tax_id", 120),
+        get_report_column(_("Registration"), "registration", 110),
+        get_report_column(_("Province"), "province", 140),
+        get_report_column(_("Item"), "item_name", 160),
+        get_report_column(_("HS Code"), "hs_code", 100, fieldtype="Link", options="HS Code"),
+        get_report_column(_("Sale Type"), "sale_type", 180),
+        get_report_column(_("Quantity"), "qty", 90, fieldtype="Float", disable_total=1),
         # Not a link: in version 16.0 the report would be closed to users who may not read UOM.
-        text(_("UOM"), "uom", 80),
-        text(_("Rate"), "rate", 70, fieldtype="Percent", disable_total=1),
+        get_report_column(_("UOM"), "uom", 80),
+        get_report_column(_("Rate"), "rate", 70, fieldtype="Percent", disable_total=1),
         amount(_("Value Excl. Sales Tax"), "value", 140),
         # What the sales tax on 3rd Schedule goods is charged on.
         amount(_("Retail Value"), "retail_value"),
@@ -87,8 +85,8 @@ def get_columns():
         amount(_("FED"), "fed"),
         amount(_("Total"), "total", 130),
         amount(_("Sales Tax Withheld"), "sales_tax_withheld", 140),
-        text(_("FBR Status"), "fbr_status", 120),
-        text(_("FBR Invoice Number"), "fbr_invoice_number", 220),
+        get_report_column(_("FBR Status"), "fbr_status", 120),
+        get_report_column(_("FBR Invoice Number"), "fbr_invoice_number", 220),
     ]
 
 
@@ -224,6 +222,7 @@ CHILD_FIELDS = {
         "rate",
         "base_tax_amount",
         "base_tax_amount_after_discount_amount",
+        "dont_recompute_tax",
         "custom_fbr_advance_row",
     ),
     "item_wise_tax_details": ("item_row", "tax_row", "rate", "amount"),

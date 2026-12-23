@@ -22,9 +22,11 @@ AMOUNT_TOLERANCE = 1.0
 END_CONSUMER_SCENARIO_IDS = ("SN026", "SN027", "SN028")
 
 
-def check_payload(payload, rows=(), at_till=False):
+def check_payload(payload, rows=(), at_till=False, exchange_rate=1):
     """(errors, warnings) of a payload. `rows` are those of its items on the invoice."""
     errors, warnings = [], []
+    # ERPNext rounds taxes in the currency of the invoice: a cent is several rupees.
+    tolerance = max(AMOUNT_TOLERANCE, 0.01 * flt(exchange_rate))
     registered = payload.get("buyerRegistrationType") == "Registered"
 
     for fieldname, label in (
@@ -62,7 +64,7 @@ def check_payload(payload, rows=(), at_till=False):
             or (row and get_scenario_id(row.custom_sale_type) in END_CONSUMER_SCENARIO_IDS)
         )
         for messages, found in zip(
-            (item_errors, item_warnings), _check_item(item, owes_further_tax), strict=True
+            (item_errors, item_warnings), _check_item(item, owes_further_tax, tolerance), strict=True
         ):
             for message in found:
                 messages[message].append(row.idx if row else position + 1)
@@ -79,7 +81,7 @@ def _name_rows(messages):
     ]
 
 
-def _check_item(item, owes_further_tax):
+def _check_item(item, owes_further_tax, tolerance):
     errors, warnings = [], []
     value = flt(item.get("valueSalesExcludingST"))
     sale_type = cstr(item.get("saleType")).casefold()
@@ -120,7 +122,7 @@ def _check_item(item, owes_further_tax):
         rate, per_unit = rate_parts
         base = retail_value if third_schedule else value
         expected = base * rate / 100.0 + per_unit * flt(item.get("quantity"))
-        if per_unit and abs(expected - sales_tax) > AMOUNT_TOLERANCE:
+        if per_unit and abs(expected - sales_tax) > tolerance:
             # Only a hint: the rate's unit may differ from the unit sold.
             warnings.append(
                 _("Sales tax charged is {0}, but {1} comes to {2} for {3} {4}").format(
@@ -131,7 +133,7 @@ def _check_item(item, owes_further_tax):
                     item.get("uoM"),
                 )
             )
-        elif abs(expected - sales_tax) > AMOUNT_TOLERANCE:
+        elif abs(expected - sales_tax) > tolerance:
             message = _("Sales tax charged is {0}, but {1} of {2} is {3}").format(
                 fmt_money(sales_tax), item.get("rate"), fmt_money(base), fmt_money(expected)
             )

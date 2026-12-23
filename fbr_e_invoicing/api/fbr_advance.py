@@ -353,39 +353,37 @@ def _get_advances_of_orders(doc):
     }
 
 
-def get_open_values(invoices, exclude=None):
-    """{(advance receipt invoice, item): value not yet taken off or credited}."""
+def get_open_values(invoices, exclude=None, lock=False):
+    """{(advance receipt invoice, item): value not yet taken off or credited}.
+
+    `lock`: as it is this moment, and nobody else can change it before this transaction ends.
+    """
     values = defaultdict(float)
     if not invoices:
         return values
 
+    def read(doctype, filters, fields):
+        return frappe.db.get_values(doctype, filters, fields, as_dict=True, order_by=None, for_update=lock)
+
     credit_notes = {
         row.name: row.return_against
-        for row in frappe.get_all(
+        for row in read(
             "Sales Invoice",
-            filters={
-                "return_against": ["in", invoices],
-                "docstatus": 1,
-                "name": ["!=", cstr(exclude)],
-            },
-            fields=["name", "return_against"],
+            {"return_against": ["in", invoices], "docstatus": 1, "name": ["!=", cstr(exclude)]},
+            ["name", "return_against"],
         )
     }
-    for row in frappe.get_all(
+    for row in read(
         "Sales Invoice Item",
-        filters={"parent": ["in", [*invoices, *credit_notes]], "docstatus": 1},
-        fields=["parent", "custom_fbr_advance_item", "net_amount"],
+        {"parent": ["in", [*invoices, *credit_notes]], "docstatus": 1},
+        ["parent", "custom_fbr_advance_item", "net_amount"],
     ):
         invoice = credit_notes.get(row.parent, row.parent)
         values[(invoice, row.custom_fbr_advance_item)] += flt(row.net_amount)
-    for row in frappe.get_all(
+    for row in read(
         "FBR Advance Adjustment",
-        filters={
-            "advance_invoice": ["in", invoices],
-            "docstatus": 1,
-            "parent": ["!=", cstr(exclude)],
-        },
-        fields=["advance_invoice", "item_code", "value"],
+        {"advance_invoice": ["in", invoices], "docstatus": 1, "parent": ["!=", cstr(exclude)]},
+        ["advance_invoice", "item_code", "value"],
     ):
         values[(row.advance_invoice, row.item_code)] -= flt(row.value)
     return values
@@ -577,7 +575,7 @@ def validate_advances(doc, method=None):
     """validate: an advance can be taken off or credited only once."""
     if cint(doc.get("custom_fbr_is_advance")):
         if cint(doc.is_return) and doc.return_against:
-            open_values = get_open_values([doc.return_against], exclude=doc.name)
+            open_values = get_open_values([doc.return_against], exclude=doc.name, lock=doc.docstatus == 1)
             for item in doc.items:
                 key = (doc.return_against, item.custom_fbr_advance_item)
                 open_values[key] += flt(item.net_amount)
@@ -615,7 +613,7 @@ def validate_advances(doc, method=None):
     if cint(doc.is_return):
         return
 
-    open_values = get_open_values(invoices, exclude=doc.name)
+    open_values = get_open_values(invoices, exclude=doc.name, lock=doc.docstatus == 1)
     for row in doc.custom_fbr_advances:
         key = (row.advance_invoice, row.item_code)
         open_values[key] -= flt(row.value)

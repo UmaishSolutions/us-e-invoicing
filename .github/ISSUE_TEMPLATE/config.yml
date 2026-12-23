@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: How do I ...?
+    url: https://github.com/UmaishSolutions/us-e-invoicing/blob/develop/docs/user-guide.md
+    about: The user guide explains the daily work, the administration guide the setup.
+  - name: Security problem
+    url: https://github.com/UmaishSolutions/us-e-invoicing/security/policy
+    about: Please do not describe security problems in a public issue.
