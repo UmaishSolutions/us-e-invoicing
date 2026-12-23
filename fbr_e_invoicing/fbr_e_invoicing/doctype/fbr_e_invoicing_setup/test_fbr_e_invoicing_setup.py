@@ -4,12 +4,12 @@
 from unittest.mock import patch
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 
 from fbr_e_invoicing.utils import get_fbr_setup_status
 
 
-class TestFBREInvoicingSetup(FrappeTestCase):
+class TestFBREInvoicingSetup(IntegrationTestCase):
     def test_setup_button_exists(self):
         meta = frappe.get_meta("FBR E-Invoicing Setup")
         self.assertTrue(meta.has_field("setup_tax_accounts_templates"))

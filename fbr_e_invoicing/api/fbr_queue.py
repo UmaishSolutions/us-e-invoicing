@@ -4,6 +4,9 @@ import frappe
 from frappe import _
 from frappe.utils import add_to_date, cint, now, now_datetime
 
+from fbr_e_invoicing.api.build_fbr_payload import get_not_reportable_reason
+from fbr_e_invoicing.utils import is_fbr_enabled
+
 DEFAULT_MAX_RETRIES = 5
 STUCK_PROCESSING_TIMEOUT_MINUTES = 30
 VALID_QUEUE_STATUSES = {"Pending", "Processing", "Completed", "Failed"}
@@ -170,7 +173,7 @@ def _claim_and_start_queue_item(queue_item_name):
 
 def _kick_queue_once():
     try:
-        process_queue(limit=1)
+        _process_queue(limit=1)
     except Exception as e:
         frappe.log_error(
             f"Error triggering queue kick: {str(e)}",
@@ -183,7 +186,7 @@ def _is_already_submitted(doctype, docname):
         doctype,
         docname,
         ["custom_fbr_status", "custom_fbr_invoice_number"],
-    )
+    ) or (None, None)
     return bool(
         str(doc_fbr_status or "").strip().lower() == "valid"
         or str(doc_fbr_invoice_number or "").strip()
@@ -218,7 +221,11 @@ def recover_stuck_and_retryable_items():
 
     failed_items = frappe.get_all(
         "FBR Queue",
-        filters={"status": "Failed", "next_retry_at": ["<=", now_dt]},
+        filters=[
+            ["status", "=", "Failed"],
+            ["next_retry_at", "is", "set"],
+            ["next_retry_at", "<=", now_dt],
+        ],
     )
     for item in failed_items:
         try:
@@ -252,14 +259,41 @@ def recover_stuck_and_retryable_items():
     return {"stuck_recovered": stuck_recovered, "failed_recovered": failed_recovered}
 
 
+def is_unconfirmed(doctype, docname):
+    """FBR's answer to this invoice was lost, so posting again might duplicate it."""
+    return bool(
+        frappe.db.exists(
+            "FBR Queue",
+            {
+                "document_type": doctype,
+                "document_name": docname,
+                "status": "Failed",
+                "next_retry_at": ["is", "not set"],
+            },
+        )
+    )
+
+
+def _check_submit_permission(doctype, docname):
+    if doctype not in SUPPORTED_DOCUMENT_TYPES:
+        frappe.throw(_("Unsupported doctype for FBR posting: {0}").format(doctype))
+    frappe.has_permission(doctype, "submit", doc=docname, throw=True)
+
+
 @frappe.whitelist()
-def add_to_queue(
-    doctype: str,
-    docname: str,
-    status: str = "Pending",
-    error_message: str = "",
-    force_immediate: bool = False,
-    append_to_back: bool = False,
+def add_to_queue(doctype: str, docname: str):
+    """Add an invoice to the FBR queue."""
+    _check_submit_permission(doctype, docname)
+    return _add_to_queue(doctype, docname)
+
+
+def _add_to_queue(
+    doctype,
+    docname,
+    status="Pending",
+    error_message="",
+    force_immediate=False,
+    append_to_back=False,
 ):
     """Add a document to the FBR queue with strict duplicate prevention."""
     try:
@@ -277,6 +311,13 @@ def add_to_queue(
             frappe.throw(
                 f"Cannot queue {doctype} '{docname}' because only submitted records are allowed."
             )
+
+        doc = frappe.get_doc(doctype, docname)
+        if not is_fbr_enabled(doc.company):
+            frappe.throw(_("FBR is not enabled on Company {0}").format(doc.company))
+        reason = get_not_reportable_reason(doc)
+        if reason:
+            frappe.throw(reason)
 
         # 2. Duplicate success check
         if _is_already_submitted(doctype, docname):
@@ -366,6 +407,11 @@ def add_to_queue(
 
 @frappe.whitelist()
 def post_invoice_to_fbr(doctype: str, docname: str):
+    _check_submit_permission(doctype, docname)
+    return _post_invoice_to_fbr(doctype, docname)
+
+
+def _post_invoice_to_fbr(doctype, docname):
     """Manual Post to FBR endpoint with deterministic queue state transitions."""
     try:
         if doctype not in SUPPORTED_DOCUMENT_TYPES:
@@ -413,7 +459,7 @@ def post_invoice_to_fbr(doctype: str, docname: str):
 
         backlog_exists = _has_status_row("Processing") or _has_status_row("Pending")
 
-        queue_result = add_to_queue(
+        queue_result = _add_to_queue(
             doctype=doctype,
             docname=docname,
             status="Pending",
@@ -457,6 +503,11 @@ def post_invoice_to_fbr(doctype: str, docname: str):
 
 @frappe.whitelist()
 def process_queue(limit: int | str = 50):
+    frappe.has_permission("FBR Queue", "write", throw=True)
+    return _process_queue(limit)
+
+
+def _process_queue(limit=50):
     """Process due pending items by enqueuing background jobs in strict order."""
     try:
         limit = max(1, cint(limit) or 1)
@@ -591,16 +642,23 @@ def _process_single_queue_item(queue_item_name):
                 }
             }
 
-        _persist_fbr_response_fields(
+        persisted = _persist_fbr_response_fields(
             queue_entry.document_type,
             queue_entry.document_name,
             response,
         )
 
-        if (
-            submission_result.get("success")
-            or submission_result.get("status") == "already_submitted"
-        ):
+        if submission_result.get("success"):
+            if not persisted:
+                _mark_queue_terminal_failure(
+                    queue_entry,
+                    "FBR accepted this invoice, but saving its answer failed. See FBR Logs "
+                    "for the FBR Invoice Number and do not post it again.",
+                    response=response,
+                )
+                return
+            # FBR has recorded the invoice: keep that even if something below fails.
+            frappe.db.commit()  # nosemgrep
             frappe.delete_doc("FBR Queue", queue_item_name, ignore_permissions=True)
             return
 
@@ -636,6 +694,11 @@ def _process_single_queue_item(queue_item_name):
             f"Error executing queue item {queue_item_name}: {str(e)}",
             "FBR Queue Processing",
         )
+
+        if queue_entry and _is_already_submitted(
+            queue_entry.document_type, queue_entry.document_name
+        ):
+            return
 
         if not queue_entry and frappe.db.exists("FBR Queue", queue_item_name):
             queue_entry = frappe.get_doc("FBR Queue", queue_item_name)
@@ -690,6 +753,7 @@ def _process_single_queue_item(queue_item_name):
 @frappe.whitelist()
 def get_document_queue_state(doctype: str, docname: str):
     """Get queue state for a specific document."""
+    frappe.has_permission(doctype, "read", doc=docname, throw=True)
     queue_row = frappe.db.get_value(
         "FBR Queue",
         {"document_type": doctype, "document_name": docname},
@@ -754,6 +818,7 @@ def delete_queue_items(queue_ids: list[str] | str):
 @frappe.whitelist()
 def get_queue_status():
     """Get current queue status."""
+    frappe.has_permission("FBR Queue", "read", throw=True)
     try:
         status_counts = frappe.db.sql(
             """
@@ -788,9 +853,15 @@ def get_queue_status():
 
 @frappe.whitelist()
 def retry_failed_items():
-    """Manually move retryable failed items back to pending and trigger processing."""
+    """Manually move retryable failed items back to pending and trigger processing.
+
+    Items without a retry time are left alone: they need a person to look first.
+    """
+    frappe.has_permission("FBR Queue", "write", throw=True)
     try:
-        failed_items = frappe.get_all("FBR Queue", filters={"status": "Failed"})
+        failed_items = frappe.get_all(
+            "FBR Queue", filters={"status": "Failed", "next_retry_at": ["is", "set"]}
+        )
         retry_count = 0
         now_dt = now_datetime()
 
@@ -815,7 +886,7 @@ def process_fbr_queue_scheduled():
     """Scheduled task to recover queue and process due pending items."""
     try:
         recovery = recover_stuck_and_retryable_items()
-        result = process_queue(limit=1)
+        result = _process_queue(limit=1)
 
         if (
             recovery.get("stuck_recovered")

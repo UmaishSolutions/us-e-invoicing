@@ -123,7 +123,7 @@ def get_province_specific_columns(province):
             # Example: Add these fields in future if needed
             # {"label": _("Sindh Revenue ID"), "fieldname": "sindh_revenue_id", "fieldtype": "Data", "width": 120},
         ],
-        "KYBER PAKHTUNKHWA": [],
+        "KHYBER PAKHTUNKHWA": [],
         "BALOCHISTAN": [],
         "GILGIT BALTISTAN": [],
         "AZAD JAMMU AND KASHMIR": [],
@@ -144,7 +144,7 @@ def get_data(filters, province=None):
 
     select_fields = [
         sii.item_name,
-        sii.net_amount,
+        sii.base_net_amount.as_("net_amount"),
         sii.item_tax_template,
         sii.custom_hs_code,
         sii.custom_sale_type,
@@ -361,7 +361,7 @@ def get_province_specific_fields(province):
             # Example: Uncomment and add custom fields when needed
             # "sindh_revenue_id": si.custom_sindh_revenue_id,
         },
-        "KYBER PAKHTUNKHWA": {},
+        "KHYBER PAKHTUNKHWA": {},
         "BALOCHISTAN": {},
         "GILGIT BALTISTAN": {},
         "AZAD JAMMU AND KASHMIR": {},

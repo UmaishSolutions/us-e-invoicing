@@ -22,24 +22,32 @@ POS_INVOICE_FIELDS = [
         "label": "FBR Invoice Number",
         "fieldtype": "Data",
         "insert_after": "custom_submit_to_fbr",
+        "read_only": 1,
+        "no_copy": 1,
     },
     {
         "fieldname": "custom_fbr_datetime",
         "label": "FBR Datetime",
         "fieldtype": "Datetime",
         "insert_after": "custom_fbr_invoice_number",
+        "read_only": 1,
+        "no_copy": 1,
     },
     {
         "fieldname": "custom_fbr_status",
         "label": "FBR Status",
         "fieldtype": "Data",
         "insert_after": "custom_fbr_datetime",
+        "read_only": 1,
+        "no_copy": 1,
     },
     {
         "fieldname": "custom_fbr_response",
         "label": "FBR Response",
         "fieldtype": "Text",
         "insert_after": "custom_fbr_status",
+        "read_only": 1,
+        "no_copy": 1,
     },
 ]
 

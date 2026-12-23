@@ -12,10 +12,10 @@ def execute(filters=None):
         filters = {}
     
     # Force Sindh tax category
-    filters["tax_category"] = "KYBER PAKHTUNKHWA"
+    filters["tax_category"] = "KHYBER PAKHTUNKHWA"
     
     # Get columns and data with Sindh-specific handling
-    columns = get_columns(filters, province="KYBER PAKHTUNKHWA")
-    data = get_data(filters, province="KYBER PAKHTUNKHWA")
+    columns = get_columns(filters, province="KHYBER PAKHTUNKHWA")
+    data = get_data(filters, province="KHYBER PAKHTUNKHWA")
     
     return columns, data

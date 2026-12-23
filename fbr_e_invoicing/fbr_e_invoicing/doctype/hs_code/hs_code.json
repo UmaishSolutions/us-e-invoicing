@@ -7,7 +7,8 @@
  "engine": "InnoDB",
  "field_order": [
   "code_number",
-  "description"
+  "description",
+  "fbr_uom"
  ],
  "fields": [
   {
@@ -22,11 +23,17 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Description"
+  },
+  {
+   "description": "UOMs FBR accepts for this HS Code, one per line. Fetched when an invoice is posted.",
+   "fieldname": "fbr_uom",
+   "fieldtype": "Small Text",
+   "label": "FBR UOM"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-11-23 09:12:49.368282",
+ "modified": "2026-12-23 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "FBR E-Invoicing",
  "name": "HS Code",

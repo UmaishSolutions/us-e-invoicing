@@ -127,6 +127,47 @@
    "translatable": 0,
    "unique": 0,
    "width": null
+  },
+  {
+   "docstatus": 0,
+   "dt": "Item",
+   "fieldname": "custom_fbr_retail_price",
+   "fieldtype": "Currency",
+   "insert_after": "custom_sale_type",
+   "is_system_generated": 0,
+   "label": "FBR Retail Price",
+   "modified": "2026-12-23 09:00:00.000000",
+   "modified_by": "Administrator",
+   "name": "Item-custom_fbr_retail_price",
+   "owner": "Administrator",
+   "description": "Per stock UOM, in company currency. Required for 3rd Schedule goods."
+  },
+  {
+   "docstatus": 0,
+   "dt": "Item",
+   "fieldname": "custom_fbr_sro_schedule_no",
+   "fieldtype": "Data",
+   "insert_after": "custom_fbr_retail_price",
+   "is_system_generated": 0,
+   "label": "SRO / Schedule No",
+   "modified": "2026-12-23 09:00:00.000000",
+   "modified_by": "Administrator",
+   "name": "Item-custom_fbr_sro_schedule_no",
+   "owner": "Administrator",
+   "description": "For reduced rate and exempt goods."
+  },
+  {
+   "docstatus": 0,
+   "dt": "Item",
+   "fieldname": "custom_fbr_sro_item_serial_no",
+   "fieldtype": "Data",
+   "insert_after": "custom_fbr_sro_schedule_no",
+   "is_system_generated": 0,
+   "label": "SRO Item Serial No",
+   "modified": "2026-12-23 09:00:00.000000",
+   "modified_by": "Administrator",
+   "name": "Item-custom_fbr_sro_item_serial_no",
+   "owner": "Administrator"
   }
  ],
  "custom_perms": [],

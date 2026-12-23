@@ -36,6 +36,7 @@ doc_events = {
         ],
         "before_cancel": "fbr_e_invoicing.api.fbr_validation.block_cancel_for_successfully_submitted_fbr_invoice",
         "on_cancel": "fbr_e_invoicing.api.fbr_validation.cleanup_fbr_queue_on_cancel",
+        "on_submit": "fbr_e_invoicing.api.fbr_submission.submit_sales_invoice_on_submit",
     },
     "POS Invoice": {
         "validate": "fbr_e_invoicing.api.fbr_validation.calculate_fbr_custom_taxes",
@@ -51,6 +52,7 @@ doc_events = {
 
 doctype_list_js = {
     "Sales Invoice": "public/js/sales_invoice_list.js",
+    "POS Invoice": "public/js/sales_invoice_list.js",
 }
 
 # Scheduled Tasks
@@ -61,6 +63,7 @@ scheduler_events = {
     "cron": {
         "*/15 * * * *": ["fbr_e_invoicing.api.fbr_queue.process_fbr_queue_scheduled"]
     },
+    "weekly_long": ["fbr_e_invoicing.utils.sync_master_data_weekly"],
     # Cleanup old logs and queue items daily at 2 AM
     # "daily": [
     # 	"fbr_e_invoicing.api.fbr_maintenance.cleanup_old_records"

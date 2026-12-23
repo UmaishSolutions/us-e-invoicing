@@ -13,7 +13,7 @@ This app currently covers:
 ## Features
 
 - FBR digital invoicing support for both Sales Invoice and POS Invoice
-- `FBR E-Inv Setup` with sandbox and production modes
+- `FBR E-Invoicing Setup` with sandbox and production modes
 - payload preview from invoice forms through `Show FBR Payload`
 - direct invoice submission through `Post to FBR`
 - bulk Sales Invoice submission from list view through `Submit to FBR`
@@ -68,18 +68,19 @@ These masters are populated automatically:
 - provinces
 - FBR sale types
 
-HS Codes and UOMs are **not** fetched on a fresh install. The sync requires a valid PRAL authorization token, and that token is normally empty until you configure `FBR E-Inv Setup`. Treat HS Code and UOM fetching as a manual post-setup step through `Fetch Master Data`.
+HS Codes and UOMs are **not** fetched on a fresh install. The sync requires a valid PRAL authorization token, and that token is normally empty until you configure `FBR E-Invoicing Setup`. Treat HS Code and UOM fetching as a manual post-setup step through `Fetch Master Data`.
 
 ## First-Time Setup
 
-Open `FBR E-Inv Setup` from the Pak Compliance workspace and complete the setup in this order:
+FBR settings are kept per company. Complete the setup in this order:
 
-1. Enter `PRAL Authorization Token`.
+1. On `Company`, open the FBR tab and turn on `Enabled`.
 2. Choose `Mode`.
-3. Enter the matching `API Endpoint`.
-4. Save the document.
-5. Click `Fetch Master Data`.
-6. Click `Setup Tax Accounts + Templates` if you need to create or backfill Pakistan tax accounts and templates for existing companies.
+3. Enter the `Sandbox Token` and, once you have it, the `Production Token`. Both are stored encrypted, and the one for the current mode is used.
+4. Leave `API Endpoint` blank to use FBR's endpoint for the selected mode.
+5. Set the company's `Tax ID`, `Province` and address.
+6. Choose `Sales Invoice Posting`: `Manual` (default) or `Automatic` on submit.
+7. In `FBR E-Invoicing Setup`, click `Fetch Master Data`.
 
 ### Mode and API Endpoint
 
@@ -91,7 +92,7 @@ Open `FBR E-Inv Setup` from the Pak Compliance workspace and complete the setup 
 | `Production` | `https://gw.fbr.gov.pk/di_data/v1/di/postinvoicedata` | live submissions to FBR |
 
 Important notes:
-- The app does **not** auto-switch the endpoint for you. The value in `API Endpoint` must match the selected mode.
+- A blank `API Endpoint` follows the mode. If you fill it in, an FBR endpoint that does not match the mode is refused.
 - `Sandbox Testing` uses sandbox-specific payload behavior, including `scenarioId`.
 - `Production` is for real submission and should only be used with the live endpoint and live credentials.
 
@@ -106,6 +107,20 @@ Available actions and behavior:
 - `Post to FBR` is available on submitted invoices.
 - Sales Invoice list view includes a bulk action: `Submit to FBR`.
 - Submission status is reflected on the form through FBR status fields and indicators.
+
+### Checking an invoice first
+
+- `Check FBR Data` runs local checks. Nothing leaves the server.
+- `Validate with FBR` asks FBR to validate the invoice without recording it.
+
+### What is reported
+
+- Amounts are in company currency. Each tax row is reported by its account's `FBR Tax Type`: Sales Tax, Further Tax, Extra Tax, FED or Sales Tax Withheld. If that is blank, the account name decides.
+- Returns and debit notes are sent as a `Debit Note` with the original's FBR Invoice Number, so the original has to be accepted first.
+- 3rd Schedule goods need `FBR Retail Price` on the Item. Their tax is due on the retail price, so charge it as an `Actual` amount.
+- Reduced rate and exempt goods use the SRO fields on the Item.
+- The buyer's registration is checked with FBR when posting. `FBR Registration` on the Customer is used if that check is unavailable.
+- `FBR UOM` on a UOM overrides the unit name sent to FBR.
 
 ### POS Invoice
 
@@ -135,14 +150,14 @@ The app includes Pakistan-specific setup helpers and data for:
 - province-specific tax charge templates
 - withholding defaults
 
-Use `Setup Tax Accounts + Templates` from `FBR E-Inv Setup` when you need to create or backfill this data for existing Pakistan companies.
+Use `Setup Tax Accounts + Templates` from `FBR E-Invoicing Setup` when you need to create or backfill this data for existing Pakistan companies.
 
 ## Workspace, Masters, Reports, and Print Formats
 
 ### App-Owned Records and Masters
 
 The app ships and exposes these main records and masters:
-- `FBR E-Inv Setup`
+- `FBR E-Invoicing Setup`
 - `FBR Queue`
 - `FBR Logs`
 - `HS Code`
@@ -162,6 +177,8 @@ The app ships provincial sales tax reports for:
 - Gilgit Baltistan
 - Azad Jammu and Kashmir
 
+`FBR Invoice Status` lists every Sales and POS Invoice with its FBR status, number and error.
+
 ### Print Formats
 
 The app ships these print formats:
@@ -170,9 +187,9 @@ The app ships these print formats:
 
 ## Troubleshooting
 
-- If `Fetch Master Data` fails, verify that `PRAL Authorization Token`, `Mode`, and `API Endpoint` are all set correctly and match each other.
-- If you are using `Sandbox Testing`, make sure you are using the sandbox endpoint. If you are using `Production`, make sure you are using the live endpoint.
+- If `Fetch Master Data` fails, verify the token for the selected `Mode` on the default Company.
 - Do not expect HS Codes and UOMs to appear on a clean install until credentials are configured and `Fetch Master Data` has been run successfully.
+- If an invoice failed with "FBR may have accepted this invoice", FBR's answer was lost. It is not resent automatically, because that could report it twice. Check IRIS first, then use `Post to FBR`.
 - If queue items stay pending, remember that scheduled processing runs every 15 minutes.
 - If you are updating an existing site, run `bench --site <site-name> migrate` after pulling the new code.
 

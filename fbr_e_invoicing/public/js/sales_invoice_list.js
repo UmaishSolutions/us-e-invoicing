@@ -1,9 +1,17 @@
-frappe.listview_settings["Sales Invoice"] = {
-    onload(listview) {
+// Loaded for Sales Invoice and POS Invoice. Extends ERPNext's own list settings
+// instead of replacing them, which would drop its status indicators and actions.
+["Sales Invoice", "POS Invoice"].forEach((doctype) => {
+    const settings = (frappe.listview_settings[doctype] = frappe.listview_settings[doctype] || {});
+    if (settings.fbr_extended) return;
+    settings.fbr_extended = true;
+    const original_onload = settings.onload;
+
+    settings.onload = function (listview) {
+        if (original_onload) original_onload.call(this, listview);
         listview.page.add_action_item(__("Submit to FBR"), async () => {
             const selected_items = listview.get_checked_items() || [];
             if (!selected_items.length) {
-                frappe.msgprint(__("Please select Sales Invoices first."));
+                frappe.msgprint(__("Please select invoices first."));
                 return;
             }
 
@@ -11,10 +19,10 @@ frappe.listview_settings["Sales Invoice"] = {
 
             try {
                 const r = await frappe.call({
-                    method: "fbr_e_invoicing.api.fbr_submission.bulk_submit_sales_invoices",
-                    args: {docnames},
+                    method: "fbr_e_invoicing.api.fbr_submission.bulk_submit_invoices",
+                    args: { docnames, doctype },
                     freeze: true,
-                    freeze_message: __("Queuing Sales Invoices for FBR submission..."),
+                    freeze_message: __("Queuing invoices for FBR submission..."),
                 });
 
                 const result = r?.message || {};
@@ -112,9 +120,9 @@ frappe.listview_settings["Sales Invoice"] = {
                 frappe.msgprint({
                     title: __("Error"),
                     indicator: "red",
-                    message: __(error?.message || "Failed to queue Sales Invoices."),
+                    message: __(error?.message || "Failed to queue invoices."),
                 });
             }
         });
-    },
-};
+    };
+});

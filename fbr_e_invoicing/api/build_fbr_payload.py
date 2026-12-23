@@ -1,7 +1,23 @@
-
 import frappe
-from frappe.utils import flt, formatdate
-import re
+from frappe import _
+from frappe.utils import cint, cstr, flt, formatdate, strip_html
+
+from fbr_e_invoicing.api.fbr_reference import (
+    get_hs_code_uoms,
+    get_live_registration_type,
+    map_uom,
+    normalise_province,
+    normalise_tax_id,
+)
+from fbr_e_invoicing.api.fbr_tax import (
+    EXTRA_TAX,
+    FED,
+    FURTHER_TAX,
+    SALES_TAX,
+    SALES_TAX_WITHHELD,
+    get_item_taxes,
+    has_sales_tax_row,
+)
 
 
 # ============================================================
@@ -16,6 +32,8 @@ REDUCED_RATE_SCENARIO_IDS = {"SN005", "SN028"}
 
 THIRD_SCHEDULE_SALE_TYPE = "3rd Schedule Goods"
 THIRD_SCHEDULE_SCENARIO_IDS = {"SN008", "SN027"}
+
+EXEMPT_SALE_TYPE = "exempt goods"
 
 SANDBOX_MODE_LABEL = "Sandbox Testing"
 PRODUCTION_MODE_LABEL = "Production"
@@ -63,220 +81,101 @@ def _resolve_fbr_mode_or_throw(company=None):
 
 
 # ============================================================
-# TAX ID NORMALIZATION
+# ENTRY POINTS
 # ============================================================
 
-def normalise_cnic(value):
-    if not value:
+SUPPORTED_DOCTYPES = ("Sales Invoice", "POS Invoice")
+
+
+@frappe.whitelist()
+def build_fbr_payload(sales_invoice_name: str):
+    """Preview of the Sales Invoice payload. Nothing is sent to FBR."""
+    frappe.has_permission("Sales Invoice", "read", doc=sales_invoice_name, throw=True)
+    return build_invoice_payload(frappe.get_doc("Sales Invoice", sales_invoice_name))
+
+
+@frappe.whitelist()
+def build_pos_fbr_payload(pos_invoice_name: str):
+    """Preview of the POS Invoice payload. Nothing is sent to FBR."""
+    frappe.has_permission("POS Invoice", "read", doc=pos_invoice_name, throw=True)
+    return build_invoice_payload(frappe.get_doc("POS Invoice", pos_invoice_name))
+
+
+def is_adjustment_note(doc):
+    """Returns and debit notes both go to FBR as a Debit Note against the original."""
+    return bool(cint(doc.get("is_return")) or cint(doc.get("is_debit_note")))
+
+
+def get_original_fbr_invoice_number(doc):
+    if not doc.get("return_against"):
         return ""
+    return cstr(
+        frappe.db.get_value(doc.doctype, doc.return_against, "custom_fbr_invoice_number")
+    ).strip()
 
-    return re.sub(r"\D", "", str(value)).strip()
 
-
-def _get_customer_tax_data(customer_name):
-    if not customer_name:
-        return {}
-
-    return (
-        frappe.db.get_value(
-            "Customer",
-            customer_name,
-            ["tax_id", "nic", "ntn", "customer_name"],
-            as_dict=True
+def get_not_reportable_reason(doc):
+    """Why an otherwise fine invoice cannot be reported to FBR (yet). "" when it can."""
+    if cint(doc.get("is_consolidated")):
+        return _(
+            "This invoice consolidates POS Invoices that are reported to FBR individually."
         )
-        or {}
-    )
-
-
-def _resolve_customer_tax_id(customer_tax_data):
-    buyer_tax_id = customer_tax_data.get("tax_id")
-
-    if not buyer_tax_id and customer_tax_data.get("nic"):
-        buyer_tax_id = normalise_cnic(
-            customer_tax_data.get("nic")
-        )
-
-    if not buyer_tax_id and customer_tax_data.get("ntn"):
-        buyer_tax_id = customer_tax_data.get("ntn")
-
-    return buyer_tax_id or ""
+    if is_adjustment_note(doc) and not get_original_fbr_invoice_number(doc):
+        if not doc.get("return_against"):
+            return _("A return or debit note needs the original invoice in Return Against.")
+        return _(
+            "The original invoice {0} has no FBR Invoice Number. Post it to FBR first."
+        ).format(doc.return_against)
+    return ""
 
 
 # ============================================================
-# SALES INVOICE PAYLOAD
+# SELLER AND BUYER
 # ============================================================
 
-@frappe.whitelist()
-def build_fbr_payload(sales_invoice_name):
 
-    doc = frappe.get_doc(
-        "Sales Invoice",
-        sales_invoice_name
-    )
-
-    invoice_type = (
-        "Debit Note"
-        if getattr(doc, "is_debit_note", 0)
-        else "Sale Invoice"
-    )
-
-    party_fields = _get_sales_party_fields(doc)
-
-    return _build_invoice_payload(
-        doc,
-        invoice_type,
-        party_fields
-    )
-
-
-# ============================================================
-# POS INVOICE PAYLOAD
-# ============================================================
-
-@frappe.whitelist()
-def build_pos_fbr_payload(pos_invoice_name):
-
-    doc = frappe.get_doc(
-        "POS Invoice",
-        pos_invoice_name
-    )
-
-    party_fields = _get_pos_party_fields(doc)
-
-    return _build_invoice_payload(
-        doc,
-        "Sale Invoice",
-        party_fields
-    )
-
-
-# ============================================================
-# SALES INVOICE PARTY DETAILS
-# ============================================================
-
-def _get_sales_party_fields(doc):
-
-    customer_tax_data = _get_customer_tax_data(
-        doc.customer
-    )
-
-    buyer_tax_id = _resolve_customer_tax_id(
-        customer_tax_data
-    )
-
-    seller_tax_id = (
-        frappe.db.get_value(
-            "Company",
-            doc.company,
-            "tax_id"
-        )
-        if doc.company else None
-    )
-
+def _get_seller(doc):
+    company = frappe.db.get_value(
+        "Company", doc.company, ["company_name", "tax_id"], as_dict=True
+    ) or frappe._dict()
     return {
-        "sellerNTNCNIC": seller_tax_id or "",
-        "sellerBusinessName": doc.company or "",
-        "sellerProvince": doc.custom_province or "",
-        "sellerAddress": (
-            _get_party_address_text(
-                "Company",
-                doc.company
-            ) or ""
-        ),
-
-        "buyerNTNCNIC": buyer_tax_id or "",
-
-        "buyerBusinessName": (
-            customer_tax_data.get("customer_name")
-            or doc.customer_name
-            or ""
-        ),
-
-        "buyerProvince": doc.tax_category or "",
-
-        "buyerAddress": (
-            _get_party_address_text(
-                "Customer",
-                doc.customer
-            ) or ""
-        ),
-
-        "buyerRegistrationType": (
-            "Registered"
-            if buyer_tax_id
-            else "Unregistered"
+        "sellerNTNCNIC": normalise_tax_id(company.tax_id),
+        "sellerBusinessName": company.company_name or doc.company or "",
+        "sellerProvince": normalise_province(doc.get("custom_province")),
+        "sellerAddress": _get_party_address_text(
+            "Company", doc.company, doc.get("company_address")
         ),
     }
 
 
-# ============================================================
-# POS PARTY DETAILS
-# ============================================================
-
-def _get_pos_party_fields(doc):
-
-    seller_name = (
-        frappe.db.get_value(
-            "POS Profile",
-            doc.pos_profile,
-            "company"
-        )
-        if doc.pos_profile
+def _get_buyer(doc, allow_remote=False):
+    fields = ["customer_name", "tax_id"]
+    for fieldname in ("ntn", "nic", "custom_province", "custom_fbr_registration_type"):
+        if frappe.db.has_column("Customer", fieldname):
+            fields.append(fieldname)
+    customer = (
+        frappe.db.get_value("Customer", doc.customer, fields, as_dict=True)
+        if doc.customer
         else None
-    )
+    ) or frappe._dict()
 
-    seller_tax_id = (
-        frappe.db.get_value(
-            "Company",
-            seller_name,
-            "tax_id"
-        )
-        if seller_name
-        else None
-    )
-
-    customer_tax_data = _get_customer_tax_data(
-        doc.customer
-    )
-
-    buyer_tax_id = _resolve_customer_tax_id(
-        customer_tax_data
+    tax_id = normalise_tax_id(customer.tax_id or customer.ntn or customer.nic)
+    registration = get_live_registration_type(tax_id, doc.company) if allow_remote else None
+    registration = (
+        registration
+        or customer.custom_fbr_registration_type
+        or ("Registered" if tax_id else "Unregistered")
     )
 
     return {
-        "sellerNTNCNIC": seller_tax_id or "",
-        "sellerBusinessName": seller_name or "",
-        "sellerProvince": doc.custom_province or "",
-
-        "sellerAddress": (
-            _get_party_address_text(
-                "Company",
-                seller_name
-            ) or ""
+        "buyerNTNCNIC": tax_id,
+        "buyerBusinessName": customer.customer_name or doc.customer_name or "",
+        "buyerProvince": normalise_province(doc.tax_category)
+        or normalise_province(customer.custom_province),
+        "buyerAddress": _get_party_address_text(
+            "Customer", doc.customer, doc.get("customer_address")
         ),
-
-        "buyerNTNCNIC": buyer_tax_id or "",
-
-        "buyerBusinessName": (
-            customer_tax_data.get("customer_name")
-            or doc.customer_name
-            or ""
-        ),
-
-        "buyerProvince": doc.tax_category or "",
-
-        "buyerAddress": (
-            _get_party_address_text(
-                "Customer",
-                doc.customer
-            ) or ""
-        ),
-
-        "buyerRegistrationType": (
-            "Registered"
-            if buyer_tax_id
-            else "Unregistered"
-        ),
+        "buyerRegistrationType": registration,
     }
 
 
@@ -284,203 +183,149 @@ def _get_pos_party_fields(doc):
 # MAIN PAYLOAD GENERATOR
 # ============================================================
 
-def _build_invoice_payload(doc, invoice_type, party_fields):
 
-    first_sale_type = (
-        doc.items[0].custom_sale_type
-        if doc.items
-        else ""
-    )
+def build_invoice_payload(doc, allow_remote=False):
+    """Build the FBR Digital Invoicing payload of a Sales or POS Invoice.
 
-    fbr_mode = _resolve_fbr_mode_or_throw(
-        getattr(doc, "company", None)
-    )
+    Amounts are in company currency and always positive. `allow_remote` permits
+    live FBR lookups (buyer registration, UOMs of an HS Code) and is meant for
+    background jobs, not for previews or validation.
+    """
+    if doc.doctype not in SUPPORTED_DOCTYPES:
+        frappe.throw(_("Unsupported document type for FBR: {0}").format(doc.doctype))
 
-    # --------------------------------------------------------
-    # INVOICE LEVEL DETAILS
-    # --------------------------------------------------------
+    fbr_mode = _resolve_fbr_mode_or_throw(doc.company)
+    adjustment = is_adjustment_note(doc)
+    buyer = _get_buyer(doc, allow_remote)
 
     payload = {
-        "invoiceType": invoice_type,
-
-        "invoiceDate": formatdate(
-            doc.posting_date,
-            "yyyy-mm-dd"
-        ),
-
-        **party_fields,
-
-        "invoiceRefNo": "",
-
+        "invoiceType": "Debit Note" if adjustment else "Sale Invoice",
+        "invoiceDate": formatdate(doc.posting_date, "yyyy-mm-dd"),
+        **_get_seller(doc),
+        **buyer,
+        "invoiceRefNo": get_original_fbr_invoice_number(doc) if adjustment else "",
         "items": [],
     }
 
-    # --------------------------------------------------------
-    # SANDBOX SCENARIO
-    # --------------------------------------------------------
-
     if fbr_mode == MODE_SANDBOX:
+        payload["scenarioId"] = _get_sandbox_scenario(doc, buyer["buyerRegistrationType"])
 
-        scenario_id = get_scenario_id(
-            first_sale_type
+    item_taxes = get_item_taxes(doc)
+    sales_tax_charged = has_sales_tax_row(doc)
+    for row in doc.items or []:
+        payload["items"].append(
+            _build_item(doc, row, item_taxes[row.name], sales_tax_charged, allow_remote)
         )
+    return payload
 
-        if not scenario_id:
-            raise frappe.ValidationError(
+
+def _get_sandbox_scenario(doc, registration_type):
+    sale_type = doc.items[0].custom_sale_type if doc.items else ""
+    scenario_id = get_scenario_id(sale_type)
+    if not scenario_id:
+        raise frappe.ValidationError(
+            _(
                 "Unable to resolve Scenario ID for Sandbox Testing mode. "
                 "Please configure a valid FBR Sale Type."
             )
+        )
+    if scenario_id in ("SN001", "SN002"):
+        return "SN001" if registration_type == "Registered" else "SN002"
+    return scenario_id
 
-        payload["scenarioId"] = scenario_id
 
-    # --------------------------------------------------------
-    # ITEM MAPPING
-    # --------------------------------------------------------
-
-    for row in doc.items or []:
-
-        # 1. TAX RATE
-        tax_rate = _first_item_tax_rate(
-            row.item_tax_template
+def _build_item(doc, row, taxes, sales_tax_charged, allow_remote):
+    sign = -1 if cint(doc.get("is_return")) else 1
+    if flt(row.qty) * sign <= 0:
+        raise frappe.ValidationError(
+            _("Invalid quantity for item {0}: {1}").format(row.item_code, row.qty)
         )
 
-        # 2. QUANTITY
-        quantity = flt(row.qty, 6)
+    item = _get_item_fbr_details(row.item_code)
+    sale_type = cstr(row.custom_sale_type).strip()
+    payload_sale_type = map_sale_type_for_payload(sale_type, get_scenario_id(sale_type))
+    amounts = taxes["amounts"]
+    template_rate = _first_item_tax_rate(row.item_tax_template)
 
-        # 3. UNIT RATE (kept separate for reference)
-        unit_rate = flt(row.rate, 2)
-
-        # 4. ITEM NET AMOUNT
-        # IMPORTANT:
-        # net_amount is the full line amount after
-        # applicable item-level discounts.
-        # Do NOT use row.rate here.
-        value_excl_st = flt(
-            row.net_amount,
-            2
+    value = flt(abs(flt(row.base_net_amount)), 2)
+    retail_value = 0.0
+    if payload_sale_type == THIRD_SCHEDULE_SALE_TYPE:
+        retail_value = flt(
+            flt(item.custom_fbr_retail_price) * abs(flt(row.stock_qty) or flt(row.qty)), 2
         )
 
-        # 5. GST AMOUNT
-        sales_tax_applicable = round(
-            (tax_rate * value_excl_st) / 100.0,
-            2
+    if sales_tax_charged:
+        sales_tax = amounts.get(SALES_TAX, 0.0)
+        # An "Actual" tax row carries no rate, the item's own template does.
+        rate = taxes["rates"].get(SALES_TAX, template_rate)
+    else:
+        rate = template_rate
+        sales_tax = flt((retail_value or value) * rate / 100.0, 2)
+
+    further_tax = amounts.get(FURTHER_TAX, 0.0)
+    extra_tax = amounts.get(EXTRA_TAX, 0.0)
+    fed = amounts.get(FED, 0.0)
+    uom, quantity = _get_uom_and_quantity(doc, row, allow_remote)
+
+    return {
+        "hsCode": row.custom_hs_code or "",
+        "productDescription": strip_html(
+            cstr(row.description or row.item_name or row.item_code)
+        ).strip(),
+        "rate": "Exempt"
+        if payload_sale_type.casefold() == EXEMPT_SALE_TYPE
+        else format_rate(rate),
+        "uoM": uom,
+        "quantity": quantity,
+        "totalValues": flt(value + sales_tax + further_tax + extra_tax + fed, 2),
+        "valueSalesExcludingST": value,
+        "fixedNotifiedValueOrRetailPrice": retail_value,
+        "salesTaxApplicable": sales_tax,
+        # FBR accepts either zero or the full sales tax here.
+        "salesTaxWithheldAtSource": sales_tax if amounts.get(SALES_TAX_WITHHELD) else 0.0,
+        # FBR expects this to be empty, not zero, when it does not apply.
+        "extraTax": extra_tax or "",
+        "furtherTax": further_tax,
+        "sroScheduleNo": cstr(item.custom_fbr_sro_schedule_no).strip(),
+        "fedPayable": fed,
+        "discount": flt(
+            abs(flt(row.discount_amount) * flt(row.qty)) * (flt(doc.conversion_rate) or 1), 2
+        ),
+        "saleType": payload_sale_type,
+        "sroItemSerialNo": cstr(item.custom_fbr_sro_item_serial_no).strip(),
+    }
+
+
+def _get_item_fbr_details(item_code):
+    fields = [
+        fieldname
+        for fieldname in (
+            "custom_fbr_retail_price",
+            "custom_fbr_sro_schedule_no",
+            "custom_fbr_sro_item_serial_no",
         )
+        if frappe.db.has_column("Item", fieldname)
+    ]
+    if not (item_code and fields):
+        return frappe._dict()
+    return frappe.db.get_value("Item", item_code, fields, as_dict=True) or frappe._dict()
 
-        # 6. TOTAL INCLUDING GST
-        total_values = round(
-            value_excl_st + sales_tax_applicable,
-            2
-        )
 
-        # 7. SALE TYPE
-        raw_sale_type = str(
-            row.custom_sale_type or ""
-        ).strip()
+def _get_uom_and_quantity(doc, row, allow_remote):
+    """Stock UOM with stock quantity, or the selling UOM if only that suits the HS Code."""
+    stock = (
+        map_uom(row.stock_uom or row.uom),
+        flt(abs(flt(row.stock_qty) or flt(row.qty)), 4),
+    )
+    selling = (map_uom(row.uom or row.stock_uom), flt(abs(flt(row.qty)), 4))
 
-        scenario_id = get_scenario_id(
-            raw_sale_type
-        )
-
-        payload_sale_type = map_sale_type_for_payload(
-            raw_sale_type,
-            scenario_id
-        )
-
-        # ----------------------------------------------------
-        # BASIC VALIDATION
-        # ----------------------------------------------------
-
-        if quantity <= 0:
-            raise frappe.ValidationError(
-                f"Invalid quantity for item {row.item_code}: {quantity}"
-            )
-
-        if value_excl_st < 0:
-            raise frappe.ValidationError(
-                f"Invalid net amount for item {row.item_code}"
-            )
-
-        if not row.custom_hs_code:
-            frappe.logger().warning(
-                f"Missing HS Code for item {row.item_code}"
-            )
-
-        # ----------------------------------------------------
-        # FBR ITEM ENTRY
-        # ----------------------------------------------------
-
-        item_entry = {
-
-            "hsCode": (
-                row.custom_hs_code or ""
-            ),
-
-            "productDescription": (
-                row.description
-                or row.item_name
-                or ""
-            ),
-
-            "rate": format_rate(
-                tax_rate
-            ),
-
-            "uoM": str(
-                row.stock_uom
-                or row.uom
-                or ""
-            ).strip(),
-
-            "quantity": quantity,
-
-            "totalValues": total_values,
-
-            "valueSalesExcludingST": value_excl_st,
-
-            "fixedNotifiedValueOrRetailPrice": 0.00,
-
-            "salesTaxApplicable": sales_tax_applicable,
-
-            "salesTaxWithheldAtSource": 0.00,
-
-            "extraTax": 0.00,
-
-            "furtherTax": 0.00,
-
-            "sroScheduleNo": "",
-
-            "fedPayable": 0.00,
-
-            "discount": abs(
-                flt(row.discount_amount or 0.0, 2)
-            ),
-
-            "saleType": payload_sale_type,
-
-            "sroItemSerialNo": "",
-        }
-
-        payload["items"].append(
-            item_entry
-        )
-
-        # ----------------------------------------------------
-        # DEBUG LOG
-        # ----------------------------------------------------
-
-        frappe.logger().info(
-            "FBR ITEM PAYLOAD | "
-            f"Invoice: {doc.name} | "
-            f"Item: {row.item_code} | "
-            f"Qty: {quantity} | "
-            f"Unit Rate: {unit_rate} | "
-            f"Net Amount: {value_excl_st} | "
-            f"GST Rate: {tax_rate} | "
-            f"GST Amount: {sales_tax_applicable} | "
-            f"Total: {total_values}"
-        )
-
-    return payload
+    allowed = {
+        uom.casefold()
+        for uom in get_hs_code_uoms(row.custom_hs_code, doc.company, allow_remote)
+    }
+    if allowed and stock[0].casefold() not in allowed and selling[0].casefold() in allowed:
+        return selling
+    return stock
 
 
 # ============================================================
@@ -489,7 +334,7 @@ def _build_invoice_payload(doc, invoice_type, party_fields):
 
 def format_rate(tax_rate):
 
-    value = flt(tax_rate)
+    value = flt(tax_rate, 4)
 
     if value.is_integer():
         return f"{int(value)}%"
@@ -561,13 +406,15 @@ def map_sale_type_for_payload(
 
 def _get_party_address_text(
     link_doctype,
-    link_name
+    link_name,
+    address_name=None
 ):
+    """Address chosen on the invoice, else the party's primary / latest address."""
 
     if not (link_doctype and link_name):
         return ""
 
-    address_names = frappe.get_all(
+    address_names = [address_name] if address_name else frappe.get_all(
         "Dynamic Link",
         filters={
             "parenttype": "Address",
@@ -585,7 +432,7 @@ def _get_party_address_text(
         "Address",
         filters={
             "name": ["in", address_names],
-            "disabled": 0,
+            **({} if address_name else {"disabled": 0}),
         },
         fields=[
             "name",

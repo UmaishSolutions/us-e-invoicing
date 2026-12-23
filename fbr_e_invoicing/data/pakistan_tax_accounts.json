@@ -1002,6 +1002,50 @@
       "tax_rate": 19.5,
       "account_number": null,
       "report_type": "Balance Sheet"
+    },
+    {
+      "key": "Further Tax 4%",
+      "account_name": "Further Tax 4%",
+      "parent_key": "Duties and Taxes",
+      "root_type": "Liability",
+      "is_group": 0,
+      "account_type": "Tax",
+      "tax_rate": 4.0,
+      "account_number": null,
+      "report_type": "Balance Sheet"
+    },
+    {
+      "key": "Extra Tax",
+      "account_name": "Extra Tax",
+      "parent_key": "Duties and Taxes",
+      "root_type": "Liability",
+      "is_group": 0,
+      "account_type": "Tax",
+      "tax_rate": 0.0,
+      "account_number": null,
+      "report_type": "Balance Sheet"
+    },
+    {
+      "key": "Federal Excise Duty (FED)",
+      "account_name": "Federal Excise Duty (FED)",
+      "parent_key": "Duties and Taxes",
+      "root_type": "Liability",
+      "is_group": 0,
+      "account_type": "Tax",
+      "tax_rate": 0.0,
+      "account_number": null,
+      "report_type": "Balance Sheet"
+    },
+    {
+      "key": "Sales Tax Withheld by Customers",
+      "account_name": "Sales Tax Withheld by Customers",
+      "parent_key": "Duties and Taxes",
+      "root_type": "Liability",
+      "is_group": 0,
+      "account_type": "Tax",
+      "tax_rate": 0.0,
+      "account_number": null,
+      "report_type": "Balance Sheet"
     }
   ]
 }

@@ -18,7 +18,7 @@
       "title": "Standard Sales Service Tax Khyber Pakhtunkhwa 15%",
       "account_name": "Standard Sales Service Tax Khyber Pakhtunkhwa 15%",
       "tax_rate": 15.0,
-      "tax_category": "KYBER PAKHTUNKHWA"
+      "tax_category": "KHYBER PAKHTUNKHWA"
     },
     {
       "title": "Standard Sales Service Tax Azad Jammu and Kashmir 16%",
@@ -150,7 +150,7 @@
       "title": "Standard Purchases Service Tax Khyber Pakhtunkhwa 15%",
       "account_name": "Standard Purchases Service Tax Khyber Pakhtunkhwa 15%",
       "tax_rate": 15.0,
-      "tax_category": "KYBER PAKHTUNKHWA"
+      "tax_category": "KHYBER PAKHTUNKHWA"
     },
     {
       "title": "Standard Purchases Service Tax Punjab 16%",

@@ -4,8 +4,21 @@ from time import perf_counter
 from frappe import _
 from frappe.utils import cint, get_datetime, now
 import requests
-from requests.exceptions import RequestException
+from requests.exceptions import (
+    ConnectionError as RequestsConnectionError,
+    ConnectTimeout,
+    ProxyError,
+    RequestException,
+    SSLError,
+)
+from urllib3.exceptions import NewConnectionError
 
+# Endings where FBR may have accepted the invoice without us seeing the answer.
+UNCONFIRMED_HTTP_STATUS_CODES = {504}
+UNCONFIRMED_MESSAGE = (
+    "FBR may have accepted this invoice, but its answer was not received. "
+    "Check IRIS before posting it again."
+)
 RETRYABLE_HTTP_STATUS_CODES = {408, 425, 429}
 NON_RETRYABLE_INVALID_HTTP_STATUS_CODES = {400, 422}
 
@@ -30,7 +43,6 @@ def _normalize_datetime_for_db(value):
         return None
 
 
-@frappe.whitelist()
 def submit_single_invoice(
     doctype: str,
     docname: str,
@@ -115,8 +127,13 @@ def submit_single_invoice(
 
     # 4. Handle HTTP Result
     if api_result.get("success"):
-        fbr_status = response.get("validationResponse", {}).get("status", "")
-        is_fbr_valid = fbr_status == "Valid"
+        validation = response["validationResponse"]
+        is_fbr_valid = _is_valid_response(validation)
+        if is_fbr_valid:
+            validation["status"] = "Valid"
+        elif not validation.get("status"):
+            validation["status"] = "Invalid"
+        fbr_status = validation["status"]
         log_status = "Success" if is_fbr_valid else "Invalid"
 
         log_fbr_submission(
@@ -190,12 +207,56 @@ def submit_single_invoice(
     }
 
 
+def _is_valid_response(validation):
+    return (
+        _normalize_text(validation.get("statusCode")) == "00"
+        or _normalize_text(validation.get("status")).casefold() == "valid"
+    )
+
+
 @frappe.whitelist()
-def bulk_submit_invoices(docnames: list[str] | str):
-    """
-    Queue multiple Sales Invoices for FBR submission.
-    POS invoices queue themselves automatically on submit.
-    """
+def validate_with_fbr(doctype: str, docname: str):
+    """Ask FBR to validate an invoice without recording it."""
+    from fbr_e_invoicing.api.build_fbr_payload import (
+        SUPPORTED_DOCTYPES,
+        build_invoice_payload,
+        get_not_reportable_reason,
+    )
+
+    if doctype not in SUPPORTED_DOCTYPES:
+        frappe.throw(_("Unsupported document type for FBR: {0}").format(doctype))
+    frappe.has_permission(doctype, "submit", doc=docname, throw=True)
+
+    doc = frappe.get_doc(doctype, docname)
+    reason = get_not_reportable_reason(doc)
+    if reason:
+        frappe.throw(reason)
+
+    result = submit_to_fbr_api(
+        build_invoice_payload(doc, allow_remote=True),
+        doc.name,
+        doctype,
+        doc.company,
+        validate_only=True,
+    )
+    validation = result["data"].get("validationResponse") or {}
+    errors = [validation.get("error") or result.get("error")]
+    for row in validation.get("invoiceStatuses") or []:
+        if isinstance(row, dict) and row.get("error"):
+            errors.append(_("Row {0}: {1}").format(row.get("itemSNo"), row["error"]))
+    return {
+        "valid": bool(result.get("success") and _is_valid_response(validation)),
+        "errors": [str(error) for error in errors if error],
+    }
+
+
+@frappe.whitelist()
+def bulk_submit_invoices(docnames: list[str] | str, doctype: str = "Sales Invoice"):
+    """Queue multiple submitted Sales or POS Invoices for FBR submission."""
+    if doctype not in ("Sales Invoice", "POS Invoice"):
+        frappe.throw(_("Unsupported document type for FBR: {0}").format(doctype))
+    frappe.has_permission(doctype, "submit", throw=True)
+
     if isinstance(docnames, str):
         try:
             docnames = json.loads(docnames)
@@ -210,7 +271,7 @@ def bulk_submit_invoices(docnames: list[str] | str):
         return {"queued_count": 0, "messages": ["No valid document names provided."]}
 
     invoices = frappe.get_all(
-        "Sales Invoice",
+        doctype,
         filters={"name": ["in", unique_docnames]},
         fields=["name", "docstatus", "custom_fbr_status", "custom_fbr_invoice_number"],
     )
@@ -225,7 +286,7 @@ def bulk_submit_invoices(docnames: list[str] | str):
     }
     failed_to_queue_details = []
 
-    from fbr_e_invoicing.api.fbr_queue import add_to_queue
+    from fbr_e_invoicing.api.fbr_queue import _add_to_queue, is_unconfirmed
 
     for docname in unique_docnames:
         doc = invoice_map.get(docname)
@@ -255,9 +316,20 @@ def bulk_submit_invoices(docnames: list[str] | str):
             results["already_submitted_skipped"].append(docname)
             continue
 
+        if not frappe.has_permission(doctype, "submit", doc=docname):
+            reason = "Not permitted"
+        elif is_unconfirmed(doctype, docname):
+            reason = UNCONFIRMED_MESSAGE
+        else:
+            reason = ""
+        if reason:
+            results["failed_to_queue"].append(f"{docname} ({reason})")
+            failed_to_queue_details.append({"name": docname, "error": reason})
+            continue
+
         try:
-            queue_result = add_to_queue(
-                doctype="Sales Invoice", docname=docname, status="Pending"
+            queue_result = _add_to_queue(
+                doctype=doctype, docname=docname, status="Pending"
             )
             if queue_result.get("success"):
                 results["queued"].append(docname)
@@ -273,9 +345,9 @@ def bulk_submit_invoices(docnames: list[str] | str):
     # Trigger queue execution
     if results["queued"]:
         try:
-            from fbr_e_invoicing.api.fbr_queue import process_queue
+            from fbr_e_invoicing.api.fbr_queue import _process_queue
 
-            process_queue(limit=len(results["queued"]))
+            _process_queue(limit=len(results["queued"]))
         except Exception as e:
             frappe.log_error(
                 f"Error triggering background processing: {str(e)}", "FBR Bulk Submit"
@@ -320,13 +392,16 @@ def submit_pos_invoice_on_submit(doc, method):
     Called by standard ERPNext hooks when a POS Invoice is submitted.
     Automatically adds it to the FBR queue for processing.
     """
-    if not getattr(doc, "custom_submit_to_fbr", 0):
+    from fbr_e_invoicing.api.build_fbr_payload import get_not_reportable_reason
+    from fbr_e_invoicing.api.fbr_queue import _post_invoice_to_fbr
+    from fbr_e_invoicing.api.fbr_validation import is_fbr_applicable
+
+    # The reason was already shown to the user during validation.
+    if not is_fbr_applicable(doc) or get_not_reportable_reason(doc):
         return
 
-    from fbr_e_invoicing.api.fbr_queue import post_invoice_to_fbr
-
     try:
-        result = post_invoice_to_fbr(doctype=doc.doctype, docname=doc.name)
+        result = _post_invoice_to_fbr(doctype=doc.doctype, docname=doc.name)
         if not result or not result.get("success"):
             raise RuntimeError(result.get("error") if isinstance(result, dict) else "Unknown error")
 
@@ -345,24 +420,39 @@ def submit_pos_invoice_on_submit(doc, method):
         )
     except Exception as e:
         frappe.log_error(
-            f"Failed to auto-queue POS Invoice {doc.name}: {str(e)}", "FBR Auto Queue"
+            f"Failed to auto-queue {doc.doctype} {doc.name}: {str(e)}", "FBR Auto Queue"
         )
 
 
+def submit_sales_invoice_on_submit(doc, method=None):
+    """Queue a Sales Invoice on submit when its Company is set to Automatic.
+
+    The POS screen can create Sales Invoices instead of POS Invoices. Those are
+    always queued, like POS Invoices.
+    """
+    from fbr_e_invoicing.utils import _get_company_fbr_field
+
+    if (
+        cint(doc.get("is_created_using_pos"))
+        or _get_company_fbr_field(doc.company, "custom_fbr_sales_invoice_posting") == "Automatic"
+    ):
+        submit_pos_invoice_on_submit(doc, method)
+
+
 def submit_to_fbr_api(
-    payload, document_name, document_type, company=None, is_retry=False
+    payload, document_name, document_type, company=None, is_retry=False, validate_only=False
 ):
     """Submit payload to FBR API via HTTP POST and return structured result.
 
-    Both the API endpoint and the PRAL Authorization Token are read from the
-    supplied `company`'s `custom_fbr_api_endpoint` and
-    `custom_fbr_authorization_token`, so each company posts to its own
-    endpoint (sandbox vs production) under its own credentials. When
-    `company` is omitted, the Default Company's values are used (with
-    `frappe.conf.PRAL_AUTHORIZATION_TOKEN` as a final token fallback). See
-    `fbr_e_invoicing.utils._get_fbr_endpoint` / `_get_pral_token`.
+    Endpoint and token come from `company`, so each company posts to its own
+    endpoint (sandbox vs production) under its own credentials. With
+    `validate_only`, FBR checks the payload without recording an invoice.
     """
-    from fbr_e_invoicing.utils import _get_fbr_endpoint, _get_pral_token
+    from fbr_e_invoicing.utils import (
+        _get_fbr_endpoint,
+        _get_pral_token,
+        get_endpoint_mode_error,
+    )
 
     api_endpoint = _get_fbr_endpoint(company)
     token = _get_pral_token(company)
@@ -382,13 +472,27 @@ def submit_to_fbr_api(
             "failure_type": "config_error",
         }
 
+    endpoint_error = get_endpoint_mode_error(company)
+    if endpoint_error:
+        return {
+            "success": False,
+            "error": endpoint_error,
+            "status_code": None,
+            "data": {},
+            "api_version": "",
+            "retryable": True,
+            "failure_type": "config_error",
+        }
+    if validate_only:
+        api_endpoint = api_endpoint.replace("postinvoicedata", "validateinvoicedata")
+
     if not token:
         return {
             "success": False,
             "error": (
                 f"FBR PRAL Authorization Token is not set on Company "
                 f"'{company_label}'. Open the Company form and fill in "
-                f"'PRAL Authorization Token' on the FBR tab."
+                f"the token for its Mode on the FBR tab."
             ),
             "status_code": None,
             "data": {},
@@ -421,14 +525,18 @@ def submit_to_fbr_api(
             verify=bool(verify_ssl),
         )
     except RequestException as e:
+        never_sent = _request_never_reached_fbr(e)
+        message = f"FBR HTTP Connection error: {str(e)}"
+        if not (never_sent or validate_only):
+            message = f"{UNCONFIRMED_MESSAGE} ({message})"
         return {
             "success": False,
-            "error": f"FBR HTTP Connection error: {str(e)}",
+            "error": message,
             "status_code": None,
             "data": {},
             "api_version": "",
-            "retryable": True,
-            "failure_type": "network_error",
+            "retryable": never_sent,
+            "failure_type": "network_error" if never_sent else "unconfirmed",
         }
     except Exception as e:
         return {
@@ -469,9 +577,12 @@ def submit_to_fbr_api(
 
         failure_type = _classify_http_failure_type(resp.status_code)
         retryable = _is_retryable_http_status(resp.status_code)
+        error = f"FBR API error {status_line}{details}"
+        if resp.status_code in UNCONFIRMED_HTTP_STATUS_CODES and not validate_only:
+            error = f"{UNCONFIRMED_MESSAGE} ({error})"
         return {
             "success": False,
-            "error": f"FBR API error {status_line}{details}",
+            "error": error,
             "status_code": resp.status_code,
             "data": data if isinstance(data, dict) else {"raw": text},
             "api_version": api_version,
@@ -479,8 +590,16 @@ def submit_to_fbr_api(
             "failure_type": failure_type,
         }
 
-    if not isinstance(data, dict):
-        data = {"result": "success", "raw": text}
+    if not isinstance(data, dict) or not isinstance(data.get("validationResponse"), dict):
+        return {
+            "success": False,
+            "error": f"{UNCONFIRMED_MESSAGE} (Unexpected answer: {text[:500]})",
+            "status_code": resp.status_code,
+            "data": data if isinstance(data, dict) else {"raw": text},
+            "api_version": api_version,
+            "retryable": False,
+            "failure_type": "unconfirmed",
+        }
 
     return {
         "success": True,
@@ -546,26 +665,33 @@ def log_fbr_submission(
 
 def _build_payload(doctype, docname):
     try:
-        if doctype == "Sales Invoice":
-            from fbr_e_invoicing.api.build_fbr_payload import build_fbr_payload
+        from fbr_e_invoicing.api.build_fbr_payload import (
+            build_invoice_payload,
+            get_not_reportable_reason,
+        )
 
-            return {"success": True, "payload": build_fbr_payload(docname)}
-
-        if doctype == "POS Invoice":
-            from fbr_e_invoicing.api.build_fbr_payload import build_pos_fbr_payload
-
-            return {"success": True, "payload": build_pos_fbr_payload(docname)}
-
-        return {
-            "success": False,
-            "error": "Unsupported Doctype in FBR API submission",
-            "failure_type": "payload_error",
-        }
+        doc = frappe.get_doc(doctype, docname)
+        reason = get_not_reportable_reason(doc)
+        if reason:
+            return {"success": False, "error": reason, "failure_type": "payload_error"}
+        return {"success": True, "payload": build_invoice_payload(doc, allow_remote=True)}
     except Exception as e:
         return {"success": False, "error": str(e), "failure_type": "payload_error"}
 
 
+def _request_never_reached_fbr(error):
+    """True only when the connection itself failed, so a retry cannot duplicate."""
+    if isinstance(error, (ConnectTimeout, SSLError, ProxyError)):
+        return True
+    reason = getattr(error.args[0], "reason", None) if error.args else None
+    return isinstance(error, RequestsConnectionError) and isinstance(
+        reason, NewConnectionError
+    )
+
+
 def _classify_http_failure_type(status_code):
+    if status_code in UNCONFIRMED_HTTP_STATUS_CODES:
+        return "unconfirmed"
     if status_code in NON_RETRYABLE_INVALID_HTTP_STATUS_CODES:
         return "http_validation_error"
     return "http_error"
@@ -574,13 +700,13 @@ def _classify_http_failure_type(status_code):
 def _is_retryable_http_status(status_code):
     if status_code is None:
         return False
-    if status_code in NON_RETRYABLE_INVALID_HTTP_STATUS_CODES:
+    if status_code in NON_RETRYABLE_INVALID_HTTP_STATUS_CODES | UNCONFIRMED_HTTP_STATUS_CODES:
         return False
     return status_code >= 400 or status_code in RETRYABLE_HTTP_STATUS_CODES
 
 
 def _persist_fbr_response_fields(doctype, docname, response):
-    """Update Frappe document securely. Ensure data stays atomized with queue"""
+    """Store FBR's answer on the invoice. Returns False if that failed."""
     try:
         doc = frappe.get_doc(doctype, docname)
 
@@ -611,11 +737,13 @@ def _persist_fbr_response_fields(doctype, docname, response):
             },
             update_modified=False,
         )
+        return True
     except Exception as e:
         frappe.log_error(
             f"Error persisting FBR response fields for {doctype} {docname}: {str(e)}",
             "FBR Response Persistence",
         )
+        return False
 
 
 def _get_stored_fbr_response(doc, status="", invoice_number=""):
@@ -662,6 +790,7 @@ def _get_request_context():
 @frappe.whitelist()
 def get_fbr_submission_stats():
     """Get FBR submission statistics"""
+    frappe.has_permission("FBR Logs", "read", throw=True)
     try:
         stats = frappe.db.sql(
             """

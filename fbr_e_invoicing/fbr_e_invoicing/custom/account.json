@@ -1,0 +1,25 @@
+{
+ "custom_fields": [
+  {
+   "docstatus": 0,
+   "dt": "Account",
+   "fieldname": "custom_fbr_tax_type",
+   "fieldtype": "Select",
+   "insert_after": "tax_rate",
+   "is_system_generated": 0,
+   "label": "FBR Tax Type",
+   "modified": "2026-12-23 09:00:00.000000",
+   "modified_by": "Administrator",
+   "name": "Account-custom_fbr_tax_type",
+   "owner": "Administrator",
+   "options": "\nSales Tax\nFurther Tax\nExtra Tax\nFED\nSales Tax Withheld\nNot Reported",
+   "depends_on": "eval:!doc.is_group",
+   "description": "How this tax is reported to FBR. Blank: decided from the account name."
+  }
+ ],
+ "custom_perms": [],
+ "doctype": "Account",
+ "links": [],
+ "property_setters": [],
+ "sync_on_migrate": 1
+}

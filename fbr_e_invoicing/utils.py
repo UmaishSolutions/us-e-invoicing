@@ -1,12 +1,13 @@
 import frappe
 import requests
 from frappe import _
+from frappe.utils.password import get_decrypted_password, set_encrypted_password
 
 
 HARDCODED_PROVINCES = [
     "PUNJAB",
     "SINDH",
-    "KYBER PAKHTUNKHWA",
+    "KHYBER PAKHTUNKHWA",
     "BALOCHISTAN",
     "CAPITAL TERRITORY",
     "GILGIT BALTISTAN",
@@ -15,6 +16,18 @@ HARDCODED_PROVINCES = [
 
 FBR_HS_CODE_URL = "https://gw.fbr.gov.pk/pdi/v1/itemdesccode"
 FBR_UOM_URL = "https://gw.fbr.gov.pk/pdi/v1/uom"
+
+FBR_PRODUCTION_ENDPOINT = "https://gw.fbr.gov.pk/di_data/v1/di/postinvoicedata"
+FBR_SANDBOX_ENDPOINT = f"{FBR_PRODUCTION_ENDPOINT}_sb"
+FBR_ENDPOINTS = {
+    "sandbox testing": FBR_SANDBOX_ENDPOINT,
+    "production": FBR_PRODUCTION_ENDPOINT,
+}
+FBR_TOKEN_FIELDS = {
+    "sandbox testing": "custom_fbr_sandbox_token",
+    "production": "custom_fbr_production_token",
+}
+LEGACY_TOKEN_FIELD = "custom_fbr_authorization_token"
 
 
 def _resolve_company(company=None):
@@ -41,20 +54,39 @@ def _get_company_fbr_field(company, fieldname):
 
 
 def _get_pral_token(company=None):
-    """Return the PRAL Authorization Token for the resolved Company.
+    """Return the PRAL token of the resolved Company for its current FBR Mode.
 
-    Resolution: named Company → Default Company → `frappe.conf.PRAL_AUTHORIZATION_TOKEN`.
+    Tokens are stored encrypted. Falls back to the pre-1.6 plain text field (until
+    `migrate` has moved it) and to `frappe.conf.PRAL_AUTHORIZATION_TOKEN`.
     """
-    token = _get_company_fbr_field(company, "custom_fbr_authorization_token")
+    target = _resolve_company(company)
+    fieldname = FBR_TOKEN_FIELDS.get(_get_fbr_mode(company).casefold())
+    token = None
+    if target and fieldname:
+        token = get_decrypted_password("Company", target, fieldname, raise_exception=False)
+    if not token:
+        token = _get_company_fbr_field(company, LEGACY_TOKEN_FIELD)
     if not token:
         token = frappe.conf.get("PRAL_AUTHORIZATION_TOKEN")
     return (token or "").strip()
 
 
 def _get_fbr_endpoint(company=None):
-    """Return the FBR API endpoint for the resolved Company."""
-    endpoint = _get_company_fbr_field(company, "custom_fbr_api_endpoint")
-    return (endpoint or "").strip()
+    """Return the Company's FBR API endpoint, or FBR's own one for its Mode if blank."""
+    endpoint = (_get_company_fbr_field(company, "custom_fbr_api_endpoint") or "").strip()
+    return endpoint or FBR_ENDPOINTS.get(_get_fbr_mode(company).casefold(), "")
+
+
+def get_endpoint_mode_error(company=None):
+    """Message when a sandbox Company points at the live FBR endpoint or vice versa."""
+    endpoint = _get_fbr_endpoint(company).rstrip("/")
+    expected = FBR_ENDPOINTS.get(_get_fbr_mode(company).casefold())
+    if expected and endpoint in FBR_ENDPOINTS.values() and endpoint != expected:
+        return _(
+            "FBR API Endpoint on Company {0} does not match its Mode. "
+            "Clear it to use the right one automatically."
+        ).format(_resolve_company(company))
+    return ""
 
 
 def _get_fbr_mode(company=None):
@@ -99,7 +131,7 @@ def sync_hs_codes():
         "Content-Type": "application/json",
     }
     try:
-        response = requests.get(FBR_HS_CODE_URL, headers=headers, timeout=30)
+        response = requests.get(FBR_HS_CODE_URL, headers=headers, timeout=120)
         if response.status_code != 200:
             frappe.log_error(
                 f"FBR API Error [{response.status_code}]: {response.text}",
@@ -349,6 +381,7 @@ def populate_provinces():
 @frappe.whitelist()
 def run_master_data_sync():
     """Run HS Code + UOM sync and report failures in UI popup."""
+    frappe.only_for("System Manager")
     hs_result = sync_hs_codes()
     uom_result = sync_uoms()
 
@@ -419,13 +452,59 @@ def run_post_migrate_sync():
     populate_provinces()
     _ensure_pakistan_tax_accounts_and_templates()
     _migrate_legacy_fbr_setup_fields_to_default_company()
+    _encrypt_legacy_company_tokens()
+
+
+def sync_master_data_weekly():
+    """Refresh HS Codes and UOMs from FBR. Does nothing until a token is configured."""
+    if is_fbr_enabled() and _get_pral_token():
+        sync_hs_codes()
+        sync_uoms()
+
+
+def _encrypt_legacy_company_tokens():
+    """Move plain text tokens into the encrypted field of the Company's current Mode.
+
+    Runs from `after_migrate` because the new fields only exist by then. The old
+    Custom Field is removed once no plain text token is left.
+    """
+    if not (
+        frappe.db.has_column("Company", LEGACY_TOKEN_FIELD)
+        and all(frappe.db.has_column("Company", f) for f in FBR_TOKEN_FIELDS.values())
+    ):
+        return
+
+    for company in frappe.get_all(
+        "Company",
+        filters={LEGACY_TOKEN_FIELD: ["is", "set"]},
+        fields=["name", LEGACY_TOKEN_FIELD],
+    ):
+        token = company[LEGACY_TOKEN_FIELD].strip()
+        fieldname = FBR_TOKEN_FIELDS.get(
+            _get_fbr_mode(company.name).casefold(), "custom_fbr_sandbox_token"
+        )
+        existing = get_decrypted_password(
+            "Company", company.name, fieldname, raise_exception=False
+        )
+        if token and not existing:
+            set_encrypted_password("Company", company.name, token, fieldname)
+            frappe.db.set_value(
+                "Company", company.name, fieldname, "*" * len(token), update_modified=False
+            )
+        frappe.db.set_value(
+            "Company", company.name, LEGACY_TOKEN_FIELD, None, update_modified=False
+        )
+
+    frappe.delete_doc_if_exists("Custom Field", f"Company-{LEGACY_TOKEN_FIELD}", force=True)
+    frappe.clear_cache(doctype="Company")
 
 
 # Map legacy FBR E-Invoicing Setup Singles field -> Company custom field column
 _LEGACY_FBR_SETUP_FIELD_MIGRATIONS = {
-    "pral_authorization_token": "custom_fbr_authorization_token",
-    "api_endpoint": "custom_fbr_api_endpoint",
+    # Mode first: it decides which token field the token belongs in.
     "mode": "custom_fbr_mode",
+    "pral_authorization_token": LEGACY_TOKEN_FIELD,
+    "api_endpoint": "custom_fbr_api_endpoint",
     "enabled": "custom_fbr_enabled",
 }
 
@@ -471,7 +550,18 @@ def _migrate_legacy_fbr_setup_fields_to_default_company():
 
         legacy_value = (rows[0][0] or "").strip()
 
-        if legacy_value and frappe.db.has_column("Company", company_field):
+        if (
+            legacy_value
+            and company_field == LEGACY_TOKEN_FIELD
+            and not frappe.db.has_column("Company", company_field)
+        ):
+            mode = _get_fbr_mode(default_company).casefold()
+            token_field = FBR_TOKEN_FIELDS.get(mode, "custom_fbr_sandbox_token")
+            set_encrypted_password("Company", default_company, legacy_value, token_field)
+            frappe.db.set_value(
+                "Company", default_company, token_field, "*" * len(legacy_value)
+            )
+        elif legacy_value and frappe.db.has_column("Company", company_field):
             existing = frappe.db.get_value("Company", default_company, company_field)
             existing_str = (str(existing).strip() if existing is not None else "")
             # Don't clobber a value already set on the Company.
@@ -534,7 +624,7 @@ def is_api_key_valid(company=None):
     }
 
     try:
-        response = requests.get(url, headers=headers)
+        response = requests.get(url, headers=headers, timeout=30)
         if response.status_code == 200:
             if _has_setup_field("is_api_token_valid"):
                 frappe.db.set_single_value(
@@ -642,11 +732,14 @@ def _count_invoices_by_fbr_status(status, days=None):
 def get_company_fbr_stats(company: str):
     """Return FBR-posted invoice counts for a Company, split by doctype.
 
+    Requires read access to the Company.
+
     Counts only successfully-submitted invoices (`custom_fbr_status = "Valid"`).
     Used by the Company form's FBR Stats HTML field.
     """
     if not company:
         return {"sales_invoice": 0, "pos_invoice": 0, "total": 0}
+    frappe.has_permission("Company", "read", doc=company, throw=True)
 
     sales_invoice = frappe.db.count(
         "Sales Invoice",

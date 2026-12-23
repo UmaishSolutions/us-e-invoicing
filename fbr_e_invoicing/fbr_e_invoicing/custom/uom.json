@@ -1,0 +1,23 @@
+{
+ "custom_fields": [
+  {
+   "docstatus": 0,
+   "dt": "UOM",
+   "fieldname": "custom_fbr_uom",
+   "fieldtype": "Data",
+   "insert_after": "uom_name",
+   "is_system_generated": 0,
+   "label": "FBR UOM",
+   "modified": "2026-12-23 09:00:00.000000",
+   "modified_by": "Administrator",
+   "name": "UOM-custom_fbr_uom",
+   "owner": "Administrator",
+   "description": "UOM name FBR expects. Blank: matched by name."
+  }
+ ],
+ "custom_perms": [],
+ "doctype": "UOM",
+ "links": [],
+ "property_setters": [],
+ "sync_on_migrate": 1
+}
