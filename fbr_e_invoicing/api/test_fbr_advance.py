@@ -637,3 +637,5 @@ class TestPrintAndOutlets(FBRTestCase):
         html = frappe.get_print("FBR Outlet", outlet.name, "FBR Signboard")
         for text in ("Integrated with FBR", "SW-000042", "FBRLogo.png", outlet.outlet_name):
             self.assertIn(text, html)
+        # The company first, then what belongs to FBR.
+        self.assertLess(html.index("1 Main Road, Lahore"), html.index("FBRLogo.png"))

@@ -1,5 +1,5 @@
-"""What Frappe calls when something is printed: the QR code, the content of an invoice, and the
-wait for FBR's answer.
+"""What Frappe calls when something is printed: the QR codes, the top and the content of a page, and
+the wait for FBR's answer.
 
 Frappe imports this file for every page of the site, the login page too, and on every request.
 So the rest of the app is only imported once an invoice is printed: a problem there must not
@@ -17,6 +17,10 @@ from frappe.utils import add_to_date, cint, cstr, get_datetime, now_datetime
 QR_VERSION = 2
 QR_QUIET_ZONE = 4
 QR_SCALE = 9
+QR_IMAGE = (
+    '<img src="data:image/png;base64,{data}" alt="{alt}" '
+    'style="width:{size} !important; height:{size} !important; max-width:none !important;">'
+)
 
 # A till prints the receipt the moment a sale is completed. FBR answers a little later.
 JUST_SOLD_SECONDS = 60
@@ -68,13 +72,23 @@ def _is_on_its_way(doctype, name):
 def fbr_qr_code(text):
     """QR code of an FBR Invoice Number as an <img>. Nothing leaves the server."""
     text = cstr(text).strip()
-    if not text:
-        return ""
-    return (
-        f'<img src="data:image/png;base64,{base64.b64encode(_get_qr_png(text)).decode()}" '
-        'alt="FBR QR Code" '
-        'style="width:1in !important; height:1in !important; max-width:none !important;">'
-    )
+    return _get_qr_image(_get_qr_modules(text), "FBR QR Code", "1in") if text else ""
+
+
+def get_details_qr_code(text):
+    """QR code of the details at the top of a print, for whoever files or enters them.
+
+    Not to be mistaken for FBR's: it holds plain text, in any script.
+    """
+    import pyqrcode
+
+    code = pyqrcode.create(text, error="M", encoding="utf-8").code
+    return _get_qr_image(code, "Details", "30mm")
+
+
+def _get_qr_image(modules, alt, size):
+    data = base64.b64encode(_get_qr_png(modules)).decode()
+    return QR_IMAGE.format(data=data, alt=alt, size=size)
 
 
 def _get_qr_modules(text):
@@ -88,10 +102,9 @@ def _get_qr_modules(text):
     return code.code
 
 
-def _get_qr_png(text):
+def _get_qr_png(modules):
     from PIL import Image
 
-    modules = _get_qr_modules(text)
     size = len(modules)
     image = Image.new("1", (size + 2 * QR_QUIET_ZONE,) * 2, 1)
     for y, row in enumerate(modules):
@@ -109,3 +122,10 @@ def get_fbr_print_data(doc):
     from fbr_e_invoicing.api.fbr_print_data import get_print_data
 
     return get_print_data(doc)
+
+
+def get_fbr_letterhead(doc):
+    """The top of a closing, a failure report or a signboard."""
+    from fbr_e_invoicing.api.fbr_letterhead import get_letterhead
+
+    return get_letterhead(doc, doc.get_print_details())

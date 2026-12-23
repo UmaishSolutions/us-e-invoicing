@@ -4,7 +4,7 @@ import json
 
 import frappe
 from frappe import _
-from frappe.utils import cint, cstr, flt, getdate, strip_html
+from frappe.utils import cint, cstr, flt, format_date, format_time, getdate, strip_html
 
 from fbr_e_invoicing.api.build_fbr_payload import (
     build_invoice_data,
@@ -14,6 +14,7 @@ from fbr_e_invoicing.api.build_fbr_payload import (
 )
 from fbr_e_invoicing.api.fbr_advance import get_advance_print_details
 from fbr_e_invoicing.api.fbr_encryption import UnreadableRecordError, decrypt_text
+from fbr_e_invoicing.api.fbr_letterhead import get_letterhead
 from fbr_e_invoicing.api.fbr_tax import FED, classify_tax_account, get_item_taxes
 from fbr_e_invoicing.api.fbr_validation import is_fbr_applicable
 from fbr_e_invoicing.utils import is_fbr_enabled
@@ -44,15 +45,33 @@ def get_print_data(doc):
     }
     grand_total = abs(flt(doc.get("base_grand_total")))
     company = frappe.get_cached_doc("Company", doc.company)
+    title = _get_title(doc, invoice["invoiceType"])
+    notice = _get_notice(doc)
+    details = [
+        title,
+        ("", notice),
+        (_("Invoice No"), doc.name),
+        (_("Date"), " ".join([format_date(invoice["invoiceDate"]), _get_time(doc)])),
+        (_("Value"), f"{totals['valueSalesExcludingST']:,.2f}"),
+        (_("Sales Tax"), f"{totals['salesTaxApplicable']:,.2f}"),
+        (_("Grand Total"), f"{company.default_currency} {grand_total:,.2f}"),
+    ]
+    seller = {
+        "name": invoice["sellerBusinessName"],
+        "address": invoice["sellerAddress"],
+        "ntn": invoice["sellerNTNCNIC"],
+    }
 
     return frappe._dict(
-        title=_get_title(doc, invoice["invoiceType"]),
-        notice=_get_notice(doc),
+        letterhead=get_letterhead(doc, details, seller),
+        title=title,
+        notice=notice,
         invoice=invoice,
         totals=totals,
         other_charges=flt(grand_total - totals["totalValues"], 2),
         grand_total=grand_total,
         currency=company.default_currency,
+        time=_get_time(doc),
         tax_period=getdate(invoice["invoiceDate"]).strftime("%b-%Y"),
         software_registration_no=company.get("custom_fbr_software_registration_no") or "",
         buyer_stn=frappe.db.get_value("Customer", doc.customer, "stn") or "",
@@ -75,6 +94,10 @@ def get_print_data(doc):
         # It takes the size of the paper from the page. Later versions have it in the print format.
         uses_wkhtmltopdf="wkhtmltopdf" in cstr(frappe.get_meta("Print Format").get_options("pdf_generator")),
     )
+
+
+def _get_time(doc):
+    return format_time(doc.posting_time, "HH:mm") if doc.get("posting_time") else ""
 
 
 def _get_income_tax_note(company):

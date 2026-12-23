@@ -134,6 +134,7 @@ doctype_list_js = {
 jinja = {
     "methods": [
         "fbr_e_invoicing.api.fbr_print.fbr_qr_code",
+        "fbr_e_invoicing.api.fbr_print.get_fbr_letterhead",
         "fbr_e_invoicing.api.fbr_print.get_fbr_print_data",
     ],
 }

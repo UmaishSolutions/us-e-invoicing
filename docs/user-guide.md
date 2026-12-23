@@ -231,7 +231,11 @@ Sales tax can be due on goods you give away, even though the app charges none. A
 | `FBR Failure Report` | the [24-hour report](#failures-and-the-24-hour-report) |
 | `FBR Signboard` | the sign that has to be displayed at each [outlet](administration.md#outlets-signboard-and-camera) |
 
-The first three have the particulars of rule 150R(13), FBR's logo and a QR code of 1 x 1 inch. ERPNext's own formats do not. An administrator [chooses once](administration.md#printing) which format is used.
+![Sales invoice and receipt](images/fbr-prints.png)
+
+All of them have the company at the top, with its logo, address, phone, NTN and STRN. The QR code next to it holds the details of the document as plain text. What belongs to FBR is at the bottom.
+
+The first three have the particulars of rule 150R(13), FBR's logo and FBR's own QR code of 1 x 1 inch. ERPNext's own formats do not. An administrator [chooses once](administration.md#printing) which format is used.
 
 | The print says | Because |
 | --- | --- |

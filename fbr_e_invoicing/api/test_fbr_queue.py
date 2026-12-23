@@ -141,7 +141,10 @@ class TestFBRQueue(FBRTestCase):
             (SLOW, "did not answer in time"),
             (requests.exceptions.SSLError("EOF"), "no secure connection"),
             (requests.exceptions.ProxyError("403"), "proxy server"),
-            (requests.ConnectionError(pool.format("Failed to resolve 'gw.fbr.gov.pk'")), "address was not found"),
+            (
+                requests.ConnectionError(pool.format("Failed to resolve 'gw.fbr.gov.pk'")),
+                "address was not found",
+            ),
             (requests.ConnectionError(pool.format("[Errno 101] Network is unreachable")), "offline"),
             (requests.ConnectionError(pool.format("[Errno 111] Connection refused")), "refused"),
             (requests.ConnectionError("Connection aborted.", ConnectionResetError(104)), "broke off"),

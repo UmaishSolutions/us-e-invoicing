@@ -1,47 +1,42 @@
 {#- Closing of a day, week or month, rule 150R(4)(f) of the Sales Tax Rules 2006. -#}
 {%- from "fbr_e_invoicing/templates/includes/fbr_numbers.html" import amount, count -%}
+{%- from "fbr_e_invoicing/templates/includes/fbr_print_parts.html" import fbr_foot, letterhead, style -%}
 {%- set company = frappe.get_cached_doc("Company", doc.company) -%}
+{%- set head = get_fbr_letterhead(doc) -%}
 {#- Taxes that nobody charged in this period would only make the table wider. -#}
 {%- set columns = [("value", _("Value Excluding Tax")), ("sales_tax", _("Sales Tax"))] -%}
 {%- for field, label in [("further_tax", _("Further Tax")), ("extra_tax", _("Extra Tax")), ("fed", _("FED"))] -%}
     {%- if doc.details | selectattr(field) | list %}{% set _x = columns.append((field, label)) %}{% endif -%}
 {%- endfor -%}
 {%- set _x = columns.append(("total", _("Total"))) -%}
+{{ style() }}
 <style>
-    .fbr-closing { color: #000; font-family: Helvetica, Arial, sans-serif; font-size: 12px; line-height: 1.5; }
-    .fbr-closing h2 { margin: 0 0 12px; font-size: 22px; text-align: center; color: #000; }
-    .fbr-closing table { width: 100%; border-collapse: collapse; margin: 0 0 14px; font-size: 12px; }
-    .fbr-closing td, .fbr-closing th { color: #000 !important; border: 1px solid #000; padding: 4px 6px !important; text-align: left; vertical-align: top; }
-    .fbr-closing tr { page-break-inside: avoid; }
+    .fbr-closing { font-size: 12px; }
     .fbr-closing .fbr-label { width: 32%; font-weight: bold; }
-    .fbr-closing .num { text-align: right; }
-    .fbr-closing td.num { white-space: nowrap; }
+    .fbr-closing .right { text-align: right; }
+    .fbr-closing .fbr-box td, .fbr-closing .fbr-box th { padding: 4px 6px !important; }
     .fbr-closing .details { font-size: 10px; }
     .fbr-closing .details.wide { font-size: 8px; }
     .fbr-closing .details.wide td, .fbr-closing .details.wide th { padding: 3px !important; }
-    .fbr-closing .small { font-size: 10px; }
     .fbr-closing .to-check { white-space: pre-line; word-wrap: break-word; }
     .fbr-closing .seal { word-break: break-all; }
 </style>
-<div class="fbr-closing">
-    <h2>{{ {"Day": _("Daily Closing"), "Week": _("Weekly Closing"), "Month": _("Monthly Closing")}[doc.period_type] }}</h2>
-    <table>
-        <tr><td class="fbr-label">{{ _("Company") }}</td><td>{{ company.company_name | e }}</td></tr>
-        <tr><td class="fbr-label">{{ _("NTN") }}</td><td>{{ (company.tax_id or "-") | e }}</td></tr>
-        <tr>
-            <td class="fbr-label">{{ _("Period") }}</td>
-            <td>{{ frappe.utils.format_date(doc.from_date) }}{% if doc.to_date != doc.from_date %} - {{ frappe.utils.format_date(doc.to_date) }}{% endif %}</td>
-        </tr>
+<div class="fbr-print fbr-closing">
+    {{ letterhead(head) }}
+    <div class="fbr-title">{{ doc.get_heading() }}</div>
+    <table class="fbr-box">
+        <tr><td class="fbr-label">{{ _("Reference") }}</td><td>{{ doc.name | e }}</td></tr>
+        <tr><td class="fbr-label">{{ _("Period") }}</td><td>{{ doc.get_period_text() }}</td></tr>
         <tr><td class="fbr-label">{{ _("Closed On") }}</td><td>{{ frappe.utils.format_datetime(doc.closed_on) }}</td></tr>
         <tr><td class="fbr-label">{{ _("Result") }}</td><td><b>{{ _(doc.result) }}</b></td></tr>
     </table>
 
-    <table>
+    <table class="fbr-box">
         <thead><tr>
             <th>{{ _("Amounts in {0}").format(doc.currency) }}</th>
-            <th class="num">{{ _("Sales in ERPNext") }}</th>
-            <th class="num">{{ _("Accepted by FBR") }}</th>
-            <th class="num">{{ _("Difference") }}</th>
+            <th class="right">{{ _("Sales in ERPNext") }}</th>
+            <th class="right">{{ _("Accepted by FBR") }}</th>
+            <th class="right">{{ _("Difference") }}</th>
         </tr></thead>
         <tbody>
             <tr>
@@ -62,10 +57,10 @@
     </table>
 
     {% if doc.details %}
-    <table class="details{% if columns | length > 3 %} wide{% endif %}">
+    <table class="fbr-box details{% if columns | length > 3 %} wide{% endif %}">
         <thead><tr>
-            <th>{{ _("Document") }}</th><th>{{ _("Kind") }}</th><th>{{ _("FBR Status") }}</th><th class="num">{{ _("Count") }}</th>
-            {% for _field, label in columns %}<th class="num">{{ label }}</th>{% endfor %}
+            <th>{{ _("Document") }}</th><th>{{ _("Kind") }}</th><th>{{ _("FBR Status") }}</th><th class="right">{{ _("Count") }}</th>
+            {% for _field, label in columns %}<th class="right">{{ label }}</th>{% endfor %}
         </tr></thead>
         <tbody>
         {% for row in doc.details %}
@@ -84,10 +79,11 @@
     <p class="to-check">{{ doc.to_check | e }}</p>
     {% endif %}
 
-    <p class="small">
-        {{ _("Reference: {0}").format(doc.name) | e }}<br>
+    {% call fbr_foot() %}
+        {{ _("Software Registration No") }}
+        <div class="number">{{ (company.custom_fbr_software_registration_no or "-") | e }}</div>
         {{ _("Records of FBR's answers sealed with this closing: {0}").format(count(doc.record_count)) }}
         {% if doc.previous_closing %}<br>{{ _("Previous closing: {0}").format(doc.previous_closing) | e }}{% endif %}
         {% if doc.seal %}<br><span class="seal">{{ _("Seal: {0}").format(doc.seal) | e }}</span>{% endif %}
-    </p>
+    {% endcall %}
 </div>

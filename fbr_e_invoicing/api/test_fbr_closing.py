@@ -1,4 +1,5 @@
 import json
+from io import BytesIO
 from unittest.mock import patch
 
 import frappe
@@ -17,6 +18,7 @@ from frappe.utils import (
     nowdate,
     time_diff_in_hours,
 )
+from pypdf import PdfWriter
 
 from fbr_e_invoicing.api import fbr_closing, fbr_incident
 from fbr_e_invoicing.api.fbr_encryption import PREFIX, decrypt_text, encrypt_text
@@ -156,7 +158,22 @@ class TestUninstall(ClosingTestCase):
         self.assertFalse(frappe.db.exists("Custom HTML Block", "FBR Setup Instructions Block"))
 
 
+def blank_pdf(html):
+    """A real PDF, because Frappe reads each one that is uploaded."""
+    writer, output = PdfWriter(), BytesIO()
+    writer.add_blank_page(210, 297)
+    writer.write(output)
+    return output.getvalue()
+
+
 class TestIncidents(ClosingTestCase):
+    def setUp(self):
+        super().setUp()
+        # What turns pages into PDFs differs between versions, and is not on every test server.
+        patcher = patch("fbr_e_invoicing.api.fbr_incident.get_pdf", side_effect=blank_pdf)
+        self.get_pdf = patcher.start()
+        self.addCleanup(patcher.stop)
+
     def follow_up(self, minutes=0):
         """What the scheduler does, some minutes after an outage began."""
         for doc in self.incidents():
@@ -242,6 +259,9 @@ class TestIncidents(ClosingTestCase):
         pdf = frappe.get_doc("File", report["attachments"][0]["fid"])
         self.assertTrue(pdf.is_private)
         self.assertTrue(pdf.get_content(encodings=[]).startswith(b"%PDF"))
+        # With the logo and QR code that the email itself goes without.
+        self.assertIn("<img", self.get_pdf.call_args.args[0])
+        self.assertNotIn("<img", report["message"])
         self.assertEqual(self.sendmail.call_count, 2)
 
         reported_on = incident.reported_on

@@ -1,0 +1,69 @@
+{#- What the prints of this app have in common: the company at the top, FBR at the bottom.
+    wkhtmltopdf knows neither flex nor grid, so tables make the columns. -#}
+
+{%- macro style() -%}
+<style>
+    .fbr-print { color: #111; font-family: Helvetica, Arial, sans-serif; font-size: 11px; line-height: 1.45; }
+    .fbr-print table { width: 100%; border-collapse: collapse; margin: 0; font-size: inherit; }
+    .fbr-print td, .fbr-print th { color: #111 !important; border: 0 !important; padding: 0 !important; text-align: left; vertical-align: top; }
+    .fbr-print tr { page-break-inside: avoid; }
+    .fbr-print .num { text-align: right; white-space: nowrap; }
+    .fbr-print .small { font-size: 0.85em; color: #444; }
+    .fbr-print .caption { font-size: 9px; line-height: 1.2; text-align: center; color: #444; }
+
+    .fbr-print .fbr-head { border-bottom: 2px solid #1f2937; margin-bottom: 10px; }
+    .fbr-print .fbr-head td { vertical-align: middle; padding-bottom: 6px !important; }
+    .fbr-print .fbr-head .logo { width: 1%; padding-right: 14px !important; }
+    .fbr-print .fbr-head .logo img { max-width: 48mm !important; max-height: 27mm !important; }
+    .fbr-print .fbr-head .code { width: 30mm; }
+    .fbr-print .fbr-company { font-size: 20px; line-height: 1.2; font-weight: bold; margin-bottom: 3px; }
+    .fbr-print .fbr-numbers span { white-space: nowrap; margin-right: 14px; }
+
+    .fbr-print .fbr-title { font-size: 19px; line-height: 1.2; font-weight: bold; letter-spacing: 0.5px; margin: 0 0 10px; color: #111; }
+    .fbr-print .fbr-notice { border: 2px solid #111; font-weight: bold; margin: 0 0 10px; padding: 4px; text-align: center; }
+
+    .fbr-print .fbr-box { border: 1px solid #9ca3af !important; margin-bottom: 10px; }
+    .fbr-print .fbr-box td, .fbr-print .fbr-box th { border: 1px solid #d1d5db !important; padding: 2px 6px !important; }
+    .fbr-print .fbr-box th { background: #eef0f3 !important; font-weight: bold; vertical-align: bottom; }
+    .fbr-print .fbr-box .num { text-align: right; }
+
+    .fbr-print .fbr-foot { border: 1px solid #1f2937; margin-top: 10px; page-break-inside: avoid; }
+    .fbr-print .fbr-foot td { vertical-align: middle; padding: 4px 8px !important; }
+    .fbr-print .fbr-foot .mark { width: 1in; }
+    .fbr-print .fbr-foot .number { font-size: 1.3em; font-weight: bold; word-break: break-all; }
+</style>
+{%- endmacro -%}
+
+{#- `pictures`: the body of an email has none, because many mail programs do not show them. -#}
+{%- macro letterhead(head, pictures=true) -%}
+<table class="fbr-head">
+    <tr>
+        {% if pictures and head.logo %}<td class="logo"><img src="{{ head.logo | e }}" alt=""></td>{% endif %}
+        <td>
+            <div class="fbr-company">{{ head.name | e }}</div>
+            {% if head.address %}<div>{{ head.address | e }}</div>{% endif %}
+            {% if head.phone %}<div>{{ _("Phone") }}: {{ head.phone | e }}</div>{% endif %}
+            {{ tax_numbers(head) }}
+        </td>
+        {% if pictures %}<td class="code">{{ head.qr_code }}<div class="caption">{{ _("Document Details") }}</div></td>{% endif %}
+    </tr>
+</table>
+{%- endmacro -%}
+
+{%- macro tax_numbers(head) -%}
+<div class="fbr-numbers">
+    <span>{{ _("NTN") }}: <b>{{ (head.ntn or "-") | e }}</b></span>
+    {% if head.strn %}<span>{{ _("STRN") }}: <b>{{ head.strn | e }}</b></span>{% endif %}
+</div>
+{%- endmacro -%}
+
+{#- Around what the caller writes: FBR's logo on the left and its QR code of 1 x 1 inch on the right. -#}
+{%- macro fbr_foot(number="", logo=true) -%}
+<table class="fbr-foot">
+    <tr>
+        {% if logo %}<td class="mark"><img src="/assets/fbr_e_invoicing/images/DigitalInvoicingSystemLogo.png" alt="FBR Digital Invoicing System" style="width:1in !important; height:1in !important; max-width:none !important;"></td>{% endif %}
+        <td>{{ caller() }}</td>
+        {% if number %}<td class="mark">{{ fbr_qr_code(number) }}</td>{% endif %}
+    </tr>
+</table>
+{%- endmacro -%}

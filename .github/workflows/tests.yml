@@ -54,7 +54,7 @@ jobs:
         with:
           node-version: 24
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v5
         with:
           path: ~/.cache/pip
           key: ${{ runner.os }}-pip-${{ matrix.branch }}-${{ hashFiles('**/pyproject.toml') }}
@@ -81,6 +81,9 @@ jobs:
           bench new-site --db-root-password root --admin-password admin test_site
           bench --site test_site install-app erpnext fbr_e_invoicing
           bench --site test_site set-config allow_tests true
+          # Pages for printing look up their styles in this list. The tests need no built styles.
+          mkdir -p sites/assets
+          [ -f sites/assets/assets.json ] || echo '{}' > sites/assets/assets.json
 
       - name: Run the tests
         working-directory: /home/runner/frappe-bench

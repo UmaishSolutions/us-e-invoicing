@@ -277,7 +277,7 @@ def send_report(doc):
         recipients=recipients,
         cc=get_staff_emails(doc.company),
         subject=subject,
-        message=_render_report(doc),
+        message=_render_report(doc, for_email=True),
         attachments=[{"fid": name} for name in [_attach_report(doc), *evidence]],
         reference_doctype=doc.doctype,
         reference_name=doc.name,
@@ -300,9 +300,9 @@ def send_report(doc):
     doc.save(ignore_permissions=True)
 
 
-def _render_report(doc):
+def _render_report(doc, for_email=False):
     # A file of this app.
-    return frappe.render_template(REPORT_TEMPLATE, {"doc": doc})  # nosemgrep
+    return frappe.render_template(REPORT_TEMPLATE, {"doc": doc, "for_email": for_email})  # nosemgrep
 
 
 def _attach_report(doc):

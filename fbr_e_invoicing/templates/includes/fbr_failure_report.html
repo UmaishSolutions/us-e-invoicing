@@ -1,25 +1,27 @@
 {#- Report of rule 150XA, Sales Tax Rules 2006. Used for the print format, the email and its PDF.
     Must not load anything: it is also needed while the network is down. -#}
+{%- from "fbr_e_invoicing/templates/includes/fbr_print_parts.html" import fbr_foot, letterhead, style -%}
 {%- set company = frappe.get_cached_doc("Company", doc.company) -%}
+{%- set head = get_fbr_letterhead(doc) -%}
 {%- set affected = doc.get_affected_invoices() -%}
+{{ style() }}
 <style>
-    .fbr-report { color: #000; font-family: Helvetica, Arial, sans-serif; font-size: 13px; line-height: 1.5; }
-    .fbr-report table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
-    .fbr-report td, .fbr-report th { color: #000 !important; border: 1px solid #000; padding: 4px 6px; text-align: left; vertical-align: top; }
+    .fbr-report { font-size: 13px; }
+    .fbr-report p { margin: 0 0 12px; }
     .fbr-report .fbr-label { width: 32%; font-weight: bold; }
+    .fbr-report .fbr-box td, .fbr-report .fbr-box th { padding: 4px 6px !important; }
     .fbr-report .invoices { font-size: 11px; }
     .fbr-report .text { white-space: pre-line; }
 </style>
-<div class="fbr-report">
+<div class="fbr-print fbr-report">
+    {{ letterhead(head, pictures=not for_email) }}
     <p>
         {{ _("To: Federal Board of Revenue, and the Commissioner Inland Revenue concerned") }}<br>
         {{ _("Date: {0}").format(frappe.utils.format_datetime(frappe.utils.now_datetime())) }}
     </p>
-    <p><b>{{ _("Report under rule 150XA of the Sales Tax Rules, 2006") }}</b></p>
-    <table>
-        <tr><td class="fbr-label">{{ _("Registered Person") }}</td><td>{{ company.company_name | e }}</td></tr>
-        <tr><td class="fbr-label">{{ _("NTN") }}</td><td>{{ (company.tax_id or "-") | e }}</td></tr>
-        <tr><td class="fbr-label">{{ _("Software Registration No") }}</td><td>{{ (company.custom_fbr_software_registration_no or "-") | e }}</td></tr>
+    <div class="fbr-title">{{ _("Report under rule 150XA of the Sales Tax Rules, 2006") }}</div>
+    <table class="fbr-box">
+        <tr><td class="fbr-label">{{ _("Registered Person") }}</td><td>{{ head.name | e }}</td></tr>
         {% if doc.outlet %}<tr><td class="fbr-label">{{ _("Outlet") }}</td><td>{{ doc.outlet | e }}</td></tr>{% endif %}
         <tr><td class="fbr-label">{{ _("Reference") }}</td><td>{{ doc.name | e }}</td></tr>
         <tr><td class="fbr-label">{{ _("Type") }}</td><td>{{ _(doc.incident_type) | e }}</td></tr>
@@ -34,7 +36,7 @@
         {{ _("Invoices that could not be sent during this time, by the system log: {0}. Uploaded since: {1}.").format(affected.total, affected.uploaded) }}
         {{ _("The others are marked as issued in offline mode and will be uploaded within 24 hours of restoration (rule 150XC).") if affected.uploaded < affected.total else "" }}
     </p>
-    <table class="invoices">
+    <table class="fbr-box invoices">
         <thead><tr>
             <th>{{ _("Invoice") }}</th><th>{{ _("First Attempt") }}</th><th>{{ _("Attempts") }}</th>
             <th>{{ _("Error") }}</th><th>{{ _("FBR Invoice No") }}</th>
@@ -52,5 +54,9 @@
     <p>{{ _("Only the first {0} are listed.").format(affected.rows | length) }}</p>
     {% endif %}
     {% endif %}
-    <p>{{ _("For {0}").format(company.company_name) | e }}</p>
+    <p>{{ _("For {0}").format(head.name) | e }}</p>
+    {% call fbr_foot(logo=false) %}
+        {{ _("Software Registration No") }}
+        <div class="number">{{ (company.custom_fbr_software_registration_no or "-") | e }}</div>
+    {% endcall %}
 </div>

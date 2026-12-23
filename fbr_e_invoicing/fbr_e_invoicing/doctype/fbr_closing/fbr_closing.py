@@ -4,7 +4,7 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import getdate, now_datetime, nowdate
+from frappe.utils import cint, flt, format_date, getdate, now_datetime, nowdate
 
 from fbr_e_invoicing.api import fbr_closing
 from fbr_e_invoicing.utils import is_live
@@ -59,6 +59,29 @@ class FBRClosing(Document):
 
     def before_cancel(self):
         frappe.throw(_("A closing is final and cannot be cancelled."))
+
+    def get_heading(self):
+        return {
+            "Day": _("Daily Closing"),
+            "Week": _("Weekly Closing"),
+            "Month": _("Monthly Closing"),
+        }[self.period_type]
+
+    def get_period_text(self):
+        first, last = format_date(self.from_date), format_date(self.to_date)
+        return first if first == last else f"{first} - {last}"
+
+    def get_print_details(self):
+        return [
+            self.get_heading(),
+            (_("Reference"), self.name),
+            (_("Period"), self.get_period_text()),
+            (_("Result"), _(self.result)),
+            (_("Invoices"), f"{cint(self.invoice_count):,}"),
+            (_("Accepted by FBR"), f"{cint(self.accepted_count):,}"),
+            (_("Value"), f"{self.currency} {flt(self.value):,.2f}"),
+            (_("Tax"), f"{self.currency} {flt(self.tax):,.2f}"),
+        ]
 
     @frappe.whitelist()
     def verify_records(self):

@@ -4,7 +4,7 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import cstr, get_datetime, now_datetime
+from frappe.utils import cstr, format_datetime, get_datetime, now_datetime
 
 from fbr_e_invoicing.api import fbr_incident
 
@@ -25,6 +25,19 @@ class FBRIncident(Document):
     def on_trash(self):
         if self.detected_automatically or self.status != fbr_incident.OPEN:
             frappe.throw(_("Incidents are a log that FBR can ask for and cannot be deleted."))
+
+    def get_print_details(self):
+        return [
+            _("Report under rule 150XA"),
+            (_("Reference"), self.name),
+            (_("Type"), _(self.incident_type)),
+            (_("Outlet"), self.outlet),
+            (_("Started On"), format_datetime(self.started_on)),
+            (
+                _("Working Again Since"),
+                format_datetime(self.restored_on) if self.restored_on else _("Not yet"),
+            ),
+        ]
 
     def get_affected_invoices(self):
         return fbr_incident.get_affected_invoices(self)

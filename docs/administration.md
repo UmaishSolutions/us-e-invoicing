@@ -35,7 +35,7 @@ Each Company has its own settings and tokens. The top of the tab shows what it d
 | `Returns` | Whether returns go to FBR, and as what. See the [User Guide](user-guide.md#returns-and-debit-notes). |
 | `Sales Taxes on Invoices` | Where the tax comes from. See [Taxes](#which-tax-an-invoice-gets). |
 | `Advance Receipt Invoice Account` | A liability account. It holds the value of advance receipt invoices until the supply is invoiced. Blank uses the `Default Deferred Revenue Account`. |
-| `Software Registration No`, `Print Income Tax Note`, `Income Tax Note` | See [Printing](#printing). |
+| `Sales Tax Registration No (STRN)`, `Software Registration No`, `Print Income Tax Note`, `Income Tax Note` | See [Printing](#printing). |
 | `Signing Certificate`, `Certificate Password` | See [Digital signatures](#digital-signatures). |
 | `Failure Reports` | See [Notifications](#notifications). |
 
@@ -161,13 +161,38 @@ ERPNext's own print formats show neither FBR's logo nor the QR code. So choose t
 
 The setup steps on the FBR Dashboard show whether one is missing.
 
-**In your own print format**, this prints the QR code in FBR's size of 1 x 1 inch:
+### The top of every print
+
+| On the print | Where to enter it |
+| --- | --- |
+| Logo | `Company Logo`: click the picture in the sidebar of the Company's form |
+| Address | the Address of the Company, or the one chosen on the invoice |
+| Phone | `Phone No` on the Company, and `Phone` on its Address if that is another number, for example a mobile |
+| NTN | `Tax ID` on the Company |
+| STRN | `Sales Tax Registration No (STRN)` on the FBR tab of the Company, under `Printing` |
+
+What you leave blank is not printed. An invoice that FBR has accepted always shows the name, address and NTN that were sent to FBR.
+
+The print formats do not use ERPNext's `Letter Head`.
+
+### The two QR codes
+
+| QR code | What it holds |
+| --- | --- |
+| At the top, 30 x 30 mm | The details of the document as plain text, for filing or entering it. It is no proof that FBR has the invoice. |
+| At the bottom, 1 x 1 inch | The FBR Invoice Number, as FBR requires it. It is only there once FBR has accepted the invoice. |
+
+### Your own print formats
+
+This prints FBR's QR code in the size of 1 x 1 inch:
 
 ```jinja
 {{ fbr_qr_code(doc.custom_fbr_invoice_number) }}
 ```
 
-**`Software Registration No`** is the number FBR gave your invoicing software. It is printed on invoices and on the signboard. An outlet can have its own.
+### Other details
+
+**`Software Registration No`** is the number FBR gave your invoicing software. It is printed at the bottom of everything. An outlet can have its own.
 
 **The income tax note** reminds business customers to withhold tax under section 153. It names no rate, because the rate depends on the seller and changes every July. To print one, enter your own `Income Tax Note`. These are the rates of [FBR's card for tax year 2027](https://download1.fbr.gov.pk/Docs/202681113864992WithholdingTaxRatesCard2027.pdf), July 2026 to June 2027:
 

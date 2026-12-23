@@ -48,6 +48,7 @@ def follow_mode(doc, method=None):
 def get_setup_steps(company):
     """[{title, help, done, route}] in the order in which they are best done."""
     from fbr_e_invoicing.api.build_fbr_payload import get_address_text
+    from fbr_e_invoicing.api.fbr_letterhead import get_missing_details
     from fbr_e_invoicing.api.fbr_reference import normalise_tax_id
 
     doc = frappe.get_cached_doc("Company", company)
@@ -55,6 +56,7 @@ def get_setup_steps(company):
     mode = get_mode(company)
     items = count_items_without_data()
     format_to_change = get_print_without_qr_code(company)
+    missing = get_missing_details(doc)
     choose_formats = _(
         "What you print has to show FBR's logo and QR code. Open {0} and click Set as Default. "
         "In each POS Profile, choose {1} or {2}."
@@ -104,6 +106,16 @@ def get_setup_steps(company):
             choose_formats,
             not format_to_change,
             ["Form", *(format_to_change or ("Print Format", INVOICE_FORMAT))],
+        ),
+        (
+            _("Header of Prints"),
+            _("The top of every FBR print shows who it is from. Still missing on the Company: {0}.").format(
+                ", ".join(missing)
+            )
+            if missing
+            else _("The top of every FBR print shows the logo, address, phone, NTN and STRN."),
+            not missing,
+            form,
         ),
         (
             _("Test Invoice"),

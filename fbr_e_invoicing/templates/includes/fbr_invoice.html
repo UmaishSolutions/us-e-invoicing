@@ -1,5 +1,6 @@
 {#- Shared by the FBR print formats. Particulars follow rule 150R(13), Sales Tax Rules 2006. -#}
 {%- from "fbr_e_invoicing/templates/includes/fbr_numbers.html" import amount, quantity -%}
+{%- from "fbr_e_invoicing/templates/includes/fbr_print_parts.html" import fbr_foot, letterhead, style -%}
 {%- set data = get_fbr_print_data(doc) -%}
 {%- set inv = data.invoice -%}
 {%- set totals = data.totals -%}
@@ -18,75 +19,71 @@
 {%- set lines = [] if columns else optional -%}
 {#- wkhtmltopdf otherwise prints the QR code smaller than the 1 x 1 inch FBR asks for. -#}
 <meta name="pdfkit-disable-smart-shrinking" content="">
+{{ style() }}
 <style>
-    .fbr-invoice { font-size: 11px; color: #000; }
-    .fbr-invoice table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 11px; }
-    .fbr-invoice td, .fbr-invoice th { padding: 3px 4px !important; vertical-align: top; color: #000; }
-    .fbr-invoice .grid td, .fbr-invoice .grid th { border: 1px solid #000 !important; }
-    .fbr-invoice .grid th { font-weight: bold; text-align: center; }
+    .fbr-invoice .parties > tbody > tr > td { width: 50%; }
+    .fbr-invoice .parties .first { padding-right: 6px !important; }
+    .fbr-invoice .parties .second { padding-left: 6px !important; }
+    .fbr-invoice .fbr-label { width: 38%; color: #444 !important; }
     .fbr-invoice .items { font-size: 10px; }
-    .fbr-invoice .items tr { page-break-inside: avoid; }
-    .fbr-invoice .num { text-align: right; white-space: nowrap; }
-    .fbr-invoice .small { font-size: 9px; }
-    .fbr-invoice h2 { text-align: center; margin: 0 0 8px; font-size: 22px; }
-    .fbr-invoice .notice { text-align: center; font-weight: bold; border: 2px solid #000; padding: 4px; margin-bottom: 8px; }
+    .fbr-invoice .items .description { width: 28%; }
+    .fbr-invoice .items .uom { width: 13%; }
+    .fbr-invoice .fbr-box .right { text-align: right; }
+    .fbr-invoice .total td { background: #eef0f3 !important; font-size: 1.15em; font-weight: bold; }
+    .fbr-invoice .signature { word-break: break-all; }
 </style>
-<div class="fbr-invoice">
-    <h2>{{ data.title }}</h2>
-    {% if data.notice %}<div class="notice">{{ data.notice }}</div>{% endif %}
-    <table class="grid">
+<div class="fbr-print fbr-invoice">
+    {{ letterhead(data.letterhead) }}
+    <div class="fbr-title">{{ data.title }}</div>
+    {% if data.notice %}<div class="fbr-notice">{{ data.notice }}</div>{% endif %}
+
+    <table class="parties">
         <tr>
-            <td width="50%">
-                <b>{{ _("Seller") }}: {{ inv.sellerBusinessName | e }}</b><br>
-                {{ inv.sellerAddress | e }}<br>
-                {{ _("NTN / CNIC") }}: {{ inv.sellerNTNCNIC | e }}<br>
-                {{ _("Province") }}: {{ inv.sellerProvince | e }}
-                {% if data.software_registration_no %}<br>{{ _("Software Registration No") }}: {{ data.software_registration_no | e }}{% endif %}
+            <td class="first">
+                <table class="fbr-box">
+                    <tr><th colspan="2">{{ _("Buyer") }}</th></tr>
+                    <tr><td class="fbr-label">{{ _("Name") }}</td><td><b>{{ inv.buyerBusinessName | e }}</b> ({{ _(inv.buyerRegistrationType) }})</td></tr>
+                    {#- An address that is only the province stands for a missing one. #}
+                    {% if inv.buyerAddress != inv.buyerProvince %}<tr><td class="fbr-label">{{ _("Address") }}</td><td>{{ inv.buyerAddress | e }}</td></tr>{% endif %}
+                    <tr><td class="fbr-label">{{ _("Province") }}</td><td>{{ inv.buyerProvince | e }}</td></tr>
+                    <tr><td class="fbr-label">{{ _("NTN / CNIC") }}</td><td>{{ (inv.buyerNTNCNIC or "-") | e }}</td></tr>
+                    {% if data.buyer_stn %}<tr><td class="fbr-label">{{ _("STRN") }}</td><td>{{ data.buyer_stn | e }}</td></tr>{% endif %}
+                </table>
             </td>
-            <td width="50%">
-                {{ _("Invoice No") }}: <b>{{ doc.name | e }}</b><br>
-                {{ _("Date of Issue") }}: {{ frappe.format(inv.invoiceDate, "Date") }}<br>
-                {{ _("Tax Period") }}: {{ data.tax_period }}<br>
-                {{ _("FBR Invoice No") }}: <b>{{ (doc.get("custom_fbr_invoice_number") or "-") | e }}</b>
-                {% if inv.invoiceRefNo %}<br>{{ _("Invoice Reference No") }}: {{ inv.invoiceRefNo | e }}{% endif %}
-                {% if data.advance.payment %}
-                <br>{{ _("Advance Received") }}: {{ data.advance.payment | e }}, {{ frappe.format(data.advance.payment_date, "Date") }}
-                {% endif %}
-                {% if data.advance.orders %}<br>{{ _("Sales Order") }}: {{ data.advance.orders | join(", ") | e }}{% endif %}
-                {% for row in data.advance.previous %}
-                <br>{{ _("Previous Advance Receipt Invoice") }}: {{ row.name | e }}, {{ frappe.format(row.posting_date, "Date") }}{% if row.custom_fbr_invoice_number %}, {{ row.custom_fbr_invoice_number | e }}{% endif %}
-                {% endfor %}
-                {% if data.note %}
-                <br>{{ _("Against Invoice") }}: {{ data.note.original | e }}, {{ frappe.format(data.note.original_date, "Date") }}
-                {% if data.note.reason %}<br>{{ _("Reason") }}: {{ _(data.note.reason) | e }}{% endif %}
-                {% endif %}
-            </td>
-        </tr>
-        <tr>
-            <td colspan="2">
-                <b>{{ _("Buyer") }}: {{ inv.buyerBusinessName | e }}</b> ({{ _(inv.buyerRegistrationType) }})<br>
-                {#- An address that is only the province stands for a missing one. #}
-                {% if inv.buyerAddress != inv.buyerProvince %}{{ inv.buyerAddress | e }}<br>{% endif %}
-                {{ _("NTN / CNIC") }}: {{ (inv.buyerNTNCNIC or "-") | e }}
-                {% if data.buyer_stn %}&nbsp;&nbsp; {{ _("STRN") }}: {{ data.buyer_stn | e }}{% endif %}
-                &nbsp;&nbsp; {{ _("Province") }}: {{ inv.buyerProvince | e }}
+            <td class="second">
+                <table class="fbr-box">
+                    <tr><th colspan="2">{{ _("Invoice") }}</th></tr>
+                    <tr><td class="fbr-label">{{ _("Invoice No") }}</td><td><b>{{ doc.name | e }}</b></td></tr>
+                    <tr><td class="fbr-label">{{ _("Date of Issue") }}</td><td>{{ frappe.format(inv.invoiceDate, "Date") }}</td></tr>
+                    <tr><td class="fbr-label">{{ _("Tax Period") }}</td><td>{{ data.tax_period }}</td></tr>
+                    {% if inv.invoiceRefNo %}<tr><td class="fbr-label">{{ _("Invoice Reference No") }}</td><td>{{ inv.invoiceRefNo | e }}</td></tr>{% endif %}
+                    {% if data.advance.payment %}<tr><td class="fbr-label">{{ _("Advance Received") }}</td><td>{{ data.advance.payment | e }}, {{ frappe.format(data.advance.payment_date, "Date") }}</td></tr>{% endif %}
+                    {% if data.advance.orders %}<tr><td class="fbr-label">{{ _("Sales Order") }}</td><td>{{ data.advance.orders | join(", ") | e }}</td></tr>{% endif %}
+                    {% for row in data.advance.previous %}
+                    <tr><td class="fbr-label">{{ _("Previous Advance Receipt Invoice") }}</td><td>{{ row.name | e }}, {{ frappe.format(row.posting_date, "Date") }}{% if row.custom_fbr_invoice_number %}, {{ row.custom_fbr_invoice_number | e }}{% endif %}</td></tr>
+                    {% endfor %}
+                    {% if data.note %}
+                    <tr><td class="fbr-label">{{ _("Against Invoice") }}</td><td>{{ data.note.original | e }}, {{ frappe.format(data.note.original_date, "Date") }}</td></tr>
+                    {% if data.note.reason %}<tr><td class="fbr-label">{{ _("Reason") }}</td><td>{{ _(data.note.reason) | e }}</td></tr>{% endif %}
+                    {% endif %}
+                </table>
             </td>
         </tr>
     </table>
 
-    <table class="grid items">
+    <table class="fbr-box items">
         <thead>
             <tr>
                 <th>#</th>
-                <th>{{ _("Description") }}</th>
+                <th class="description">{{ _("Description") }}</th>
                 <th>{{ _("HS Code") }}</th>
-                <th>{{ _("Quantity") }}</th>
-                <th>{{ _("UOM") }}</th>
-                <th>{{ _("Value Excluding Sales Tax") }}</th>
-                <th>{{ _("Sales Tax Rate") }}</th>
-                <th>{{ _("Sales Tax") }}</th>
-                {% for _field, label in columns %}<th>{{ label }}</th>{% endfor %}
-                <th>{{ _("Total") }}</th>
+                <th class="right">{{ _("Quantity") }}</th>
+                <th class="uom">{{ _("UOM") }}</th>
+                <th class="right">{{ _("Value Excluding Sales Tax") }}</th>
+                <th class="right">{{ _("Sales Tax Rate") }}</th>
+                <th class="right">{{ _("Sales Tax") }}</th>
+                {% for _field, label in columns %}<th class="right">{{ label }}</th>{% endfor %}
+                <th class="right">{{ _("Total") }}</th>
             </tr>
         </thead>
         <tbody>
@@ -131,12 +128,12 @@
     </table>
 
     {% if data.advance.adjusted %}
-    <table class="grid">
+    <table class="fbr-box">
         <tr>
             <th>{{ _("Advance Receipt Invoice") }}</th>
             <th>{{ _("Date") }}</th>
             <th>{{ _("FBR Invoice No") }}</th>
-            <th>{{ _("Value Already Invoiced, Not Included Above") }}</th>
+            <th class="right">{{ _("Value Already Invoiced, Not Included Above") }}</th>
         </tr>
         {% for row in data.advance.adjusted %}
         <tr>
@@ -149,22 +146,15 @@
     </table>
     {% endif %}
 
-    <table>
+    <table class="parties">
         <tr>
-            <td width="50%">
-                {{ (doc.get("base_in_words") or doc.get("in_words") or "") | e }}
-                {% if doc.get("custom_fbr_invoice_number") %}
-                <table style="width:auto; margin-top:10px;">
-                    <tr>
-                        <td><img src="/assets/fbr_e_invoicing/images/DigitalInvoicingSystemLogo.png" alt="FBR Digital Invoicing System" style="width:1in !important; height:1in !important; max-width:none !important;"></td>
-                        <td>{{ fbr_qr_code(doc.custom_fbr_invoice_number) }}</td>
-                    </tr>
-                </table>
-                <b>{{ _("FBR Invoice No") }}: {{ doc.custom_fbr_invoice_number | e }}</b>
-                {% endif %}
+            <td class="first">
+                {% set in_words = doc.get("base_in_words") or doc.get("in_words") %}
+                {% if in_words %}<div class="small">{{ _("Amount in Words") }}</div><b>{{ in_words | e }}</b>{% endif %}
+                {% if data.income_tax_note %}<p class="small" style="margin: 10px 0 0;">{{ data.income_tax_note | e }}</p>{% endif %}
             </td>
-            <td width="50%">
-                <table class="grid">
+            <td class="second">
+                <table class="fbr-box">
                     {% for field, label in [
                         ("valueSalesExcludingST", _("Value Excluding Sales Tax")),
                         ("salesTaxApplicable", _("Sales Tax / FED in Sales Tax Mode")),
@@ -177,18 +167,24 @@
                     {% if data.other_charges %}
                     <tr><td>{{ _("Other Charges and Rounding") }}</td><td class="num">{{ amount(data.other_charges) }}</td></tr>
                     {% endif %}
-                    <tr><td><b>{{ _("Grand Total") }} ({{ data.currency }})</b></td><td class="num"><b>{{ amount(data.grand_total) }}</b></td></tr>
+                    <tr class="total"><td>{{ _("Grand Total") }} ({{ data.currency }})</td><td class="num">{{ amount(data.grand_total) }}</td></tr>
                     <tr><td>{{ _("Sales Tax Withheld at Source") }}</td><td class="num">{{ amount(totals.salesTaxWithheldAtSource) }}</td></tr>
                     <tr><td>{{ _("Total Discount (already deducted)") }}</td><td class="num">{{ amount(totals.discount) }}</td></tr>
                 </table>
             </td>
         </tr>
     </table>
-    {% if data.income_tax_note %}<p class="small">{{ data.income_tax_note | e }}</p>{% endif %}
-    {% if data.signature %}
-    <p class="small" style="word-break: break-all;">
-        {{ _("Digitally signed by {0} on {1}, certificate {2}").format(data.signature.signed_by, frappe.format(data.signature.submitted_at, "Datetime"), data.signature.certificate_serial_no) | e }}<br>
-        {{ data.signature.digital_signature | e }}
-    </p>
-    {% endif %}
+
+    {% call fbr_foot(doc.get("custom_fbr_invoice_number"), logo=doc.get("custom_fbr_invoice_number")) %}
+        {{ _("FBR Invoice No") }}
+        <div class="number">{{ (doc.get("custom_fbr_invoice_number") or "-") | e }}</div>
+        {% if data.software_registration_no %}<div>{{ _("Software Registration No") }}: {{ data.software_registration_no | e }}</div>{% endif %}
+        <div>{{ _("Province of the Seller") }}: {{ inv.sellerProvince | e }}</div>
+        {% if data.signature %}
+        <div class="small">
+            {{ _("Digitally signed by {0} on {1}, certificate {2}").format(data.signature.signed_by, frappe.format(data.signature.submitted_at, "Datetime"), data.signature.certificate_serial_no) | e }}
+            <div class="signature">{{ data.signature.digital_signature | e }}</div>
+        </div>
+        {% endif %}
+    {% endcall %}
 </div>

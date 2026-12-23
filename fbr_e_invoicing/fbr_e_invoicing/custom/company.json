@@ -219,13 +219,24 @@
    "reqd": 0
   },
   {
+   "name": "Company-custom_fbr_strn",
+   "dt": "Company",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_fbr_strn",
+   "fieldtype": "Data",
+   "label": "Sales Tax Registration No (STRN)",
+   "insert_after": "custom_fbr_print_section",
+   "description": "Printed at the top of every FBR print, with the Company Logo, the address, the Phone No and the Tax ID (NTN).",
+   "print_hide": 1
+  },
+  {
    "name": "Company-custom_fbr_software_registration_no",
    "dt": "Company",
    "module": "FBR E-Invoicing",
    "fieldname": "custom_fbr_software_registration_no",
    "fieldtype": "Data",
    "label": "Software Registration No",
-   "insert_after": "custom_fbr_print_section",
+   "insert_after": "custom_fbr_strn",
    "description": "Registration number of your invoicing software at FBR. Printed on invoices.",
    "print_hide": 1
   },

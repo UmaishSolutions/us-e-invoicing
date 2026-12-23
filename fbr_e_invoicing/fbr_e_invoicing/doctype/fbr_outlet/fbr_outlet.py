@@ -21,6 +21,14 @@ class FBROutlet(Document):
             "Company", self.company, "custom_fbr_software_registration_no"
         )
 
+    def get_print_details(self):
+        return [
+            _("Integrated with FBR"),
+            (_("Outlet"), self.outlet_name),
+            (_("Address"), self.address),
+            (_("Software Registration No"), self.get_software_registration_no()),
+        ]
+
     def get_to_do(self):
         to_do = []
         if not self.get_software_registration_no():

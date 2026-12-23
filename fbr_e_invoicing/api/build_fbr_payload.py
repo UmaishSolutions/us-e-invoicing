@@ -516,7 +516,14 @@ def map_sale_type_for_payload(sale_type, scenario_id):
 
 
 def get_address_text(link_doctype, link_name, address_name=None):
-    """The address chosen on the invoice, else the primary or latest one of the party."""
+    return get_address(link_doctype, link_name, address_name).text
+
+
+def get_address(link_doctype, link_name, address_name=None):
+    """The address chosen on the invoice, else the primary or latest one of the party.
+
+    With its text and phone, which are empty if there is no address.
+    """
     filters = {"name": address_name}
     if not address_name:
         names = link_name and frappe.get_all(
@@ -525,14 +532,17 @@ def get_address_text(link_doctype, link_name, address_name=None):
             pluck="parent",
         )
         if not names:
-            return ""
+            return frappe._dict(text="", phone="")
         filters = {"name": ["in", names], "disabled": 0}
     parts = ["address_line1", "address_line2", "city", "state", "pincode"]
     addresses = frappe.get_all(
         "Address",
         filters=filters,
-        fields=parts,
+        fields=[*parts, "phone"],
         order_by="is_primary_address desc, creation desc",
         limit=1,
     )
-    return ", ".join(address[part] for address in addresses for part in parts if address[part])
+    return frappe._dict(
+        text=", ".join(address[part] for address in addresses for part in parts if address[part]),
+        phone="".join(cstr(address.phone) for address in addresses),
+    )

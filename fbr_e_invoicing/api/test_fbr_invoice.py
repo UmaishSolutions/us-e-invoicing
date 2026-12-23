@@ -301,9 +301,9 @@ class TestTaxesOnInvoices(FBRTestCase):
             return frappe.get_print(doc.doctype, doc.name, "FBR Sales Invoice")
 
         page = print_with(("Further Tax 4%", 4))
-        self.assertIn("<th>Further Tax</th>", page)
+        self.assertIn(">Further Tax</th>", page)
         page = print_with(("Further Tax 4%", 4), ("Federal Excise Duty (FED)", 5))
-        self.assertNotIn("<th>Further Tax</th>", page)
+        self.assertNotIn(">Further Tax</th>", page)
         for text in ("Further Tax: 8.00", "FED: 10.00"):
             self.assertIn(text, page)
 

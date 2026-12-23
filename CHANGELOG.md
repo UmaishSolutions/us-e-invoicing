@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.9.0 (December 2026)
+
+A new design for everything the app prints.
+
+### After upgrading
+
+The top of every FBR print shows who it comes from. Open the Company and enter what is missing. The setup steps on the `FBR Dashboard` list it. [Where each detail comes from](docs/administration.md#the-top-of-every-print).
+
+### Changed
+
+- All six print formats have the company at the top: logo, name, address, telephone and mobile number, NTN and STRN.
+- Next to it is a new QR code with the details of the document as plain text: number, date, value, sales tax and total on an invoice or receipt. Any phone can read it, also without a network.
+- Everything that belongs to FBR stays together at the bottom: its logo, the FBR Invoice Number, the software registration number, the digital signature and FBR's QR code of 1 x 1 inch.
+- The body of the failure report's email has no pictures, because many mail programs do not show them. The attached PDF has them.
+
+### New
+
+- `Sales Tax Registration No (STRN)` on the Company
+- a setup step that lists what the top of the prints still lacks
+
+### Fixed
+
+- The automatic tests on GitHub failed on both versions, because GitHub's servers have neither a list of web assets nor a program that makes PDFs. The app itself was not affected.
+
 ## 1.8.0 (December 2026)
 
 For Frappe and ERPNext 16.0.0 and newer, including 17. The version before this one was numbered 0.0.1.

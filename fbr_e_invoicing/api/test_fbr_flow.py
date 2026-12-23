@@ -574,7 +574,9 @@ class TestFBRFlow(FBRTestCase):
         self.set_company(custom_fbr_enabled=1)
 
     def get_notices(self):
-        return [notice["text"] for notice in get_notices(self.company.name) if "still valid" in notice["text"]]
+        return [
+            notice["text"] for notice in get_notices(self.company.name) if "still valid" in notice["text"]
+        ]
 
     def test_replacement_waits_for_the_cancellation_at_fbr(self):
         doc = self.reported_invoice()

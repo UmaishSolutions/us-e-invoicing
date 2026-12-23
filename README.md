@@ -74,7 +74,7 @@ PRAL asks for some of FBR's test cases before it hands out the token for product
 
 1. Cancel your test invoices, because they are in your books like any others. If the site has no real transactions yet, ERPNext's `Transaction Deletion Record` removes them all.
 2. Enter the `Production Token` and change `Mode` to `Production`.
-3. Enter the `Software Registration No` FBR gave you. It is printed on invoices.
+3. Enter your STRN and the `Software Registration No` FBR gave you. They are printed on invoices, with the [logo, address and phone](docs/administration.md#the-top-of-every-print) of the Company.
 4. Decide what happens to [returns](docs/user-guide.md#returns-and-debit-notes). If customers pay in advance, also choose the `Advance Receipt Invoice Account`, a liability account.
 5. Under `Failure Reports`, enter who is alerted, and the email addresses of FBR and your Commissioner.
 6. Keep a safe copy of `encryption_key` from `sites/<site-name>/site_config.json`. Without it, the records of what was sent [cannot be read](docs/administration.md#encrypted-records).
