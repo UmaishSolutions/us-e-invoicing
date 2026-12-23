@@ -2,15 +2,33 @@
  {
   "chart_name": "FBR Invoice Status",
   "chart_type": "Custom",
+  "custom_options": "{\"axisOptions\": {\"xIsSeries\": 1}, \"barOptions\": {\"stacked\": 1}, \"colors\": [\"#257de0\", \"#f47230\"]}",
+  "docstatus": 0,
   "doctype": "Dashboard Chart",
   "filters_json": "[]",
   "is_public": 1,
+  "is_standard": 0,
+  "modified": "2026-12-23 22:30:00.000000",
   "module": "FBR E-Invoicing",
   "name": "FBR Invoice Status",
   "number_of_groups": 0,
+  "roles": [
+   {
+    "parent": "FBR Invoice Status",
+    "parentfield": "roles",
+    "parenttype": "Dashboard Chart",
+    "role": "Accounts Manager"
+   },
+   {
+    "parent": "FBR Invoice Status",
+    "parentfield": "roles",
+    "parenttype": "Dashboard Chart",
+    "role": "Accounts User"
+   }
+  ],
   "source": "FBR Invoice Status",
   "timeseries": 0,
-  "type": "Pie",
+  "type": "Bar",
   "use_report_chart": 0
  }
 ]

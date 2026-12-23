@@ -1,40 +1,65 @@
 app_name = "fbr_e_invoicing"
 app_title = "Pak Compliance"
-app_publisher = "osama.ahmed@deliverydevs.com"
-app_description = "FBR Digital invoicing integration"
-app_email = "osama.ahmed@deliverydevs.com"
+app_publisher = "Umaish Solutions"
+app_description = "FBR digital invoicing for ERPNext"
+app_email = "UmaishSolutions@users.noreply.github.com"
 app_license = "mit"
-app_icon = "octicon octicon-briefcase"  # pick any valid icon class
-app_color = "blue"
 required_apps = ["erpnext"]
 
+# Every whitelisted method must declare its argument types.
+require_type_annotated_api_methods = True
 
 add_to_apps_screen = [
     {
         "name": app_name,
         "logo": "/assets/fbr_e_invoicing/icon.png",
-        "title": app_title,  # Display name: "Pak Compliance"
-        "route": "/app/pak-compliance",  # Must match workspace 'name' field slug
+        "title": app_title,
+        "route": "/desk/pak-compliance",  # the workspace and the sidebar share this address
         "has_permission": "fbr_e_invoicing.api.permissions.check_app_permission",
     }
 ]
 
-# Document Events
-# ---------------
-# Hook on document methods and events
+# ============================================================
+# INSTALLATION
+# ============================================================
+
+after_install = "fbr_e_invoicing.install.after_install"
+after_sync = "fbr_e_invoicing.install.after_sync"
+after_migrate = "fbr_e_invoicing.install.after_migrate"
+before_uninstall = "fbr_e_invoicing.install.before_uninstall"
+before_tests = "fbr_e_invoicing.api.fbr_test_case.before_tests"
+
+fixtures = [
+    {"dt": "Custom HTML Block", "filters": [["name", "=", "FBR Setup Instructions Block"]]},
+    {"dt": "Dashboard Chart", "filters": [["module", "=", "FBR E-Invoicing"]]},
+    {"dt": "Number Card", "filters": [["module", "=", "FBR E-Invoicing"]]},
+    {"dt": "Web Template", "filters": [["name", "=", "E-Invoice QR Code"]]},
+]
+
+# ============================================================
+# DOCUMENTS
+# ============================================================
 
 doc_events = {
     "Company": {
-        # Keep only on_update so ERPNext can create core chart/default accounts first.
-        "on_update": "fbr_e_invoicing.coa_setup.overrides.company.on_company_update_setup_pakistan",
-        "validate": "fbr_e_invoicing.api.fbr_signature.validate_certificate",
+        "validate": [
+            "fbr_e_invoicing.api.fbr_setup.follow_mode",
+            "fbr_e_invoicing.api.fbr_signature.validate_certificate",
+        ],
+        # ERPNext creates the chart of accounts first.
+        "on_update": "fbr_e_invoicing.pakistan_tax_setup.on_company_update",
     },
     "Payment Entry": {
+        "onload": "fbr_e_invoicing.api.fbr_advance.show_whether_fbr_is_used",
         "on_submit": "fbr_e_invoicing.api.fbr_advance.remind_about_advance",
     },
     "Sales Invoice": {
-        "before_insert": "fbr_e_invoicing.api.fbr_correction.reset_fbr_result_on_amend",
-        "before_validate": "fbr_e_invoicing.api.fbr_advance.apply_advances",
+        "onload": "fbr_e_invoicing.api.fbr_status.show_state",
+        "before_insert": "fbr_e_invoicing.api.fbr_correction.reset_fbr_result",
+        "before_validate": [
+            "fbr_e_invoicing.api.fbr_validation.set_buyer_province",
+            "fbr_e_invoicing.api.fbr_advance.apply_advances",
+        ],
         "validate": [
             "fbr_e_invoicing.api.fbr_advance.validate_advances",
             "fbr_e_invoicing.api.fbr_validation.calculate_fbr_custom_taxes",
@@ -43,76 +68,69 @@ doc_events = {
         ],
         "before_submit": [
             "fbr_e_invoicing.api.fbr_advance.warn_about_unused_advances",
-            "fbr_e_invoicing.api.fbr_validation.validate_fbr_fields",
+            "fbr_e_invoicing.api.fbr_validation.validate_before_submit",
             "fbr_e_invoicing.api.fbr_validation.force_today_posting_date",
         ],
-        "before_cancel": "fbr_e_invoicing.api.fbr_correction.block_cancel_of_reported_invoice",
-        "on_cancel": "fbr_e_invoicing.api.fbr_validation.cleanup_fbr_queue_on_cancel",
-        "on_submit": "fbr_e_invoicing.api.fbr_submission.submit_sales_invoice_on_submit",
+        "on_submit": "fbr_e_invoicing.api.fbr_submission.queue_on_submit",
+        "before_update_after_submit": [
+            "fbr_e_invoicing.api.fbr_validation.follow_submit_to_fbr",
+            "fbr_e_invoicing.api.fbr_rejection.protect_reported_rows",
+        ],
+        "before_cancel": "fbr_e_invoicing.api.fbr_correction.check_cancellation",
     },
     "POS Invoice": {
-        "before_insert": "fbr_e_invoicing.api.fbr_correction.reset_fbr_result_on_amend",
+        "onload": "fbr_e_invoicing.api.fbr_status.show_state",
+        "before_insert": "fbr_e_invoicing.api.fbr_correction.reset_fbr_result",
+        "before_validate": "fbr_e_invoicing.api.fbr_validation.set_buyer_province",
         "validate": [
             "fbr_e_invoicing.api.fbr_validation.calculate_fbr_custom_taxes",
             "fbr_e_invoicing.api.fbr_validation.set_note_reason_for_pos",
             "fbr_e_invoicing.api.fbr_correction.validate_edited_invoice",
         ],
         "before_submit": [
-            "fbr_e_invoicing.api.fbr_validation.validate_pos_invoice_fields",
+            "fbr_e_invoicing.api.fbr_validation.validate_before_submit",
             "fbr_e_invoicing.api.fbr_validation.force_today_posting_date",
         ],
-        "before_cancel": "fbr_e_invoicing.api.fbr_correction.block_cancel_of_reported_invoice",
-        "on_cancel": "fbr_e_invoicing.api.fbr_validation.cleanup_fbr_queue_on_cancel",
-        "on_submit": "fbr_e_invoicing.api.fbr_submission.submit_pos_invoice_on_submit",
+        "on_submit": "fbr_e_invoicing.api.fbr_submission.queue_on_submit",
+        "before_update_after_submit": [
+            "fbr_e_invoicing.api.fbr_validation.follow_submit_to_fbr",
+            "fbr_e_invoicing.api.fbr_rejection.protect_reported_rows",
+        ],
+        "before_cancel": "fbr_e_invoicing.api.fbr_correction.check_cancellation",
+    },
+    "Transaction Deletion Record": {
+        "before_submit": "fbr_e_invoicing.fbr_e_invoicing.doctype.fbr_logs.fbr_logs.protect_from_bulk_deletion",
     },
 }
+
+# 3rd Schedule goods are taxed on their retail price.
+extend_doctype_class = {
+    doctype: ["fbr_e_invoicing.api.fbr_retail_price.TaxOnRetailPrice"]
+    for doctype in ("Quotation", "Sales Order", "Delivery Note", "Sales Invoice", "POS Invoice")
+}
+erpnext_taxable_base_resolvers = {
+    "On Retail Price": "fbr_e_invoicing.api.fbr_retail_price.get_taxable_base",
+}
+
+# "Delete Transactions" of a Company removes everything that belongs to it, except for these.
+company_data_to_be_ignored = ["FBR Outlet"]
 
 doctype_js = {
     "Company": "public/js/company.js",
+    "Delivery Note": "public/js/delivery_note.js",
     "Item": "public/js/item.js",
     "Payment Entry": "public/js/payment_entry.js",
+    "POS Invoice": "public/js/pos_invoice.js",
+    "Quotation": "public/js/quotation.js",
     "Sales Invoice": "public/js/sales_invoice.js",
+    "Sales Order": "public/js/sales_order.js",
 }
 
 doctype_list_js = {
+    "POS Invoice": "public/js/pos_invoice_list.js",
     "Sales Invoice": "public/js/sales_invoice_list.js",
-    "POS Invoice": "public/js/sales_invoice_list.js",
 }
 
-# Scheduled Tasks
-# ---------------
-
-scheduler_events = {
-    # Process FBR queue every 15 minutes
-    "cron": {
-        "*/15 * * * *": ["fbr_e_invoicing.api.fbr_queue.process_fbr_queue_scheduled"]
-    },
-    "weekly_long": ["fbr_e_invoicing.utils.sync_master_data_weekly"],
-    # Cleanup old logs and queue items daily at 2 AM
-    # "daily": [
-    # 	"fbr_e_invoicing.api.fbr_maintenance.cleanup_old_records"
-    # ],
-    # Generate FBR reports weekly
-    # "weekly": [
-    # 	"fbr_e_invoicing.api.fbr_reports.generate_weekly_report"
-    # ]
-}
-
-# Custom permissions for FBR related doctypes
-# permission_query_conditions = {
-# 	"FBR Queue": "fbr_e_invoicing.api.permissions.get_fbr_queue_permission_query_conditions",
-# 	"FBR Logs": "fbr_e_invoicing.api.permissions.get_fbr_logs_permission_query_conditions",
-# }
-# [v16 Migration Note]: If enabling has_permission hooks in the future, ensure they explicitly
-# return True to grant access. Returning None will deny access in Frappe v16.
-
-
-# Website Settings
-# website_route_rules = [
-# 	{"from_route": "/fbr-dashboard", "to_route": "fbr-dashboard"},
-# ]
-
-# Jinja Environment
 jinja = {
     "methods": [
         "fbr_e_invoicing.api.fbr_print.fbr_qr_code",
@@ -120,157 +138,19 @@ jinja = {
     ],
 }
 
-# Background Jobs
-# ---------------
+before_request = ["fbr_e_invoicing.api.fbr_print.wait_for_answer"]
 
-# Override standard ERPNext methods for FBR integration
-# override_whitelisted_methods = {
-# 	"erpnext.accounts.doctype.sales_invoice.sales_invoice.make_sales_return": "fbr_e_invoicing.overrides.sales_invoice.make_sales_return_with_fbr"
-# }
+# ============================================================
+# BACKGROUND JOBS
+# ============================================================
 
-# REST API endpoints
-# ------------------
-
-# Add custom REST API endpoints
-# website_generators = ["FBR Dashboard"]
-
-# Boot session - additional info sent to client
-# extend_bootinfo = [
-# 	"fbr_e_invoicing.boot.boot_session"
-# ]
-
-# Custom fields that should be searchable
-search_fields = {
-    "Sales Invoice": ["custom_fbr_invoice_number", "custom_fbr_status"],
-    "POS Invoice": ["custom_fbr_invoice_number", "custom_fbr_status"],
+scheduler_events = {
+    "cron": {
+        "*/5 * * * *": ["fbr_e_invoicing.api.fbr_queue.process_due_items"],
+        "*/15 * * * *": ["fbr_e_invoicing.api.fbr_incident.check_incidents"],
+        "0 8 * * *": ["fbr_e_invoicing.api.fbr_alerts.send_daily_summary"],
+    },
+    "daily_long": ["fbr_e_invoicing.api.fbr_closing.close_periods"],
+    "weekly_long": ["fbr_e_invoicing.master_data.sync_weekly"],
+    "monthly_long": ["fbr_e_invoicing.pakistan_tax_setup.extend_withholding_rates"],
 }
-
-# Dashboard charts for Desk
-dashboard_charts = [
-    {
-        "chart_name": "FBR Submissions",
-        "chart_type": "Line",
-        "doctype": "FBR Logs",
-        "filters_json": '{"status": "Success"}',
-        "source": "FBR Logs",
-    },
-    {
-        "chart_name": "FBR Queue Status",
-        "chart_type": "Donut",
-        "doctype": "FBR Queue",
-        "source": "FBR Queue",
-    },
-]
-
-# Notifications
-# --------------
-
-# notification_config = "fbr_e_invoicing.notifications.get_notification_config"
-
-# Email templates
-# ---------------
-
-# standard_email_templates = [
-# 	{
-# 		"template_name": "FBR Submission Failed",
-# 		"doctype": "Sales Invoice",
-# 		"subject": "FBR Submission Failed for {{ doc.name }}",
-# 		"response": """
-# 		<p>Dear {{ frappe.get_fullname(frappe.session.user) }},</p>
-# 		<p>The FBR submission for {{ doc.doctype }} {{ doc.name }} has failed.</p>
-# 		<p><strong>Error:</strong> {{ doc.custom_fbr_last_error }}</p>
-# 		<p>Please review and retry the submission.</p>
-# 		<p>Best regards,<br>Frappe FBR E-Invoicing System</p>
-# 		"""
-# 	}
-# ]
-
-# Print Formats
-# --------------
-
-# Custom print format for FBR invoices
-# default_print_formats = {
-# 	"Sales Invoice": "FBR Sales Invoice",
-# 	"POS Invoice": "FBR POS Invoice"
-# }
-
-# Desk notifications for failed FBR submissions
-# notification_config = "fbr_e_invoicing.notifications.get_notification_config"
-
-# On app install/uninstall
-# -------------------------
-
-after_install = "fbr_e_invoicing.install.after_install"
-after_sync = "fbr_e_invoicing.install.after_sync"
-after_migrate = ["fbr_e_invoicing.utils.run_post_migrate_sync"]
-# before_uninstall = "fbr_e_invoicing.uninstall.before_uninstall"
-
-# Backup hook - include FBR data in backups
-include_in_backup = ["FBR Logs", "FBR Queue"]
-
-# User Data Protection
-# --------------------
-
-# user_data_fields = [
-# 	{
-# 		"doctype": "FBR Logs",
-# 		"filter_by": "owner",
-# 		"redact_fields": ["request_payload", "response_data"],
-# 		"partial": 1,
-# 	},
-# 	{
-# 		"doctype": "FBR Queue",
-# 		"filter_by": "owner",
-# 		"redact_fields": ["error_message", "fbr_response"],
-# 		"partial": 1,
-# 	}
-# ]
-
-# Default log clearing - keep FBR logs for 90 days
-# default_log_clearing_doctypes = {
-# 	"FBR Logs": 90,
-# 	"FBR Queue": 30  # Completed items
-# }
-
-fixtures = [
-    {"dt": "Tax Category"},
-    {
-        "dt": "Client Script",
-        "filters": [
-            [
-                "name",
-                "in",
-                [
-                    "FBR E Invoicing POS Invoice Client Script",
-                    "FBR E Invoicing Sales Invoice Client Script",
-                    "FBR E Invoicing Company Client Script",
-                ],
-            ]
-        ],
-    },
-    {
-        "dt": "Custom HTML Block",
-        "filters": [["name", "in", ["FBR Setup Instructions Block"]]],
-    },
-    {
-        "dt": "Web Template",
-        "filters": [["name", "in", ["E-Invoice QR Code"]]],
-    },
-    {
-        "dt": "Dashboard Chart",
-        "filters": [["name", "in", ["FBR Invoice Status"]]],
-    },
-    {
-        "dt": "Number Card",
-        "filters": [
-            [
-                "name",
-                "in",
-                [
-                    "FBR Valid Invoices Last Week",
-                    "FBR Invalid Invoices Last Week",
-                ],
-            ]
-        ],
-    },
-]

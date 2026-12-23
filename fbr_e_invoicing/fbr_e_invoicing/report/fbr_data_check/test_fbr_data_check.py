@@ -1,0 +1,141 @@
+# Copyright (c) 2027, Umaish Solutions and contributors
+# For license information, please see license.txt
+
+import frappe
+from frappe.desk.query_report import run
+from frappe.utils import random_string
+
+from fbr_e_invoicing.api.fbr_test_case import STANDARD, FBRTestCase
+from fbr_e_invoicing.utils import SETTINGS
+
+
+class TestFBRDataCheck(FBRTestCase):
+    def problems(self, check_for):
+        result = run("FBR Data Check", {"check_for": check_for, "company": self.company.name})["result"]
+        return {row["name"]: row["problems"] for row in result if isinstance(row, dict)}
+
+    def test_items(self):
+        def item(sale_type=STANDARD, **values):
+            return self._item(f"_FBR {random_string(6)}", sale_type, **values)
+
+        if not frappe.db.exists("HS Code", "0101"):
+            frappe.get_doc(doctype="HS Code", code_number="0101").insert()
+        cases = {
+            item(None, custom_hs_code=None): "HS Code. Sale Type.",
+            item(custom_hs_code="0101"): "0000.0000",
+            item("3rd Schedule Goods"): "Retail Price",
+            item("Goods at Reduced Rate"): "SRO",
+        }
+        fine = item("3rd Schedule Goods", custom_fbr_retail_price=10)
+        not_sold = item(None, is_sales_item=0)
+        problems = self.problems("Items")
+        for name, text in cases.items():
+            self.assertIn(text, problems[name])
+        self.assertFalse({self.item, fine, not_sold} & set(problems))
+
+    def test_accounts_users_see_what_they_may_read(self):
+        name = self._item(f"_FBR {random_string(6)}", None)
+        customer = self._party("Customer", f"_FBR {random_string(6)}", custom_province=None)
+        filters = {"check_for": "Tax Templates", "company": self.company.name}
+        with self.set_user(self.user("Accounts User")):
+            self.assertIn(name, self.problems("Items"))
+            self.assertIn(customer, self.problems("Customers"))
+            self.assertIn("do not let you read", run("FBR Data Check", filters)["message"])
+
+    def test_units_that_fbr_does_not_know(self):
+        unit = frappe.get_doc(doctype="UOM", uom_name=f"_FBR {random_string(5)}").insert().name
+        name = self._item(f"_FBR {random_string(6)}", STANDARD, stock_uom=unit)
+        frappe.db.set_single_value(SETTINGS, "master_data_status", "Failed")
+        self.assertNotIn(name, self.problems("Items"))
+        frappe.db.set_single_value(SETTINGS, "master_data_status", "Up to Date")
+        self.assertIn(f"FBR has no unit {unit}", self.problems("Items")[name])
+        frappe.db.set_value("UOM", unit, "custom_fbr_uom", unit)
+        self.assertNotIn(name, self.problems("Items"))
+
+    def test_customers(self):
+        def customer(**values):
+            return self._party("Customer", f"_FBR {random_string(6)}", **values)
+
+        cases = {
+            customer(custom_province=None): "Province.",
+            customer(tax_id="123"): "not an NTN",
+            customer(custom_fbr_registration_type="Registered"): "the customer is registered",
+            customer(tax_id="1234567"): "one of the Company",
+            customer(tax_id="7654322"): "Address.",
+        }
+        fine = customer()
+        not_registered = customer(nic="35202-1234567-1")
+        problems = self.problems("Customers")
+        for name, text in cases.items():
+            self.assertIn(text, problems[name])
+        self.assertFalse({self.customer, fine, not_registered} & set(problems))
+
+    def test_tax_templates(self):
+        def template(*accounts):
+            return (
+                frappe.get_doc(
+                    doctype="Sales Taxes and Charges Template",
+                    title=f"_FBR {random_string(6)}",
+                    company=self.company.name,
+                    taxes=[
+                        {
+                            "charge_type": "On Net Total",
+                            "account_head": self.account(name),
+                            "description": name,
+                            "rate": rate,
+                        }
+                        for name, rate in accounts
+                    ],
+                )
+                .insert()
+                .name
+            )
+
+        # Until version 1.8 the template of Sindh charged ten rates at once.
+        double = template(("Sales Service Tax 13%", 13), ("Sales Service Tax 5%", 5), ("Further Tax 4%", 4))
+        fine = template(("GST 18%", 18), ("Further Tax 4%", 4), ("Federal Excise Duty (FED)", 5))
+        unknown = frappe.get_doc(
+            doctype="Account",
+            company=self.company.name,
+            account_name="_FBR Withholding of 2026",
+            parent_account=self.account("Duties and Taxes"),
+            account_type="Tax",
+        ).insert()
+        odd = frappe.get_doc(
+            doctype="Item Tax Template",
+            title=f"_FBR {random_string(6)}",
+            company=self.company.name,
+            taxes=[{"tax_type": unknown.name, "tax_rate": 1}],
+        ).insert()
+        problems = self.problems("Tax Templates")
+        self.assertIn("FBR Tax Type", problems[odd.name])
+        self.assertIn("Charges 2 sales taxes", problems[double])
+        self.assertNotIn(fine, problems)
+        # What the app itself creates is in order.
+        self.assertEqual(set(problems), {double, odd.name})
+
+    def test_former_rates_of_the_provinces(self):
+        """What the app created before the provinces changed them."""
+        account = frappe.get_doc(
+            doctype="Account",
+            company=self.company.name,
+            account_name="Standard Sales Service Tax Sindh 13%",
+            parent_account=self.account("Sindh L"),
+            account_type="Tax",
+        ).insert()
+        items = frappe.get_doc(
+            doctype="Item Tax Template",
+            title=account.account_name,
+            company=self.company.name,
+            taxes=[{"tax_type": account.name, "tax_rate": 13}],
+        ).insert()
+        doctype = "Sales Taxes and Charges Template"
+        filters = {"company": self.company.name, "tax_category": "CAPITAL TERRITORY"}
+        template = frappe.get_doc(doctype, frappe.db.get_value(doctype, filters))
+        template.taxes[0].rate = 16
+        template.save()
+
+        problems = self.problems("Tax Templates")
+        self.assertEqual(set(problems), {items.name, template.name})
+        self.assertIn("Sindh is 15%", problems[items.name])
+        self.assertIn("Islamabad Capital Territory is 15%", problems[template.name])

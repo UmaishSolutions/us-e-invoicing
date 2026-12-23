@@ -1,9 +1,8 @@
-# Copyright (c) 2025, osama.ahmed@deliverydevs.com and contributors
+# Copyright (c) 2027, Umaish Solutions and contributors
 # For license information, please see license.txt
 
-# import frappe
 from frappe.model.document import Document
 
 
 class FBRSaleType(Document):
-	pass
+    pass

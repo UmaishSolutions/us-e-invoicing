@@ -1,8 +1,8 @@
 {#- Shared by the FBR print formats. Particulars follow rule 150R(13), Sales Tax Rules 2006. -#}
+{%- from "fbr_e_invoicing/templates/includes/fbr_numbers.html" import amount, quantity -%}
 {%- set data = get_fbr_print_data(doc) -%}
 {%- set inv = data.invoice -%}
 {%- set totals = data.totals -%}
-{%- macro amount(value) -%}{{ "{:,.2f}".format(value | float) if value else "0.00" }}{%- endmacro -%}
 {%- set optional = [] -%}
 {%- for field, label in [
     ("discount", _("Discount")),
@@ -13,6 +13,9 @@
 ] -%}
     {%- if totals[field] %}{% set _x = optional.append((field, label)) %}{% endif -%}
 {%- endfor -%}
+{#- A page is not wide enough for more columns. Then these amounts stand below the description. -#}
+{%- set columns = optional if optional | length == 1 and data.grand_total < 100000000 else [] -%}
+{%- set lines = [] if columns else optional -%}
 {#- wkhtmltopdf otherwise prints the QR code smaller than the 1 x 1 inch FBR asks for. -#}
 <meta name="pdfkit-disable-smart-shrinking" content="">
 <style>
@@ -62,7 +65,8 @@
         <tr>
             <td colspan="2">
                 <b>{{ _("Buyer") }}: {{ inv.buyerBusinessName | e }}</b> ({{ _(inv.buyerRegistrationType) }})<br>
-                {{ inv.buyerAddress | e }}<br>
+                {#- An address that is only the province stands for a missing one. #}
+                {% if inv.buyerAddress != inv.buyerProvince %}{{ inv.buyerAddress | e }}<br>{% endif %}
                 {{ _("NTN / CNIC") }}: {{ (inv.buyerNTNCNIC or "-") | e }}
                 {% if data.buyer_stn %}&nbsp;&nbsp; {{ _("STRN") }}: {{ data.buyer_stn | e }}{% endif %}
                 &nbsp;&nbsp; {{ _("Province") }}: {{ inv.buyerProvince | e }}
@@ -81,7 +85,7 @@
                 <th>{{ _("Value Excluding Sales Tax") }}</th>
                 <th>{{ _("Sales Tax Rate") }}</th>
                 <th>{{ _("Sales Tax") }}</th>
-                {% for field, label in optional %}<th>{{ label }}</th>{% endfor %}
+                {% for _field, label in columns %}<th>{{ label }}</th>{% endfor %}
                 <th>{{ _("Total") }}</th>
             </tr>
         </thead>
@@ -96,16 +100,31 @@
                         {% if item.fixedNotifiedValueOrRetailPrice %}<br>{{ _("Retail / notified value") }}: {{ amount(item.fixedNotifiedValueOrRetailPrice) }}{% endif %}
                         {% if item.sroScheduleNo %}<br>{{ _("SRO") }}: {{ item.sroScheduleNo | e }}, {{ _("serial") }} {{ (item.sroItemSerialNo or "-") | e }}{% endif %}
                         {% if data.fed_details.get(loop.index) %}<br>{{ data.fed_details[loop.index] | e }}{% endif %}
+                        {% for field, label in lines if item[field] %}<br>{{ label }}: {{ amount(item[field]) }}{% endfor %}
                     </div>
                 </td>
                 <td>{{ item.hsCode | e }}</td>
-                <td class="num">{{ "{:,.4f}".format(item.quantity | float).rstrip("0").rstrip(".") }}</td>
+                <td class="num">{{ quantity(item.quantity) }}</td>
                 <td>{{ item.uoM | e }}</td>
                 <td class="num">{{ amount(item.valueSalesExcludingST) }}</td>
                 <td class="num">{{ item.rate | e }}</td>
                 <td class="num">{{ amount(item.salesTaxApplicable) }}</td>
-                {% for field, label in optional %}<td class="num">{{ amount(item[field]) }}</td>{% endfor %}
+                {% for field, _label in columns %}<td class="num">{{ amount(item[field]) }}</td>{% endfor %}
                 <td class="num">{{ amount(item.totalValues) }}</td>
+            </tr>
+            {% endfor %}
+            {% for item in data.free_items %}
+            <tr>
+                <td>{{ inv["items"] | length + loop.index }}</td>
+                <td>{{ item.description | e }}<div class="small">{{ _("Free of charge") }}</div></td>
+                <td>{{ item.hs_code | e }}</td>
+                <td class="num">{{ quantity(item.quantity) }}</td>
+                <td>{{ item.uom | e }}</td>
+                <td class="num">{{ amount(0) }}</td>
+                <td class="num">-</td>
+                <td class="num">{{ amount(0) }}</td>
+                {% for _column in columns %}<td class="num">{{ amount(0) }}</td>{% endfor %}
+                <td class="num">{{ amount(0) }}</td>
             </tr>
             {% endfor %}
         </tbody>

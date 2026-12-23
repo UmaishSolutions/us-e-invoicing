@@ -1,0 +1,283 @@
+# User Guide
+
+For the people who write invoices and file returns. Setup, taxes, permissions and troubleshooting are in [Administration](administration.md).
+
+**Every day**
+- [The FBR Dashboard](#the-fbr-dashboard)
+- [Sales Invoices](#sales-invoices)
+- [POS Invoices](#pos-invoices)
+- [When FBR rejects an invoice](#when-fbr-rejects-an-invoice)
+- [When FBR cannot be reached](#when-fbr-cannot-be-reached)
+- [When FBR's answer got lost](#when-fbrs-answer-got-lost)
+
+**Special cases**
+- [Advance receipt invoices](#advance-receipt-invoices)
+- [Returns and debit notes](#returns-and-debit-notes)
+- [Correcting an invoice FBR has accepted](#correcting-an-invoice-fbr-has-accepted)
+
+**Items, customers and records**
+- [Preparing items and customers](#preparing-items-and-customers)
+- [What is reported](#what-is-reported)
+- [3rd Schedule goods](#3rd-schedule-goods)
+- [Free items](#free-items)
+- [Printing](#printing)
+- [Reports](#reports)
+- [Closings](#closings)
+- [Failures and the 24-hour report](#failures-and-the-24-hour-report)
+
+## The FBR Dashboard
+
+Open `FBR Dashboard` from the `Pak Compliance` workspace. It lists every invoice that FBR should have but does not, the most urgent first.
+
+| State | What it means | What to do |
+| --- | --- | --- |
+| `Look Up in IRIS` | The invoice was sent, but the answer got lost. FBR may have it. | [Look it up](#when-fbrs-answer-got-lost) before you send it again. |
+| `Rejected` | FBR refused the invoice and said why. | [Correct it](#when-fbr-rejects-an-invoice) and send it again. |
+| `Could Not Be Sent` | All attempts failed. | Read the message, fix the cause and post it again. |
+| `Not Sent` | Nobody has posted it yet. | Post it. |
+| `Waiting` | It is in the queue. | Nothing. It is sent automatically. |
+
+To send several invoices at once, tick them and click `Post to FBR`.
+
+The boxes above the list count the invoices that need attention, and show the sales and taxes FBR accepted this month. `Left to Correct This Month` is FBR's [limit for corrections](#correcting-an-invoice-fbr-has-accepted).
+
+If FBR does not accept an invoice you sent, ERPNext notifies you as well.
+
+## Sales Invoices
+
+1. Write and save the invoice. Its FBR tab says `Ready for FBR`, or lists what FBR would not accept.
+2. Submit it. The posting date becomes today.
+3. If your Company sends invoices automatically, it now goes to FBR. Otherwise use `FBR > Post to FBR`.
+4. Once the FBR tab says `Accepted by FBR`, print the invoice. It has FBR's number and QR code.
+
+In the list of Sales Invoices, tick several and use `Actions > Post to FBR` to send them together.
+
+**Sales that do not go to FBR**, such as exports: untick `Submit to FBR` on the FBR tab. You can change this until FBR has the invoice, even after submitting. Opening invoices are never sent.
+
+**Sales to another province**: `Buyer Province` on the FBR tab comes from the customer. Change it if this sale goes elsewhere.
+
+The `FBR` menu also has:
+
+| Menu | What it does |
+| --- | --- |
+| `Check FBR Data` | Checks the invoice on your own server. Nothing is sent. |
+| `Validate with FBR` | Asks FBR whether it would accept the invoice, without recording it. It also warns if a registered buyer is not on the Active Taxpayers List. |
+| `Show FBR Payload` | Shows exactly what FBR gets. |
+
+## POS Invoices
+
+A POS Invoice goes to FBR when the sale is completed. There is nothing to click.
+
+The receipt waits up to 10 seconds for FBR's answer, so that it can show the number and the QR code. If FBR takes longer or cannot be reached, the receipt says `ISSUED IN OFFLINE MODE` and the invoice is sent later.
+
+Walk-in customers need no address. FBR then gets their province as the address.
+
+A rejected sale can be corrected like any other invoice, also after the shift was closed.
+
+## When FBR rejects an invoice
+
+The FBR tab shows what FBR said and where to look. FBR has not recorded the invoice, so nothing has to be corrected in IRIS.
+
+| What is wrong | What to do |
+| --- | --- |
+| HS Code or Sale Type | Correct it on the Tax tab of the item. Then use `FBR > Correct Rejected Invoices` there: it lists the rejected invoices that still have the old value, corrects them and sends them again. To correct a single invoice, change the value in its row. |
+| FBR Rate or SRO | Correct the item, then use `Post to FBR` on the invoice. |
+| Number, name, address or registration of the customer | Correct the customer, then use `Post to FBR` on the invoice. |
+| Retail price | The tax changes with it. Correct the price on the item, then cancel the invoice, amend it and correct the price in its row as well. |
+| Taxes, quantities or amounts | Cancel the invoice and amend it. |
+
+## When FBR cannot be reached
+
+You do not have to do anything. Invoices wait in the queue and are sent when FBR answers again. Until then they print with `ISSUED IN OFFLINE MODE`.
+
+They have to be uploaded within 24 hours after the connection is back (rule 150XC). The report `FBR Invoice Status` shows how long each one has been waiting.
+
+## When FBR's answer got lost
+
+If the connection breaks right after an invoice was sent, nobody knows whether FBR recorded it. The app does not send it again by itself, because FBR might then have the sale twice.
+
+1. Look for the invoice in IRIS.
+2. If it is there, use `FBR > Record FBR Invoice Number` and enter the number FBR gave it.
+3. If it is not there, use `FBR > Post to FBR`, and confirm that you looked.
+
+## Advance receipt invoices
+
+A payment received before the supply needs its own invoice at that moment (rule 160). Its tax belongs in the return of that month. The final invoice then only covers the rest.
+
+1. Submit the customer's `Payment Entry` against the `Sales Order`.
+2. On the Payment Entry, use `Create > Advance Receipt Invoice`. The draft covers the paid share of every item, with its tax, and is settled by the payment.
+3. Submit it and post it to FBR like any other invoice.
+4. Invoice the Sales Order as usual. When you first save the invoice, the advances of its orders appear on the FBR tab and are taken off in the taxes table. FBR gets only the remaining value, quantity and tax.
+
+Good to know:
+- The value of an advance becomes income when the supply is invoiced. Until then it is in the `Advance Receipt Invoice Account` of the Company.
+- An advance keeps the tax rate of the day it was received. The rest is taxed at the rate on the final invoice.
+- With partial deliveries, each invoice uses up the advances until nothing is left. To keep some for a later invoice, lower the value on the FBR tab.
+- An invoice that was fully paid in advance has nothing left to report. It is not sent and shows `Paid in Advance`.
+- To refund an advance, make a return of its advance receipt invoice.
+- `FBR Invoice Status` lists advance payments that still need an invoice as `Advance, No Invoice`.
+
+FBR's published API has no document type for advance receipt invoices, so they are sent as a `Sale Invoice`. The Sales Tax Act (sections 2 and 23) also lets FBR decide who may issue them in its system, and in which format. Confirm both with PRAL. `FBR > Document Types at FBR` on the Company shows the types FBR accepts today.
+
+## Returns and debit notes
+
+FBR's API accepts only a `Sale Invoice` and a `Debit Note`. By law, a supplier's debit note *raises* the value of a sale (rules 20 and 21). A return lowers it. It is documented by the registered buyer's own debit note or, for an unregistered buyer, by your credit note.
+
+`Returns` on the FBR tab of the Company therefore has three choices:
+
+| Choice | What happens |
+| --- | --- |
+| `Do Not Post` (default) | Returns stay in ERPNext. `FBR Invoice Status` lists them as `Return, Not Sent`. |
+| `Post as Debit Note` | Returns go to FBR as a `Debit Note`. |
+| `Post as Credit Note` | Returns go to FBR as a `Credit Note`. This is not in the published API. |
+
+Ask PRAL, your licensed integrator or your tax adviser before you choose one of the last two.
+
+ERPNext's own debit notes, with `Is Rate Adjustment Entry (Debit Note)` ticked, are always sent as a `Debit Note`.
+
+A note that goes to FBR needs the original invoice in `Return Against`, the FBR Invoice Number of that invoice, and a `Reason for Note`. FBR rejects notes more than 180 days after the original.
+
+## Correcting an invoice FBR has accepted
+
+FBR has no API for this. The correction is made in FBR's portal first and then recorded here:
+
+1. **In FBR's portal**, cancel the invoice or edit its items. This is possible for 72 hours after it was generated, or until the end of the month if that is earlier. Afterwards, apply in IRIS for the Commissioner's approval.
+2. **On the invoice**, use `FBR > Record FBR Correction`. Choose `Edited` if only some items were cancelled, and enter the value that was corrected. After 72 hours you also need the approval reference.
+3. **Cancel the invoice** in ERPNext. This is not possible before step 2.
+4. **If it was edited** at FBR, amend it and enter the details as they are at FBR now. The amended invoice keeps the FBR Invoice Number and is not sent again. Date and customer cannot change.
+
+FBR lets each item be edited once. An invoice that was edited can no longer be cancelled.
+
+**If the invoice is already cancelled in ERPNext:** this happens when FBR was switched off for the Company at that time. FBR still counts the invoice as a sale, so the dashboard points it out, and the amended invoice is not sent. Do steps 1 and 2 with the cancelled invoice. After `Cancelled`, send the amended one with `FBR > Post to FBR`. After `Edited`, it gets the FBR Invoice Number of the original.
+
+**The monthly limit:** corrections may not exceed 10% of last month's sales. The dashboard, the dialog and `FBR Invoice Status` show how much is left. This is an estimate from the records in ERPNext, so it warns you but blocks nothing. FBR's portal decides. Corrections approved by the Commissioner do not count.
+
+## Preparing items and customers
+
+The report `FBR Data Check` lists the items, customers and tax templates whose invoices FBR would reject, and what is missing. Tick rows and use `Fill In for Selected` to complete many at once.
+
+**Items**, on the Tax tab:
+
+| Field | When it is needed |
+| --- | --- |
+| `HS Code` and `Sale Type` | Always. |
+| `FBR Retail Price` | For [3rd Schedule goods](#3rd-schedule-goods): the retail price printed on them, without sales tax. |
+| `SRO / Schedule No` and `SRO Item Serial No` | For reduced rate and exempt goods. |
+| `FBR Rate` | Only if the rate is not a plain percentage, such as `18% along with rupees 60 per kilogram`. |
+
+`FBR > Rate and SRO` on the item looks up the rate and the SRO in FBR's own lists.
+
+**Customers:**
+
+| Field | When it is needed |
+| --- | --- |
+| `Province` | Always. |
+| `Tax ID` or `NTN`, and an address | For registered buyers. |
+| `NIC` | For buyers who are not registered, if you have it. The Sales Tax Act (section 23) asks for it when a manufacturer or importer supplies a distributor. |
+| `FBR Registration` | Only for special cases. The app asks FBR whether a buyer is registered, and uses this field when FBR does not answer. |
+
+**Units:** if FBR has another name for a unit, enter it in `FBR UOM` on the UOM.
+
+## What is reported
+
+Amounts are reported in the currency of the Company.
+
+| On the invoice | How it is reported |
+| --- | --- |
+| Sales tax, further tax, extra tax, sales tax withheld | Under its own name. The `FBR Tax Type` of the tax account decides. If that is blank, the name of the account does. |
+| Excise duty (FED) in sales tax mode | As sales tax. |
+| Other excise duty | As FED. |
+| Discount on an item | Without sales tax, on that item. |
+| Discount on the whole invoice | Without sales tax, divided among the items. |
+
+An invoice that FBR has accepted is printed exactly as it was sent, even if the item or the customer changes later.
+
+## 3rd Schedule goods
+
+Soap, soft drinks, cement in retail packing and the other goods of the 3rd Schedule are taxed on the retail price printed on them, whatever your customer pays (section 3 of the Sales Tax Act).
+
+1. On the item, choose the `Sale Type` for 3rd Schedule goods and enter the `FBR Retail Price`. This is the printed price of one stock unit, without sales tax.
+2. Write the invoice as usual. The `Type` of the sales tax changes to `On Retail Price` by itself. Other goods on the same invoice are still taxed on their value.
+
+Good to know:
+- Quotations, Sales Orders and Delivery Notes calculate the tax in the same way.
+- Every row keeps its own `FBR Retail Price`. A new price on the item is used for new rows only.
+- A return gives back the tax that was charged on its original.
+- `Retail Value` in the `FBR Sales Tax Report` is the amount the tax is charged on.
+- This needs ERPNext 16.33 or newer. On older versions, you [enter the tax by hand](administration.md#tax-on-the-retail-price).
+
+## Free items
+
+FBR accepts no items without a value. What you give away is therefore handled like this:
+
+| You give away | What happens |
+| --- | --- |
+| More of an item that the customer also pays for | FBR gets one item with the whole quantity. |
+| Another item | It is not reported. The print shows it as `Free of charge`. |
+| 3rd Schedule goods the customer does not pay for at all | They are taxed even if they are free, so the invoice needs a small price for them. In a Pricing Rule, this is the `Free Item Rate`. |
+
+If nothing on an invoice has a value, it is not sent and shows `No Value`.
+
+Sales tax can be due on goods you give away, even though the app charges none. Ask your tax adviser if you do this often.
+
+## Printing
+
+| Print format | For |
+| --- | --- |
+| `FBR Sales Invoice` | Sales Invoices |
+| `FBR Receipt` | sales at the till, on 80 mm paper |
+| `FBR POS Invoice` | sales at the till, on A4 paper |
+| `FBR Closing Report` | a [closing](#closings) |
+| `FBR Failure Report` | the [24-hour report](#failures-and-the-24-hour-report) |
+| `FBR Signboard` | the sign that has to be displayed at each [outlet](administration.md#outlets-signboard-and-camera) |
+
+The first three have the particulars of rule 150R(13), FBR's logo and a QR code of 1 x 1 inch. ERPNext's own formats do not. An administrator [chooses once](administration.md#printing) which format is used.
+
+| The print says | Because |
+| --- | --- |
+| `ISSUED IN OFFLINE MODE` | FBR has not accepted the invoice yet. Print it again once it has. |
+| `DRAFT - NOT A TAX INVOICE` | The invoice is not submitted yet. |
+| `SANDBOX TEST - NOT A TAX INVOICE` | Only FBR's test system has it. |
+
+## Reports
+
+| Report | What it shows |
+| --- | --- |
+| `FBR Invoice Status` | Every invoice with its status at FBR, its number, how long it has been waiting, and why. |
+| `FBR Sales Tax Report` | Sales and taxes by item, for the monthly return. Filter by province to get the sales tax on services of each provincial authority. |
+| `FBR Data Check` | Items, customers and tax templates that need attention. |
+
+## Closings
+
+FBR wants the sales of every day, week and month closed (rule 150R(4)(f)). The app does this every night for the day before, and for the week or month that ended with it, once the Company is in `Production` mode. If the server was off, it catches up on up to 62 days. You can also create an `FBR Closing` yourself when a period is over.
+
+A closing shows the sales in ERPNext next to what FBR accepted. `To Check` lists:
+- invoices without an FBR Invoice Number, rejected invoices and drafts
+- invoices whose amounts differ from what FBR accepted
+- advance payments without an invoice
+- for weeks and months: days without a closing, and sales that changed after their day was closed
+
+A closing is final, but it does not lock the period. Use ERPNext's accounting period settings for that. You still need the `POS Closing Entry` of each cashier's shift.
+
+The closing of a day also seals its records. `Verify Records` shows whether any of them was changed or removed since. The closings of weeks and months check this for all their days.
+
+## Failures and the 24-hour report
+
+Failures, damage and tampering have to be reported to FBR and the Commissioner within 24 hours, with reasons and evidence (rule 150XA). Each case is an `FBR Incident`.
+
+**The app creates these itself**, in `Production` mode only:
+
+| Type | When |
+| --- | --- |
+| `Operational Failure` | FBR cannot be reached or refuses the token. It ends by itself when FBR answers again. |
+| `Inconsistent Data` | A closing finds an invoice whose amounts differ from what FBR accepted, that has no record, or that was cancelled only in ERPNext. |
+| `Tampering` | Records sent to FBR were changed or removed after their day was closed, or cannot be decrypted. Restoring a backup or changing the encryption key also causes this, so look first. |
+
+**Create one yourself** for what the app cannot see: broken equipment, damage, or a power failure that stopped the server.
+
+**Then:**
+1. Complete `Reason` and `Action Taken`, and attach photos or bills.
+2. Use `Report > Send Report by Email`. Or print the `FBR Failure Report`, hand it in through [PRAL's support portal](https://dicrm.pral.com.pk) or by letter, and use `Report > Mark as Reported`.
+3. If nothing has to be reported, use `No Report Needed` and say why.
+
+The people in charge are alerted when it happens, and reminded 6 hours before the time is up.

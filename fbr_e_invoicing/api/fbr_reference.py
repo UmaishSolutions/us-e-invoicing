@@ -89,6 +89,16 @@ def normalise_tax_id(value):
     return re.sub(r"[^0-9A-Z]", "", text)
 
 
+def get_buyer_identity(customer):
+    """(number, registration) of a Customer, as long as FBR has not been asked.
+
+    Tax ID and NTN stand for a registered buyer, the NIC for one who is not.
+    """
+    ntn = normalise_tax_id(customer.tax_id or customer.ntn)
+    registration = customer.custom_fbr_registration_type or ("Registered" if ntn else "Unregistered")
+    return ntn or normalise_tax_id(customer.nic), registration
+
+
 def parse_rate(text):
     """(percent, rupees per unit) of an FBR rate description, or None if unclear.
 
@@ -118,14 +128,23 @@ def map_uom(uom):
     return _UOM_MAP.get(uom.casefold(), uom)
 
 
+def get_known_uoms():
+    """FBR's names of units, in lower case, as far as this site knows them."""
+    names = set(_UOM_MAP.values())
+    names.update(frappe.get_all("UOM", filters={"custom_fbr_uom": ["is", "set"]}, pluck="custom_fbr_uom"))
+    for uoms in frappe.get_all("HS Code", filters={"fbr_uom": ["is", "set"]}, pluck="fbr_uom"):
+        names.update(uoms.splitlines())
+    return {cstr(name).strip().casefold() for name in names}
+
+
 def _headers(token):
     return {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
 
 
 def _get_token(company):
-    from fbr_e_invoicing.utils import _get_pral_token
+    from fbr_e_invoicing.utils import get_token
 
-    return _get_pral_token(company)
+    return get_token(company)
 
 
 def _ask_about_taxpayer(url, request, answer_key, answers, cache_key, company):
@@ -140,9 +159,7 @@ def _ask_about_taxpayer(url, request, answer_key, answers, cache_key, company):
 
     result = None
     try:
-        response = requests.post(
-            url, json=request, headers=_headers(token), timeout=LOOKUP_TIMEOUT
-        )
+        response = requests.post(url, json=request, headers=_headers(token), timeout=LOOKUP_TIMEOUT)
         data = response.json() if response.status_code == 200 else {}
         if isinstance(data, dict):
             values = {cstr(k).upper(): cstr(v) for k, v in data.items()}
@@ -173,7 +190,7 @@ def get_live_registration_type(tax_id, company):
 
 
 def get_active_taxpayer_status(tax_id, company, date=None):
-    """"Active" or "Inactive" on FBR's Active Taxpayers List, None when it cannot tell."""
+    """ "Active" or "Inactive" on FBR's Active Taxpayers List, None when it cannot tell."""
     if not tax_id:
         return None
     date = cstr(getdate(date or nowdate()))
@@ -220,9 +237,7 @@ def get_hs_code_uoms(hs_code, company, allow_remote=False):
         uoms = []
 
     if uoms:
-        frappe.db.set_value(
-            "HS Code", hs_code, "fbr_uom", "\n".join(uoms), update_modified=False
-        )
+        frappe.db.set_value("HS Code", hs_code, "fbr_uom", "\n".join(uoms), update_modified=False)
     else:
         frappe.cache.set_value(cache_key, 1, expires_in_sec=FAILED_LOOKUP_CACHE_SECONDS)
     return uoms
@@ -245,9 +260,7 @@ def _get_reference_list(company, url, id_key, label_key, params=None, allow_remo
         return []
     rows = []
     try:
-        response = requests.get(
-            url, params=params, headers=_headers(token), timeout=LOOKUP_TIMEOUT
-        )
+        response = requests.get(url, params=params, headers=_headers(token), timeout=LOOKUP_TIMEOUT)
         data = response.json() if response.status_code == 200 else []
         for row in data if isinstance(data, list) else []:
             # FBR's key casing is erratic: "transactioN_TYPE_ID", "ratE_DESC".
@@ -289,15 +302,11 @@ def get_fbr_sale_type_name(sale_type, company, allow_remote=False):
 
 
 def _get_province_code(company):
-    province = normalise_province(
-        frappe.get_cached_value("Company", company, "custom_province")
-    )
+    province = normalise_province(frappe.get_cached_value("Company", company, "custom_province"))
     rows = _get_reference_list(company, PROVINCES_URL, "STATEPROVINCECODE", "STATEPROVINCEDESC")
     code = next((row["id"] for row in rows if normalise_province(row["label"]) == province), None)
     if not (province and code):
-        frappe.throw(
-            _("Could not match the Province of Company {0} with FBR's list.").format(company)
-        )
+        frappe.throw(_("Could not match the Province of Company {0} with FBR's list.").format(company))
     return code
 
 

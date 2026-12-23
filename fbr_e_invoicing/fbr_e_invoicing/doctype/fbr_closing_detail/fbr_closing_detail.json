@@ -1,0 +1,124 @@
+{
+ "actions": [],
+ "creation": "2026-12-23 19:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 0,
+ "engine": "InnoDB",
+ "field_order": [
+  "document_type",
+  "kind",
+  "fbr_status",
+  "invoice_count",
+  "value",
+  "sales_tax",
+  "further_tax",
+  "extra_tax",
+  "fed",
+  "total",
+  "currency"
+ ],
+ "fields": [
+  {
+   "fieldname": "document_type",
+   "fieldtype": "Data",
+   "label": "Document",
+   "in_list_view": 1,
+   "columns": 2,
+   "read_only": 1
+  },
+  {
+   "fieldname": "kind",
+   "fieldtype": "Data",
+   "label": "Kind",
+   "in_list_view": 1,
+   "columns": 2,
+   "read_only": 1
+  },
+  {
+   "fieldname": "fbr_status",
+   "fieldtype": "Data",
+   "label": "FBR Status",
+   "in_list_view": 1,
+   "columns": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "invoice_count",
+   "fieldtype": "Int",
+   "label": "Count",
+   "in_list_view": 1,
+   "columns": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "value",
+   "fieldtype": "Currency",
+   "label": "Value Excluding Tax",
+   "options": "currency",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "sales_tax",
+   "fieldtype": "Currency",
+   "label": "Sales Tax",
+   "options": "currency",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "further_tax",
+   "fieldtype": "Currency",
+   "label": "Further Tax",
+   "options": "currency",
+   "read_only": 1,
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "extra_tax",
+   "fieldtype": "Currency",
+   "label": "Extra Tax",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "fed",
+   "fieldtype": "Currency",
+   "label": "FED",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total",
+   "fieldtype": "Currency",
+   "label": "Total",
+   "options": "currency",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "hidden": 1,
+   "print_hide": 1,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-23 19:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "FBR E-Invoicing",
+ "name": "FBR Closing Detail",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

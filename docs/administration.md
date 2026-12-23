@@ -1,0 +1,253 @@
+# Administration
+
+For those who set up the app and keep it running. The first setup is in the [README](../README.md#setting-it-up). Daily work with invoices is in the [User Guide](user-guide.md).
+
+**Settings**
+- [The FBR tab of the Company](#the-fbr-tab-of-the-company)
+- [Taxes](#taxes)
+- [How invoices are sent](#how-invoices-are-sent)
+- [Notifications](#notifications)
+- [Permissions](#permissions)
+- [Printing](#printing)
+
+**Records FBR asks for**
+- [Digital signatures](#digital-signatures)
+- [Encrypted records](#encrypted-records)
+- [Outlets, signboard and camera](#outlets-signboard-and-camera)
+
+**Keeping it running**
+- [Background jobs](#background-jobs)
+- [Troubleshooting](#troubleshooting)
+- [Removing the app](#removing-the-app)
+
+## The FBR tab of the Company
+
+Each Company has its own settings and tokens. The top of the tab shows what it does with FBR now and what is still missing.
+
+| Setting | What it does |
+| --- | --- |
+| `Enable FBR Digital Invoicing` | Checks the invoices of this Company against FBR's rules and reports them. |
+| `Mode` | `Sandbox Testing` uses FBR's test system. What it accepts is not a tax invoice. `Production` is the real one. |
+| `Reporting to FBR Since` | Set on the day you go live. Older invoices do not appear as missing. |
+| `API Endpoint` | Leave it blank. The app then uses FBR's address for the selected mode. |
+| `Sandbox Token`, `Production Token` | The tokens from PRAL. They are stored encrypted. |
+| `Sales Invoice Posting` | `Automatic` sends Sales Invoices when they are submitted. With `Manual`, somebody clicks `Post to FBR`. POS Invoices are always sent on submit. |
+| `Returns` | Whether returns go to FBR, and as what. See the [User Guide](user-guide.md#returns-and-debit-notes). |
+| `Sales Taxes on Invoices` | Where the tax comes from. See [Taxes](#which-tax-an-invoice-gets). |
+| `Advance Receipt Invoice Account` | A liability account. It holds the value of advance receipt invoices until the supply is invoiced. Blank uses the `Default Deferred Revenue Account`. |
+| `Software Registration No`, `Print Income Tax Note`, `Income Tax Note` | See [Printing](#printing). |
+| `Signing Certificate`, `Certificate Password` | See [Digital signatures](#digital-signatures). |
+| `Failure Reports` | See [Notifications](#notifications). |
+
+## Taxes
+
+### What the app creates
+
+Every Company in Pakistan gets these once, when it has its chart of accounts:
+
+- tax accounts
+- 40 item tax templates, among them `FBR Standard GST 18%`
+- a sales and a purchase tax template for each province with a sales tax on services
+- 23 withholding tax categories
+
+After that they are yours. The app does not change them or bring back what you deleted. To get missing ones, open `FBR E-Invoicing Setup` and click `Create Missing Accounts and Templates`.
+
+The withholding categories are the one exception: ERPNext needs a rate for every tax year, so each July they get an entry for the new year with **the same rate as before**.
+
+### When rates change
+
+Rates change every July with the budget. Check your templates against the new law then. The app cannot do this for you.
+
+The province templates come with these standard rates on services:
+
+| Province | Rate |
+| --- | --- |
+| Punjab | 16% |
+| Sindh | 15% (13% until June 2024) |
+| Khyber Pakhtunkhwa | 15% |
+| Balochistan | 15% |
+| Azad Jammu and Kashmir | 16% |
+| Islamabad Capital Territory | 15% (16% until June 2022) |
+
+There is no template for Gilgit-Baltistan. Many services have a reduced rate. They need a template of their own.
+
+If a site was set up with an older rate, `FBR Data Check` with the type `Tax Templates` points it out. To correct it:
+
+1. On `FBR E-Invoicing Setup`, click `Create Missing Accounts and Templates`. This adds the account for the new rate.
+2. Open the `Sales Taxes and Charges Template` of the province and enter the new account and rate.
+
+### Which tax an invoice gets
+
+`Sales Taxes on Invoices` on the Company has two choices:
+
+- **From the Item Tax Templates**, for goods. Each item brings its own rate through its `Item Tax Template`.
+- **By Province of the Customer**, for services. The province of the customer becomes the `Tax Category` of the invoice, which selects the tax template of that province. POS Invoices keep the taxes of their `POS Profile`.
+
+Two mistakes lead to a wrong tax. `FBR Data Check` finds both:
+
+- **Several sales taxes in one template.** ERPNext then charges all of them. Each rate needs its own template.
+- **A rate in the taxes table as well as in the Item Tax Template.** Items that have no template for that account are then taxed twice.
+
+### How taxes are reported
+
+`FBR Tax Type` on the `Account` decides what a tax is to FBR: `Sales Tax`, `Further Tax`, `Extra Tax`, `FED`, `Sales Tax Withheld` or `Not Reported`. If it is blank, the app decides by the name of the account.
+
+### Tax on the retail price
+
+[3rd Schedule goods](user-guide.md#3rd-schedule-goods) are taxed on their `FBR Retail Price`. For this, the app adds the type `On Retail Price` to ERPNext's taxes table. Your templates can stay as they are: when such goods are sold, the type of the sales tax changes from `On Net Total` by itself.
+
+ERPNext can calculate this since version 16.33. On an older version, either update ERPNext and run `migrate`, or enter this tax by hand: in the taxes table of the invoice, with the type `Actual` and its amount. The app stops invoices on which it is wrong.
+
+## How invoices are sent
+
+An invoice waits in the `FBR Queue` until FBR has answered. A background job sends the invoices of each Company one after the other, new sales before older ones. FBR has 30 seconds to answer.
+
+| What happens | What the app does |
+| --- | --- |
+| FBR accepts the invoice | Saves the number and QR code. The invoice leaves the queue. |
+| FBR rejects the invoice | Shows the reason on the invoice. It leaves the queue and is not sent again by itself. |
+| FBR cannot be reached or refuses the token | Holds back all invoices of the Company and tries one again after about 5 minutes. This goes on until it works. |
+| FBR answers with an error | Tries again after 15 minutes, then after 30, 60 and 120, and then every 4 hours. After 10 attempts a person has to look at it. |
+| The answer got lost | Never sends it again by itself, because FBR may have it. See the [User Guide](user-guide.md#when-fbrs-answer-got-lost). |
+
+`Send Now` in the queue skips the wait. The number of attempts and the first wait are on `FBR E-Invoicing Setup`.
+
+Whatever is sent and answered is kept in `FBR Logs`. Nobody can change these records. Those of accepted invoices cannot be deleted for six years (section 24 of the Sales Tax Act, rule 150S), not even with ERPNext's `Transaction Deletion Record`. Records of sandbox tests can be deleted.
+
+## Notifications
+
+| Who | When | How |
+| --- | --- | --- |
+| The person who sent the invoice | FBR did not accept it | In ERPNext, 10 per hour at most |
+| The people in charge | Every morning at 8, if invoices need attention | In ERPNext and by email |
+| The people in charge | FBR cannot be reached, records do not match, or a [24-hour report](user-guide.md#failures-and-the-24-hour-report) is due | In ERPNext and by email |
+
+In ERPNext, the people in charge are all users with the role `Accounts Manager` who may see the Company. Emails go to the addresses in `Alert These Staff Members`, or to the same managers if that is blank. They need an outgoing `Email Account`.
+
+You can switch off the first two on `FBR E-Invoicing Setup`. The last two only happen in `Production` mode.
+
+**Reports to FBR and the Commissioner** are sent by a person, with one exception. If you set `Reports to FBR` to `Automatic`, connection failures are emailed to the two addresses below it without asking, and again once the connection is back.
+
+- FBR has not published an address for these reports. Ask PRAL and the office of your Commissioner before you enter one.
+- `Report Connection Failures From (Minutes)` is 30. Shorter failures are only logged. The rule itself sets no minimum, so 0 reports every one of them.
+
+## Permissions
+
+The app uses ERPNext's own roles. You can change them in the `Role Permissions Manager`.
+
+| Role | What it can do |
+| --- | --- |
+| `Accounts User` | Open the dashboard and the reports, read closings and the queue, record failures and send their report. |
+| `Accounts Manager` | All of that. Also create closings, manage outlets and the queue, read `FBR Logs`, and create missing tax accounts and templates. |
+| `Sales Manager` | Manage the queue. |
+| `System Manager` | Everything, including the settings and `Fetch from FBR`. |
+
+Some actions follow the rights on ERPNext's own documents:
+
+| Action | Needs |
+| --- | --- |
+| Post an invoice to FBR | the right to submit it |
+| Record a correction or a number from IRIS | the right to cancel it |
+| Change the settings, test the connection | the right to edit the Company |
+
+The dashboard and the reports only show invoices that the user may see in ERPNext's lists.
+
+## Printing
+
+ERPNext's own print formats show neither FBR's logo nor the QR code. So choose those of this app, which have everything rule 150R(13) asks for:
+
+- **Sales Invoices:** open the `Print Format` named `FBR Sales Invoice` and click `Set as Default`.
+- **Sales at the till:** choose the `Print Format` in each `POS Profile`. `FBR Receipt` is for 80 mm paper, `FBR POS Invoice` for A4.
+
+The setup steps on the FBR Dashboard show whether one is missing.
+
+**In your own print format**, this prints the QR code in FBR's size of 1 x 1 inch:
+
+```jinja
+{{ fbr_qr_code(doc.custom_fbr_invoice_number) }}
+```
+
+**`Software Registration No`** is the number FBR gave your invoicing software. It is printed on invoices and on the signboard. An outlet can have its own.
+
+**The income tax note** reminds business customers to withhold tax under section 153. It names no rate, because the rate depends on the seller and changes every July. To print one, enter your own `Income Tax Note`. These are the rates of [FBR's card for tax year 2027](https://download1.fbr.gov.pk/Docs/202681113864992WithholdingTaxRatesCard2027.pdf), July 2026 to June 2027:
+
+| Payment for | To a company | To anyone else |
+| --- | --- | --- |
+| Goods | 5% | 5.5% |
+| Rice, cotton seed, edible oils | 1.5% | 1.5% |
+| IT services | 4% | 4% |
+| Certain listed services | 7% | 7% |
+| Other services | 14% | 14% |
+| Contracts | 7.5% | 8% |
+
+They are doubled if the seller is not on the Active Taxpayers List.
+
+## Digital signatures
+
+Rule 150R(4)(b) asks for signed invoices. FBR has published no format and its API has no field for a signature, so this app has its own: it signs the FBR Invoice Number together with exactly what was sent (SHA-256, with an RSA or EC key).
+
+1. Get a certificate from an accredited provider. One you made yourself proves little.
+2. On the FBR tab of the Company, attach the `.p12` or `.pfx` file as a **private** file and enter its password.
+
+From then on, each invoice is signed as soon as FBR has accepted it. The signature is printed, and kept in `FBR Logs`, where `Verify Signature` checks it.
+
+If signing fails, for example because the certificate has expired, the invoice is still valid. The reason is in the `Error Log`. The dashboard warns 30 days before the certificate expires.
+
+## Encrypted records
+
+Rule 150R(4)(d) asks for invoices to be stored encrypted. `FBR Logs` keeps what was sent to FBR and what it answered in encrypted form. The records are readable on the form of the log, but not in lists, exports or copies of the database.
+
+They are encrypted with the `encryption_key` in `sites/<site-name>/site_config.json`. **Without this key nobody can read them again.**
+
+- Keep a copy of the key in a safe place for as long as the records, which is six years.
+- If you move or restore a site, copy the key as well. The database backup does not contain it.
+- Do not store the key next to an unencrypted backup.
+
+This covers the records in `FBR Logs`. ERPNext still needs to read invoices, customers and error messages, so they are stored as usual. To protect them too, use an encrypted disk or MariaDB's data-at-rest encryption.
+
+Records from before the encryption was introduced are encrypted by `migrate`. Backups made earlier still contain them in plain text.
+
+## Outlets, signboard and camera
+
+Create an `FBR Outlet` for each shop or counter. Its `To Do` shows what is missing there.
+
+**Signboard:** every outlet has to display FBR's logo, the text "Integrated with FBR" and the software registration number (rule 150R(11)). Print it with the `FBR Signboard` format. The logo in the app is small. Ask FBR for a larger file if the sign gets big.
+
+**Camera:** FBR may require sales at an outlet to be filmed, and the recordings to be kept for at least a month (rule 150R(8)). Tick `FBR Requires a Camera Here` only if it does. The app does not connect to the camera. It keeps track of whether the camera is there, how long recordings are kept, and when somebody last checked.
+
+## Background jobs
+
+| Job | When |
+| --- | --- |
+| Send waiting invoices | every 5 minutes, and right after an invoice is posted |
+| Follow up on failures and their reports | every 15 minutes |
+| Daily summary | 8:00 |
+| Closings of the days, weeks and months that ended | every night |
+| Update HS Codes and units from FBR | every week |
+| Withholding rates for a new tax year | every month |
+
+They need the scheduler and at least one worker for each of the queues `short` and `long`. `bench doctor` shows whether both are running. If the scheduler is off, the FBR Dashboard says so.
+
+## Troubleshooting
+
+| Problem | What to check |
+| --- | --- |
+| `Test Connection` or `Fetch from FBR` fails | Is there a token for the selected `Mode`? Has PRAL whitelisted the public IP address of this server? Tell PRAL before the address changes. |
+| Invoices stay in the queue | Read `What Happened` in the `FBR Queue`. If it is empty, run `bench doctor`: the scheduler or the workers may be off. |
+| An `HS Code` cannot be found | Click `Fetch from FBR` on `FBR E-Invoicing Setup`. |
+| Tax is missing, doubled or at an old rate | Run `FBR Data Check` with the type `Tax Templates`. |
+| `FBR Logs` says that a record cannot be decrypted | The `encryption_key` in `site_config.json` is not the one it was stored with. Bring back the old one. |
+| New fields or buttons are missing after an update | Run `bench --site <site-name> migrate` and `bench restart`. |
+| Emails do not arrive | Is there an outgoing `Email Account`? The `Email Queue` shows what went wrong. |
+
+Technical errors are in the `Error Log`. Their titles begin with `FBR`. If a connection failed, its details are in the `FBR Logs` of the invoice, as `connectionError` in `Response Data`.
+
+## Removing the app
+
+```bash
+bench --site <site-name> uninstall-app fbr_e_invoicing
+```
+
+This makes a backup, then removes the app with its fields, reports and records. Your invoices, tax accounts and tax templates stay. From then on, ERPNext charges sales tax on the value of all goods, also of the 3rd Schedule.
+
+The records of accepted invoices have to be kept for six years, and after this they are only in the backup. Keep it, and the [encryption key](#encrypted-records) with it.

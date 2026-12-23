@@ -1,0 +1,21 @@
+{
+ "doctype": "Delivery Note Item",
+ "sync_on_migrate": 1,
+ "custom_fields": [
+  {
+   "name": "Delivery Note Item-custom_fbr_retail_price",
+   "dt": "Delivery Note Item",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_fbr_retail_price",
+   "fieldtype": "Currency",
+   "label": "FBR Retail Price",
+   "options": "Company:company:default_currency",
+   "insert_after": "item_tax_template",
+   "depends_on": "custom_fbr_retail_price",
+   "description": "Per stock UOM, without sales tax. The tax on 3rd Schedule goods is charged on it.",
+   "non_negative": 1,
+   "print_hide": 1
+  }
+ ],
+ "property_setters": []
+}

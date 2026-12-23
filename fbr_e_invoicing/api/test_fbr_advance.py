@@ -10,7 +10,7 @@ from cryptography.hazmat.primitives.serialization import pkcs12
 from cryptography.x509.oid import NameOID
 from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
 from erpnext.controllers.sales_and_purchase_return import make_return_doc
-from frappe.utils import add_months, flt, get_first_day, now_datetime, nowdate, random_string
+from frappe.utils import add_months, flt, get_first_day, getdate, now_datetime, nowdate, random_string
 
 from fbr_e_invoicing.api.build_fbr_payload import build_invoice_payload, get_not_reportable_reason
 from fbr_e_invoicing.api.fbr_advance import get_open_values, make_advance_receipt_invoice
@@ -21,12 +21,16 @@ from fbr_e_invoicing.api.fbr_correction import (
 )
 from fbr_e_invoicing.api.fbr_precheck import check_payload
 from fbr_e_invoicing.api.fbr_print import get_fbr_print_data
+from fbr_e_invoicing.api.fbr_rejection import correct_rejected_invoices
+from fbr_e_invoicing.api.fbr_retail_price import is_offered
 from fbr_e_invoicing.api.fbr_signature import verify_signature
 from fbr_e_invoicing.api.fbr_test_case import FBRTestCase, fbr_answer
 from fbr_e_invoicing.fbr_e_invoicing.report.fbr_invoice_status.fbr_invoice_status import (
     execute as status_report,
 )
-from fbr_e_invoicing.fbr_e_invoicing.report.report_utils import get_data as get_provincial_data
+from fbr_e_invoicing.fbr_e_invoicing.report.fbr_sales_tax_report.fbr_sales_tax_report import (
+    execute as sales_tax_report,
+)
 
 try:
     from erpnext.selling.doctype.sales_order.mapper import make_sales_invoice
@@ -35,7 +39,10 @@ except ImportError:  # version 16
 
 
 def make_sales_return(name):
-    return make_return_doc("Sales Invoice", name)
+    doc = make_return_doc("Sales Invoice", name)
+    # ERPNext 16.0.0 copies the payments into the return and then refuses them.
+    doc.set("advances", [])
+    return doc
 
 
 class TestAdvanceReceiptInvoices(FBRTestCase):
@@ -55,9 +62,7 @@ class TestAdvanceReceiptInvoices(FBRTestCase):
             .insert()
             .name
         )
-        frappe.db.set_value(
-            "Company", company, "custom_fbr_advance_account", cls.advance_account
-        )
+        frappe.db.set_value("Company", company, "custom_fbr_advance_account", cls.advance_account)
         cls.bank = frappe.db.get_value("Account", {"company": company, "account_type": "Cash"})
 
     def order(self, items=None, taxes=(("GST 18%", 18),), tax_rows=None):
@@ -156,12 +161,17 @@ class TestAdvanceReceiptInvoices(FBRTestCase):
             frappe.ValidationError, "Nothing of this payment", make_advance_receipt_invoice, payment.name
         )
 
+    def test_only_companies_that_use_fbr_get_the_button(self):
+        payment = self.pay(self.order(), 236)
+        for enabled in (0, 1):
+            self.set_company(custom_fbr_enabled=enabled)
+            payment.run_method("onload")
+            self.assertEqual(payment.get_onload("uses_fbr"), bool(enabled))
+
     def test_final_invoice_takes_advances_off(self):
         order = self.order()
         payments = [self.pay(order, 236), self.pay(order, 472)]
-        first, second = (
-            self.advance(payment, f"7654321DI{n}") for n, payment in enumerate(payments, 1)
-        )
+        first, second = (self.advance(payment, f"7654321DI{n}") for n, payment in enumerate(payments, 1))
         self.assertFalse(first.custom_fbr_previous_advance)
         self.assertEqual(second.custom_fbr_previous_advance, first.name)
 
@@ -189,7 +199,9 @@ class TestAdvanceReceiptInvoices(FBRTestCase):
 
         # Every document of the supply refers to the others.
         data = get_fbr_print_data(final)
-        self.assertEqual([row.custom_fbr_invoice_number for row in data.advance.adjusted], ["7654321DI1", "7654321DI2"])
+        self.assertEqual(
+            [row.custom_fbr_invoice_number for row in data.advance.adjusted], ["7654321DI1", "7654321DI2"]
+        )
         self.assertEqual(data.grand_total, data.totals["totalValues"])
         html = frappe.get_print("Sales Invoice", final.name, "FBR Sales Invoice")
         self.assertIn("7654321DI2", html)
@@ -197,11 +209,14 @@ class TestAdvanceReceiptInvoices(FBRTestCase):
         for text in ("ADVANCE RECEIPT INVOICE", payments[1].name, order.name, "7654321DI1"):
             self.assertIn(text, html)
 
-        # The provincial reports count the supply once.
-        rows = get_provincial_data({"company": self.company.name, "customer": self.customer})
-        ours = [row for row in rows if row["doc_number"] in names]
-        self.assertEqual(sum(row["value_excl_tax"] for row in ours), 1000)
-        self.assertEqual(sum(row["sales_tax"] for row in ours), 180)
+        # The sales tax report counts the supply once.
+        rows = sales_tax_report({"company": self.company.name, "from_date": nowdate(), "to_date": nowdate()})[
+            1
+        ]
+        self.assertEqual({row.name for row in rows}, {first.name, second.name, final.name})
+        self.assertEqual(sum(row.value for row in rows), 1000)
+        self.assertEqual(sum(row.sales_tax for row in rows), 180)
+        self.assertEqual(sum(row.total for row in rows), 1180)
 
         # An advance that was used cannot disappear.
         first.reload()
@@ -226,8 +241,8 @@ class TestAdvanceReceiptInvoices(FBRTestCase):
 
         note = make_sales_return(two.name)
         note.items[0].qty = -3.5
-        with patch("erpnext.utilities.transaction_base.get_whole_number_uoms", return_value=set()):
-            note.insert().submit()
+        frappe.db.set_value("UOM", note.items[0].uom, "must_be_whole_number", 0)
+        note.insert().submit()
         # Half of the goods are back, with half of the advance.
         self.assertEqual(note.custom_fbr_advances[0].value, -100)
         self.assertEqual(note.grand_total, -295)
@@ -262,9 +277,7 @@ class TestAdvanceReceiptInvoices(FBRTestCase):
 
     def test_several_items_and_taxes(self):
         exempt = self._item(f"_FBR Exempt {random_string(5)}", "Exempt goods")
-        mrp = self._item(
-            f"_FBR MRP {random_string(5)}", "3rd Schedule Goods", custom_fbr_retail_price=150
-        )
+        mrp = self._item(f"_FBR MRP {random_string(5)}", "3rd Schedule Goods", custom_fbr_retail_price=150)
         zero = (
             frappe.get_doc(
                 doctype="Item Tax Template",
@@ -292,9 +305,7 @@ class TestAdvanceReceiptInvoices(FBRTestCase):
         split = frappe.get_all(
             "Item Wise Tax Detail", filters={"parent": final.name}, fields=["item_row", "amount"]
         )
-        self.assertAlmostEqual(
-            sum(row.amount for row in split), final.total_taxes_and_charges, delta=0.02
-        )
+        self.assertAlmostEqual(sum(row.amount for row in split), final.total_taxes_and_charges, delta=0.02)
         self.assertAlmostEqual(
             sum(row.amount for row in split if row.item_row == final.items[1].name),
             200 * 0.04 * 0.75 - 200 * 0.25,
@@ -328,17 +339,56 @@ class TestAdvanceReceiptInvoices(FBRTestCase):
         payload = build_invoice_payload(advance)
         item = payload["items"][0]
         self.assertEqual(
-            (item["valueSalesExcludingST"], item["fixedNotifiedValueOrRetailPrice"], item["salesTaxApplicable"]),
+            (
+                item["valueSalesExcludingST"],
+                item["fixedNotifiedValueOrRetailPrice"],
+                item["salesTaxApplicable"],
+            ),
             (200, 300, 54),
         )
         self.assertEqual(check_payload(payload)[0], [])
         payload = build_invoice_payload(self.final(order))
         item = payload["items"][0]
         self.assertEqual(
-            (item["valueSalesExcludingST"], item["fixedNotifiedValueOrRetailPrice"], item["salesTaxApplicable"]),
+            (
+                item["valueSalesExcludingST"],
+                item["fixedNotifiedValueOrRetailPrice"],
+                item["salesTaxApplicable"],
+            ),
             (200, 300, 54),
         )
         self.assertEqual(check_payload(payload)[0], [])
+
+    def test_retail_price(self):
+        """3rd Schedule goods: each invoice is taxed on its share of the retail price."""
+        if not is_offered():
+            self.skipTest("needs ERPNext 16.33")
+        expensive = self._item(
+            f"_FBR Expensive {random_string(5)}", "3rd Schedule Goods", custom_fbr_retail_price=2400000
+        )
+        rows = [
+            {"item_code": item, "qty": qty, "rate": rate, "item_tax_template": self.template()}
+            for item, qty, rate in ((expensive, 7, 2000000), (self.item, 3, 100))
+        ]
+        order = self.order(items=rows)
+        self.assertEqual(order.total_taxes_and_charges, 7 * 432000 + 54)
+        advance = self.advance(self.pay(order, flt(order.grand_total / 3, 2)), "7654321DI1")
+        self.assertAlmostEqual(advance.outstanding_amount, 0, delta=0.05)
+        whole = build_invoice_payload(make_invoice_without_advances(self, order))["items"]
+        final = self.final(order)
+        self.assertAlmostEqual(advance.grand_total + final.grand_total, order.grand_total, delta=0.05)
+
+        payloads = [build_invoice_payload(doc) for doc in (advance, final)]
+        for payload in payloads:
+            self.assertEqual(check_payload(payload)[0], [])
+        for index, item in enumerate(whole):
+            for fieldname in (
+                "valueSalesExcludingST",
+                "fixedNotifiedValueOrRetailPrice",
+                "salesTaxApplicable",
+            ):
+                total = sum(payload["items"][index][fieldname] for payload in payloads)
+                self.assertAlmostEqual(total, item[fieldname], delta=0.05, msg=fieldname)
 
     def test_adjustments_are_checked(self):
         order = self.order()
@@ -366,7 +416,10 @@ class TestAdvanceReceiptInvoices(FBRTestCase):
 
         other = self.final(self.order(), submit=False)
         self.assertFalse(other.custom_fbr_advances)
-        other.append("custom_fbr_advances", {"advance_invoice": self.invoice(submit=True).name, "item_code": self.item, "value": 50})
+        other.append(
+            "custom_fbr_advances",
+            {"advance_invoice": self.invoice(submit=True).name, "item_code": self.item, "value": 50},
+        )
         self.assertRaisesRegex(frappe.ValidationError, "not a submitted advance", other.save)
 
     def test_payment_without_order(self):
@@ -375,7 +428,10 @@ class TestAdvanceReceiptInvoices(FBRTestCase):
         frappe.db.set_value("Company", self.company.name, "custom_fbr_advance_account", "")
         try:
             self.assertRaisesRegex(
-                frappe.ValidationError, "Advance Receipt Invoice Account", make_advance_receipt_invoice, payment.name
+                frappe.ValidationError,
+                "Advance Receipt Invoice Account",
+                make_advance_receipt_invoice,
+                payment.name,
             )
         finally:
             frappe.db.set_value(
@@ -396,6 +452,16 @@ class TestAdvanceReceiptInvoices(FBRTestCase):
             frappe.flags.args = None
         doc.insert().submit()
         self.assertEqual((doc.net_total, doc.outstanding_amount), (100, 0))
+
+    def test_rejected_advance_is_corrected_from_the_item(self):
+        doc = self.advance(self.pay(self.order(), 590))
+        self.process(doc, fbr_answer("Invalid"))
+        if not frappe.db.exists("HS Code", "0101.2900"):
+            frappe.get_doc(doctype="HS Code", code_number="0101.2900").insert()
+        frappe.db.set_value("Item", self.item, "custom_hs_code", "0101.2900")
+        self.assertEqual(correct_rejected_invoices(self.item)["queued"], [doc.name])
+        doc.reload()
+        self.assertEqual(doc.items[0].custom_hs_code, "0101.2900")
 
     def test_report_lists_advances_without_invoice(self):
         order = self.order()
@@ -467,7 +533,7 @@ class TestCorrectionLimit(FBRTestCase):
 def make_certificate(password, key=None, days=30):
     key = key or rsa.generate_private_key(public_exponent=65537, key_size=2048)
     name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "_FBR Signer")])
-    now = datetime.datetime.now(datetime.timezone.utc)
+    now = datetime.datetime.now(datetime.UTC)
     certificate = (
         x509.CertificateBuilder()
         .subject_name(name)
@@ -507,7 +573,11 @@ class TestDigitalSignature(FBRTestCase):
         self.assertFalse(log.digital_signature)
         for key in (None, ec.generate_private_key(ec.SECP256R1())):
             company = self.attach(make_certificate("secret", key))
-            self.assertIn("_FBR Signer, valid until", company.custom_fbr_certificate_details)
+            self.assertEqual(company.custom_fbr_certificate_details, "_FBR Signer")
+            self.assertEqual(
+                getdate(company.custom_fbr_certificate_valid_until),
+                (datetime.datetime.now(datetime.UTC) + datetime.timedelta(days=30)).date(),
+            )
             doc, log = self.signed_invoice()
             self.assertEqual(verify_signature(log.name), {"valid": True, "signed_by": "_FBR Signer"})
             html = frappe.get_print(doc.doctype, doc.name, "FBR Sales Invoice")
@@ -521,15 +591,11 @@ class TestDigitalSignature(FBRTestCase):
             (make_certificate("secret", days=-1), "secret", 1, "expired"),
             (make_certificate("secret"), "secret", 0, "private file"),
         ):
-            self.assertRaisesRegex(
-                frappe.ValidationError, message, self.attach, content, password, private
-            )
+            self.assertRaisesRegex(frappe.ValidationError, message, self.attach, content, password, private)
 
     def test_signing_never_blocks_an_accepted_invoice(self):
         self.attach(make_certificate("secret"))
-        with patch(
-            "fbr_e_invoicing.api.fbr_signature._load_certificate", side_effect=OSError("gone")
-        ):
+        with patch("fbr_e_invoicing.api.fbr_signature.load_certificate", side_effect=OSError("gone")):
             doc, log = self.signed_invoice()
         self.assertEqual((doc.custom_fbr_status, log.status), ("Valid", "Success"))
         self.assertFalse(log.digital_signature)

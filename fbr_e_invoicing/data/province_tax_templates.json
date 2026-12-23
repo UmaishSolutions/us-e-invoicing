@@ -1,0 +1,8 @@
+[
+  {"tax_category": "PUNJAB", "label": "Punjab", "sales_account": "Standard Sales Service Tax Punjab 16%", "purchase_account": "Standard Purchases Service Tax Punjab 16%", "rate": 16.0},
+  {"tax_category": "SINDH", "label": "Sindh", "sales_account": "Standard Sales Service Tax Sindh 15%", "purchase_account": "Standard Purchases Service Tax Sindh 15%", "rate": 15.0, "since": "2024-07-01", "former_rate": 13.0, "former_sales_account": "Standard Sales Service Tax Sindh 13%"},
+  {"tax_category": "KHYBER PAKHTUNKHWA", "label": "Khyber Pakhtunkhwa", "sales_account": "Standard Sales Service Tax Khyber Pakhtunkhwa 15%", "purchase_account": "Standard Purchases Service Tax Khyber Pakhtunkhwa 15%", "rate": 15.0},
+  {"tax_category": "BALOCHISTAN", "label": "Balochistan", "sales_account": "Standard Sales Service Tax Balochistan 15%", "purchase_account": "Standard Purchases Service Tax Balochistan 15%", "rate": 15.0},
+  {"tax_category": "AZAD JAMMU AND KASHMIR", "label": "Azad Jammu and Kashmir", "sales_account": "Standard Sales Service Tax Azad Jammu and Kashmir 16%", "purchase_account": "Standard Purchases Service Tax Azad Jammu and Kashmir 16%", "rate": 16.0},
+  {"tax_category": "CAPITAL TERRITORY", "label": "Islamabad Capital Territory", "sales_account": "Standard Sales Service Tax Islamabad Capital Territory 15%", "purchase_account": "Standard Purchases Service Tax Islamabad Capital Territory 15%", "rate": 15.0, "since": "2022-07-01", "former_rate": 16.0, "former_sales_account": "Standard Sales Service Tax Islamabad Capital Territory 16%"}
+]

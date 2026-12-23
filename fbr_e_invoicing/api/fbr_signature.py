@@ -27,28 +27,32 @@ PASSWORD_FIELD = "custom_fbr_signing_password"
 
 def validate_certificate(doc, method=None):
     """Company validate: find a wrong password now, not when an invoice is signed."""
-    doc.custom_fbr_certificate_details = ""
     if not doc.get(CERTIFICATE_FIELD):
+        doc.custom_fbr_certificate_details = ""
+        doc.custom_fbr_certificate_valid_until = None
         return
     if not cstr(doc.get(CERTIFICATE_FIELD)).startswith("/private/"):
-        frappe.throw(
-            _("The signing certificate holds a private key. Attach it as a private file.")
-        )
-    _key, certificate = _load_certificate(
+        frappe.throw(_("The signing certificate holds a private key. Attach it as a private file."))
+    # One that has expired since must not keep the Company from being saved.
+    if not doc.has_value_changed(CERTIFICATE_FIELD) and not doc.has_value_changed(PASSWORD_FIELD):
+        return
+    _key, certificate = load_certificate(
         doc.get(CERTIFICATE_FIELD), doc.get_password(PASSWORD_FIELD, raise_exception=False)
     )
-    doc.custom_fbr_certificate_details = _("{0}, valid until {1}").format(
-        get_signer(certificate), format_date(certificate.not_valid_after_utc.date())
-    )
+    _check_expiry(certificate)
+    set_certificate_details(doc, certificate)
 
 
-def _load_certificate(file_url, password):
+def set_certificate_details(doc, certificate):
+    doc.custom_fbr_certificate_details = get_signer(certificate)
+    doc.custom_fbr_certificate_valid_until = certificate.not_valid_after_utc.date()
+
+
+def load_certificate(file_url, password):
     # No encodings: the content is binary and must not be decoded as text.
     content = frappe.get_doc("File", {"file_url": file_url}).get_content(encodings=[])
     try:
-        key, certificate, _others = pkcs12.load_key_and_certificates(
-            content, cstr(password).encode() or None
-        )
+        key, certificate, _others = pkcs12.load_key_and_certificates(content, cstr(password).encode() or None)
     except ValueError:
         frappe.throw(
             _(
@@ -58,13 +62,13 @@ def _load_certificate(file_url, password):
         )
     if not certificate or not isinstance(key, rsa.RSAPrivateKey | ec.EllipticCurvePrivateKey):
         frappe.throw(_("The signing certificate needs an RSA or EC private key."))
-    if certificate.not_valid_after_utc.date() < now_datetime().date():
-        frappe.throw(
-            _("The signing certificate expired on {0}.").format(
-                format_date(certificate.not_valid_after_utc.date())
-            )
-        )
     return key, certificate
+
+
+def _check_expiry(certificate):
+    valid_until = certificate.not_valid_after_utc.date()
+    if valid_until < now_datetime().date():
+        frappe.throw(_("The signing certificate expired on {0}.").format(format_date(valid_until)))
 
 
 def get_signer(certificate):
@@ -84,15 +88,14 @@ def sign_invoice(company, invoice_number, request_payload):
     FBR has accepted the invoice by now, so a signing problem must never get in the way.
     """
     try:
-        row = frappe.db.get_value(
-            "Company", company, [CERTIFICATE_FIELD, "custom_fbr_enabled"], as_dict=True
-        )
+        row = frappe.db.get_value("Company", company, [CERTIFICATE_FIELD, "custom_fbr_enabled"], as_dict=True)
         if not (row and row.get(CERTIFICATE_FIELD) and invoice_number and request_payload):
             return {}
         password = frappe.get_cached_doc("Company", company).get_password(
             PASSWORD_FIELD, raise_exception=False
         )
-        key, certificate = _load_certificate(row.get(CERTIFICATE_FIELD), password)
+        key, certificate = load_certificate(row.get(CERTIFICATE_FIELD), password)
+        _check_expiry(certificate)
         data = _get_signed_bytes(invoice_number, request_payload)
         if isinstance(key, rsa.RSAPrivateKey):
             signature = key.sign(data, padding.PKCS1v15(), hashes.SHA256())

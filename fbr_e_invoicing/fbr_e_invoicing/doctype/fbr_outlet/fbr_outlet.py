@@ -1,3 +1,6 @@
+# Copyright (c) 2027, Umaish Solutions and contributors
+# For license information, please see license.txt
+
 import frappe
 from frappe import _
 from frappe.model.document import Document
@@ -29,8 +32,6 @@ class FBROutlet(Document):
                 to_do.append(_("Install a camera that covers the point of sale."))
             if cint(self.recording_days) < MIN_RECORDING_DAYS:
                 to_do.append(
-                    _("Keep recordings for at least one month ({0} days).").format(
-                        MIN_RECORDING_DAYS
-                    )
+                    _("Keep recordings for at least one month ({0} days).").format(MIN_RECORDING_DAYS)
                 )
         return to_do

@@ -1,102 +1,140 @@
 {
  "actions": [],
- "allow_rename": 1,
+ "allow_rename": 0,
  "creation": "2025-06-25 17:27:12.135840",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
   "master_data_section",
   "fetch_master_data",
-  "setup_tax_accounts_templates",
-  "is_api_token_valid",
-  "hs_codes_retrieved",
-  "master_data_retrieved",
   "column_break_kruy",
-  "pral_login_id",
-  "pral_login_password"
+  "master_data_status",
+  "master_data_synced_on",
+  "master_data_message",
+  "queue_section",
+  "max_attempts",
+  "first_wait_minutes",
+  "column_break_queue",
+  "notify_submitter",
+  "daily_summary",
+  "tax_setup_section",
+  "setup_tax_accounts_templates"
  ],
  "fields": [
   {
+   "description": "FBR's own lists. They are refreshed every week.",
    "fieldname": "master_data_section",
    "fieldtype": "Section Break",
-   "label": "Master Data"
+   "label": "HS Codes and Units of Measure"
+  },
+  {
+   "fieldname": "fetch_master_data",
+   "fieldtype": "Button",
+   "label": "Fetch from FBR"
   },
   {
    "fieldname": "column_break_kruy",
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "pral_login_id",
-   "fieldtype": "Data",
-   "hidden": 1,
-   "label": "PRAL Login ID"
-  },
-  {
-   "fieldname": "pral_login_password",
-   "fieldtype": "Data",
-   "hidden": 1,
-   "label": "PRAL Login Password"
-  },
-  {
-   "default": "0",
-   "fieldname": "is_api_token_valid",
-   "fieldtype": "Check",
-   "hidden": 1,
-   "label": "Is API Token Valid",
+   "default": "Not Fetched",
+   "fieldname": "master_data_status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Not Fetched\nRunning\nUp to Date\nFailed",
    "read_only": 1
   },
   {
-   "default": "0",
-   "fieldname": "hs_codes_retrieved",
-   "fieldtype": "Check",
-   "hidden": 1,
-   "label": "HS Codes Retrieved",
+   "depends_on": "master_data_synced_on",
+   "fieldname": "master_data_synced_on",
+   "fieldtype": "Datetime",
+   "label": "Last Fetched",
    "read_only": 1
   },
   {
-   "default": "0",
-   "fieldname": "master_data_retrieved",
-   "fieldtype": "Check",
-   "hidden": 1,
-   "label": "Master Data Retrieved",
+   "depends_on": "master_data_message",
+   "fieldname": "master_data_message",
+   "fieldtype": "Small Text",
+   "label": "Result",
    "read_only": 1
   },
   {
-   "description": "Click to fetch HS Codes and UOMs from FBR. Uses the API Endpoint and PRAL Token from the default Company.",
-   "fieldname": "fetch_master_data",
-   "fieldtype": "Button",
-   "label": "Fetch Master Data"
+   "fieldname": "queue_section",
+   "fieldtype": "Section Break",
+   "label": "Reporting"
   },
   {
-   "description": "Create missing Pakistan tax accounts, tax templates, and withholding masters for existing companies.",
+   "default": "10",
+   "description": "After that a person has to look at the invoice. Attempts that never reached FBR do not count.",
+   "fieldname": "max_attempts",
+   "fieldtype": "Int",
+   "label": "Attempts per Invoice",
+   "non_negative": 1
+  },
+  {
+   "default": "15",
+   "description": "Doubles after every attempt, up to 4 hours. With 10 attempts and 15 minutes, FBR has about a day to recover.",
+   "fieldname": "first_wait_minutes",
+   "fieldtype": "Int",
+   "label": "Wait Before the Second Attempt (Minutes)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "column_break_queue",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "notify_submitter",
+   "fieldtype": "Check",
+   "label": "Tell Users When Their Invoice Is Not Accepted"
+  },
+  {
+   "default": "1",
+   "description": "Sent in the morning to the Accounts Managers, or to the staff members entered on the FBR tab of the Company. Nothing is sent on days without problems.",
+   "fieldname": "daily_summary",
+   "fieldtype": "Check",
+   "label": "Daily Summary of Invoices That Need Attention"
+  },
+  {
+   "description": "Creates the tax accounts, tax templates and withholding categories that Pakistani companies need. What exists already is not changed.",
+   "fieldname": "tax_setup_section",
+   "fieldtype": "Section Break",
+   "label": "Pakistan Tax Setup"
+  },
+  {
    "fieldname": "setup_tax_accounts_templates",
    "fieldtype": "Button",
-   "hidden": 1,
-   "label": "Setup Tax Accounts + Templates"
+   "label": "Create Missing Accounts and Templates"
   }
  ],
- "index_web_pages_for_search": 1,
+ "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-05-21 07:00:00.000000",
+ "modified": "2026-12-23 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "FBR E-Invoicing",
  "name": "FBR E-Invoicing Setup",
  "owner": "Administrator",
  "permissions": [
   {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
    "create": 1,
    "delete": 1,
    "email": 1,
    "print": 1,
-   "read": 1,
-   "role": "System Manager",
-   "share": 1,
-   "write": 1
+   "share": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1
   }
  ],
  "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "track_changes": 1
 }

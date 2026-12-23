@@ -1,6 +1,6 @@
 [pre_model_sync]
 # Patches added in this section will be executed before doctypes are migrated
-# Read docs to understand patches: https://frappeframework.com/docs/v14/user/en/database-migrations
+# Read docs to understand patches: https://docs.frappe.io/framework/user/en/database-migrations
 fbr_e_invoicing.patches.v1_4.rename_fbr_e_inv_setup
 
 [post_model_sync]
@@ -13,3 +13,10 @@ fbr_e_invoicing.patches.v1_4.add_pos_item_tax_fields
 fbr_e_invoicing.patches.v1_5.remove_cust_test_field
 fbr_e_invoicing.patches.v1_6.fix_khyber_pakhtunkhwa_spelling
 fbr_e_invoicing.patches.v1_6.protect_fbr_result_fields
+fbr_e_invoicing.patches.v1_7.encrypt_fbr_logs
+fbr_e_invoicing.patches.v1_8.clean_up_customizations
+fbr_e_invoicing.patches.v1_8.move_company_settings
+fbr_e_invoicing.patches.v1_8.clear_copied_results
+fbr_e_invoicing.patches.v1_8.update_fbr_records
+fbr_e_invoicing.patches.v1_8.merge_provincial_reports
+fbr_e_invoicing.patches.v1_8.mark_invoices_without_value

@@ -1,0 +1,288 @@
+{
+ "actions": [],
+ "allow_import": 0,
+ "autoname": "naming_series:",
+ "creation": "2026-12-23 19:00:00.000000",
+ "default_print_format": "FBR Failure Report",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "company",
+  "incident_type",
+  "outlet",
+  "detected_automatically",
+  "column_break_incident",
+  "status",
+  "started_on",
+  "restored_on",
+  "report_by",
+  "details_section",
+  "description",
+  "reason",
+  "column_break_details",
+  "action_taken",
+  "reference_doctype",
+  "reference_name",
+  "evidence_note",
+  "report_section",
+  "reported_on",
+  "reported_through",
+  "column_break_report",
+  "reported_to",
+  "report_reference",
+  "no_report_reason",
+  "last_sent_on",
+  "alerted_on",
+  "reminded_on"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "FBR-INC-.YYYY.-.#####",
+   "default": "FBR-INC-.YYYY.-.#####",
+   "hidden": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "incident_type",
+   "fieldtype": "Select",
+   "label": "Type",
+   "options": "Operational Failure\nEquipment Not Working\nDamage\nTampering\nInconsistent Data",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "outlet",
+   "fieldtype": "Link",
+   "label": "FBR Outlet",
+   "options": "FBR Outlet"
+  },
+  {
+   "fieldname": "detected_automatically",
+   "fieldtype": "Check",
+   "label": "Detected Automatically",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_incident",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Open\nReported\nNo Report Needed",
+   "default": "Open",
+   "no_copy": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "started_on",
+   "fieldtype": "Datetime",
+   "label": "Started On",
+   "default": "Now",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "restored_on",
+   "fieldtype": "Datetime",
+   "label": "Working Again Since",
+   "no_copy": 1,
+   "description": "Leave blank while the problem lasts."
+  },
+  {
+   "fieldname": "report_by",
+   "fieldtype": "Datetime",
+   "label": "Report to FBR By",
+   "no_copy": 1,
+   "description": "24 hours after it started, rule 150XA of the Sales Tax Rules.",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "details_section",
+   "fieldtype": "Section Break",
+   "label": "For the Report"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "What Happened",
+   "reqd": 1
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Small Text",
+   "label": "Reason",
+   "description": "Rule 150XA(d) asks for the reasons."
+  },
+  {
+   "fieldname": "column_break_details",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "action_taken",
+   "fieldtype": "Small Text",
+   "label": "Action Taken"
+  },
+  {
+   "fieldname": "reference_doctype",
+   "fieldtype": "Link",
+   "label": "Found In",
+   "options": "DocType",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "reference_name",
+   "fieldtype": "Dynamic Link",
+   "label": "Found In Document",
+   "options": "reference_doctype",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "evidence_note",
+   "fieldtype": "HTML",
+   "options": "<p class=\"text-muted small\">Attach photos, repair bills or messages from your internet provider to this document. They are sent with the report. Failed attempts to reach FBR are added from FBR Logs.</p>"
+  },
+  {
+   "fieldname": "report_section",
+   "fieldtype": "Section Break",
+   "label": "Report to FBR"
+  },
+  {
+   "fieldname": "reported_on",
+   "fieldtype": "Datetime",
+   "label": "Reported On",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "reported_through",
+   "fieldtype": "Select",
+   "label": "Reported Through",
+   "options": "\nEmail\nPRAL Support Portal\nIRIS\nLetter\nOther",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_report",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "reported_to",
+   "fieldtype": "Small Text",
+   "label": "Reported To",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "report_reference",
+   "fieldtype": "Data",
+   "label": "Case or Diary Number",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "no_report_reason",
+   "fieldtype": "Small Text",
+   "label": "Why No Report Is Needed",
+   "no_copy": 1,
+   "depends_on": "no_report_reason",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_sent_on",
+   "fieldtype": "Datetime",
+   "label": "Last Sent On",
+   "hidden": 1,
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "alerted_on",
+   "fieldtype": "Datetime",
+   "label": "Staff Alerted On",
+   "hidden": 1,
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "reminded_on",
+   "fieldtype": "Datetime",
+   "label": "Staff Reminded On",
+   "hidden": 1,
+   "no_copy": 1,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-23 19:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "FBR E-Invoicing",
+ "name": "FBR Incident",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1
+  }
+ ],
+ "search_fields": "company, incident_type, status",
+ "show_title_field_in_link": 0,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "incident_type",
+ "track_changes": 1
+}

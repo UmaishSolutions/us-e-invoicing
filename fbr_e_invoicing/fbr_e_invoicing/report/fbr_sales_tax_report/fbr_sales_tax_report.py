@@ -1,0 +1,278 @@
+# Copyright (c) 2027, Umaish Solutions and contributors
+# For license information, please see license.txt
+
+"""The sales of a period with the taxes charged on them, one line per item.
+
+Amounts are in company currency. Returns are negative, and what an advance receipt invoice has
+covered is only listed there.
+"""
+
+from collections import defaultdict
+
+import frappe
+from frappe import _
+from frappe.utils import cint, cstr, flt
+
+from fbr_e_invoicing.api.fbr_advance import get_advance_share
+from fbr_e_invoicing.api.fbr_reference import get_buyer_identity, normalise_province
+from fbr_e_invoicing.api.fbr_retail_price import get_retail_value, get_row_price
+from fbr_e_invoicing.api.fbr_status import (
+    NOT_FOR_FBR,
+    NOTHING_TO_REPORT,
+    RETURN_NOT_SENT,
+    SUPPORTED_DOCTYPES,
+    get_fbr_status,
+    get_invoice_number,
+)
+from fbr_e_invoicing.api.fbr_tax import (
+    EXTRA_TAX,
+    FED,
+    FURTHER_TAX,
+    SALES_TAX,
+    SALES_TAX_WITHHELD,
+    get_item_taxes,
+    get_template_rates,
+)
+from fbr_e_invoicing.utils import is_fbr_enabled
+
+TAX_COLUMNS = {
+    "sales_tax": SALES_TAX,
+    "further_tax": FURTHER_TAX,
+    "extra_tax": EXTRA_TAX,
+    "fed": FED,
+    "sales_tax_withheld": SALES_TAX_WITHHELD,
+}
+DOCSTATUS = {"Draft": 0, "Cancelled": 2}
+BATCH_SIZE = 500
+
+
+def execute(filters=None):
+    filters = frappe._dict(filters or {})
+    if not (filters.company and filters.from_date and filters.to_date):
+        return get_columns(), []
+    frappe.has_permission("Company", "read", doc=filters.company, throw=True)
+    data = get_data(filters)
+    return get_columns(), data, None, None, get_summary(data)
+
+
+def get_columns():
+    def text(label, fieldname, width, **values):
+        return {"label": label, "fieldname": fieldname, "fieldtype": "Data", "width": width, **values}
+
+    def amount(label, fieldname, width=110):
+        return text(label, fieldname, width, fieldtype="Currency", options="Company:company:default_currency")
+
+    return [
+        text(_("Type"), "doctype", 110),
+        text(_("Invoice"), "name", 170, fieldtype="Dynamic Link", options="doctype"),
+        text(_("Date"), "posting_date", 100, fieldtype="Date"),
+        text(_("Customer"), "customer", 150, fieldtype="Link", options="Customer"),
+        text(_("Name of Buyer"), "customer_name", 180),
+        text(_("NTN / CNIC"), "buyer_tax_id", 120),
+        text(_("Registration"), "registration", 110),
+        text(_("Province"), "province", 140),
+        text(_("Item"), "item_name", 160),
+        text(_("HS Code"), "hs_code", 100, fieldtype="Link", options="HS Code"),
+        text(_("Sale Type"), "sale_type", 180),
+        text(_("Quantity"), "qty", 90, fieldtype="Float", disable_total=1),
+        # Not a link: in version 16.0 the report would be closed to users who may not read UOM.
+        text(_("UOM"), "uom", 80),
+        text(_("Rate"), "rate", 70, fieldtype="Percent", disable_total=1),
+        amount(_("Value Excl. Sales Tax"), "value", 140),
+        # What the sales tax on 3rd Schedule goods is charged on.
+        amount(_("Retail Value"), "retail_value"),
+        amount(_("Sales Tax"), "sales_tax"),
+        amount(_("Further Tax"), "further_tax"),
+        amount(_("Extra Tax"), "extra_tax"),
+        amount(_("FED"), "fed"),
+        amount(_("Total"), "total", 130),
+        amount(_("Sales Tax Withheld"), "sales_tax_withheld", 140),
+        text(_("FBR Status"), "fbr_status", 120),
+        text(_("FBR Invoice Number"), "fbr_invoice_number", 220),
+    ]
+
+
+def get_data(filters):
+    rows = []
+    for doctype in SUPPORTED_DOCTYPES:
+        if not frappe.has_permission(doctype, "read"):
+            continue
+        invoices = _get_invoices(doctype, filters)
+        for start in range(0, len(invoices), BATCH_SIZE):
+            rows.extend(_get_rows(doctype, invoices[start : start + BATCH_SIZE]))
+    if province := normalise_province(filters.province):
+        rows = [row for row in rows if row.province == province]
+    if filters.fbr_status:
+        rows = [row for row in rows if row.fbr_status == filters.fbr_status]
+    return sorted(rows, key=lambda row: (row.posting_date, row.name))
+
+
+def _get_invoices(doctype, filters):
+    conditions = {
+        "company": filters.company,
+        "docstatus": DOCSTATUS.get(filters.report_status, 1),
+        "is_opening": ["!=", "Yes"],
+        "posting_date": ["between", [filters.from_date, filters.to_date]],
+    }
+    if filters.customer:
+        conditions["customer"] = filters.customer
+    if doctype == "Sales Invoice":
+        # Their POS Invoices are listed one by one.
+        conditions["is_consolidated"] = 0
+    return frappe.get_list(
+        doctype,
+        filters=conditions,
+        fields=[
+            "name",
+            "company",
+            "posting_date",
+            "customer",
+            "customer_name",
+            "tax_category",
+            "conversion_rate",
+            "is_return",
+            "is_debit_note" if doctype == "Sales Invoice" else "docstatus",
+            "custom_submit_to_fbr",
+            "custom_fbr_buyer_province",
+            "custom_fbr_status",
+            "custom_fbr_invoice_number",
+            "custom_fbr_sandbox",
+        ],
+        order_by="posting_date asc, name asc",
+    )
+
+
+def _get_rows(doctype, invoices):
+    names = [invoice.name for invoice in invoices]
+    children = {
+        fieldname: _get_children(doctype, fieldname, names)
+        for fieldname in ("items", "taxes", "item_wise_tax_details")
+    }
+    customers = {
+        row.name: row
+        for row in frappe.get_all(
+            "Customer",
+            filters={"name": ["in", list({invoice.customer for invoice in invoices})]},
+            fields=["name", "tax_id", "ntn", "nic", "custom_fbr_registration_type", "custom_province"],
+        )
+    }
+    enabled = bool(invoices) and is_fbr_enabled(invoices[0].company)
+
+    for invoice in invoices:
+        doc = frappe._dict(invoice, **{field: rows[invoice.name] for field, rows in children.items()})
+        customer = customers.get(invoice.customer) or frappe._dict()
+        tax_id, registration = get_buyer_identity(customer)
+        # `return` is not needed for debit notes: they raise the value.
+        sign = -1 if cint(invoice.is_return) else 1
+        item_taxes = get_item_taxes(doc)
+        for item in doc["items"]:
+            left = 1 - get_advance_share(item)
+            if not left:
+                continue
+            taxes = item_taxes[item.name]
+            row = frappe._dict(
+                doctype=doctype,
+                name=invoice.name,
+                company=invoice.company,
+                posting_date=invoice.posting_date,
+                customer=invoice.customer,
+                customer_name=invoice.customer_name,
+                buyer_tax_id=tax_id,
+                registration=registration,
+                province=normalise_province(invoice.custom_fbr_buyer_province)
+                or normalise_province(invoice.tax_category)
+                or normalise_province(customer.custom_province),
+                item_name=item.item_name or item.item_code,
+                hs_code=item.custom_hs_code,
+                sale_type=item.custom_sale_type,
+                qty=flt(item.qty) * left,
+                uom=item.uom,
+                rate=taxes["rates"].get(SALES_TAX) or get_template_rates(item.item_tax_template)[SALES_TAX],
+                value=flt(flt(item.base_net_amount) * left, 2),
+                retail_value=flt(get_retail_value(item, get_row_price(item)) * left, 2),
+                fbr_status=get_fbr_status(invoice) if enabled else "",
+                fbr_invoice_number=get_invoice_number(invoice),
+            )
+            row.update({field: sign * taxes["amounts"][tax] for field, tax in TAX_COLUMNS.items()})
+            row.total = flt(row.value + row.sales_tax + row.further_tax + row.extra_tax + row.fed, 2)
+            yield row
+
+
+CHILD_FIELDS = {
+    "items": (
+        "name",
+        "item_code",
+        "item_name",
+        "qty",
+        "uom",
+        "net_amount",
+        "base_net_amount",
+        "item_tax_rate",
+        "item_tax_template",
+        "conversion_factor",
+        "custom_hs_code",
+        "custom_sale_type",
+        "custom_fbr_retail_price",
+        "custom_fbr_advance_item",
+        "custom_fbr_advance_qty",
+        "custom_fbr_advance_value",
+    ),
+    "taxes": (
+        "name",
+        "charge_type",
+        "account_head",
+        "rate",
+        "base_tax_amount",
+        "base_tax_amount_after_discount_amount",
+        "custom_fbr_advance_row",
+    ),
+    "item_wise_tax_details": ("item_row", "tax_row", "rate", "amount"),
+}
+
+
+def _get_children(doctype, fieldname, names):
+    """{invoice: rows} of a child table."""
+    children = defaultdict(list)
+    table = frappe.get_meta(doctype).get_field(fieldname)
+    if not table:
+        return children
+    meta = frappe.get_meta(table.options)
+    fields = [field for field in CHILD_FIELDS[fieldname] if field == "name" or meta.has_field(field)]
+    for row in frappe.get_all(
+        table.options,
+        filters={"parent": ["in", names], "parenttype": doctype, "parentfield": fieldname},
+        fields=["parent", *fields],
+        order_by="parent asc, idx asc",
+    ):
+        children[row.parent].append(row)
+    return children
+
+
+def get_summary(data):
+    missing = {
+        row.name
+        for row in data
+        if not row.fbr_invoice_number
+        and cstr(row.fbr_status) not in ("", NOT_FOR_FBR, RETURN_NOT_SENT, *NOTHING_TO_REPORT)
+    }
+    currency = frappe.get_cached_value("Company", data[0].company, "default_currency") if data else None
+    return [
+        {
+            "label": label,
+            "value": flt(sum(row[fieldname] for row in data), 2),
+            "datatype": "Currency",
+            "currency": currency,
+        }
+        for label, fieldname in (
+            (_("Value Excl. Sales Tax"), "value"),
+            (_("Sales Tax"), "sales_tax"),
+            (_("Further Tax"), "further_tax"),
+        )
+    ] + [
+        {
+            "label": _("Invoices Not at FBR"),
+            "value": len(missing),
+            "datatype": "Int",
+            "indicator": "Red" if missing else "Green",
+        }
+    ]

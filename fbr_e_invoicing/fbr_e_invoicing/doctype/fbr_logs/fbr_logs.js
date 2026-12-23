@@ -1,8 +1,18 @@
-// Copyright (c) 2025, osama.ahmed@deliverydevs.com and contributors
+// Copyright (c) 2027, Umaish Solutions and contributors
 // For license information, please see license.txt
 
 frappe.ui.form.on("FBR Logs", {
 	refresh(frm) {
+		if (
+			[frm.doc.request_payload, frm.doc.response_data].some((text) => (text || "").startsWith("fbr1:"))
+		) {
+			frm.dashboard.set_headline(
+				__(
+					"This record cannot be decrypted. Either it was changed, or the encryption_key in site_config.json is not the one it was stored with."
+				),
+				"red"
+			);
+		}
 		if (!frm.doc.digital_signature) return;
 		frm.add_custom_button(__("Verify Signature"), async () => {
 			const r = await frappe.call({

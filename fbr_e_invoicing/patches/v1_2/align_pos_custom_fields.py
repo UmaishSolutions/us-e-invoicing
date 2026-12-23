@@ -1,7 +1,6 @@
 import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
-
 POS_INVOICE_FIELDS = [
     {
         "fieldname": "custom_province",

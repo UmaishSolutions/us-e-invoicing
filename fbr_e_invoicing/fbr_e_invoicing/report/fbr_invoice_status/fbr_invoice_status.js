@@ -1,4 +1,4 @@
-// Copyright (c) 2025, osama.ahmed@deliverydevs.com and contributors
+// Copyright (c) 2027, Umaish Solutions and contributors
 // For license information, please see license.txt
 
 frappe.query_reports["FBR Invoice Status"] = {
@@ -29,13 +29,17 @@ frappe.query_reports["FBR Invoice Status"] = {
 			fieldname: "fbr_status",
 			label: __("FBR Status"),
 			fieldtype: "Select",
-			options: "\nNot Posted\nValid\nInvalid\nError\nCancelled\nEdited\nReturn, Not Sent\nPaid in Advance\nAdvance, No Invoice",
+			options:
+				"\nNot Posted\nValid\nInvalid\nError\nCancelled\nEdited\nReturn, Not Sent\nPaid in Advance\nNo Value\nAdvance, No Invoice",
 		},
 	],
 	formatter(value, row, column, data, default_formatter) {
 		const formatted = default_formatter(value, row, column, data);
 		if (column.fieldname !== "fbr_status" || !data) return formatted;
-		const color = { Valid: "green", Invalid: "red", Error: "orange", "Advance, No Invoice": "orange" }[data.fbr_status] || "gray";
+		const color =
+			{ Valid: "green", Invalid: "red", Error: "orange", "Advance, No Invoice": "orange" }[
+				data.fbr_status
+			] || "gray";
 		return `<span class="indicator-pill ${color}">${formatted}</span>`;
 	},
 };

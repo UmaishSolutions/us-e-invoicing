@@ -1,0 +1,276 @@
+# Copyright (c) 2027, Umaish Solutions and contributors
+# For license information, please see license.txt
+
+"""Items, customers and tax templates whose invoices FBR would reject, and why."""
+
+import re
+
+import frappe
+from frappe import _
+from frappe.utils import flt, formatdate
+
+from fbr_e_invoicing.api.fbr_reference import (
+    BUYER_TAX_ID_LENGTHS,
+    get_buyer_identity,
+    get_known_uoms,
+    map_uom,
+    normalise_province,
+    normalise_tax_id,
+)
+from fbr_e_invoicing.api.fbr_retail_price import is_third_schedule
+from fbr_e_invoicing.api.fbr_tax import FED, SALES_TAX, classify_tax_account
+from fbr_e_invoicing.master_data import UP_TO_DATE
+from fbr_e_invoicing.pakistan_tax_setup import get_former_rates
+from fbr_e_invoicing.utils import get_setting, resolve_company
+
+ITEMS, CUSTOMERS, TAX_TEMPLATES = "Items", "Customers", "Tax Templates"
+HS_CODE = re.compile(r"\d{4}\.\d{4}")
+# Sale types that need more than a tax rate, see `master_data.SALE_TYPES`.
+SCENARIOS_WITH_SRO = ("SN005", "SN006", "SN028")
+
+
+def execute(filters=None):
+    filters = frappe._dict(filters or {})
+    company = filters.company or resolve_company()
+    check = {
+        ITEMS: _check_items,
+        CUSTOMERS: _check_customers,
+        TAX_TEMPLATES: _check_tax_templates,
+    }.get(filters.check_for or ITEMS)
+    if not check:
+        return [], []
+    doctype = _get_doctype(filters.check_for)
+    if not frappe.has_permission(doctype, "read"):
+        return [], [], _("Your roles do not let you read {0}.").format(_(doctype))
+    columns, rows = check(company)
+    data = []
+    for row, problems in rows:
+        if problems:
+            row.problems = " ".join(problems)
+            data.append(row)
+    return columns, data, None if data else _("Nothing is missing here.")
+
+
+def _get_doctype(check_for):
+    return {CUSTOMERS: "Customer", TAX_TEMPLATES: "Sales Taxes and Charges Template"}.get(check_for, "Item")
+
+
+def _column(label, fieldname, width, fieldtype="Data", options=None):
+    return {
+        "label": label,
+        "fieldname": fieldname,
+        "fieldtype": fieldtype,
+        "options": options,
+        "width": width,
+    }
+
+
+def _get_columns(*columns):
+    return [*columns, _column(_("What Is Missing"), "problems", 520)]
+
+
+# ============================================================
+# ITEMS
+# ============================================================
+
+
+def _check_items(company):
+    columns = _get_columns(
+        _column(_("Item"), "name", 170, "Link", "Item"),
+        _column(_("Item Name"), "item_name", 200),
+        _column(_("Item Group"), "item_group", 130, "Link", "Item Group"),
+        _column(_("HS Code"), "custom_hs_code", 100, "Link", "HS Code"),
+        _column(_("Sale Type"), "custom_sale_type", 200, "Link", "FBR Sale Type"),
+    )
+    items = frappe.get_list(
+        "Item",
+        filters={"disabled": 0, "is_sales_item": 1, "has_variants": 0},
+        fields=[
+            "name",
+            "item_name",
+            "item_group",
+            "stock_uom",
+            "custom_hs_code",
+            "custom_sale_type",
+            "custom_fbr_rate",
+            "custom_fbr_retail_price",
+            "custom_fbr_sro_schedule_no",
+            "custom_fbr_sro_item_serial_no",
+        ],
+        order_by="item_group asc, name asc",
+    )
+    scenarios = dict(frappe.get_all("FBR Sale Type", fields=["name", "scenario_id"], as_list=True))
+    units = _get_unknown_units({item.stock_uom for item in items})
+    return columns, [(item, _get_item_problems(item, scenarios, units)) for item in items]
+
+
+def _get_item_problems(item, scenarios, unknown_units):
+    problems = []
+    if not item.custom_hs_code:
+        problems.append(_("HS Code."))
+    elif not HS_CODE.fullmatch(item.custom_hs_code):
+        problems.append(_("The HS Code must look like 0000.0000."))
+    scenario = scenarios.get(item.custom_sale_type)
+    if not item.custom_sale_type:
+        problems.append(_("Sale Type."))
+    elif is_third_schedule(item.custom_sale_type) and not flt(item.custom_fbr_retail_price):
+        problems.append(_("FBR Retail Price: the tax on 3rd Schedule goods is calculated from it."))
+    elif scenario in SCENARIOS_WITH_SRO and not (
+        item.custom_fbr_sro_schedule_no and item.custom_fbr_sro_item_serial_no
+    ):
+        problems.append(_("SRO / Schedule No and SRO Item Serial No."))
+    if item.stock_uom in unknown_units:
+        problems.append(_("FBR has no unit {0}. Enter FBR's name for it on the UOM.").format(item.stock_uom))
+    return problems
+
+
+def _get_unknown_units(units):
+    """Units that FBR does not know. Nothing can be said before its list has been fetched."""
+    if get_setting("master_data_status") != UP_TO_DATE:
+        return set()
+    known = get_known_uoms()
+    return {uom for uom in units if uom and map_uom(uom).casefold() not in known}
+
+
+# ============================================================
+# CUSTOMERS
+# ============================================================
+
+
+def _check_customers(company):
+    columns = _get_columns(
+        _column(_("Customer"), "name", 180, "Link", "Customer"),
+        _column(_("Customer Name"), "customer_name", 200),
+        _column(_("Customer Group"), "customer_group", 130, "Link", "Customer Group"),
+        _column(_("NTN / CNIC"), "tax_id", 130),
+        _column(_("Registration"), "custom_fbr_registration_type", 110),
+        _column(_("Province"), "custom_province", 140, "Link", "Province"),
+    )
+    customers = frappe.get_list(
+        "Customer",
+        filters={"disabled": 0},
+        fields=[
+            "name",
+            "customer_name",
+            "customer_group",
+            "tax_id",
+            "ntn",
+            "nic",
+            "custom_fbr_registration_type",
+            "custom_province",
+        ],
+        order_by="name asc",
+    )
+    with_address = set(
+        frappe.get_all(
+            "Dynamic Link",
+            filters={"parenttype": "Address", "link_doctype": "Customer"},
+            pluck="link_name",
+        )
+    )
+    company_tax_id = normalise_tax_id(frappe.db.get_value("Company", company, "tax_id")) if company else ""
+    rows = []
+    for customer in customers:
+        customer.tax_id, customer.registration = get_buyer_identity(customer)
+        problems = _get_customer_problems(customer, customer.name in with_address, company_tax_id)
+        rows.append((customer, problems))
+    return columns, rows
+
+
+def _get_customer_problems(customer, has_address, company_tax_id):
+    problems = []
+    registered = customer.registration == "Registered"
+    if not normalise_province(customer.custom_province):
+        problems.append(_("Province."))
+    if customer.tax_id and len(customer.tax_id) not in BUYER_TAX_ID_LENGTHS:
+        problems.append(_("The tax number is not an NTN with 7 or a CNIC with 13 characters."))
+    elif registered and not customer.tax_id:
+        problems.append(_("NTN or CNIC: the customer is registered."))
+    elif customer.tax_id and customer.tax_id == company_tax_id:
+        problems.append(_("The tax number is the one of the Company."))
+    if registered and not has_address:
+        problems.append(_("Address."))
+    return problems
+
+
+# ============================================================
+# TAX TEMPLATES
+# ============================================================
+
+
+def _check_tax_templates(company):
+    columns = _get_columns(
+        _column(_("Type"), "doctype", 210),
+        _column(_("Template"), "name", 260, "Dynamic Link", "doctype"),
+        _column(_("Tax Category"), "tax_category", 160, "Link", "Tax Category"),
+        _column(_("Sales Tax"), "rate", 90, "Percent"),
+    )
+    return columns, [*_check_sales_templates(company), *_check_item_templates(company)]
+
+
+def _describe_former_rate(row):
+    return _("The standard rate on services in {0} is {1}% since {2}, no longer {3}%.").format(
+        _(row["label"]), f"{row['rate']:g}", formatdate(row["since"]), f"{row['former_rate']:g}"
+    )
+
+
+def _check_sales_templates(company):
+    doctype = "Sales Taxes and Charges Template"
+    former_rates = {row["tax_category"]: row for row in get_former_rates()}
+    for template in frappe.get_list(
+        doctype, filters={"company": company, "disabled": 0}, fields=["name", "tax_category"], order_by="name"
+    ):
+        rows = frappe.get_all(
+            "Sales Taxes and Charges",
+            filters={"parent": template.name, "parenttype": doctype},
+            fields=["account_head", "rate"],
+            order_by="idx",
+        )
+        charged = [
+            row for row in rows if classify_tax_account(row.account_head) == SALES_TAX and flt(row.rate)
+        ]
+        problems = []
+        if len(charged) > 1:
+            problems.append(
+                _("Charges {0} sales taxes on every item: {1}. Keep only the one that applies.").format(
+                    len(charged), ", ".join(f"{row.account_head} {flt(row.rate):g}%" for row in charged)
+                )
+            )
+        former = former_rates.get(normalise_province(template.tax_category))
+        if former and former["former_rate"] in [flt(row.rate) for row in charged]:
+            problems.append(_describe_former_rate(former))
+        template.update(doctype=doctype, rate=sum(flt(row.rate) for row in charged))
+        yield template, problems
+
+
+def _check_item_templates(company):
+    if not frappe.has_permission("Item Tax Template", "read"):
+        return
+    former_rates = {row["former_sales_account"]: row for row in get_former_rates()}
+    for template in frappe.get_list(
+        "Item Tax Template", filters={"company": company, "disabled": 0}, fields=["name"], order_by="name"
+    ):
+        rows = frappe.get_all(
+            "Item Tax Template Detail", filters={"parent": template.name}, fields=["tax_type", "tax_rate"]
+        )
+        # What is paid on purchases is an asset, and FBR does not hear about it from an invoice.
+        accounts = [row.tax_type for row in rows if _is_output_tax(row.tax_type)]
+        if not accounts:
+            continue
+        problems = []
+        if not {SALES_TAX, FED}.intersection(classify_tax_account(account) for account in accounts):
+            problems.append(
+                _("No sales tax for FBR. If {0} is one, choose its FBR Tax Type on the Account.").format(
+                    ", ".join(accounts)
+                )
+            )
+        for row in rows:
+            former = former_rates.get(frappe.get_cached_value("Account", row.tax_type, "account_name"))
+            if former and flt(row.tax_rate) == former["former_rate"]:
+                problems.append(_describe_former_rate(former))
+        template.update(doctype="Item Tax Template", rate=sum(flt(row.tax_rate) for row in rows))
+        yield template, problems
+
+
+def _is_output_tax(account):
+    return frappe.get_cached_value("Account", account, "root_type") == "Liability"

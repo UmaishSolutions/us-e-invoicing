@@ -1,0 +1,29 @@
+{
+	"root": true,
+	"extends": "eslint:recommended",
+	"env": {
+		"browser": true,
+		"es2022": true,
+		"jquery": true
+	},
+	"parserOptions": {
+		"sourceType": "script"
+	},
+	"rules": {
+		"no-mixed-spaces-and-tabs": ["error", "smart-tabs"],
+		"no-unused-vars": ["error", { "args": "none" }]
+	},
+	"globals": {
+		"__": "readonly",
+		"cint": "readonly",
+		"cstr": "readonly",
+		"cur_frm": "readonly",
+		"erpnext": "readonly",
+		"fbr_e_invoicing": "readonly",
+		"flt": "readonly",
+		"format_currency": "readonly",
+		"frappe": "readonly",
+		"moment": "readonly",
+		"strip_html": "readonly"
+	}
+}

@@ -1,6 +1,6 @@
 {
  "actions": [],
- "allow_rename": 1,
+ "allow_rename": 0,
  "autoname": "naming_series:",
  "creation": "2025-08-28 15:39:08.472896",
  "doctype": "DocType",
@@ -11,6 +11,9 @@
   "document_type",
   "document_name",
   "fbr_invoice_number",
+  "company",
+  "sandbox",
+  "scenario_id",
   "column_break_doc",
   "status",
   "submitted_at",
@@ -28,8 +31,6 @@
   "digital_signature",
   "certificate",
   "additional_info_section",
-  "user_agent",
-  "ip_address",
   "column_break_add",
   "api_version",
   "retry_attempt"
@@ -40,8 +41,8 @@
    "fieldtype": "Select",
    "label": "Naming Series",
    "options": "FBR-LOG-.YYYY.-.MM.-.DD.-.#####.",
-   "reqd": 1,
-   "read_only": 1
+   "read_only": 1,
+   "reqd": 1
   },
   {
    "fieldname": "document_section",
@@ -55,8 +56,8 @@
    "in_standard_filter": 1,
    "label": "Document Type",
    "options": "Sales Invoice\nPOS Invoice",
-   "reqd": 1,
-   "read_only": 1
+   "read_only": 1,
+   "reqd": 1
   },
   {
    "fieldname": "document_name",
@@ -65,15 +66,41 @@
    "in_standard_filter": 1,
    "label": "Document Name",
    "options": "document_type",
+   "read_only": 1,
    "reqd": 1,
-   "read_only": 1
+   "search_index": 1
   },
   {
    "fieldname": "fbr_invoice_number",
    "fieldtype": "Data",
    "in_list_view": 1,
    "label": "FBR Invoice Number",
-   "search_index": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "description": "Sent to FBR's test system.",
+   "fieldname": "sandbox",
+   "fieldtype": "Check",
+   "in_standard_filter": 1,
+   "label": "Sandbox Test",
+   "read_only": 1
+  },
+  {
+   "depends_on": "sandbox",
+   "description": "What FBR's test system was asked to check.",
+   "fieldname": "scenario_id",
+   "fieldtype": "Data",
+   "label": "Scenario",
    "read_only": 1
   },
   {
@@ -87,17 +114,18 @@
    "in_standard_filter": 1,
    "label": "Status",
    "options": "Success\nInvalid\nError\nTimeout\nCancelled\nEdited",
-   "reqd": 1,
-   "read_only": 1
+   "read_only": 1,
+   "reqd": 1
   },
   {
+   "default": "Now",
    "fieldname": "submitted_at",
    "fieldtype": "Datetime",
    "in_list_view": 1,
    "label": "Submitted At",
+   "read_only": 1,
    "reqd": 1,
-   "default": "Now",
-   "read_only": 1
+   "search_index": 1
   },
   {
    "fieldname": "processing_time",
@@ -107,10 +135,10 @@
    "read_only": 1
   },
   {
+   "collapsible": 1,
    "fieldname": "request_section",
    "fieldtype": "Section Break",
-   "label": "Request Payload",
-   "collapsible": 1
+   "label": "Request Payload"
   },
   {
    "fieldname": "request_payload",
@@ -120,10 +148,10 @@
    "read_only": 1
   },
   {
+   "collapsible": 1,
    "fieldname": "response_section",
    "fieldtype": "Section Break",
-   "label": "Response Data",
-   "collapsible": 1
+   "label": "Response Data"
   },
   {
    "fieldname": "response_data",
@@ -149,11 +177,11 @@
    "read_only": 1
   },
   {
+   "collapsible": 1,
+   "depends_on": "digital_signature",
    "fieldname": "signature_section",
    "fieldtype": "Section Break",
-   "label": "Digital Signature",
-   "depends_on": "digital_signature",
-   "collapsible": 1
+   "label": "Digital Signature"
   },
   {
    "fieldname": "signed_by",
@@ -180,23 +208,10 @@
    "read_only": 1
   },
   {
+   "collapsible": 1,
    "fieldname": "additional_info_section",
    "fieldtype": "Section Break",
-   "label": "Additional Information",
-   "collapsible": 1,
-   "collapsible_depends_on": "eval:doc.user_agent"
-  },
-  {
-   "fieldname": "user_agent",
-   "fieldtype": "Data",
-   "label": "User Agent",
-   "read_only": 1
-  },
-  {
-   "fieldname": "ip_address",
-   "fieldtype": "Data",
-   "label": "IP Address",
-   "read_only": 1
+   "label": "Additional Information"
   },
   {
    "fieldname": "column_break_add",
@@ -209,14 +224,15 @@
    "read_only": 1
   },
   {
+   "default": 0,
    "fieldname": "retry_attempt",
    "fieldtype": "Int",
    "label": "Retry Attempt",
-   "default": 0,
    "read_only": 1
   }
  ],
- "index_web_pages_for_search": 1,
+ "in_create": 1,
+ "index_web_pages_for_search": 0,
  "links": [],
  "modified": "2026-12-23 18:00:00.000000",
  "modified_by": "Administrator",
@@ -247,6 +263,5 @@
  "sort_order": "DESC",
  "states": [],
  "title_field": "document_name",
- "track_changes": 1,
- "in_create": 1
+ "track_changes": 0
 }

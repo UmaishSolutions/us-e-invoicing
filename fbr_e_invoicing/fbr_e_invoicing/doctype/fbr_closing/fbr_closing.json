@@ -1,0 +1,262 @@
+{
+ "actions": [],
+ "allow_import": 0,
+ "creation": "2026-12-23 19:00:00.000000",
+ "default_print_format": "FBR Closing Report",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "period_type",
+  "from_date",
+  "to_date",
+  "column_break_period",
+  "result",
+  "closed_on",
+  "currency",
+  "to_check",
+  "totals_section",
+  "invoice_count",
+  "value",
+  "tax",
+  "column_break_totals",
+  "accepted_count",
+  "accepted_value",
+  "accepted_tax",
+  "details_section",
+  "details",
+  "seal_section",
+  "record_count",
+  "previous_closing",
+  "column_break_seal",
+  "seal",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "set_only_once": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "period_type",
+   "fieldtype": "Select",
+   "label": "Period",
+   "options": "Day\nWeek\nMonth",
+   "default": "Day",
+   "reqd": 1,
+   "set_only_once": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "From",
+   "reqd": 1,
+   "set_only_once": 1,
+   "in_list_view": 1,
+   "description": "Any day of the week or month will do."
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_period",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "result",
+   "fieldtype": "Select",
+   "label": "Result",
+   "options": "Balanced\nNeeds Attention",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "closed_on",
+   "fieldtype": "Datetime",
+   "label": "Closed On",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "hidden": 1,
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "to_check",
+   "fieldtype": "Long Text",
+   "label": "To Check",
+   "no_copy": 1,
+   "depends_on": "to_check",
+   "read_only": 1
+  },
+  {
+   "fieldname": "totals_section",
+   "fieldtype": "Section Break",
+   "label": "Sales in ERPNext"
+  },
+  {
+   "fieldname": "invoice_count",
+   "fieldtype": "Int",
+   "label": "Number of Invoices",
+   "read_only": 1
+  },
+  {
+   "fieldname": "value",
+   "fieldtype": "Currency",
+   "label": "Value Excluding Tax",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tax",
+   "fieldtype": "Currency",
+   "label": "Sales Tax and Other Reported Taxes",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_totals",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "accepted_count",
+   "fieldtype": "Int",
+   "label": "Accepted by FBR",
+   "read_only": 1
+  },
+  {
+   "fieldname": "accepted_value",
+   "fieldtype": "Currency",
+   "label": "Value Accepted by FBR",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "accepted_tax",
+   "fieldtype": "Currency",
+   "label": "Taxes Accepted by FBR",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "details_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "details",
+   "fieldtype": "Table",
+   "label": "Details",
+   "options": "FBR Closing Detail",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "seal_section",
+   "fieldtype": "Section Break",
+   "label": "Seal",
+   "description": "A fingerprint of every record FBR accepted in this period. Verify Records shows whether any of them was changed or removed since.",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "record_count",
+   "fieldtype": "Int",
+   "label": "Sealed Records",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "previous_closing",
+   "fieldtype": "Link",
+   "label": "Previous Closing",
+   "options": "FBR Closing",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_seal",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "seal",
+   "fieldtype": "Small Text",
+   "label": "Seal",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "options": "FBR Closing",
+   "hidden": 1,
+   "no_copy": 1,
+   "print_hide": 1,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-23 20:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "FBR E-Invoicing",
+ "name": "FBR Closing",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "submit": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "submit": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "share": 1
+  }
+ ],
+ "sort_field": "from_date",
+ "sort_order": "DESC",
+ "states": []
+}

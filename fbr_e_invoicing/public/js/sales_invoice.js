@@ -1,3 +1,10 @@
+// {% include "fbr_e_invoicing/public/js/fbr_invoice.js" %}
+// {% include "fbr_e_invoicing/public/js/fbr_retail_price.js" %}
+
+frappe.ui.form.on("Sales Invoice", fbr_e_invoicing.invoice_events);
+fbr_e_invoicing.tax_retail_price("Sales Invoice");
+
+// Advance receipt invoices
 frappe.ui.form.on("Sales Invoice", {
 	setup(frm) {
 		frm.set_query("advance_invoice", "custom_fbr_advances", () => ({
@@ -11,6 +18,7 @@ frappe.ui.form.on("Sales Invoice", {
 			},
 		}));
 	},
+
 	refresh(frm) {
 		if (frm.doc.custom_fbr_is_advance) {
 			frm.dashboard.add_indicator(__("Advance Receipt Invoice"), "blue");

@@ -1,38 +1,49 @@
-import json
+"""Checks before an invoice is submitted, so that FBR does not have to reject it."""
 
 import frappe
 from frappe import _
-from datetime import datetime
-from time import perf_counter
-from frappe.utils import add_days, cint, flt, getdate, nowdate, now_datetime
-import requests
-from requests.exceptions import RequestException
-from urllib.parse import urlparse
+from frappe.model import child_table_fields, default_fields
+from frappe.utils import add_days, cint, flt, fmt_money, getdate, now_datetime, nowdate
 
 from fbr_e_invoicing.api.build_fbr_payload import (
-    _first_item_tax_rate,
     build_invoice_payload,
+    get_buyer_province,
+    get_customer_province,
+    get_free_rows_left_out,
     get_not_reportable_reason,
     get_note_type,
+    get_reported_rows,
+    get_scenario_id,
+    get_status_without_value,
     is_adjustment_note,
 )
-from fbr_e_invoicing.api.fbr_advance import is_covered_by_advances
 from fbr_e_invoicing.api.fbr_precheck import check_payload
 from fbr_e_invoicing.api.fbr_reference import normalise_province
-from fbr_e_invoicing.api.fbr_tax import SALES_TAX, get_item_taxes, has_sales_tax_row
-from fbr_e_invoicing.utils import (
-    get_endpoint_mode_error,
-    is_fbr_enabled,
-    _get_fbr_endpoint,
-    _get_fbr_mode,
-    _get_pral_token,
+from fbr_e_invoicing.api.fbr_retail_price import FIELD as RETAIL_PRICE_FIELD
+from fbr_e_invoicing.api.fbr_retail_price import get_row_price
+from fbr_e_invoicing.api.fbr_status import (
+    SUPPORTED_DOCTYPES,
+    is_opening_invoice,
+    is_reported,
+    is_till_sale,
 )
+from fbr_e_invoicing.api.fbr_tax import (
+    FED,
+    SALES_TAX,
+    get_charged_taxes,
+    get_item_taxes,
+    get_template_rates,
+    has_sales_tax_row,
+)
+from fbr_e_invoicing.utils import get_company_field, get_configuration_error, is_fbr_enabled
 
 # Rule 22(4) of the Sales Tax Rules, DI API error 0034
 NOTE_WINDOW_DAYS = 180
-
-FBR_MODE_SANDBOX = "sandbox testing"
-FBR_MODE_PRODUCTION = "production"
+# A choice of the field Sales Taxes on Invoices on the Company.
+BY_PROVINCE = "By Province of the Customer"
+SALES_TEMPLATE = "Sales Taxes and Charges Template"
+# Exempt and zero-rated goods have no sales tax that could be missing.
+SCENARIOS_WITHOUT_TAX = ("SN006", "SN007")
 
 
 def is_fbr_applicable(doc):
@@ -41,8 +52,9 @@ def is_fbr_applicable(doc):
         is_fbr_enabled(doc.get("company"))
         and cint(doc.get("custom_submit_to_fbr"))
         and not cint(doc.get("is_consolidated"))
+        and not is_opening_invoice(doc)
         and not is_unreported_return(doc)
-        and not is_covered_by_advances(doc)
+        and not get_status_without_value(doc)
     )
 
 
@@ -50,23 +62,220 @@ def is_unreported_return(doc):
     return is_adjustment_note(doc) and not get_note_type(doc)
 
 
-def _get_payload_messages(doc):
-    """(errors, warnings) from building and checking the payload without sending it."""
+# ============================================================
+# ON SAVE AND SUBMIT
+# ============================================================
+
+
+def validate_before_submit(doc, method=None):
+    """`before_submit` of Sales and POS Invoices."""
+    if not is_fbr_enabled(doc.company):
+        return
+    messages, without_value = [], get_status_without_value(doc)
+    if without_value and not is_reported(doc):
+        doc.custom_fbr_status = without_value
+    if is_fbr_applicable(doc):
+        errors, messages = get_messages(doc)
+        if errors:
+            frappe.throw(errors, title=_("FBR Validation Failed"), as_list=True)
+    elif without_value or is_unreported_return(doc):
+        messages = [get_not_reportable_reason(doc)]
+    # Hints are no use to a cashier with a queue of customers.
+    if messages and not is_till_sale(doc):
+        frappe.msgprint(messages, title=_("FBR"), indicator="orange", as_list=True, alert=True)
+
+
+def follow_submit_to_fbr(doc, method=None):
+    """`before_update_after_submit`: the box can be changed until FBR has the invoice."""
+    if cint(doc.get("custom_submit_to_fbr")) or not doc.has_value_changed("custom_submit_to_fbr"):
+        return
+    from fbr_e_invoicing.api.fbr_queue import remove_from_queue
+
+    if is_reported(doc):
+        frappe.throw(_("FBR already has this invoice, so Submit to FBR stays ticked."))
+    remove_from_queue(doc)
+
+
+def force_today_posting_date(doc, method=None):
+    """Force posting_date/time to 'today' when submitting an invoice meant for FBR."""
+    if not is_fbr_applicable(doc) or is_reported(doc):
+        return
+    doc.set_posting_time = 1
+    doc.posting_date = nowdate()
+    if hasattr(doc, "posting_time"):
+        doc.posting_time = now_datetime().time()
+
+
+def set_buyer_province(doc, method=None):
+    """`before_validate`: the province of the buyer, and the Tax Category where it depends on it.
+
+    ERPNext looks up the tax template of an item with the Tax Category of the invoice. So the
+    province only goes there if it has to choose the sales tax on services: otherwise the items
+    would lose their own tax templates.
+    """
+    before = doc.get_doc_before_save()
+    if (
+        before
+        and before.get("customer") != doc.customer
+        and before.get("custom_fbr_buyer_province") == doc.get("custom_fbr_buyer_province")
+    ):
+        doc.custom_fbr_buyer_province = None
+    if not doc.get("custom_fbr_buyer_province"):
+        doc.custom_fbr_buyer_province = get_customer_province(doc)
+    # What is sold at a till is supplied there: the POS Profile knows the taxes.
+    if not doc.get("tax_category") and not cint(doc.get("is_pos")) and is_taxed_by_province(doc.company):
+        doc.tax_category = doc.custom_fbr_buyer_province
+        _add_province_taxes(doc)
+    # A Tax Category that is a province has been chosen for this invoice.
+    if province := normalise_province(doc.get("tax_category")):
+        doc.custom_fbr_buyer_province = province
+
+
+def is_taxed_by_province(company):
+    """The province of the buyer chooses the sales tax. That is how services are taxed."""
+    return is_fbr_enabled(company) and get_company_field(company, "custom_fbr_sales_taxes") == BY_PROVINCE
+
+
+def get_province_template(company, province):
+    """ERPNext allows one template for each Company and Tax Category."""
+    return province and frappe.db.get_value(
+        SALES_TEMPLATE, {"company": company, "tax_category": province, "disabled": 0}
+    )
+
+
+def _add_province_taxes(doc):
+    """The form does it in the browser. Invoices from elsewhere get their taxes here."""
+    if doc.get("taxes") or doc.get("taxes_and_charges") or doc.get("return_against"):
+        return
+    template = get_province_template(doc.company, doc.tax_category)
+    if not template:
+        return
+    doc.taxes_and_charges = template
+    own_fields = {*default_fields, *child_table_fields}
+    for row in frappe.get_cached_doc(SALES_TEMPLATE, template).taxes:
+        doc.append("taxes", {key: value for key, value in row.as_dict().items() if key not in own_fields})
+
+
+@frappe.whitelist()
+def get_province_taxes(company: str, province: str):
+    """For the form: what changes with the Buyer Province. Nothing, unless services are sold."""
+    frappe.has_permission("Company", "read", doc=company, throw=True)
+    if not is_taxed_by_province(company):
+        return {}
+    return {"tax_category": province, "taxes_and_charges": get_province_template(company, province)}
+
+
+def calculate_fbr_custom_taxes(doc, method=None):
+    """Tax Rate and Tax Amount of each row: what the taxes table really charges on it."""
+    taxes = get_charged_taxes(doc)
+    for item in doc.get("items") or []:
+        item.custom_tax_rate, item.custom_tax_amount = taxes[item.name]
+
+
+def set_note_reason_for_pos(doc, method=None):
+    """The POS screen has no place to pick a reason. What it takes back are goods."""
+    if cint(doc.get("is_return")) and is_till_sale(doc):
+        doc.custom_fbr_note_reason = doc.get("custom_fbr_note_reason") or "Return of goods"
+
+
+# ============================================================
+# WHAT IS WRONG WITH AN INVOICE
+# ============================================================
+
+
+@frappe.whitelist()
+def validate_fbr_document(doctype: str, docname: str):
+    """Check an invoice without asking FBR."""
+    if doctype not in SUPPORTED_DOCTYPES:
+        frappe.throw(_("Unsupported document type for FBR: {0}").format(doctype))
+    frappe.has_permission(doctype, "read", doc=docname, throw=True)
+    doc = frappe.get_doc(doctype, docname)
+    if not is_fbr_enabled(doc.company):
+        warning = _("FBR is not enabled on Company {0}").format(doc.company)
+        return {"valid": True, "errors": [], "warnings": [warning]}
+    errors, warnings = get_messages(doc)
+    return {"valid": not errors, "errors": errors, "warnings": warnings}
+
+
+def get_messages(doc):
+    """(errors, warnings) of an invoice. Errors are what FBR would reject."""
+    errors = _get_missing(doc)
+    if errors:
+        # The other checks only make sense once these are there.
+        return errors, []
     try:
         payload = build_invoice_payload(doc)
-    except frappe.ValidationError as e:
-        return [str(e)], []
+    except frappe.ValidationError as error:
+        frappe.clear_last_message()
+        return [str(error)], []
 
-    errors, warnings = check_payload(payload)
+    errors, warnings = check_payload(payload, _get_paid_rows(doc), at_till=is_till_sale(doc))
     errors.extend(_get_tax_template_mismatches(doc))
-    reason = get_not_reportable_reason(doc)
-    if reason:
+    warnings.extend(_get_other_retail_prices(doc))
+    if free_rows := get_free_rows_left_out(doc):
+        warnings.append(
+            _(
+                "Free of charge: {0}. FBR accepts no items without a value, so only the printed "
+                "invoice shows them."
+            ).format(_list_rows(free_rows))
+        )
+    if reason := get_not_reportable_reason(doc):
         warnings.append(reason)
     if get_note_type(doc):
         note_errors, note_warnings = _get_note_messages(doc)
         errors.extend(note_errors)
         warnings.extend(note_warnings)
     return errors, warnings
+
+
+def _get_paid_rows(doc):
+    """The rows FBR gets. Free ones go along with them, or not at all."""
+    return [row for row, _free_rows in get_reported_rows(doc)]
+
+
+def _list_rows(rows):
+    return ", ".join(_("row {0} ({1})").format(row.idx, row.item_name or row.item_code) for row in rows)
+
+
+def _get_missing(doc):
+    errors, paid_rows = [], _get_paid_rows(doc)
+    if error := get_configuration_error(doc.company):
+        errors.append(error)
+    if not frappe.db.get_value("Company", doc.company, "tax_id"):
+        errors.append(_("Enter the Tax ID of Company {0}: its NTN or CNIC.").format(doc.company))
+    if not doc.get("custom_province"):
+        errors.append(_("Choose the Seller Province."))
+    if not get_buyer_province(doc):
+        errors.append(_("Choose the Province on the customer, or the Buyer Province on the FBR tab."))
+    if not doc.items:
+        errors.append(_("At least one item is required."))
+
+    for message, rows in (
+        (_("HS Code is missing in {0}."), [row for row in paid_rows if not row.get("custom_hs_code")]),
+        (_("Sale Type is missing in {0}."), [row for row in paid_rows if not row.get("custom_sale_type")]),
+        (
+            _("No sales tax in {0}. Choose an Item Tax Template or add the tax to the taxes table."),
+            _get_rows_without_tax(doc, paid_rows),
+        ),
+    ):
+        if rows:
+            errors.append(message.format(_list_rows(rows)))
+    return errors
+
+
+def _get_rows_without_tax(doc, rows):
+    """Rows for which there is no rate that could be reported."""
+    item_taxes = get_item_taxes(doc)
+
+    def has_rate(row):
+        return bool(
+            row.item_tax_template
+            or {SALES_TAX, FED}.intersection(item_taxes[row.name]["rates"])
+            or get_scenario_id(row.get("custom_sale_type")) in SCENARIOS_WITHOUT_TAX
+            or (row.item_code and frappe.get_cached_value("Item", row.item_code, "custom_fbr_rate"))
+        )
+
+    return [row for row in rows if not has_rate(row)]
 
 
 def _get_note_messages(doc):
@@ -96,19 +305,24 @@ def _get_note_messages(doc):
     )
     if other_note:
         warnings.append(
-            _("FBR already has the note {0} for this invoice and may reject another one.").format(
-                other_note
-            )
+            _("FBR already has the note {0} for this invoice and may reject another one.").format(other_note)
         )
     return errors, warnings
 
 
-def set_note_reason_for_pos(doc, method=None):
-    """The POS screen has no place to pick a reason. What it takes back are goods."""
-    if cint(doc.get("is_return")) and (
-        doc.doctype == "POS Invoice" or cint(doc.get("is_created_using_pos"))
-    ):
-        doc.custom_fbr_note_reason = doc.get("custom_fbr_note_reason") or "Return of goods"
+def _get_other_retail_prices(doc):
+    """The price on the row is the one of the day it was entered, or was changed by hand."""
+    messages = []
+    for row in [] if cint(doc.get("is_return")) else _get_paid_rows(doc):
+        used = flt(row.get(RETAIL_PRICE_FIELD), 2)
+        listed = flt(get_row_price({**row.as_dict(), RETAIL_PRICE_FIELD: 0}), 2)
+        if used and used != listed:
+            messages.append(
+                _("Row {0}: the retail price is {1}, but on the Item it is {2}").format(
+                    row.idx, fmt_money(used), fmt_money(listed)
+                )
+            )
+    return messages
 
 
 def _get_tax_template_mismatches(doc):
@@ -122,10 +336,10 @@ def _get_tax_template_mismatches(doc):
 
     messages = []
     item_taxes = get_item_taxes(doc)
-    for row in doc.items:
+    for row in _get_paid_rows(doc):
         rate = item_taxes[row.name]["rates"].get(SALES_TAX)
-        expected = _first_item_tax_rate(row.item_tax_template)
-        if rate is not None and row.item_tax_template and abs(rate - expected) > 0.001:
+        expected = get_template_rates(row.item_tax_template).get(SALES_TAX)
+        if None not in (rate, expected) and abs(rate - expected) > 0.001:
             messages.append(
                 _(
                     "Row {0}: the taxes table charges {1}% sales tax, but Item Tax "
@@ -133,563 +347,3 @@ def _get_tax_template_mismatches(doc):
                 ).format(row.idx, flt(rate, 4), row.item_tax_template, flt(expected, 4))
             )
     return messages
-
-
-def _throw_or_warn(doc, errors):
-    if not errors:
-        # Only meaningful once the required fields are there.
-        errors, warnings = _get_payload_messages(doc)
-    if errors:
-        frappe.throw("<br>".join(errors), title=_("FBR Validation Failed"))
-    if warnings:
-        frappe.msgprint("<br>".join(warnings), title=_("FBR"), indicator="orange")
-
-
-def _append_company_fbr_config_errors(errors, company):
-    """Check that the invoice's Company has the FBR config it needs to post."""
-    if not company:
-        errors.append(_("Company is required for FBR submission"))
-        return
-
-    if not _get_fbr_endpoint(company):
-        errors.append(
-            _("FBR API endpoint is not set on Company {0} (FBR tab)").format(company)
-        )
-
-    if not _get_pral_token(company):
-        errors.append(
-            _("PRAL Authorization Token is not set on Company {0} (FBR tab)").format(
-                company
-            )
-        )
-
-    mode_value = _get_fbr_mode(company)
-    normalized = (mode_value or "").casefold()
-    if normalized not in {FBR_MODE_SANDBOX, FBR_MODE_PRODUCTION}:
-        display = mode_value or "blank"
-        errors.append(
-            _(
-                "Invalid FBR Mode on Company {0} (current: {1}). "
-                "Set Mode to Sandbox Testing or Production on the FBR tab."
-            ).format(company, display)
-        )
-
-    endpoint_error = get_endpoint_mode_error(company)
-    if endpoint_error:
-        errors.append(endpoint_error)
-
-
-def validate_fbr_fields(doc, method):
-    """Validate FBR required fields before submitting Sales Invoice"""
-    if is_fbr_applicable(doc):
-        _throw_or_warn(doc, _collect_sales_invoice_errors(doc))
-    elif is_fbr_enabled(doc.company) and (
-        is_unreported_return(doc) or is_covered_by_advances(doc)
-    ):
-        frappe.msgprint(get_not_reportable_reason(doc), title=_("FBR"), indicator="orange", alert=True)
-
-
-def _collect_sales_invoice_errors(doc):
-    errors = []
-
-    # Check Company-level FBR config (endpoint, token, mode)
-    _append_company_fbr_config_errors(errors, getattr(doc, "company", None))
-
-    # Check required FBR fields
-    if not doc.custom_province:
-        errors.append(_("Seller Province is required for FBR submission"))
-
-    if not doc.tax_category:
-        errors.append(_("Tax Category is required for FBR Invoicing"))
-    elif not normalise_province(doc.tax_category):
-        errors.append(
-            _("Tax Category must be the buyer's province, got {0}").format(doc.tax_category)
-        )
-
-    # Validate company tax information
-    if doc.company:
-        company = frappe.get_doc("Company", doc.company)
-        if not company.tax_id:
-            errors.append(_("Company Tax ID is required for FBR submission"))
-
-    # Validate items
-    validate_fbr_items(doc, errors)
-    return errors
-
-
-def validate_fbr_items(doc, errors):
-    """Validate FBR specific item requirements"""
-    if not doc.items:
-        errors.append(_("At least one item is required for FBR submission"))
-        return
-
-    missing_hs_codes = []
-    missing_tax_templates = []
-    missing_sale_types = []
-    for idx, item in enumerate(doc.items, 1):
-        # Check HS Code
-        if not item.custom_hs_code:
-            missing_hs_codes.append(f"Row {idx}: {item.item_name}")
-
-        # Check Item Tax Template (version-16 behavior: presence check only)
-        if not item.item_tax_template:
-            missing_tax_templates.append(f"Row {idx}: {item.item_name}")
-
-        # Check Sale Type
-        if not item.custom_sale_type:
-            missing_sale_types.append(f"Row {idx}: {item.item_name}")
-
-    if missing_hs_codes:
-        errors.append(
-            _("Following items are missing HS Codes required for FBR:<br>{0}").format(
-                "<br>".join(missing_hs_codes)
-            )
-        )
-
-    if missing_tax_templates:
-        errors.append(
-            _(
-                "Following items are missing Item Tax Templates required for FBR:<br>{0}"
-            ).format("<br>".join(missing_tax_templates))
-        )
-
-    if missing_sale_types:
-        errors.append(
-            _("Following items are missing Sale Type required for FBR:<br>{0}").format(
-                "<br>".join(missing_sale_types)
-            )
-        )
-
-
-def _check_invoice_permission(doctype, docname, ptype):
-    if doctype not in ("Sales Invoice", "POS Invoice"):
-        frappe.throw(_("Unsupported document type for FBR: {0}").format(doctype))
-    frappe.has_permission(doctype, ptype, doc=docname, throw=True)
-
-
-@frappe.whitelist()
-def validate_fbr_document(doctype: str, docname: str):
-    """API method to validate a document for FBR compliance"""
-    _check_invoice_permission(doctype, docname, "read")
-    doc = frappe.get_doc(doctype, docname)
-
-    if not is_fbr_enabled(getattr(doc, "company", None)):
-        return {
-            "valid": True,
-            "errors": [],
-            "warnings": [_("FBR is not enabled on Company {0}").format(doc.company)],
-        }
-
-    try:
-        errors = []
-
-        if doctype == "Sales Invoice":
-            errors.extend(_collect_sales_invoice_errors(doc))
-        elif doctype == "POS Invoice":
-            validate_pos_invoice_fbr(doc, errors)
-
-        payload_warnings = []
-        if not errors:
-            errors, payload_warnings = _get_payload_messages(doc)
-
-        return {
-            "valid": len(errors) == 0,
-            "errors": errors,
-            "warnings": payload_warnings + get_fbr_warnings(doc),
-        }
-
-    except Exception as e:
-        return {"valid": False, "errors": [str(e)], "warnings": []}
-
-
-def validate_pos_invoice_fbr(doc, errors):
-    """Validate POS Invoice for FBR submission"""
-    # POS Invoice specific validations
-    if not doc.customer:
-        errors.append(_("Customer is required for FBR submission"))
-
-    if not doc.pos_profile:
-        errors.append(_("POS Profile is required"))
-
-    seller_company = getattr(doc, "company", "") or ""
-    if doc.pos_profile:
-        pos_profile = frappe.get_doc("POS Profile", doc.pos_profile)
-        if not pos_profile.company:
-            errors.append(_("POS Profile must have a company assigned"))
-        else:
-            seller_company = seller_company or pos_profile.company
-
-    # Check Company-level FBR config (endpoint, token, mode)
-    _append_company_fbr_config_errors(errors, seller_company)
-
-    if not doc.custom_province:
-        errors.append(_("Seller Province is required for FBR submission"))
-
-    if not doc.tax_category:
-        errors.append(_("Tax Category is required for FBR Invoicing"))
-    elif not normalise_province(doc.tax_category):
-        errors.append(
-            _("Tax Category must be the buyer's province, got {0}").format(doc.tax_category)
-        )
-
-    if seller_company:
-        seller_company_tax_id = frappe.db.get_value("Company", seller_company, "tax_id")
-        if not seller_company_tax_id:
-            errors.append(_("Seller Company Tax ID is required for FBR submission"))
-
-    if not doc.items:
-        errors.append(_("At least one item is required for FBR submission"))
-        return
-
-    missing_hs_codes = []
-    missing_tax_templates = []
-    missing_sale_types = []
-    for idx, item in enumerate(doc.items, 1):
-        if not item.custom_hs_code:
-            missing_hs_codes.append(f"Row {idx}: {item.item_name}")
-        if not item.item_tax_template:
-            missing_tax_templates.append(f"Row {idx}: {item.item_name}")
-        if not item.custom_sale_type:
-            missing_sale_types.append(f"Row {idx}: {item.item_name}")
-
-    if missing_hs_codes:
-        errors.append(
-            _("Following items are missing HS Codes required for FBR:<br>{0}").format(
-                "<br>".join(missing_hs_codes)
-            )
-        )
-
-    if missing_tax_templates:
-        errors.append(
-            _(
-                "Following items are missing Item Tax Templates required for FBR:<br>{0}"
-            ).format("<br>".join(missing_tax_templates))
-        )
-
-    if missing_sale_types:
-        errors.append(
-            _("Following items are missing Sale Type required for FBR:<br>{0}").format(
-                "<br>".join(missing_sale_types)
-            )
-        )
-
-
-def validate_pos_invoice_fields(doc, method=None):
-    """Validate POS Invoice FBR fields using server-side hook."""
-    if not is_fbr_applicable(doc):
-        return
-
-    errors = []
-    validate_pos_invoice_fbr(doc, errors)
-    _throw_or_warn(doc, errors)
-
-
-def get_fbr_warnings(doc):
-    """Get FBR warnings (non-blocking issues)"""
-    warnings = []
-
-    # Check for optimal submission timing
-    current_hour = datetime.now().hour
-    if current_hour < 6 or current_hour > 22:
-        warnings.append(
-            _("FBR API may have reduced availability outside business hours")
-        )
-
-    # Check for duplicate submission
-    if hasattr(doc, "custom_fbr_invoice_number") and doc.custom_fbr_invoice_number:
-        warnings.append(_("Document already submitted to FBR"))
-
-    # Check customer payment terms
-    if hasattr(doc, "payment_terms_template") and doc.payment_terms_template:
-        # Could add specific warnings about payment terms affecting FBR
-        pass
-
-    return warnings
-
-
-@frappe.whitelist()
-def check_fbr_api_status(company: str | None = None):
-    """Check if FBR API is accessible.
-
-    The endpoint and token are read from the supplied `company` (Default
-    Company when omitted). See `fbr_e_invoicing.utils._get_fbr_endpoint` and
-    `_get_pral_token`.
-    """
-    frappe.only_for(("System Manager", "Accounts Manager"))
-    try:
-        api_endpoint = _get_fbr_endpoint(company)
-        if not api_endpoint:
-            return {
-                "status": "error",
-                "message": _("FBR API endpoint not configured on Company {0}").format(
-                    company or _("(default)")
-                ),
-            }
-
-        healthcheck_url = _resolve_healthcheck_url(api_endpoint)
-        token = _get_pral_token(company)
-        # These per-site knobs aren't on Setup anymore; keep sensible defaults.
-        verify_ssl = True
-        connect_timeout = 5.0
-        read_timeout = 10.0
-
-        headers = {"Accept": "application/json"}
-        if token:
-            headers["Authorization"] = f"Bearer {token}"
-
-        start_time = perf_counter()
-        response = requests.get(
-            healthcheck_url,
-            headers=headers,
-            timeout=(connect_timeout, read_timeout),
-            verify=bool(verify_ssl),
-        )
-        elapsed_ms = round((perf_counter() - start_time) * 1000, 2)
-
-        response_data = {}
-        try:
-            response_data = response.json() if response.text else {}
-        except ValueError:
-            response_data = {}
-
-        api_version = ""
-        if isinstance(response_data, dict):
-            api_version = str(
-                response_data.get("apiVersion")
-                or response_data.get("api_version")
-                or ""
-            )
-
-        if response.status_code >= 400:
-            return {
-                "status": "error",
-                "message": _("FBR API responded with HTTP {0}").format(
-                    response.status_code
-                ),
-                "http_status_code": response.status_code,
-                "api_version": api_version,
-                "response_time_ms": elapsed_ms,
-                "checked_url": healthcheck_url,
-            }
-
-        return {
-            "status": "success",
-            "message": _("FBR API is accessible"),
-            "http_status_code": response.status_code,
-            "api_version": api_version,
-            "response_time_ms": elapsed_ms,
-            "checked_url": healthcheck_url,
-        }
-
-    except RequestException as e:
-        return {"status": "error", "message": f"FBR API check failed: {str(e)}"}
-    except Exception as e:
-        return {"status": "error", "message": f"FBR API check failed: {str(e)}"}
-
-
-@frappe.whitelist()
-def get_fbr_compliance_report(
-    from_date: str | None = None, to_date: str | None = None
-):
-    """Generate FBR compliance report"""
-    frappe.only_for(("System Manager", "Accounts Manager"))
-    try:
-        if not from_date:
-            from_date = frappe.utils.add_days(frappe.utils.today(), -30)
-        if not to_date:
-            to_date = frappe.utils.today()
-
-        # Get submitted invoices in date range
-        submitted_invoices = frappe.db.sql(
-            """
-            SELECT 
-                'Sales Invoice' as doctype,
-                name,
-                posting_date,
-                customer,
-                grand_total,
-                custom_fbr_status,
-                custom_fbr_invoice_number,
-                custom_submit_to_fbr
-            FROM `tabSales Invoice`
-            WHERE docstatus = 1 
-                AND posting_date BETWEEN %s AND %s
-                AND custom_submit_to_fbr = 1
-            
-            UNION ALL
-            
-            SELECT 
-                'POS Invoice' as doctype,
-                name,
-                posting_date,
-                customer,
-                grand_total,
-                custom_fbr_status,
-                custom_fbr_invoice_number,
-                custom_submit_to_fbr
-            FROM `tabPOS Invoice`
-            WHERE docstatus = 1 
-                AND posting_date BETWEEN %s AND %s
-                AND custom_submit_to_fbr = 1
-        """,
-            (from_date, to_date, from_date, to_date),
-            as_dict=True,
-        )
-
-        # Categorize results
-        total_invoices = len(submitted_invoices)
-        successful = len(
-            [inv for inv in submitted_invoices if inv.custom_fbr_status == "Valid"]
-        )
-        invalid = len(
-            [inv for inv in submitted_invoices if inv.custom_fbr_status == "Invalid"]
-        )
-        errors = len(
-            [
-                inv
-                for inv in submitted_invoices
-                if inv.custom_fbr_status in ["Error", "Failed"]
-            ]
-        )
-        pending = len([inv for inv in submitted_invoices if not inv.custom_fbr_status])
-
-        compliance_rate = (
-            (successful / total_invoices * 100) if total_invoices > 0 else 0
-        )
-
-        return {
-            "from_date": from_date,
-            "to_date": to_date,
-            "total_invoices": total_invoices,
-            "successful": successful,
-            "invalid": invalid,
-            "errors": errors,
-            "pending": pending,
-            "compliance_rate": round(compliance_rate, 2),
-            "invoices": submitted_invoices,
-        }
-
-    except Exception as e:
-        frappe.log_error(
-            f"Error generating FBR compliance report: {str(e)}", "FBR Compliance Report"
-        )
-        return {"error": str(e)}
-
-
-def force_today_posting_date(doc, method):
-    """Force posting_date/time to 'today' when submitting an invoice meant for FBR."""
-    if not is_fbr_applicable(doc) or doc.get("custom_fbr_invoice_number"):
-        return
-    doc.set_posting_time = 1
-    doc.posting_date = nowdate()
-    if hasattr(doc, "posting_time"):
-        doc.posting_time = now_datetime().time()
-
-
-def calculate_fbr_custom_taxes(doc, method=None):
-    """Populate custom_tax_rate / custom_tax_amount on each invoice row.
-
-    Source of truth is the item_tax_template linked on the row. ERPNext
-    normally fills `item_tax_rate` (native JSON map of account → rate) from
-    that template during its own validate(); we read it here. If it is
-    missing we fall back to reading the template rows directly so manual
-    row-level template picks still work.
-    """
-    for item in doc.get("items") or []:
-        rate = 0.0
-        item_tax_rate = getattr(item, "item_tax_rate", None)
-        if item_tax_rate:
-            try:
-                parsed = json.loads(item_tax_rate) if isinstance(item_tax_rate, str) else item_tax_rate
-                rate = sum(flt(v) for v in (parsed or {}).values())
-            except (ValueError, TypeError):
-                rate = 0.0
-
-        if not rate and getattr(item, "item_tax_template", None):
-            rows = frappe.get_all(
-                "Item Tax Template Detail",
-                filters={"parent": item.item_tax_template},
-                fields=["tax_rate"],
-            )
-            rate = sum(flt(r.tax_rate) for r in rows)
-
-        item.custom_tax_rate = rate
-        item.custom_tax_amount = flt(flt(item.amount) * rate / 100.0, 2)
-
-
-def cleanup_fbr_queue_on_cancel(doc, method=None):
-    """
-    On successful cancellation, remove related retryable queue rows and log cancellation.
-
-    Only Pending/Failed queue items are eligible for cleanup; Processing is intentionally
-    left untouched.
-    """
-    try:
-        queue_rows = frappe.get_all(
-            "FBR Queue",
-            filters={
-                "document_type": doc.doctype,
-                "document_name": doc.name,
-                "status": ["in", ["Pending", "Failed"]],
-            },
-            fields=["name", "status"],
-            order_by="creation asc",
-            limit_page_length=0,
-        )
-        if not queue_rows:
-            return
-
-        deleted_rows = []
-        failed_deletions = []
-
-        for row in queue_rows:
-            try:
-                frappe.delete_doc("FBR Queue", row.name, ignore_permissions=True)
-                deleted_rows.append({"queue_id": row.name, "status": row.status})
-            except Exception as e:
-                failed_deletions.append({"queue_id": row.name, "error": str(e)})
-                frappe.log_error(
-                    f"Failed deleting FBR Queue row {row.name} during cancel of {doc.doctype} {doc.name}: {str(e)}",
-                    "FBR Cancel Queue Cleanup",
-                )
-
-        if not deleted_rows:
-            return
-
-        response_payload = {
-            "message": "Invoice cancelled before FBR submission; removed related queue items.",
-            "removed_queue_items": deleted_rows,
-            "removed_count": len(deleted_rows),
-        }
-        if failed_deletions:
-            response_payload["failed_deletions"] = failed_deletions
-
-        log_doc = frappe.new_doc("FBR Logs")
-        log_doc.update(
-            {
-                "document_type": doc.doctype,
-                "document_name": doc.name,
-                "status": "Cancelled",
-                "submitted_at": now_datetime(),
-                "response_data": json.dumps(response_payload, indent=2),
-            }
-        )
-        log_doc.insert(ignore_permissions=True)
-    except Exception as e:
-        frappe.log_error(
-            f"Error cleaning queue/logging cancellation for {doc.doctype} {doc.name}: {str(e)}",
-            "FBR Cancel Queue Cleanup",
-        )
-
-
-def _resolve_healthcheck_url(api_endpoint: str) -> str:
-    """Use a stable GET-able reference API endpoint for diagnostics."""
-    endpoint = (api_endpoint or "").strip()
-    if not endpoint:
-        return "https://gw.fbr.gov.pk/pdi/v1/provinces"
-
-    parsed = urlparse(endpoint)
-    if parsed.scheme and parsed.netloc:
-        return f"{parsed.scheme}://{parsed.netloc}/pdi/v1/provinces"
-
-    return "https://gw.fbr.gov.pk/pdi/v1/provinces"

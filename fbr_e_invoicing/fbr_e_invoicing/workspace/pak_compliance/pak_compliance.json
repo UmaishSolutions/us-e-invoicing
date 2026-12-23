@@ -1,288 +1,293 @@
 {
-    "app": "fbr_e_invoicing",
-    "charts": [
-        {
-            "chart_name": "FBR Invoice Status",
-            "label": "FBR Invoice Status"
-        }
-    ],
-    "content": "[{\"id\":\"Custom_Block_Setup_Instructions\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Setup Instructions\",\"col\":12}},{\"id\":\"Spacer_1\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"Header_Dashboard\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>FBR Dashboard</b></span>\",\"col\":12}},{\"id\":\"Card_Valid_Last_Week\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"FBR Valid Invoices Last Week\",\"col\":4}},{\"id\":\"Card_Invalid_Last_Week\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"FBR Invalid Invoices Last Week\",\"col\":4}},{\"id\":\"Chart_Invoice_Status\",\"type\":\"chart\",\"data\":{\"chart_name\":\"FBR Invoice Status\",\"col\":12}},{\"id\":\"Spacer_2\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"Header_1\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Reports and Masters</b></span>\",\"col\":12}},{\"id\":\"Card_Settings\",\"type\":\"card\",\"data\":{\"card_name\":\"Settings\",\"col\":3}},{\"id\":\"Card_Masters\",\"type\":\"card\",\"data\":{\"card_name\":\"Masters\",\"col\":3}},{\"id\":\"Card_Logs\",\"type\":\"card\",\"data\":{\"card_name\":\"Logs\",\"col\":3}},{\"id\":\"Card_Reports\",\"type\":\"card\",\"data\":{\"card_name\":\"Reports\",\"col\":3}}]",
-    "creation": "2026-02-10 12:37:03.113486",
-    "custom_blocks": [
-        {
-            "custom_block_name": "FBR Setup Instructions Block",
-            "label": "Setup Instructions"
-        }
-    ],
-    "docstatus": 0,
-    "doctype": "Workspace",
-    "for_user": "",
-    "hide_custom": 0,
-    "icon": "dashboard",
-    "idx": 1,
-    "indicator_color": "green",
-    "is_hidden": 0,
-    "label": "Pak Compliance",
-    "link_type": "DocType",
-    "links": [
-        {
-            "hidden": 0,
-            "is_query_report": 0,
-            "label": "Settings",
-            "link_count": 1,
-            "onboard": 0,
-            "type": "Card Break"
-        },
-        {
-            "hidden": 0,
-            "is_query_report": 0,
-            "label": "FBR E-Invoicing Setup",
-            "link_count": 0,
-            "link_to": "FBR E-Invoicing Setup",
-            "link_type": "DocType",
-            "onboard": 0,
-            "type": "Link"
-        },
-        {
-            "hidden": 0,
-            "is_query_report": 0,
-            "label": "Masters",
-            "link_count": 5,
-            "onboard": 0,
-            "type": "Card Break"
-        },
-        {
-            "hidden": 0,
-            "is_query_report": 0,
-            "label": "HS Code",
-            "link_count": 0,
-            "link_to": "HS Code",
-            "link_type": "DocType",
-            "onboard": 0,
-            "type": "Link"
-        },
-        {
-            "hidden": 0,
-            "is_query_report": 0,
-            "label": "FBR Sale Type",
-            "link_count": 0,
-            "link_to": "FBR Sale Type",
-            "link_type": "DocType",
-            "onboard": 0,
-            "type": "Link"
-        },
-        {
-            "hidden": 0,
-            "is_query_report": 0,
-            "label": "Province",
-            "link_count": 0,
-            "link_to": "Province",
-            "link_type": "DocType",
-            "onboard": 0,
-            "type": "Link"
-        },
-        {
-            "hidden": 0,
-            "is_query_report": 0,
-            "label": "FBR Outlet",
-            "link_count": 0,
-            "link_to": "FBR Outlet",
-            "link_type": "DocType",
-            "onboard": 0,
-            "type": "Link"
-        },
-        {
-            "hidden": 0,
-            "is_query_report": 0,
-            "label": "UOM",
-            "link_count": 0,
-            "link_to": "UOM",
-            "link_type": "DocType",
-            "onboard": 0,
-            "type": "Link"
-        },
-        {
-            "hidden": 0,
-            "is_query_report": 0,
-            "label": "Logs",
-            "link_count": 2,
-            "onboard": 0,
-            "type": "Card Break"
-        },
-        {
-            "hidden": 0,
-            "is_query_report": 0,
-            "label": "FBR Queue",
-            "link_count": 0,
-            "link_to": "FBR Queue",
-            "link_type": "DocType",
-            "onboard": 0,
-            "type": "Link"
-        },
-        {
-            "hidden": 0,
-            "is_query_report": 0,
-            "label": "FBR Logs",
-            "link_count": 0,
-            "link_to": "FBR Logs",
-            "link_type": "DocType",
-            "onboard": 0,
-            "type": "Link"
-        },
-        {
-            "hidden": 0,
-            "is_query_report": 0,
-            "label": "Reports",
-            "link_count": 8,
-            "onboard": 0,
-            "type": "Card Break"
-        },
-        {
-            "hidden": 0,
-            "is_query_report": 1,
-            "label": "FBR Invoice Status",
-            "link_count": 0,
-            "link_to": "FBR Invoice Status",
-            "link_type": "Report",
-            "onboard": 0,
-            "type": "Link"
-        },
-        {
-            "hidden": 0,
-            "is_query_report": 1,
-            "label": "FBR Sales Tax Report - Punjab",
-            "link_count": 0,
-            "link_to": "FBR Sales Tax Report - Punjab",
-            "link_type": "Report",
-            "onboard": 0,
-            "type": "Link"
-        },
-        {
-            "hidden": 0,
-            "is_query_report": 1,
-            "label": "FBR Sales Tax Report - Sindh",
-            "link_count": 0,
-            "link_to": "FBR Sales Tax Report - Sindh",
-            "link_type": "Report",
-            "onboard": 0,
-            "type": "Link"
-        },
-        {
-            "hidden": 0,
-            "is_query_report": 1,
-            "label": "FBR Sales Tax Report - KPK",
-            "link_count": 0,
-            "link_to": "FBR Sales Tax Report - KPK",
-            "link_type": "Report",
-            "onboard": 0,
-            "type": "Link"
-        },
-        {
-            "hidden": 0,
-            "is_query_report": 1,
-            "label": "FBR Sales Tax Report - Balochistan",
-            "link_count": 0,
-            "link_to": "FBR Sales Tax Report - Balochistan",
-            "link_type": "Report",
-            "onboard": 0,
-            "type": "Link"
-        },
-        {
-            "hidden": 0,
-            "is_query_report": 1,
-            "label": "FBR Sales Tax Report - Capital Territory",
-            "link_count": 0,
-            "link_to": "FBR Sales Tax Report - Capital Territory",
-            "link_type": "Report",
-            "onboard": 0,
-            "type": "Link"
-        },
-        {
-            "hidden": 0,
-            "is_query_report": 1,
-            "label": "FBR Sales Tax Report - Gilgit Baltistan",
-            "link_count": 0,
-            "link_to": "FBR Sales Tax Report - Gilgit Baltistan",
-            "link_type": "Report",
-            "onboard": 0,
-            "type": "Link"
-        },
-        {
-            "hidden": 0,
-            "is_query_report": 1,
-            "label": "FBR Sales Tax Report - Azad Jammu and Kashmir",
-            "link_count": 0,
-            "link_to": "FBR Sales Tax Report - Azad Jammu and Kashmir",
-            "link_type": "Report",
-            "onboard": 0,
-            "type": "Link"
-        }
-    ],
-    "modified": "2026-12-23 18:00:00.000000",
-    "modified_by": "Administrator",
-    "module": "FBR E-Invoicing",
-    "name": "Pak Compliance",
-    "number_cards": [
-        {
-            "label": "Valid Invoices (Last Week)",
-            "number_card_name": "FBR Valid Invoices Last Week"
-        },
-        {
-            "label": "Invalid Invoices (Last Week)",
-            "number_card_name": "FBR Invalid Invoices Last Week"
-        }
-    ],
-    "owner": "Administrator",
-    "parent_page": "",
-    "public": 1,
-    "quick_lists": [],
-    "restrict_to_domain": "",
-    "roles": [
-        {
-            "role": "System Manager"
-        },
-        {
-            "role": "Accounts Manager"
-        }
-    ],
-    "sequence_id": 1.0,
-    "shortcuts": [
-        {
-            "label": "FBR E-Invoicing Setup",
-            "link_to": "FBR E-Invoicing Setup",
-            "type": "DocType"
-        },
-        {
-            "label": "HS Code",
-            "link_to": "HS Code",
-            "type": "DocType"
-        },
-        {
-            "label": "FBR Sale Type",
-            "link_to": "FBR Sale Type",
-            "type": "DocType"
-        },
-        {
-            "label": "Province",
-            "link_to": "Province",
-            "type": "DocType"
-        },
-        {
-            "label": "FBR Logs",
-            "link_to": "FBR Logs",
-            "type": "DocType"
-        },
-        {
-            "label": "FBR Queue",
-            "link_to": "FBR Queue",
-            "type": "DocType"
-        },
-        {
-            "label": "UOM",
-            "link_to": "UOM",
-            "type": "DocType"
-        }
-    ],
-    "title": "Pak Compliance",
-    "type": "Workspace"
+ "app": "fbr_e_invoicing",
+ "charts": [
+  {
+   "chart_name": "FBR Invoice Status",
+   "label": "FBR Invoice Status"
+  }
+ ],
+ "content": "[{\"id\":\"fbr_setup\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Setup Instructions\",\"col\":12}},{\"id\":\"fbr_shortcut_1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"FBR Dashboard\",\"col\":3}},{\"id\":\"fbr_shortcut_2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Sales Invoice\",\"col\":3}},{\"id\":\"fbr_shortcut_3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"POS Invoice\",\"col\":3}},{\"id\":\"fbr_shortcut_4\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"FBR Queue\",\"col\":3}},{\"id\":\"fbr_number_1\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Invoices That Need Attention\",\"col\":4}},{\"id\":\"fbr_number_2\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Invoices Waiting for FBR\",\"col\":4}},{\"id\":\"fbr_number_3\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Accepted by FBR This Month\",\"col\":4}},{\"id\":\"fbr_chart\",\"type\":\"chart\",\"data\":{\"chart_name\":\"FBR Invoice Status\",\"col\":12}},{\"id\":\"fbr_space\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"fbr_card_1\",\"type\":\"card\",\"data\":{\"card_name\":\"Invoices\",\"col\":3}},{\"id\":\"fbr_card_2\",\"type\":\"card\",\"data\":{\"card_name\":\"Reports\",\"col\":3}},{\"id\":\"fbr_card_3\",\"type\":\"card\",\"data\":{\"card_name\":\"Records\",\"col\":3}},{\"id\":\"fbr_card_4\",\"type\":\"card\",\"data\":{\"card_name\":\"Setup\",\"col\":3}}]",
+ "creation": "2026-02-10 12:37:03.113486",
+ "custom_blocks": [
+  {
+   "custom_block_name": "FBR Setup Instructions Block",
+   "label": "Setup Instructions"
+  }
+ ],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "dashboard",
+ "idx": 1,
+ "indicator_color": "green",
+ "is_hidden": 0,
+ "label": "Pak Compliance",
+ "link_type": "DocType",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Invoices",
+   "link_count": 4,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "FBR Dashboard",
+   "link_count": 0,
+   "link_to": "fbr-dashboard",
+   "link_type": "Page",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Sales Invoice",
+   "link_count": 0,
+   "link_to": "Sales Invoice",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "POS Invoice",
+   "link_count": 0,
+   "link_to": "POS Invoice",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "FBR Queue",
+   "link_count": 0,
+   "link_to": "FBR Queue",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Reports",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "FBR Invoice Status",
+   "link_count": 0,
+   "link_to": "FBR Invoice Status",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "FBR Sales Tax Report",
+   "link_count": 0,
+   "link_to": "FBR Sales Tax Report",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "FBR Data Check",
+   "link_count": 0,
+   "link_to": "FBR Data Check",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Records",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "FBR Logs",
+   "link_count": 0,
+   "link_to": "FBR Logs",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "FBR Closing",
+   "link_count": 0,
+   "link_to": "FBR Closing",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "FBR Incident",
+   "link_count": 0,
+   "link_to": "FBR Incident",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Setup",
+   "link_count": 7,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "FBR E-Invoicing Setup",
+   "link_count": 0,
+   "link_to": "FBR E-Invoicing Setup",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Company",
+   "link_count": 0,
+   "link_to": "Company",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "FBR Outlet",
+   "link_count": 0,
+   "link_to": "FBR Outlet",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "HS Code",
+   "link_count": 0,
+   "link_to": "HS Code",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "FBR Sale Type",
+   "link_count": 0,
+   "link_to": "FBR Sale Type",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Province",
+   "link_count": 0,
+   "link_to": "Province",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "UOM",
+   "link_count": 0,
+   "link_to": "UOM",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-12-23 21:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "FBR E-Invoicing",
+ "name": "Pak Compliance",
+ "number_cards": [
+  {
+   "label": "Invoices That Need Attention",
+   "number_card_name": "FBR Needs Attention"
+  },
+  {
+   "label": "Invoices Waiting for FBR",
+   "number_card_name": "FBR Waiting"
+  },
+  {
+   "label": "Accepted by FBR This Month",
+   "number_card_name": "FBR Accepted This Month"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "restrict_to_domain": "",
+ "roles": [
+  {
+   "role": "Accounts Manager"
+  },
+  {
+   "role": "Accounts User"
+  },
+  {
+   "role": "System Manager"
+  }
+ ],
+ "sequence_id": 1.0,
+ "shortcuts": [
+  {
+   "label": "FBR Dashboard",
+   "link_to": "fbr-dashboard",
+   "type": "Page"
+  },
+  {
+   "doc_view": "List",
+   "label": "Sales Invoice",
+   "link_to": "Sales Invoice",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "POS Invoice",
+   "link_to": "POS Invoice",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "FBR Queue",
+   "link_to": "FBR Queue",
+   "type": "DocType"
+  }
+ ],
+ "title": "Pak Compliance",
+ "type": "Workspace"
 }

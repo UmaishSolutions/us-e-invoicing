@@ -1,0 +1,4 @@
+{#- How the print formats of this app write numbers. -#}
+{%- macro amount(value) -%}{{ "{:,.2f}".format((value or 0) | float) }}{%- endmacro -%}
+{%- macro quantity(value) -%}{{ "{:,.4f}".format((value or 0) | float).rstrip("0").rstrip(".") }}{%- endmacro -%}
+{%- macro count(value) -%}{{ "{:,}".format((value or 0) | int) }}{%- endmacro -%}

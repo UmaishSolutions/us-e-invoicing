@@ -4,20 +4,26 @@ Errors are things FBR rejects. Warnings depend on the case and never block.
 """
 
 import re
+from collections import defaultdict
 
 from frappe import _
-from frappe.utils import cstr, flt
+from frappe.utils import cstr, flt, fmt_money
 
+from fbr_e_invoicing.api.build_fbr_payload import get_scenario_id
 from fbr_e_invoicing.api.fbr_reference import (
     BUYER_TAX_ID_LENGTHS,
     SELLER_TAX_ID_LENGTHS,
     parse_rate,
 )
+from fbr_e_invoicing.api.fbr_retail_price import is_offered
 
 AMOUNT_TOLERANCE = 1.0
+# No further tax is charged on what is sold to end consumers, SRO 648(I)/2013.
+END_CONSUMER_SCENARIO_IDS = ("SN026", "SN027", "SN028")
 
 
-def check_payload(payload):
+def check_payload(payload, rows=(), at_till=False):
+    """(errors, warnings) of a payload. `rows` are those of its items on the invoice."""
     errors, warnings = [], []
     registered = payload.get("buyerRegistrationType") == "Registered"
 
@@ -31,8 +37,9 @@ def check_payload(payload):
         if not cstr(payload.get(fieldname)).strip():
             errors.append(_("{0} is missing").format(label))
     if not cstr(payload.get("buyerAddress")).strip():
-        message = _("Buyer address is missing")
-        (errors if registered else warnings).append(message)
+        errors.append(_("Buyer address is missing"))
+    elif payload["buyerAddress"] == payload.get("buyerProvince") and not at_till:
+        warnings.append(_("The customer has no address, so FBR gets the province instead"))
 
     seller_tax_id = cstr(payload.get("sellerNTNCNIC"))
     if len(seller_tax_id) not in SELLER_TAX_ID_LENGTHS:
@@ -43,17 +50,38 @@ def check_payload(payload):
     if seller_tax_id and seller_tax_id == buyer_tax_id:
         errors.append(_("FBR does not allow invoices to yourself: buyer and seller Tax ID match"))
 
-    if not payload.get("items"):
+    items = payload.get("items") or []
+    if not items:
         errors.append(_("At least one item is required"))
-    for idx, item in enumerate(payload.get("items") or [], 1):
-        item_errors, item_warnings = _check_item(item, registered)
-        errors.extend(_("Row {0}: {1}").format(idx, message) for message in item_errors)
-        warnings.extend(_("Row {0}: {1}").format(idx, message) for message in item_warnings)
-    return errors, warnings
+    item_errors, item_warnings = defaultdict(list), defaultdict(list)
+    for position, item in enumerate(items):
+        row = rows[position] if rows else None
+        owes_further_tax = not (
+            registered
+            or at_till
+            or (row and get_scenario_id(row.custom_sale_type) in END_CONSUMER_SCENARIO_IDS)
+        )
+        for messages, found in zip(
+            (item_errors, item_warnings), _check_item(item, owes_further_tax), strict=True
+        ):
+            for message in found:
+                messages[message].append(row.idx if row else position + 1)
+    return errors + _name_rows(item_errors), warnings + _name_rows(item_warnings)
 
 
-def _check_item(item, registered):
+def _name_rows(messages):
+    """What is wrong with several rows is said once."""
+    return [
+        (_("Row {0}: {1}") if len(numbers) == 1 else _("Rows {0}: {1}")).format(
+            ", ".join(cstr(number) for number in numbers), message
+        )
+        for message, numbers in messages.items()
+    ]
+
+
+def _check_item(item, owes_further_tax):
     errors, warnings = [], []
+    value = flt(item.get("valueSalesExcludingST"))
     sale_type = cstr(item.get("saleType")).casefold()
     sales_tax = flt(item.get("salesTaxApplicable"))
     retail_value = flt(item.get("fixedNotifiedValueOrRetailPrice"))
@@ -63,35 +91,58 @@ def _check_item(item, registered):
         errors.append(_("HS Code must look like 0000.0000, got '{0}'").format(item.get("hsCode") or ""))
     if not item.get("uoM"):
         errors.append(_("UOM is missing"))
+    if value < 0:
+        errors.append(
+            _("The discount is higher than the price without sales tax, which is due on the retail price")
+            if third_schedule
+            else _("The value is negative. Enter a discount as a discount, not as an item")
+        )
+    elif not value:
+        errors.append(
+            _(
+                "FBR accepts no items without a value. 3rd Schedule goods are taxed even if they are "
+                "free: charge a small price for them, in a Pricing Rule as its Free Item Rate"
+            )
+            if third_schedule
+            else _("FBR accepts no items without a value")
+        )
     if third_schedule and not retail_value:
         errors.append(_("3rd Schedule goods need an FBR Retail Price on the Item"))
 
     if item.get("rate") == "Exempt":
         if sales_tax:
             errors.append(_("Exempt goods cannot carry sales tax"))
-    elif not (third_schedule and not retail_value) and (rate_parts := parse_rate(item.get("rate"))):
+    elif (
+        value >= 0
+        and not (third_schedule and not retail_value)
+        and (rate_parts := parse_rate(item.get("rate")))
+    ):
         rate, per_unit = rate_parts
-        base = retail_value if third_schedule else flt(item.get("valueSalesExcludingST"))
+        base = retail_value if third_schedule else value
         expected = base * rate / 100.0 + per_unit * flt(item.get("quantity"))
         if per_unit and abs(expected - sales_tax) > AMOUNT_TOLERANCE:
             # Only a hint: the rate's unit may differ from the unit sold.
             warnings.append(
                 _("Sales tax charged is {0}, but {1} comes to {2} for {3} {4}").format(
-                    flt(sales_tax, 2),
+                    fmt_money(sales_tax),
                     item.get("rate"),
-                    flt(expected, 2),
+                    fmt_money(expected),
                     item.get("quantity"),
                     item.get("uoM"),
                 )
             )
         elif abs(expected - sales_tax) > AMOUNT_TOLERANCE:
             message = _("Sales tax charged is {0}, but {1} of {2} is {3}").format(
-                flt(sales_tax, 2), item.get("rate"), flt(base, 2), flt(expected, 2)
+                fmt_money(sales_tax), item.get("rate"), fmt_money(base), fmt_money(expected)
             )
             if third_schedule:
-                message += ". " + _(
-                    "3rd Schedule goods are taxed on the retail price: charge the tax as "
-                    "an Actual amount in the taxes table"
+                message += ". " + (
+                    _("3rd Schedule goods are taxed on the retail price: set the Type to On Retail Price")
+                    if is_offered()
+                    else _(
+                        "3rd Schedule goods are taxed on the retail price: charge the tax as an Actual "
+                        "amount in the taxes table, or update ERPNext to version 16.33"
+                    )
                 )
             errors.append(message)
         if "zero-rate" in sale_type and rate:
@@ -100,9 +151,7 @@ def _check_item(item, registered):
     if ("reduced rate" in sale_type or "exempt" in sale_type) and not (
         item.get("sroScheduleNo") and item.get("sroItemSerialNo")
     ):
-        warnings.append(
-            _("Reduced rate and exempt goods usually need the SRO details on the Item")
-        )
-    if not registered and "standard rate" in sale_type and not flt(item.get("furtherTax")):
+        warnings.append(_("Reduced rate and exempt goods usually need the SRO details on the Item"))
+    if owes_further_tax and "standard rate" in sale_type and not flt(item.get("furtherTax")):
         warnings.append(_("Further Tax is usually charged to unregistered buyers"))
     return errors, warnings

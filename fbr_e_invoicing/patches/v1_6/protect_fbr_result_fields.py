@@ -20,7 +20,5 @@ def execute():
             {"dt": doctype, "fieldname": ["in", RESULT_FIELDS]},
             {"no_copy": 1, "read_only": 1},
         )
-        frappe.db.set_value(
-            "Custom Field", {"dt": doctype, "fieldname": "custom_province"}, "reqd", 0
-        )
+        frappe.db.set_value("Custom Field", {"dt": doctype, "fieldname": "custom_province"}, "reqd", 0)
         frappe.clear_cache(doctype=doctype)

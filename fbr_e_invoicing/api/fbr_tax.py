@@ -8,6 +8,7 @@ import frappe
 from frappe.utils import cint, cstr, flt
 
 from fbr_e_invoicing.api.fbr_advance import get_advance_share
+from fbr_e_invoicing.api.fbr_retail_price import ON_NET_TOTAL, ON_RETAIL_PRICE
 
 SALES_TAX = "Sales Tax"
 FURTHER_TAX = "Further Tax"
@@ -22,10 +23,12 @@ def classify_tax_account(account):
     if not account:
         return NOT_REPORTED
 
-    fields = ["account_name", "account_type"]
-    if frappe.db.has_column("Account", "custom_fbr_tax_type"):
-        fields.append("custom_fbr_tax_type")
-    row = frappe.db.get_value("Account", account, fields, as_dict=True) or frappe._dict()
+    row = (
+        frappe.get_cached_value(
+            "Account", account, ["account_name", "account_type", "custom_fbr_tax_type"], as_dict=True
+        )
+        or frappe._dict()
+    )
     if row.get("custom_fbr_tax_type"):
         return row.custom_fbr_tax_type
 
@@ -76,7 +79,7 @@ def _iter_computed_details(doc):
         total = flt(tax.base_tax_amount_after_discount_amount) or flt(tax.base_tax_amount)
         for item in items:
             net = flt(item.base_net_amount)
-            if tax.charge_type == "On Net Total":
+            if tax.charge_type == ON_NET_TOTAL:
                 rate = flt(_parse_item_tax_rate(item.item_tax_rate).get(tax.account_head, tax.rate))
                 yield item.name, tax.name, rate, net * rate / 100.0
             else:
@@ -89,11 +92,15 @@ def iter_tax_details(doc):
     Rows that take off advance receipt invoices are left out.
     """
     items = {item.name for item in doc.get("items") or []}
-    taxes = {
-        tax.name for tax in doc.get("taxes") or [] if not cint(tax.get("custom_fbr_advance_row"))
-    }
+    taxes = {tax.name for tax in doc.get("taxes") or [] if not cint(tax.get("custom_fbr_advance_row"))}
     native = [row for row in _iter_native_details(doc) if row[0] in items and row[1] in taxes]
     return native or [row for row in _iter_computed_details(doc) if row[1] in taxes]
+
+
+def _is_rate_of_goods(tax):
+    """Not that of a tax on another tax. Taxes merged from several delivery notes are fixed
+    amounts, but ERPNext still knows their rates."""
+    return tax.charge_type in (ON_NET_TOTAL, ON_RETAIL_PRICE) or cint(tax.get("dont_recompute_tax"))
 
 
 def get_item_taxes(doc):
@@ -112,7 +119,7 @@ def get_item_taxes(doc):
     for item_name, tax_name, rate, amount in iter_tax_details(doc):
         entry = result[item_name]
         entry["amounts"][buckets[tax_name]] += amount
-        if taxes[tax_name].charge_type == "On Net Total":
+        if _is_rate_of_goods(taxes[tax_name]):
             entry["rates"][buckets[tax_name]] += rate
 
     for item in doc.get("items") or []:
@@ -120,6 +127,35 @@ def get_item_taxes(doc):
         for bucket in amounts:
             amounts[bucket] = flt(abs(amounts[bucket]) * left, 2)
     return result
+
+
+def get_charged_taxes(doc):
+    """{item row name: (rate, amount)} of the taxes FBR gets to see, in the currency of the invoice."""
+    taxes = {
+        tax.name: tax
+        for tax in doc.get("taxes") or []
+        if classify_tax_account(tax.account_head) not in (NOT_REPORTED, SALES_TAX_WITHHELD)
+    }
+    rates, amounts = defaultdict(float), defaultdict(float)
+    for item_name, tax_name, rate, amount in iter_tax_details(doc):
+        if tax_name in taxes:
+            amounts[item_name] += amount
+            if _is_rate_of_goods(taxes[tax_name]):
+                rates[item_name] += rate
+    exchange_rate = flt(doc.get("conversion_rate")) or 1
+    return {
+        item.name: (flt(rates[item.name], 4), flt(amounts[item.name] / exchange_rate, 2))
+        for item in doc.get("items") or []
+    }
+
+
+def get_template_rates(item_tax_template):
+    """{bucket: rate} of an Item Tax Template."""
+    rates = defaultdict(float)
+    if item_tax_template and frappe.db.exists("Item Tax Template", item_tax_template):
+        for row in frappe.get_cached_doc("Item Tax Template", item_tax_template).taxes:
+            rates[classify_tax_account(row.tax_type)] += flt(row.tax_rate)
+    return rates
 
 
 def has_sales_tax_row(doc):

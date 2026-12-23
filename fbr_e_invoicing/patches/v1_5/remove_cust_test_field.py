@@ -17,8 +17,7 @@ def execute():
     try:
         if frappe.db.has_column("Customer", "cust_test"):
             populated = frappe.db.sql(
-                "SELECT COUNT(*) FROM `tabCustomer` "
-                "WHERE cust_test IS NOT NULL AND cust_test != ''"
+                "SELECT COUNT(*) FROM `tabCustomer` WHERE cust_test IS NOT NULL AND cust_test != ''"
             )[0][0]
             if populated:
                 frappe.log_error(

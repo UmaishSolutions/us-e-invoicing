@@ -19,11 +19,14 @@ import frappe
 from frappe import _
 from frappe.utils import cint, cstr, flt, get_link_to_form, nowdate, strip_html
 
-from fbr_e_invoicing.utils import _get_company_fbr_field, is_fbr_enabled
+from fbr_e_invoicing.api.fbr_retail_price import ON_NET_TOTAL, ON_RETAIL_PRICE
+from fbr_e_invoicing.api.fbr_status import get_invoice, get_invoice_number
+from fbr_e_invoicing.utils import get_company_field, is_fbr_enabled
 
-COVERED_STATUS = "Paid in Advance"
 TOLERANCE = 0.01
 ACCOUNT_FIELD = "custom_fbr_advance_account"
+# FBR gets four decimals. The tax on expensive goods would show the difference.
+QUANTITY_PRECISION = 9
 
 
 # ============================================================
@@ -41,7 +44,7 @@ def make_advance_receipt_invoice(source_name: str, target_doc: str | None = None
     advance = _get_next_advance(payment, (frappe.flags.args or {}).get("sales_order"))
     order = frappe.get_doc("Sales Order", advance.sales_order)
     order.check_permission("read")
-    account = _get_company_fbr_field(payment.company, ACCOUNT_FIELD) or frappe.get_cached_value(
+    account = get_company_field(payment.company, ACCOUNT_FIELD) or frappe.get_cached_value(
         "Company", payment.company, "default_deferred_revenue_account"
     )
     if not account:
@@ -63,11 +66,7 @@ def make_advance_receipt_invoice(source_name: str, target_doc: str | None = None
 
 
 def _get_next_advance(payment, sales_order=None):
-    if (
-        payment.docstatus != 1
-        or payment.payment_type != "Receive"
-        or payment.party_type != "Customer"
-    ):
+    if payment.docstatus != 1 or payment.payment_type != "Receive" or payment.party_type != "Customer":
         frappe.throw(_("Choose a submitted payment received from a customer."))
 
     for row in payment.references:
@@ -91,12 +90,8 @@ def _get_next_advance(payment, sales_order=None):
         payment.company,
         1,
     ):
-        frappe.throw(
-            _("Sales Order {0} is not a submitted order of this customer.").format(sales_order)
-        )
-    return frappe._dict(
-        sales_order=sales_order, amount=flt(payment.unallocated_amount), reference_row=None
-    )
+        frappe.throw(_("Sales Order {0} is not a submitted order of this customer.").format(sales_order))
+    return frappe._dict(sales_order=sales_order, amount=flt(payment.unallocated_amount), reference_row=None)
 
 
 def _get_paid_share(payment, order, amount):
@@ -110,9 +105,7 @@ def _get_paid_share(payment, order, amount):
         frappe.throw(_("Sales Order {0} has no value.").format(order.name))
     if amount > total + 1:
         frappe.throw(
-            _("The advance of {0} is more than the total of Sales Order {1}.").format(
-                amount, order.name
-            )
+            _("The advance of {0} is more than the total of Sales Order {1}.").format(amount, order.name)
         )
     return min(amount / total, 1.0)
 
@@ -181,7 +174,7 @@ def _map_order(order, share, account):
                 "custom_hs_code": hs_code,
                 "custom_sale_type": sale_type,
                 "custom_fbr_advance_item": row.item_code,
-                "custom_fbr_advance_qty": flt(flt(row.qty) * share, 4),
+                "custom_fbr_advance_qty": flt(flt(row.qty) * share, QUANTITY_PRECISION),
             },
         )
 
@@ -193,7 +186,8 @@ def _map_order(order, share, account):
             "cost_center": tax.cost_center,
         }
         if tax.charge_type in (
-            "On Net Total",
+            ON_NET_TOTAL,
+            ON_RETAIL_PRICE,
             "On Previous Row Amount",
             "On Previous Row Total",
         ):
@@ -212,16 +206,18 @@ def _allocate_payment(doc, payment, advance):
     rows = [
         row
         for row in doc.advances
-        if row.reference_name == payment.name
-        and cstr(row.reference_row) == cstr(advance.reference_row)
+        if row.reference_name == payment.name and cstr(row.reference_row) == cstr(advance.reference_row)
     ]
     doc.set("advances", [])
     for row in rows[:1]:
-        row.allocated_amount = min(
-            flt(row.advance_amount), flt(doc.rounded_total) or flt(doc.grand_total)
-        )
+        row.allocated_amount = min(flt(row.advance_amount), flt(doc.rounded_total) or flt(doc.grand_total))
         doc.append("advances", row)
     doc.run_method("calculate_taxes_and_totals")
+
+
+def show_whether_fbr_is_used(doc, method=None):
+    """`onload` of Payment Entry: other Companies need no advance receipt invoices."""
+    doc.set_onload("uses_fbr", is_fbr_enabled(doc.company))
 
 
 def remind_about_advance(doc, method=None):
@@ -290,9 +286,8 @@ def _prepare_advance_receipt_invoice(doc):
         original = originals.get(item.sales_invoice_item)
         if original and flt(original.net_amount):
             item.custom_fbr_advance_qty = flt(
-                original.custom_fbr_advance_qty
-                * abs(flt(item.qty) * flt(item.rate) / original.net_amount),
-                4,
+                original.custom_fbr_advance_qty * abs(flt(item.qty) * flt(item.rate) / original.net_amount),
+                QUANTITY_PRECISION,
             )
 
 
@@ -457,17 +452,17 @@ def _complete_adjustments(doc):
 
     rows = []
     for row in doc.custom_fbr_advances:
-        items = [row.item_code] if row.item_code else [
-            item_code for invoice, item_code in open_values if invoice == row.advance_invoice
-        ]
+        items = (
+            [row.item_code]
+            if row.item_code
+            else [item_code for invoice, item_code in open_values if invoice == row.advance_invoice]
+        )
         for item_code in items:
             available = flt(open_values[(row.advance_invoice, item_code)], 2)
             value = (flt(row.value, 2) if row.item_code else 0) or available
             value = flt(min(value, left_on_items[item_code]), 2)
             if value > 0:
-                rows.append(
-                    {"advance_invoice": row.advance_invoice, "item_code": item_code, "value": value}
-                )
+                rows.append({"advance_invoice": row.advance_invoice, "item_code": item_code, "value": value})
                 left_on_items[item_code] -= value
                 open_values[(row.advance_invoice, item_code)] -= value
     doc.set("custom_fbr_advances", rows)
@@ -483,9 +478,7 @@ def _spread_over_items(doc):
                 continue
             free = (flt(item.net_amount) - flt(item.custom_fbr_advance_value)) * sign
             taken = min(left, max(free, 0))
-            item.custom_fbr_advance_value = flt(
-                flt(item.custom_fbr_advance_value) + taken * sign, 2
-            )
+            item.custom_fbr_advance_value = flt(flt(item.custom_fbr_advance_value) + taken * sign, 2)
             left -= taken
         if left > TOLERANCE:
             frappe.throw(
@@ -550,8 +543,7 @@ def _append_deduction(doc, account, description, amounts):
             "account_head": account,
             "description": description,
             "tax_amount": -total,
-            "cost_center": doc.cost_center
-            or frappe.get_cached_value("Company", doc.company, "cost_center"),
+            "cost_center": doc.cost_center or frappe.get_cached_value("Company", doc.company, "cost_center"),
             # This row has no rate. Without the flag ERPNext would copy that to the items
             # as 0% for the same tax account.
             "set_by_item_tax_template": 1,
@@ -591,10 +583,9 @@ def validate_advances(doc, method=None):
                 open_values[key] += flt(item.net_amount)
                 if open_values[key] < -TOLERANCE:
                     frappe.throw(
-                        _(
-                            "Row {0}: this value of {1} was already taken off an invoice or "
-                            "credited."
-                        ).format(item.idx, doc.return_against)
+                        _("Row {0}: this value of {1} was already taken off an invoice or credited.").format(
+                            item.idx, doc.return_against
+                        )
                     )
         return
     if not doc.get("custom_fbr_advances"):
@@ -640,19 +631,11 @@ def validate_advances(doc, method=None):
 
 def warn_about_unused_advances(doc, method=None):
     """before_submit: tax on an advance must not be charged a second time."""
-    if (
-        cint(doc.get("custom_fbr_is_advance"))
-        or cint(doc.is_return)
-        or not is_fbr_enabled(doc.company)
-    ):
+    if cint(doc.get("custom_fbr_is_advance")) or cint(doc.is_return) or not is_fbr_enabled(doc.company):
         return
-    if is_covered_by_advances(doc):
-        doc.custom_fbr_status = COVERED_STATUS
     used = {(row.advance_invoice, row.item_code) for row in doc.get("custom_fbr_advances") or []}
     items = {item.item_code for item in doc.items}
-    unused = {
-        key[0] for key in _get_advances_of_orders(doc) if key not in used and key[1] in items
-    }
+    unused = {key[0] for key in _get_advances_of_orders(doc) if key not in used and key[1] in items}
     if unused:
         frappe.msgprint(
             _("These advance receipt invoices are not taken off this invoice: {0}").format(
@@ -661,6 +644,41 @@ def warn_about_unused_advances(doc, method=None):
             title=_("FBR"),
             indicator="orange",
         )
+
+
+def get_advances_without_invoice(company, from_date, to_date):
+    """Payments on Sales Orders that no advance receipt invoice has taken up yet."""
+    if not frappe.has_permission("Payment Entry", "read"):
+        return []
+    payments = {
+        row.name: row
+        for row in frappe.get_list(
+            "Payment Entry",
+            filters={
+                "company": company,
+                "docstatus": 1,
+                "payment_type": "Receive",
+                "party_type": "Customer",
+                "posting_date": ["between", [from_date, to_date]],
+            },
+            fields=["name", "company", "posting_date", "party", "source_exchange_rate"],
+        )
+    }
+    amounts = defaultdict(float)
+    for row in frappe.get_all(
+        "Payment Entry Reference",
+        filters={
+            "parent": ["in", list(payments) or [""]],
+            "reference_doctype": "Sales Order",
+            "allocated_amount": [">", 0],
+        },
+        fields=["parent", "allocated_amount"],
+    ):
+        amounts[row.parent] += flt(row.allocated_amount)
+    return [
+        frappe._dict(payments[name], amount=flt(amount * (flt(payments[name].source_exchange_rate) or 1), 2))
+        for name, amount in amounts.items()
+    ]
 
 
 # ============================================================
@@ -687,7 +705,7 @@ def is_covered_by_advances(doc):
 def get_unreported_advance(doc):
     """An advance receipt invoice of `doc` that FBR has not accepted yet."""
     for name in {row.advance_invoice for row in doc.get("custom_fbr_advances") or []}:
-        if not frappe.db.get_value("Sales Invoice", name, "custom_fbr_invoice_number"):
+        if not get_invoice_number(get_invoice("Sales Invoice", name) or {}):
             return name
     return None
 
@@ -708,8 +726,7 @@ def get_advance_print_details(doc):
         payment = doc.get("custom_fbr_advance_payment")
         return frappe._dict(
             payment=payment,
-            payment_date=payment
-            and frappe.db.get_value("Payment Entry", payment, "posting_date"),
+            payment_date=payment and frappe.db.get_value("Payment Entry", payment, "posting_date"),
             orders=_get_orders(doc),
             previous=chain,
             adjusted=[],

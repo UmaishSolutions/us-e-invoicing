@@ -1,5 +1,11 @@
+# Copyright (c) 2027, Umaish Solutions and contributors
+# For license information, please see license.txt
+
 import frappe
 from frappe import _
+from frappe.utils import formatdate
+
+from fbr_e_invoicing.api.fbr_dashboard import get_card_company, get_trend
 
 
 @frappe.whitelist()
@@ -14,32 +20,13 @@ def get(
     time_interval: str | None = None,
     heatmap_year: int | str | None = None,
 ):
-    """Combined Valid vs Invalid FBR invoice counts across Sales Invoice and POS Invoice.
-
-    Returned in Frappe's standard chart shape so it renders directly in a Pie
-    (or Donut / Bar) Dashboard Chart.
-    """
-    valid = _count_combined("Valid")
-    invalid = _count_combined("Invalid")
-
+    """Invoices of the last days: accepted by FBR, and still missing there."""
+    company = get_card_company()
+    trend = get_trend(company) if company else {"dates": [], "accepted": [], "missing": []}
     return {
-        "labels": [_("Valid"), _("Invalid")],
+        "labels": [formatdate(date, "d MMM") for date in trend["dates"]],
         "datasets": [
-            {
-                "name": _("Invoices"),
-                "values": [valid, invalid],
-            }
+            {"name": _("Accepted"), "values": trend["accepted"]},
+            {"name": _("Not at FBR"), "values": trend["missing"]},
         ],
     }
-
-
-def _count_combined(status):
-    si = frappe.db.count(
-        "Sales Invoice",
-        filters={"custom_fbr_status": status, "docstatus": 1},
-    )
-    pos = frappe.db.count(
-        "POS Invoice",
-        filters={"custom_fbr_status": status, "docstatus": 1},
-    )
-    return (si or 0) + (pos or 0)

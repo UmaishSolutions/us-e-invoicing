@@ -4,13 +4,25 @@ on:
   pull_request:
   push:
     branches:
-      - version-15
+      - develop
       - version-16
 
 permissions:
   contents: read
 
 jobs:
+  pre-commit:
+    name: Formatting and Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+
+      - uses: pre-commit/action@v3.0.1
+
   semgrep:
     name: Semgrep
     runs-on: ubuntu-latest

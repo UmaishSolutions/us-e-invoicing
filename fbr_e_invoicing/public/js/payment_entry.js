@@ -2,9 +2,8 @@
 frappe.ui.form.on("Payment Entry", {
 	refresh(frm) {
 		const doc = frm.doc;
-		if (doc.docstatus !== 1 || doc.payment_type !== "Receive" || doc.party_type !== "Customer") {
-			return;
-		}
+		if (!doc.__onload?.uses_fbr || doc.docstatus !== 1) return;
+		if (doc.payment_type !== "Receive" || doc.party_type !== "Customer") return;
 		const has_order = (doc.references || []).some(
 			(row) => row.reference_doctype === "Sales Order" && row.allocated_amount > 0
 		);

@@ -5,19 +5,40 @@ from unittest.mock import Mock, patch
 
 import frappe
 import requests
+from erpnext.setup.setup_wizard.setup_wizard import setup_complete
 from frappe.tests import IntegrationTestCase
-from frappe.utils import nowdate, random_string
+from frappe.utils import getdate, nowdate, random_string
 
 from fbr_e_invoicing.api import fbr_queue
-from fbr_e_invoicing.coa_setup.overrides.company import (
-    setup_pakistan_tax_accounts_and_item_templates,
-)
-from fbr_e_invoicing.utils import create_fbr_sale_types, populate_provinces
+from fbr_e_invoicing.master_data import create_fixed_lists
 
 STANDARD = "Goods at standard rate (default) - Registered Buyer"
 
 
+def before_tests():
+    """A new site needs what the setup wizard creates. This is its first Company."""
+    if frappe.get_all("Company", limit=1):
+        return
+    year = getdate().year
+    setup_complete(
+        frappe._dict(
+            company_name="_FBR First Company",
+            company_abbr="FFC",
+            country="Pakistan",
+            currency="PKR",
+            timezone="Asia/Karachi",
+            chart_of_accounts="Standard",
+            fy_start_date=f"{year}-01-01",
+            fy_end_date=f"{year}-12-31",
+            language="English",
+        )
+    )
+    # Before the first test starts.
+    frappe.db.commit()  # nosemgrep
+
+
 def fbr_answer(status="Valid", number="7654321DI1", http_status=200, body=None):
+    """What `requests.post` returns when FBR answers."""
     if body is None:
         body = {
             "invoiceNumber": number if status == "Valid" else "",
@@ -36,12 +57,8 @@ class FBRTestCase(IntegrationTestCase):
     def setUpClass(cls):
         super().setUpClass()
         suffix = random_string(5).upper()
-        populate_provinces()
-        create_fbr_sale_types()
-        for province in ("PUNJAB", "SINDH"):
-            if not frappe.db.exists("Tax Category", province):
-                frappe.get_doc(doctype="Tax Category", title=province).insert()
-
+        create_fixed_lists()
+        # Its tax accounts and templates come with it.
         cls.company = frappe.get_doc(
             doctype="Company",
             company_name=f"_FBR {suffix}",
@@ -55,7 +72,6 @@ class FBRTestCase(IntegrationTestCase):
             custom_fbr_mode="Sandbox Testing",
             custom_fbr_sandbox_token="sandbox-token",
         ).insert()
-        setup_pakistan_tax_accounts_and_item_templates(cls.company.name)
         cls.customer = cls._party("Customer", f"_FBR Buyer {suffix}", tax_id="7654321")
         cls._address("Customer", cls.customer)
         cls._address("Company", cls.company.name)
@@ -66,17 +82,14 @@ class FBRTestCase(IntegrationTestCase):
 
     @classmethod
     def _party(cls, doctype, name, **values):
-        return (
-            frappe.get_doc(
-                doctype=doctype,
-                customer_name=name,
-                customer_type="Company",
-                custom_province="SINDH",
-                **values,
-            )
-            .insert()
-            .name
-        )
+        values = {
+            "doctype": doctype,
+            "customer_name": name,
+            "customer_type": "Company",
+            "custom_province": "SINDH",
+            **values,
+        }
+        return frappe.get_doc(values).insert().name
 
     @classmethod
     def _address(cls, doctype, name):
@@ -93,24 +106,29 @@ class FBRTestCase(IntegrationTestCase):
 
     @classmethod
     def _item(cls, name, sale_type, **values):
-        return (
-            frappe.get_doc(
-                doctype="Item",
-                item_code=name,
-                item_group=frappe.db.get_value("Item Group", {"is_group": 0}),
-                stock_uom="Nos",
-                is_stock_item=0,
-                custom_hs_code="0101.2100",
-                custom_sale_type=sale_type,
-                **values,
-            )
-            .insert()
-            .name
-        )
+        values = {
+            "doctype": "Item",
+            "item_code": name,
+            "item_group": frappe.db.get_value("Item Group", {"is_group": 0}),
+            "stock_uom": "Nos",
+            "is_stock_item": 0,
+            "custom_hs_code": "0101.2100",
+            "custom_sale_type": sale_type,
+            **values,
+        }
+        return frappe.get_doc(values).insert().name
 
     def setUp(self):
-        frappe.set_user("Administrator")
-        frappe.db.delete("FBR Queue")
+        super().setUp()
+        # Version 16 rolls back only after the whole class, later versions after each test.
+        frappe.db.savepoint("before_fbr_test")
+        self.addCleanup(self._undo_test)
+        # Only in tests.
+        frappe.set_user("Administrator")  # nosemgrep
+        # Whatever else is on this site stays out of it.
+        frappe.db.set_value("Company", {"name": ["!=", self.company.name]}, "custom_fbr_enabled", 0)
+        for doctype in ("FBR Queue", "FBR Incident"):
+            frappe.db.delete(doctype)
         frappe.cache.delete_keys("fbr_")
         # No live lookups unless a test asks for them.
         patcher = patch(
@@ -119,27 +137,62 @@ class FBRTestCase(IntegrationTestCase):
         )
         patcher.start()
         self.addCleanup(patcher.stop)
-        patcher = patch("fbr_e_invoicing.api.fbr_reference.requests.get", side_effect=requests.Timeout)
-        patcher.start()
-        self.addCleanup(patcher.stop)
+        # Nothing leaves this server. A test that needs an answer from FBR makes one up.
+        for method in ("get", "post"):
+            patcher = patch(f"requests.{method}", side_effect=requests.Timeout)
+            patcher.start()
+            self.addCleanup(patcher.stop)
         # Jobs are run by hand through `process`.
-        patcher = patch("fbr_e_invoicing.api.fbr_queue._enqueue_queue_item")
+        patcher = patch("fbr_e_invoicing.api.fbr_queue._enqueue_worker")
         patcher.start()
         self.addCleanup(patcher.stop)
-        # The worker commits once FBR accepts an invoice; tests must roll back.
-        patcher = patch.object(frappe.db, "commit")
-        patcher.start()
-        self.addCleanup(patcher.stop)
+        self._keep_to_one_transaction()
+
+    def _keep_to_one_transaction(self):
+        """The worker commits and rolls back. In a test that only goes back to its last commit."""
+        rollback = frappe.db.rollback
+        frappe.db.savepoint("fbr_commit")
+        for name, replacement in (
+            ("commit", lambda **kwargs: frappe.db.savepoint("fbr_commit")),
+            (
+                "rollback",
+                lambda *, save_point=None, **kwargs: rollback(save_point=save_point or "fbr_commit"),
+            ),
+        ):
+            patcher = patch.object(frappe.db, name, replacement)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def _undo_test(self):
+        frappe.db.rollback(save_point="before_fbr_test")
+        frappe.clear_document_cache("Company", self.company.name)
+
+    def set_company(self, **values):
+        frappe.db.set_value("Company", self.company.name, values)
+        frappe.clear_document_cache("Company", self.company.name)
+
+    def go_live(self):
+        """From here on the Company of this test reports real invoices."""
+        company = frappe.get_doc("Company", self.company.name)
+        company.update({"custom_fbr_mode": "Production", "custom_fbr_production_token": "live-token"})
+        company.save()
+
+    def set_default_print_format(self, doctype, print_format):
+        frappe.make_property_setter(
+            {
+                "doctype_or_field": "DocType",
+                "doctype": doctype,
+                "property": "default_print_format",
+                "value": print_format,
+            }
+        )
+        self.addCleanup(frappe.clear_cache, doctype=doctype)
 
     def account(self, name):
-        return frappe.db.get_value(
-            "Account", {"company": self.company.name, "account_name": name}
-        )
+        return frappe.db.get_value("Account", {"company": self.company.name, "account_name": name})
 
     def template(self, title="FBR Standard GST 18%"):
-        return frappe.db.get_value(
-            "Item Tax Template", {"company": self.company.name, "title": title}
-        )
+        return frappe.db.get_value("Item Tax Template", {"company": self.company.name, "title": title})
 
     def invoice(self, items=None, taxes=(("GST 18%", 18),), submit=False, **values):
         doc = frappe.get_doc(
@@ -150,7 +203,6 @@ class FBRTestCase(IntegrationTestCase):
                 "currency": "PKR",
                 "posting_date": nowdate(),
                 "due_date": nowdate(),
-                "tax_category": "SINDH",
                 "custom_province": "PUNJAB",
                 "items": items
                 or [
@@ -178,18 +230,64 @@ class FBRTestCase(IntegrationTestCase):
             doc.submit()
         return doc
 
-    def process(self, doc, answer):
-        """Queue `doc` and run the worker against a fake FBR answer."""
-        fbr_queue.post_invoice_to_fbr(doc.doctype, doc.name)
-        return self.run_worker(doc, answer)
-
-    def run_worker(self, doc, answer):
-        name = frappe.db.get_value("FBR Queue", {"document_name": doc.name})
-        frappe.db.set_value("FBR Queue", name, "status", "Processing")
-        options = (
-            {"side_effect": answer} if isinstance(answer, Exception) else {"return_value": answer}
+    def user(self, *roles):
+        """A new user. As on a real site, the name is random from version 17 on."""
+        doc = frappe.get_doc(
+            doctype="User",
+            email=f"fbr-{random_string(5)}@example.com",
+            first_name="FBR",
+            send_welcome_email=0,
+            roles=[{"role": role} for role in roles],
         )
-        with patch("fbr_e_invoicing.api.fbr_submission.requests.post", **options) as post:
-            fbr_queue._process_single_queue_item(name)
+        doc.flags.random_id = True
+        return doc.insert().name
+
+    def queue_item(self, doc):
+        name = frappe.db.get_value("FBR Queue", {"document_name": doc.name})
+        return frappe.get_doc("FBR Queue", name) if name else None
+
+    def process(self, doc, answer):
+        """Queue `doc` and send it. `answer` is what FBR says, or how the connection fails."""
+        fbr_queue.post_invoice_to_fbr(doc.doctype, doc.name)
+        return self.send(doc, answer)
+
+    def send(self, doc, answer):
+        """Send `doc`, which is in the queue already."""
+        name = self.queue_item(doc).name
+        frappe.db.set_value("FBR Queue", name, "status", "Processing")
+        # Replaced in _keep_to_one_transaction.
+        frappe.db.commit()  # nosemgrep
+        with self.fbr_says(answer) as post:
+            fbr_queue.process_item(name)
         doc.reload()
         return post
+
+    def fbr_says(self, *answers):
+        """FBR's answers one after the other, or the same one every time."""
+        options = {"return_value": answers[0]}
+        if len(answers) > 1 or isinstance(answers[0], Exception):
+            options = {"side_effect": answers if len(answers) > 1 else answers[0]}
+        return patch("fbr_e_invoicing.api.fbr_client.requests.post", **options)
+
+
+class LiveTestCase(FBRTestCase):
+    """A Company in Production mode. Emails are caught, FBR's answers are made up."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.company.update({"custom_fbr_mode": "Production", "custom_fbr_production_token": "live-token"})
+        cls.company.save()
+
+    def setUp(self):
+        super().setUp()
+        self.set_company(
+            custom_fbr_alert_emails="staff@example.com",
+            custom_fbr_report_after=30,
+            custom_fbr_failure_reports="Manual",
+            custom_fbr_board_email="",
+            custom_fbr_commissioner_email="",
+        )
+        patcher = patch("frappe.sendmail")
+        self.sendmail = patcher.start()
+        self.addCleanup(patcher.stop)

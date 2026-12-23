@@ -1,0 +1,93 @@
+# Changelog
+
+## 1.8.0 (December 2026)
+
+For Frappe and ERPNext 16.0.0 and newer, including 17. The version before this one was numbered 0.0.1.
+
+### After upgrading
+
+Make a backup before you upgrade. Then check these points on every site that already used the app:
+
+1. **Invoices FBR does not have.** Open the new `FBR Dashboard`. It lists all of them since the day FBR first accepted an invoice of the Company. If that day is wrong, change `Reporting to FBR Since` on the Company. Copies and returns of an invoice used to show its FBR Invoice Number, although FBR never got them. The upgrade removes these numbers and leaves a comment on each of them, so they are listed as well.
+2. **Invoices to look up in IRIS.** When FBR's answer to an invoice got lost, the old version did not warn that FBR may have it. These invoices are now marked `Look Up in IRIS` and are not sent by themselves. Look each one up before you send it again. The old version repeated such attempts by itself, so FBR may have some invoices twice. To find them, filter `FBR Logs` by `Validation Errors` like `%Read timed out%`.
+3. **Tax rates.** The standard rate on services is 15% in Sindh since July 2024 and 15% in Islamabad since July 2022. Your templates still have 13% and 16%, because the app never changes existing ones. `FBR Data Check` with the type `Tax Templates` shows them, and any template that charges several sales taxes at once. [How to correct a rate](docs/administration.md#when-rates-change).
+4. **Where the tax comes from.** `Sales Taxes on Invoices` on the Company is `By Province of the Customer`, as before. If you sell goods, `From the Item Tax Templates` is the better choice.
+5. **3rd Schedule goods**, such as soap, soft drinks and cement in retail packing. Enter the `FBR Retail Price` on these items. Their sales tax is now charged on it, so do not add it by hand any more. [How it works](docs/user-guide.md#3rd-schedule-goods).
+6. **Print formats.** Invoices and receipts need FBR's logo and QR code, which ERPNext's own formats do not have. The setup steps on the dashboard show whether one is missing. For receipts on 80 mm paper there is the new `FBR Receipt`. [Where to choose them](docs/administration.md#printing).
+7. **Returns** now stay in ERPNext unless you choose otherwise in `Returns` on the Company. The old version could send them to FBR as ordinary sale invoices. [What to consider](docs/user-guide.md#returns-and-debit-notes).
+8. **The encryption key.** Records of what was sent are now encrypted. Keep a safe copy of `encryption_key` from `site_config.json`. [Why](docs/administration.md#encrypted-records).
+
+### New
+
+**Seeing and solving problems**
+- `FBR Dashboard` with every invoice FBR should have but does not, the reason, and a button to send them
+- a warning on the dashboard if the site's scheduler is off, because nothing would be sent again then
+- `Correct Rejected Invoices` on the item: corrects a wrong HS Code or Sale Type on all rejected invoices and sends them again, including POS Invoices of closed shifts
+- explanations of FBR's error codes, with a hint where to correct the cause
+- notifications for the person who sent a rejected invoice, and a daily summary for the Accounts Managers
+- `FBR Data Check` report: items, customers and tax templates that would cause rejections, with a way to complete many at once
+- `Check FBR Data` and `Validate with FBR` on invoices: a check on your own server, and one by FBR without recording the invoice
+
+**Special invoices**
+- sales tax on the retail price for 3rd Schedule goods, from the quotation to the invoice (needs ERPNext 16.33 or newer)
+- advance receipt invoices for payments before the supply (rule 160)
+- a record of invoices that were cancelled or edited in FBR's portal, with FBR's deadline and monthly limit. An amended invoice is not sent while FBR still has the one it replaces.
+- `Buyer Province` for sales to another province than the customer's own
+- a choice whether and how returns are reported
+
+**Printing**
+- `FBR Receipt` for the 80 mm paper of a till
+- the invoice formats now have everything rule 150R(13) asks for, with a QR code of exactly 1 x 1 inch
+- `FBR Closing Report`, `FBR Failure Report` and `FBR Signboard`
+
+**Records FBR asks for**
+- daily, weekly and monthly closings with a seal that shows later changes
+- `FBR Incident`, with the report to FBR and the Commissioner that is due within 24 hours
+- digital signatures with the company's own certificate
+- a list of outlets with their signboard and camera
+- accepted invoices and their records are protected for six years, also from ERPNext's `Transaction Deletion Record`
+
+**Setting up**
+- separate tokens for the sandbox and for production, stored encrypted
+- `Test Connection`, and setup steps that tick themselves off
+- the 28 scenarios of FBR's sandbox, with the ones that were accepted
+- Sales Invoices can be sent automatically when they are submitted
+- a [user guide](docs/user-guide.md) and a guide to [administration](docs/administration.md)
+
+### Changed
+
+- The queue sends the invoices of a Company one after the other. If FBR cannot be reached, all of them wait without using up attempts. An invoice whose answer was lost is never sent again by itself.
+- Receipts wait up to 10 seconds for FBR's answer, so that they show the number and QR code.
+- One `FBR Sales Tax Report` with a filter replaces the seven reports of the provinces. Saved versions, scheduled emails and charts are moved to it.
+- HS Codes and units are updated every week.
+- Results from FBR's test system are marked, and no longer count as reported once a Company goes live.
+- Opening invoices are never sent, and neither are invoices on which nothing has a value.
+- Free items are reported together with the paid ones if they are the same. Others are only printed.
+- Buyers who are not registered need no address. FBR gets their province instead.
+- The tax accounts and templates are created once per Company. What you change or delete stays that way.
+- Withholding tax categories get an entry for each new tax year.
+- The workspace and the sidebar were rebuilt for versions 16 and 17.
+- For your own scripts: `bulk_submit_invoices` is now `post_invoices_to_fbr`, and `build_fbr_payload` is `get_payload_preview`. `post_invoice_to_fbr` and `add_to_queue` are still there. Other methods that were only used by the app's own screens are gone.
+
+### Fixed
+
+- Further tax, extra tax, FED and withheld tax were not reported.
+- 3rd Schedule goods were reported without their retail price, which FBR rejects.
+- Discounts on an item were reported for one piece only, and discounts on the whole invoice not at all.
+- Invoices in a foreign currency were reported as if their amounts were rupees.
+- Items sold in another unit than their stock unit were reported with the wrong quantity.
+- Debit notes were sent without the FBR number of the original invoice.
+- Buyers who only have an NIC were reported as registered.
+- Copies and returns of an invoice kept its FBR number, and were then never reported.
+- Tax could be charged twice, because the app filled in a rate in the taxes table as well as in the Item Tax Template.
+- Invoices that do not go to FBR also got today's date as their posting date.
+- New Companies did not get tax accounts and templates.
+- The province `KHYBER PAKHTUNKHWA` was misspelled. Existing records are renamed.
+- Updating the app no longer undoes what you changed with `Customize Form` on items, customers and invoices.
+
+### Removed
+
+- Three client scripts, now part of the app itself, and two number cards that the dashboard replaces.
+- Form settings for items, customers and invoices that came from the site where the app was first developed. Settings you changed yourself are kept.
+- Fields of other apps on the Customer, if they are empty.
+- The plain-text token field and the settings for the whole site. Their values are moved to the Company.

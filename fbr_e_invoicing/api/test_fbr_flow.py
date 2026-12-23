@@ -2,23 +2,46 @@ import json
 from unittest.mock import Mock, patch
 
 import frappe
-import requests
-from frappe.utils import add_days, add_to_date, getdate, now_datetime, nowdate, random_string
+from frappe.utils import (
+    add_days,
+    add_to_date,
+    get_datetime,
+    getdate,
+    now_datetime,
+    nowdate,
+    random_string,
+)
 
-from fbr_e_invoicing.api import fbr_print, fbr_queue, fbr_reference, fbr_submission
-from fbr_e_invoicing.api.build_fbr_payload import build_fbr_payload, build_invoice_payload
-from fbr_e_invoicing.api.fbr_correction import record_fbr_correction
+from fbr_e_invoicing.api import fbr_client, fbr_print, fbr_queue, fbr_reference, fbr_submission
+from fbr_e_invoicing.api.build_fbr_payload import (
+    build_invoice_payload,
+    get_not_reportable_reason,
+    get_payload_preview,
+)
+from fbr_e_invoicing.api.fbr_correction import RESULT_FIELDS, record_fbr_correction
+from fbr_e_invoicing.api.fbr_dashboard import get_dashboard, get_notices
 from fbr_e_invoicing.api.fbr_precheck import check_payload
 from fbr_e_invoicing.api.fbr_reference import normalise_province, normalise_tax_id, parse_rate
-from fbr_e_invoicing.api.fbr_test_case import FBRTestCase, fbr_answer
+from fbr_e_invoicing.api.fbr_retail_price import is_offered
+from fbr_e_invoicing.api.fbr_setup import get_setup_guide
+from fbr_e_invoicing.api.fbr_status import (
+    get_fbr_status,
+    get_invoice,
+    get_invoice_number,
+    is_reported,
+)
 from fbr_e_invoicing.api.fbr_tax import classify_tax_account
+from fbr_e_invoicing.api.fbr_test_case import FBRTestCase, fbr_answer
 from fbr_e_invoicing.api.fbr_validation import validate_fbr_document
+from fbr_e_invoicing.master_data import start_sync
+from fbr_e_invoicing.pakistan_tax_setup import create_missing
+from fbr_e_invoicing.patches.v1_8.clear_copied_results import execute as clear_copied_results
 from fbr_e_invoicing.utils import (
     FBR_PRODUCTION_ENDPOINT,
     FBR_SANDBOX_ENDPOINT,
-    _get_fbr_endpoint,
-    _get_pral_token,
+    get_endpoint,
     get_endpoint_mode_error,
+    get_token,
 )
 
 
@@ -26,7 +49,7 @@ class TestFBRFlow(FBRTestCase):
     # ---------------------------------------------------------------- payload
 
     def test_standard_payload(self):
-        payload = build_fbr_payload(self.invoice().name)
+        payload = get_payload_preview("Sales Invoice", self.invoice().name)
         item = payload["items"][0]
         self.assertEqual(payload["sellerNTNCNIC"], "1234567")
         self.assertEqual(payload["buyerProvince"], "SINDH")
@@ -41,9 +64,7 @@ class TestFBRFlow(FBRTestCase):
 
         doc = self.invoice()
         doc.items[0].description = "<p>Nuts &amp; bolts</p>"
-        self.assertEqual(
-            build_invoice_payload(doc)["items"][0]["productDescription"], "Nuts & bolts"
-        )
+        self.assertEqual(build_invoice_payload(doc)["items"][0]["productDescription"], "Nuts & bolts")
 
     def test_other_taxes_are_reported_separately(self):
         doc = self.invoice(
@@ -75,21 +96,19 @@ class TestFBRFlow(FBRTestCase):
             "Customer", f"_FBR USD {random_string(5)}", tax_id="7654321", default_currency="USD"
         )
         self._address("Customer", customer)
-        doc = self.invoice(
-            customer=customer, currency="USD", conversion_rate=280, debit_to=receivable.name
-        )
+        doc = self.invoice(customer=customer, currency="USD", conversion_rate=280, debit_to=receivable.name)
         item = build_invoice_payload(frappe.get_doc(doc.doctype, doc.name))["items"][0]
         self.assertEqual(item["valueSalesExcludingST"], 56000)
         self.assertEqual(item["salesTaxApplicable"], 10080)
 
     def test_third_schedule_uses_retail_price(self):
-        name = self._item(
-            f"_FBR MRP {random_string(5)}", "3rd Schedule Goods", custom_fbr_retail_price=150
-        )
+        name = self._item(f"_FBR MRP {random_string(5)}", "3rd Schedule Goods", custom_fbr_retail_price=150)
         row = {"item_code": name, "qty": 2, "rate": 100, "item_tax_template": self.template()}
-        # Taxed on the selling price: FBR would reject this.
-        errors = check_payload(build_invoice_payload(self.invoice(items=[row])))[0]
-        self.assertIn("retail price", errors[0])
+        if not is_offered():
+            # Taxed on the selling price: FBR would reject this. Later versions of ERPNext can do
+            # better, see test_fbr_retail_price.
+            errors = check_payload(build_invoice_payload(self.invoice(items=[row])))[0]
+            self.assertIn("retail price", errors[0])
 
         doc = self.invoice(items=[row])
         doc.taxes[0].update({"charge_type": "Actual", "rate": 0, "tax_amount": 54})
@@ -147,9 +166,7 @@ class TestFBRFlow(FBRTestCase):
         self.assertIsNone(parse_rate("Exempt"))
 
         rate = "18% along with rupees 60 per kilogram"
-        name = self._item(
-            f"_FBR KClO3 {random_string(5)}", "Potassium Chlorate", custom_fbr_rate=rate
-        )
+        name = self._item(f"_FBR KClO3 {random_string(5)}", "Potassium Chlorate", custom_fbr_rate=rate)
         row = {"item_code": name, "qty": 2, "rate": 100, "item_tax_template": self.template()}
         doc = self.invoice(items=[row])
         doc.taxes[0].update({"charge_type": "Actual", "rate": 0, "tax_amount": 156})
@@ -167,9 +184,7 @@ class TestFBRFlow(FBRTestCase):
             row = {"item_code": item, "qty": 1, "rate": 100, "item_tax_template": self.template()}
             return build_invoice_payload(self.invoice(items=[row]))["items"][0]["saleType"]
 
-        self.assertEqual(
-            sale_type("Goods as per SRO.297(I)/2023"), "Goods as per SRO.297(|)/2023"
-        )
+        self.assertEqual(sale_type("Goods as per SRO.297(I)/2023"), "Goods as per SRO.297(|)/2023")
         with self.live({"transtypecode": [{"transactioN_TYPE_ID": 5, "transactioN_DESC": "Exempt Goods"}]}):
             fbr_reference.get_fbr_sale_type_name("exempt goods", self.company.name, True)
         # Cached now, so previews use it as well.
@@ -207,6 +222,21 @@ class TestFBRFlow(FBRTestCase):
         errors = check_payload(payload)[0]
         self.assertEqual(len(errors), 2, errors)
 
+    def test_buyer_with_an_identity_card_is_not_registered(self):
+        def buyer(**values):
+            customer = self._party("Customer", f"_FBR {random_string(6)}", **values)
+            payload = build_invoice_payload(self.invoice(customer=customer))
+            return payload["buyerNTNCNIC"], payload["buyerRegistrationType"]
+
+        self.assertEqual(buyer(), ("", "Unregistered"))
+        self.assertEqual(buyer(nic="35202-1234567-1"), ("3520212345671", "Unregistered"))
+        self.assertEqual(buyer(ntn="7654321-8"), ("7654321", "Registered"))
+        # Sole proprietors are registered with their identity card number.
+        self.assertEqual(
+            buyer(nic="35202-1234567-1", custom_fbr_registration_type="Registered"),
+            ("3520212345671", "Registered"),
+        )
+
     # ------------------------------------------------------------- validation
 
     def test_stacked_sales_taxes_are_blocked(self):
@@ -231,64 +261,98 @@ class TestFBRFlow(FBRTestCase):
         doc = self.invoice(submit=True)
         post = self.process(doc, fbr_answer())
         self.assertEqual(post.call_args.args[0], FBR_SANDBOX_ENDPOINT)
-        self.assertEqual(
-            post.call_args.kwargs["headers"]["Authorization"], "Bearer sandbox-token"
-        )
+        self.assertEqual(post.call_args.kwargs["headers"]["Authorization"], "Bearer sandbox-token")
         self.assertEqual(doc.custom_fbr_status, "Valid")
         self.assertEqual(doc.custom_fbr_invoice_number, "7654321DI1")
         self.assertFalse(frappe.db.exists("FBR Queue", {"document_name": doc.name}))
 
         copy = frappe.copy_doc(doc, ignore_no_copy=False)
         self.assertFalse(copy.custom_fbr_invoice_number or copy.custom_fbr_status)
+
+    def test_copy_does_not_take_over_the_number(self):
+        doc = self.invoice(submit=True)
+        self.process(doc, fbr_answer())
+        # What server scripts and Frappe's API do. The desk leaves the number out.
+        copy = frappe.copy_doc(doc)
+        self.assertEqual(copy.custom_fbr_invoice_number, "7654321DI1")
+        copy.submit()
+        self.assertFalse(copy.custom_fbr_invoice_number or copy.custom_fbr_status)
+        self.process(copy, fbr_answer(number="7654321DI2"))
+        self.assertEqual(copy.custom_fbr_invoice_number, "7654321DI2")
+
+        # Reported by the system that was used before.
+        imported = self.invoice(custom_fbr_invoice_number="7654321DI3", custom_fbr_status="Valid")
+        self.assertEqual(imported.custom_fbr_invoice_number, "7654321DI3")
+
+    def test_upgrade_removes_copied_numbers(self):
+        self.go_live()
+        first, doc, duplicate = (self.invoice(submit=True) for _index in range(3))
+        draft = self.invoice()
+        self.process(doc, fbr_answer())
+        result = {fieldname: doc.get(fieldname) for fieldname in RESULT_FIELDS}
+        # The record of what FBR accepted counts, not which invoice is older.
+        copies = (first, duplicate, draft)
+        for copy in copies:
+            copy.db_set(result)
+        # Without a record, the first one had the number already in another system.
+        imported, copy_of_imported = self.invoice(submit=True), self.invoice(submit=True)
+        for other in (imported, copy_of_imported):
+            other.db_set({"custom_fbr_invoice_number": "7654321DI3", "custom_fbr_status": "Valid"})
+        copy_of_imported.db_set("creation", add_to_date(now_datetime(), hours=1), update_modified=False)
+        # The Sales Invoice for the sales of a shift copied the status of one of them.
+        merged = self.invoice(submit=True)
+        merged.db_set({"is_consolidated": 1, "custom_fbr_status": "Error", "custom_fbr_response": "{}"})
+
+        clear_copied_results()
+        for copy in (*copies, copy_of_imported, merged):
+            copy.reload()
+            self.assertFalse(is_reported(copy))
+            self.assertFalse(any(copy.get(fieldname) for fieldname in RESULT_FIELDS))
+        comment = frappe.get_last_doc("Comment", {"reference_name": draft.name, "comment_type": "Info"})
+        self.assertIn("7654321DI1", comment.content)
+        self.assertIn(doc.name, comment.content)
+        for other, number in ((doc, "7654321DI1"), (imported, "7654321DI3")):
+            other.reload()
+            self.assertEqual(other.custom_fbr_invoice_number, number)
+        draft.submit()
+        self.process(draft, fbr_answer(number="7654321DI2"))
+        self.assertEqual(draft.custom_fbr_invoice_number, "7654321DI2")
+
+    def test_results_of_the_test_system_do_not_count(self):
+        doc = self.invoice(submit=True)
+        self.process(doc, fbr_answer())
+        self.assertEqual((doc.custom_fbr_sandbox, is_reported(doc)), (1, True))
+        log = frappe.get_last_doc("FBR Logs", {"document_name": doc.name})
+        self.assertEqual((log.company, log.sandbox, log.scenario_id), (doc.company, 1, "SN001"))
+        self.assertEqual(get_fbr_status(doc), "Valid")
+        page = frappe.get_print(doc.doctype, doc.name, "FBR Sales Invoice", no_letterhead=1)
+        self.assertIn("NOT A TAX INVOICE", page.upper())
+
+        self.go_live()
+        self.assertFalse(is_reported(doc))
+        self.assertEqual((get_fbr_status(doc), get_invoice_number(doc)), ("Not Posted", ""))
+        post = self.process(doc, fbr_answer(number="1234567DI1747119701593"))
+        self.assertEqual(post.call_args.args[0], FBR_PRODUCTION_ENDPOINT)
+        self.assertEqual(post.call_args.kwargs["headers"]["Authorization"], "Bearer live-token")
+        self.assertNotIn("scenarioId", post.call_args.kwargs["json"])
+        self.assertEqual(
+            (doc.custom_fbr_invoice_number, doc.custom_fbr_sandbox), ("1234567DI1747119701593", 0)
+        )
+        log = frappe.get_last_doc("FBR Logs", {"document_name": doc.name})
+        self.assertEqual((log.sandbox, log.scenario_id), (0, None))
         self.assertRaises(frappe.ValidationError, doc.cancel)
+
+    def test_tests_can_be_cancelled(self):
+        doc = self.invoice(submit=True)
+        self.process(doc, fbr_answer())
+        doc.cancel()
+        self.assertEqual(doc.docstatus, 2)
 
     def test_rejected_invoice(self):
         doc = self.invoice(submit=True)
         self.process(doc, fbr_answer("Invalid"))
         self.assertEqual(doc.custom_fbr_status, "Invalid")
         self.assertFalse(doc.custom_fbr_invoice_number)
-
-    def test_lost_answer_is_never_resent_automatically(self):
-        for answer in (requests.ReadTimeout("slow"), fbr_answer(http_status=504, body={})):
-            doc = self.invoice(submit=True)
-            self.process(doc, answer)
-            self.assertEqual(doc.custom_fbr_status, "Error")
-            self.assertTrue(fbr_queue.is_unconfirmed(doc.doctype, doc.name))
-            fbr_queue.recover_stuck_and_retryable_items()
-            fbr_queue.retry_failed_items()
-            self.assertTrue(fbr_queue.is_unconfirmed(doc.doctype, doc.name))
-            result = fbr_submission.bulk_submit_invoices([doc.name])
-            self.assertEqual(result["queued_count"], 0)
-
-    def test_failed_connection_is_retried(self):
-        doc = self.invoice(submit=True)
-        self.process(doc, requests.ConnectTimeout("down"))
-        self.assertFalse(fbr_queue.is_unconfirmed(doc.doctype, doc.name))
-        result = fbr_queue.recover_stuck_and_retryable_items()
-        self.assertEqual(result["failed_recovered"], 1)
-        self.run_worker(doc, fbr_answer())
-        self.assertEqual(doc.custom_fbr_status, "Valid")
-
-    def test_error_after_acceptance_keeps_the_number(self):
-        doc = self.invoice(submit=True)
-        with patch(
-            "fbr_e_invoicing.api.fbr_queue.frappe.delete_doc", side_effect=Exception("boom")
-        ):
-            self.process(doc, fbr_answer())
-        self.assertEqual(doc.custom_fbr_status, "Valid")
-        self.assertEqual(doc.custom_fbr_invoice_number, "7654321DI1")
-
-    def test_outage_does_not_use_up_retries(self):
-        doc = self.invoice(submit=True)
-        self.process(doc, requests.ConnectTimeout("down"))
-        for answer in [requests.ConnectTimeout("down"), fbr_answer(http_status=503, body={})] * 4:
-            self.assertEqual(
-                fbr_queue.recover_stuck_and_retryable_items()["failed_recovered"], 1
-            )
-            self.run_worker(doc, answer)
-        fbr_queue.recover_stuck_and_retryable_items()
-        self.run_worker(doc, fbr_answer())
-        self.assertEqual(doc.custom_fbr_status, "Valid")
 
     def test_rejected_item_is_not_mistaken_for_success(self):
         # DI API v1.12, 4.1.5: the header says "00" although an item was rejected.
@@ -313,9 +377,7 @@ class TestFBRFlow(FBRTestCase):
         }
         self.process(doc, fbr_answer(body=body))
         self.assertEqual(doc.custom_fbr_status, "Invalid")
-        self.assertEqual(
-            frappe.db.get_value("FBR Logs", {"document_name": doc.name}, "status"), "Invalid"
-        )
+        self.assertEqual(frappe.db.get_value("FBR Logs", {"document_name": doc.name}, "status"), "Invalid")
 
     # ------------------------------------------------- returns and debit notes
 
@@ -361,9 +423,7 @@ class TestFBRFlow(FBRTestCase):
         ):
             self.return_posting(setting)
             doc = self.invoice(submit=True)
-            self.assertRaisesRegex(
-                frappe.ValidationError, "Reason for Note", self.make_return(doc).submit
-            )
+            self.assertRaisesRegex(frappe.ValidationError, "Reason for Note", self.make_return(doc).submit)
             note = self.make_return(doc, custom_fbr_note_reason="Return of goods", qty=-1)
             note.submit()
             self.assertRaisesRegex(
@@ -415,6 +475,7 @@ class TestFBRFlow(FBRTestCase):
     # ---------------------------------------- corrections made in FBR's portal
 
     def reported_invoice(self, generated_on=None):
+        self.go_live()
         doc = self.invoice(submit=True)
         self.process(doc, fbr_answer())
         doc.db_set("custom_fbr_datetime", generated_on or add_to_date(now_datetime(), hours=-1))
@@ -438,14 +499,10 @@ class TestFBRFlow(FBRTestCase):
         self.assertRaisesRegex(frappe.ValidationError, "portal before", doc.cancel)
         doc.reload()
         self.correct(doc, "Cancelled")
-        self.assertRaisesRegex(
-            frappe.ValidationError, "already recorded", self.correct, doc, "Edited"
-        )
+        self.assertRaisesRegex(frappe.ValidationError, "already recorded", self.correct, doc, "Edited")
         log = frappe.get_last_doc("FBR Logs", {"document_name": doc.name, "status": "Cancelled"})
         self.assertEqual(json.loads(log.response_data)["reason"], "Wrong quantity")
-        self.assertEqual(
-            fbr_queue.post_invoice_to_fbr(doc.doctype, doc.name)["state"], "already_submitted"
-        )
+        self.assertEqual(fbr_queue.post_invoice_to_fbr(doc.doctype, doc.name)["state"], "already_submitted")
         doc.cancel()
 
         # The replacement is a new invoice for FBR.
@@ -459,11 +516,21 @@ class TestFBRFlow(FBRTestCase):
         doc = self.reported_invoice(add_to_date(now_datetime(), hours=-73))
         self.assertRaisesRegex(frappe.ValidationError, "Commissioner", doc.cancel)
         doc.reload()
-        self.assertRaisesRegex(
-            frappe.ValidationError, "Commissioner", self.correct, doc, "Cancelled"
-        )
+        self.assertRaisesRegex(frappe.ValidationError, "Commissioner", self.correct, doc, "Cancelled")
         self.correct(doc, "Cancelled", approval_reference="CIR/1")
         self.assertEqual(doc.custom_fbr_approval_reference, "CIR/1")
+
+    def test_clock_of_the_user_may_be_a_little_ahead(self):
+        doc = self.reported_invoice()
+
+        def correct(minutes):
+            time = str(add_to_date(now_datetime(), minutes=minutes))
+            record_fbr_correction(doc.doctype, doc.name, "Cancelled", time, "Wrong quantity")
+
+        self.assertRaisesRegex(frappe.ValidationError, "and now", correct, 60)
+        correct(5)
+        doc.reload()
+        self.assertLessEqual(get_datetime(doc.custom_fbr_corrected_on), now_datetime())
 
     def test_edited_at_fbr(self):
         doc = self.reported_invoice()
@@ -476,14 +543,10 @@ class TestFBRFlow(FBRTestCase):
         self.assertEqual(copy.custom_fbr_invoice_number, "7654321DI1")
         self.assertEqual(getdate(copy.posting_date), getdate(doc.posting_date))
         copy.submit()
-        self.assertEqual(
-            fbr_queue.post_invoice_to_fbr(copy.doctype, copy.name)["state"], "already_submitted"
-        )
+        self.assertEqual(fbr_queue.post_invoice_to_fbr(copy.doctype, copy.name)["state"], "already_submitted")
         self.assertRaisesRegex(frappe.ValidationError, "edited invoice", copy.cancel)
         copy.reload()
-        self.assertRaisesRegex(
-            frappe.ValidationError, "edited invoice", self.correct, copy, "Cancelled"
-        )
+        self.assertRaisesRegex(frappe.ValidationError, "edited invoice", self.correct, copy, "Cancelled")
 
         # FBR lets each item be edited once, so a second edit can follow.
         self.correct(copy, "Edited")
@@ -498,38 +561,82 @@ class TestFBRFlow(FBRTestCase):
         other.customer_address = ""
         self.assertRaisesRegex(frappe.ValidationError, "must stay the same", other.insert)
 
-    def test_automatic_posting_is_optional(self):
-        self.assertFalse(
-            frappe.db.exists("FBR Queue", {"document_name": self.invoice(submit=True).name})
+        # The upgrade knows these copies of the number from others.
+        clear_copied_results()
+        for amended in (copy, second):
+            self.assertEqual(get_invoice(doc.doctype, amended.name).custom_fbr_invoice_number, "7654321DI1")
+
+    def cancel_only_here(self, doc):
+        """Possible while FBR is switched off."""
+        self.set_company(custom_fbr_enabled=0)
+        doc.reload()
+        doc.cancel()
+        self.set_company(custom_fbr_enabled=1)
+
+    def get_notices(self):
+        return [notice["text"] for notice in get_notices(self.company.name) if "still valid" in notice["text"]]
+
+    def test_replacement_waits_for_the_cancellation_at_fbr(self):
+        doc = self.reported_invoice()
+        self.assertEqual(self.get_notices(), [])
+        self.cancel_only_here(doc)
+        self.assertIn("Sales Invoice: 1 cancelled", self.get_notices()[0])
+        copy = self.amend(doc).insert().submit()
+        self.assertFalse(self.queue_item(copy))
+        self.assertRaisesRegex(
+            frappe.ValidationError, doc.name, fbr_queue.post_invoice_to_fbr, copy.doctype, copy.name
         )
-        field = "custom_fbr_sales_invoice_posting"
-        frappe.db.set_value("Company", self.company.name, field, "Automatic")
-        try:
-            doc = self.invoice(submit=True)
-        finally:
-            frappe.db.set_value("Company", self.company.name, field, "Manual")
-        self.assertTrue(frappe.db.exists("FBR Queue", {"document_name": doc.name}))
+        # An invoice in between changes nothing.
+        self.cancel_only_here(copy)
+        second = self.amend(copy).insert().submit()
+        self.assertIn(doc.name, get_not_reportable_reason(second))
 
-        doc = self.invoice(submit=True)
-        doc.is_created_using_pos = 1
-        fbr_submission.submit_sales_invoice_on_submit(doc)
-        self.assertTrue(frappe.db.exists("FBR Queue", {"document_name": doc.name}))
+        self.correct(doc, "Cancelled")
+        self.assertEqual(self.get_notices(), [])
+        self.process(second, fbr_answer(number="7654321DI9"))
+        self.assertEqual(second.custom_fbr_invoice_number, "7654321DI9")
 
-    def test_disabled_company_never_queues(self):
+    def test_edit_recorded_after_amending(self):
+        doc = self.reported_invoice()
+        self.cancel_only_here(doc)
+        copy = self.amend(doc).insert().submit()
+        self.cancel_only_here(copy)
+        second = self.amend(copy).insert()
+        self.correct(doc, "Edited", corrected_value=50)
+        for amended, correction in ((copy, "Edited"), (second, None)):
+            amended.reload()
+            self.assertEqual(amended.custom_fbr_invoice_number, "7654321DI1")
+            self.assertEqual(amended.custom_fbr_status, "Edited")
+            self.assertEqual(amended.custom_fbr_correction, correction)
+        # The limit of the month counts the edit once.
+        self.assertEqual((doc.custom_fbr_corrected_value, copy.custom_fbr_corrected_value), (50, 0))
+        self.assertEqual(self.get_notices(), [])
+        second.submit()
+        self.assertEqual(
+            fbr_queue.post_invoice_to_fbr(second.doctype, second.name)["state"], "already_submitted"
+        )
+        self.assertRaisesRegex(frappe.ValidationError, "edited invoice", second.cancel)
+
+    def test_edit_cannot_change_the_customer(self):
+        doc = self.reported_invoice()
+        self.cancel_only_here(doc)
+        copy = self.amend(doc)
+        copy.customer = self._party("Customer", f"_FBR {random_string(5)}", tax_id="7654329")
+        copy.customer_address = ""
+        copy.insert()
+        self.assertRaisesRegex(frappe.ValidationError, copy.name, self.correct, doc, "Edited")
+
+    def test_tests_do_not_stop_a_replacement(self):
         doc = self.invoice(submit=True)
-        frappe.db.set_value("Company", self.company.name, "custom_fbr_enabled", 0)
-        try:
-            self.assertRaises(
-                frappe.ValidationError, fbr_queue.add_to_queue, doc.doctype, doc.name
-            )
-        finally:
-            frappe.db.set_value("Company", self.company.name, "custom_fbr_enabled", 1)
+        self.process(doc, fbr_answer())
+        doc.cancel()
+        copy = self.amend(doc).insert().submit()
+        self.process(copy, fbr_answer(number="7654321DI2"))
+        self.assertEqual(copy.custom_fbr_invoice_number, "7654321DI2")
 
     def test_validate_with_fbr_records_nothing(self):
         doc = self.invoice()
-        with patch(
-            "fbr_e_invoicing.api.fbr_submission.requests.post", return_value=fbr_answer()
-        ) as post:
+        with self.fbr_says(fbr_answer()) as post:
             result = fbr_submission.validate_with_fbr(doc.doctype, doc.name)
         self.assertTrue(result["valid"])
         self.assertTrue(post.call_args_list[0].args[0].endswith("/validateinvoicedata_sb"))
@@ -539,9 +646,7 @@ class TestFBRFlow(FBRTestCase):
     def test_inactive_buyer_is_pointed_out(self):
         doc = self.invoice()
         inactive = Mock(status_code=200, json=lambda: {"status code": "01", "status": "In-Active"})
-        with patch(
-            "fbr_e_invoicing.api.fbr_submission.requests.post", side_effect=[fbr_answer(), inactive]
-        ) as post:
+        with self.fbr_says(fbr_answer(), inactive) as post:
             result = fbr_submission.validate_with_fbr(doc.doctype, doc.name)
         self.assertEqual(post.call_args.kwargs["json"]["regno"], "7654321")
         self.assertIn("Active Taxpayers List", result["warnings"][0])
@@ -561,16 +666,12 @@ class TestFBRFlow(FBRTestCase):
         self.assertNotIn("quickchart", html)
 
     def test_print_has_the_required_particulars(self):
-        frappe.db.set_value(
-            "Company", self.company.name, "custom_fbr_software_registration_no", "SW-42"
-        )
+        frappe.db.set_value("Company", self.company.name, "custom_fbr_software_registration_no", "SW-42")
         frappe.clear_document_cache("Company", self.company.name)
         frappe.db.set_value("Item", self.item, "custom_fbr_fed_sro_schedule_no", "FED-SRO-9")
         frappe.clear_document_cache("Item", self.item)
         self.addCleanup(frappe.db.set_value, "Item", self.item, "custom_fbr_fed_sro_schedule_no", "")
-        doc = self.invoice(
-            submit=True, taxes=(("GST 18%", 18), ("Federal Excise Duty (FED)", 5))
-        )
+        doc = self.invoice(submit=True, taxes=(("GST 18%", 18), ("Federal Excise Duty (FED)", 5)))
 
         def html():
             return frappe.get_print(doc.doctype, doc.name, "FBR Sales Invoice", no_letterhead=1)
@@ -604,9 +705,7 @@ class TestFBRFlow(FBRTestCase):
         self.assertNotIn("OFFLINE", page)
 
     def test_print_works_without_fbr(self):
-        frappe.db.set_value(
-            "Company", self.company.name, {"custom_fbr_enabled": 0, "custom_fbr_mode": ""}
-        )
+        frappe.db.set_value("Company", self.company.name, {"custom_fbr_enabled": 0, "custom_fbr_mode": ""})
         self.addCleanup(
             frappe.db.set_value,
             "Company",
@@ -617,34 +716,21 @@ class TestFBRFlow(FBRTestCase):
         page = frappe.get_print(doc.doctype, doc.name, "FBR Sales Invoice", no_letterhead=1)
         self.assertIn("SALES TAX INVOICE", page)
         self.assertNotIn("OFFLINE", page)
-        page = frappe.get_print(
-            doc.doctype, self.make_return(doc).name, "FBR Sales Invoice", no_letterhead=1
-        )
+        page = frappe.get_print(doc.doctype, self.make_return(doc).name, "FBR Sales Invoice", no_letterhead=1)
         self.assertIn("CREDIT NOTE", page)
-
-    def test_reported_invoices_stay_on_record(self):
-        doc = self.invoice(submit=True)
-        self.process(doc, fbr_answer())
-        log = frappe.get_last_doc("FBR Logs", {"document_name": doc.name})
-        self.assertRaises(frappe.ValidationError, log.save)
-        self.assertRaisesRegex(frappe.ValidationError, "has to be kept", log.delete)
-        log.db_set("submitted_at", add_to_date(now_datetime(), years=-7))
-        log.delete()
 
     # ----------------------------------------------------- setup and security
 
     def test_token_and_endpoint_follow_mode(self):
         company = self.company.name
-        self.assertEqual(_get_pral_token(company), "sandbox-token")
+        self.assertEqual(get_token(company), "sandbox-token")
         stored = frappe.db.get_value("Company", company, "custom_fbr_sandbox_token")
         self.assertNotIn("sandbox", stored)
         frappe.db.set_value("Company", company, "custom_fbr_mode", "Production")
         try:
-            self.assertEqual(_get_fbr_endpoint(company), FBR_PRODUCTION_ENDPOINT)
-            self.assertEqual(_get_pral_token(company), "")
-            frappe.db.set_value(
-                "Company", company, "custom_fbr_api_endpoint", FBR_SANDBOX_ENDPOINT
-            )
+            self.assertEqual(get_endpoint(company), FBR_PRODUCTION_ENDPOINT)
+            self.assertEqual(get_token(company), "")
+            frappe.db.set_value("Company", company, "custom_fbr_api_endpoint", FBR_SANDBOX_ENDPOINT)
             self.assertTrue(get_endpoint_mode_error(company))
         finally:
             frappe.db.set_value(
@@ -655,19 +741,21 @@ class TestFBRFlow(FBRTestCase):
 
     def test_endpoints_need_permission(self):
         doc = self.invoice(submit=True)
-        user = f"fbr-{random_string(5)}@example.com"
-        frappe.get_doc(
-            doctype="User", email=user, first_name="FBR", send_welcome_email=0
-        ).insert()
+        user = self.user()
         with self.set_user(user):
             for method, args in (
                 (fbr_queue.post_invoice_to_fbr, (doc.doctype, doc.name)),
                 (fbr_queue.add_to_queue, (doc.doctype, doc.name)),
-                (fbr_queue.process_queue, ()),
-                (fbr_queue.retry_failed_items, ()),
-                (fbr_submission.bulk_submit_invoices, ([doc.name],)),
                 (fbr_submission.validate_with_fbr, (doc.doctype, doc.name)),
-                (build_fbr_payload, (doc.name,)),
+                (
+                    fbr_submission.record_fbr_invoice_number,
+                    (doc.doctype, doc.name, "1234567DI1747119701593", str(now_datetime())),
+                ),
+                (get_payload_preview, (doc.doctype, doc.name)),
+                (get_dashboard, (doc.company,)),
+                (fbr_client.test_connection, (doc.company,)),
+                (create_missing, (doc.company,)),
+                (start_sync, ()),
                 (validate_fbr_document, (doc.doctype, doc.name)),
                 (
                     record_fbr_correction,
@@ -676,9 +764,10 @@ class TestFBRFlow(FBRTestCase):
                 (fbr_reference.get_rates, (self.company.name, "Services")),
             ):
                 self.assertRaises(frappe.PermissionError, method, *args)
-        self.assertRaises(
-            frappe.PermissionError, frappe.is_whitelisted, fbr_submission.submit_single_invoice
-        )
+            result = fbr_queue.post_invoices_to_fbr(doc.doctype, [doc.name])
+            self.assertEqual((result["queued"], len(result["skipped"])), ([], 1))
+            self.assertEqual(get_setup_guide(), {})
+        self.assertRaises(frappe.PermissionError, frappe.is_whitelisted, fbr_submission.submit_single_invoice)
 
     def test_status_report(self):
         from fbr_e_invoicing.fbr_e_invoicing.report.fbr_invoice_status.fbr_invoice_status import (

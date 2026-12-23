@@ -1,25 +1,19 @@
 {
+ "doctype": "Account",
+ "sync_on_migrate": 1,
  "custom_fields": [
   {
-   "docstatus": 0,
+   "name": "Account-custom_fbr_tax_type",
    "dt": "Account",
+   "module": "FBR E-Invoicing",
    "fieldname": "custom_fbr_tax_type",
    "fieldtype": "Select",
-   "insert_after": "tax_rate",
-   "is_system_generated": 0,
    "label": "FBR Tax Type",
-   "modified": "2026-12-23 09:00:00.000000",
-   "modified_by": "Administrator",
-   "name": "Account-custom_fbr_tax_type",
-   "owner": "Administrator",
    "options": "\nSales Tax\nFurther Tax\nExtra Tax\nFED\nSales Tax Withheld\nNot Reported",
+   "insert_after": "tax_rate",
    "depends_on": "eval:!doc.is_group",
    "description": "How this tax is reported to FBR. Blank: decided from the account name."
   }
  ],
- "custom_perms": [],
- "doctype": "Account",
- "links": [],
- "property_setters": [],
- "sync_on_migrate": 1
+ "property_setters": []
 }

@@ -1,0 +1,56 @@
+{#- Report of rule 150XA, Sales Tax Rules 2006. Used for the print format, the email and its PDF.
+    Must not load anything: it is also needed while the network is down. -#}
+{%- set company = frappe.get_cached_doc("Company", doc.company) -%}
+{%- set affected = doc.get_affected_invoices() -%}
+<style>
+    .fbr-report { color: #000; font-family: Helvetica, Arial, sans-serif; font-size: 13px; line-height: 1.5; }
+    .fbr-report table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
+    .fbr-report td, .fbr-report th { color: #000 !important; border: 1px solid #000; padding: 4px 6px; text-align: left; vertical-align: top; }
+    .fbr-report .fbr-label { width: 32%; font-weight: bold; }
+    .fbr-report .invoices { font-size: 11px; }
+    .fbr-report .text { white-space: pre-line; }
+</style>
+<div class="fbr-report">
+    <p>
+        {{ _("To: Federal Board of Revenue, and the Commissioner Inland Revenue concerned") }}<br>
+        {{ _("Date: {0}").format(frappe.utils.format_datetime(frappe.utils.now_datetime())) }}
+    </p>
+    <p><b>{{ _("Report under rule 150XA of the Sales Tax Rules, 2006") }}</b></p>
+    <table>
+        <tr><td class="fbr-label">{{ _("Registered Person") }}</td><td>{{ company.company_name | e }}</td></tr>
+        <tr><td class="fbr-label">{{ _("NTN") }}</td><td>{{ (company.tax_id or "-") | e }}</td></tr>
+        <tr><td class="fbr-label">{{ _("Software Registration No") }}</td><td>{{ (company.custom_fbr_software_registration_no or "-") | e }}</td></tr>
+        {% if doc.outlet %}<tr><td class="fbr-label">{{ _("Outlet") }}</td><td>{{ doc.outlet | e }}</td></tr>{% endif %}
+        <tr><td class="fbr-label">{{ _("Reference") }}</td><td>{{ doc.name | e }}</td></tr>
+        <tr><td class="fbr-label">{{ _("Type") }}</td><td>{{ _(doc.incident_type) | e }}</td></tr>
+        <tr><td class="fbr-label">{{ _("Started On") }}</td><td>{{ frappe.utils.format_datetime(doc.started_on) }}</td></tr>
+        <tr><td class="fbr-label">{{ _("Working Again Since") }}</td><td>{{ frappe.utils.format_datetime(doc.restored_on) if doc.restored_on else _("Not yet") }}</td></tr>
+        <tr><td class="fbr-label">{{ _("What Happened") }}</td><td class="text">{{ doc.description | e }}</td></tr>
+        <tr><td class="fbr-label">{{ _("Reason") }}</td><td class="text">{{ (doc.reason or "-") | e }}</td></tr>
+        {% if doc.action_taken %}<tr><td class="fbr-label">{{ _("Action Taken") }}</td><td class="text">{{ doc.action_taken | e }}</td></tr>{% endif %}
+    </table>
+    {% if affected.total %}
+    <p>
+        {{ _("Invoices that could not be sent during this time, by the system log: {0}. Uploaded since: {1}.").format(affected.total, affected.uploaded) }}
+        {{ _("The others are marked as issued in offline mode and will be uploaded within 24 hours of restoration (rule 150XC).") if affected.uploaded < affected.total else "" }}
+    </p>
+    <table class="invoices">
+        <thead><tr>
+            <th>{{ _("Invoice") }}</th><th>{{ _("First Attempt") }}</th><th>{{ _("Attempts") }}</th>
+            <th>{{ _("Error") }}</th><th>{{ _("FBR Invoice No") }}</th>
+        </tr></thead>
+        <tbody>
+        {% for row in affected.rows %}
+            <tr>
+                <td>{{ row.name | e }}</td><td>{{ frappe.utils.format_datetime(row.first_attempt) }}</td>
+                <td>{{ row.attempts }}</td><td>{{ row.error | e }}</td><td>{{ (row.fbr_invoice_number or "-") | e }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% if affected.total > affected.rows | length %}
+    <p>{{ _("Only the first {0} are listed.").format(affected.rows | length) }}</p>
+    {% endif %}
+    {% endif %}
+    <p>{{ _("For {0}").format(company.company_name) | e }}</p>
+</div>

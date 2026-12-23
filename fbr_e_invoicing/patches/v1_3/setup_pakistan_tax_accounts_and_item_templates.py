@@ -1,8 +1,5 @@
-from fbr_e_invoicing.coa_setup.overrides.company import (
-    setup_pakistan_for_existing_companies,
-)
+from fbr_e_invoicing.pakistan_tax_setup import set_up_new_companies
 
 
 def execute():
-    setup_pakistan_for_existing_companies(ignore_permissions=True)
-
+    set_up_new_companies()
