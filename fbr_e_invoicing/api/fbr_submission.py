@@ -13,6 +13,8 @@ from requests.exceptions import (
 )
 from urllib3.exceptions import NewConnectionError
 
+from fbr_e_invoicing.api.fbr_signature import sign_invoice
+
 # Endings where FBR may have accepted the invoice without us seeing the answer.
 UNCONFIRMED_HTTP_STATUS_CODES = {504}
 UNCONFIRMED_MESSAGE = (
@@ -131,7 +133,7 @@ def submit_single_invoice(
         is_fbr_valid = _is_valid_response(validation)
         if is_fbr_valid:
             validation["status"] = "Valid"
-        elif not validation.get("status"):
+        else:
             validation["status"] = "Invalid"
         fbr_status = validation["status"]
         log_status = "Success" if is_fbr_valid else "Invalid"
@@ -208,9 +210,14 @@ def submit_single_invoice(
 
 
 def _is_valid_response(validation):
-    return (
-        _normalize_text(validation.get("statusCode")) == "00"
-        or _normalize_text(validation.get("status")).casefold() == "valid"
+    """FBR sends statusCode "00" with status "invalid" when only items were rejected."""
+    if _normalize_text(validation.get("status")).casefold() != "valid":
+        return False
+    return not any(
+        _normalize_text(row.get("statusCode")) == "01"
+        or _normalize_text(row.get("status")).casefold() == "invalid"
+        for row in validation.get("invoiceStatuses") or []
+        if isinstance(row, dict)
     )
 
 
@@ -232,8 +239,9 @@ def validate_with_fbr(doctype: str, docname: str):
     if reason:
         frappe.throw(reason)
 
+    payload = build_invoice_payload(doc, allow_remote=True)
     result = submit_to_fbr_api(
-        build_invoice_payload(doc, allow_remote=True),
+        payload,
         doc.name,
         doctype,
         doc.company,
@@ -247,7 +255,34 @@ def validate_with_fbr(doctype: str, docname: str):
     return {
         "valid": bool(result.get("success") and _is_valid_response(validation)),
         "errors": [str(error) for error in errors if error],
+        "warnings": _get_live_warnings(payload, doc.company),
     }
+
+
+def _get_live_warnings(payload, company):
+    from fbr_e_invoicing.api.fbr_reference import (
+        get_active_taxpayer_status,
+        get_live_document_types,
+    )
+
+    warnings = []
+    types = {row["label"].casefold() for row in get_live_document_types(company)}
+    if types and payload["invoiceType"].casefold() not in types:
+        warnings.append(
+            _("FBR's list of document types has no {0}.").format(payload["invoiceType"])
+        )
+    if (
+        payload["buyerRegistrationType"] == "Registered"
+        and not any(item["furtherTax"] for item in payload["items"])
+        and get_active_taxpayer_status(payload["buyerNTNCNIC"], company) == "Inactive"
+    ):
+        warnings.append(
+            _(
+                "The buyer is not on FBR's Active Taxpayers List. Further Tax usually "
+                "applies to them as well."
+            )
+        )
+    return warnings
 
 
 @frappe.whitelist()
@@ -396,8 +431,13 @@ def submit_pos_invoice_on_submit(doc, method):
     from fbr_e_invoicing.api.fbr_queue import _post_invoice_to_fbr
     from fbr_e_invoicing.api.fbr_validation import is_fbr_applicable
 
-    # The reason was already shown to the user during validation.
-    if not is_fbr_applicable(doc) or get_not_reportable_reason(doc):
+    # The reason was already shown to the user during validation. An amended copy of
+    # an invoice corrected in IRIS keeps its FBR number and is not sent again.
+    if (
+        not is_fbr_applicable(doc)
+        or get_not_reportable_reason(doc)
+        or doc.get("custom_fbr_invoice_number")
+    ):
         return
 
     try:
@@ -655,6 +695,11 @@ def log_fbr_submission(
                 ),
             }
         )
+        if status == "Success":
+            company = frappe.db.get_value(document_type, document_name, "company")
+            log_doc.update(
+                sign_invoice(company, log_doc.fbr_invoice_number, log_doc.request_payload)
+            )
         if defer_insert:
             log_doc.deferred_insert()
         else:
@@ -692,6 +737,8 @@ def _request_never_reached_fbr(error):
 def _classify_http_failure_type(status_code):
     if status_code in UNCONFIRMED_HTTP_STATUS_CODES:
         return "unconfirmed"
+    if status_code == 503:
+        return "service_unavailable"
     if status_code in NON_RETRYABLE_INVALID_HTTP_STATUS_CODES:
         return "http_validation_error"
     return "http_error"

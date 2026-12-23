@@ -27,27 +27,51 @@ doc_events = {
     "Company": {
         # Keep only on_update so ERPNext can create core chart/default accounts first.
         "on_update": "fbr_e_invoicing.coa_setup.overrides.company.on_company_update_setup_pakistan",
+        "validate": "fbr_e_invoicing.api.fbr_signature.validate_certificate",
+    },
+    "Payment Entry": {
+        "on_submit": "fbr_e_invoicing.api.fbr_advance.remind_about_advance",
     },
     "Sales Invoice": {
-        "validate": "fbr_e_invoicing.api.fbr_validation.calculate_fbr_custom_taxes",
+        "before_insert": "fbr_e_invoicing.api.fbr_correction.reset_fbr_result_on_amend",
+        "before_validate": "fbr_e_invoicing.api.fbr_advance.apply_advances",
+        "validate": [
+            "fbr_e_invoicing.api.fbr_advance.validate_advances",
+            "fbr_e_invoicing.api.fbr_validation.calculate_fbr_custom_taxes",
+            "fbr_e_invoicing.api.fbr_validation.set_note_reason_for_pos",
+            "fbr_e_invoicing.api.fbr_correction.validate_edited_invoice",
+        ],
         "before_submit": [
+            "fbr_e_invoicing.api.fbr_advance.warn_about_unused_advances",
             "fbr_e_invoicing.api.fbr_validation.validate_fbr_fields",
             "fbr_e_invoicing.api.fbr_validation.force_today_posting_date",
         ],
-        "before_cancel": "fbr_e_invoicing.api.fbr_validation.block_cancel_for_successfully_submitted_fbr_invoice",
+        "before_cancel": "fbr_e_invoicing.api.fbr_correction.block_cancel_of_reported_invoice",
         "on_cancel": "fbr_e_invoicing.api.fbr_validation.cleanup_fbr_queue_on_cancel",
         "on_submit": "fbr_e_invoicing.api.fbr_submission.submit_sales_invoice_on_submit",
     },
     "POS Invoice": {
-        "validate": "fbr_e_invoicing.api.fbr_validation.calculate_fbr_custom_taxes",
+        "before_insert": "fbr_e_invoicing.api.fbr_correction.reset_fbr_result_on_amend",
+        "validate": [
+            "fbr_e_invoicing.api.fbr_validation.calculate_fbr_custom_taxes",
+            "fbr_e_invoicing.api.fbr_validation.set_note_reason_for_pos",
+            "fbr_e_invoicing.api.fbr_correction.validate_edited_invoice",
+        ],
         "before_submit": [
             "fbr_e_invoicing.api.fbr_validation.validate_pos_invoice_fields",
             "fbr_e_invoicing.api.fbr_validation.force_today_posting_date",
         ],
-        "before_cancel": "fbr_e_invoicing.api.fbr_validation.block_cancel_for_successfully_submitted_fbr_invoice",
+        "before_cancel": "fbr_e_invoicing.api.fbr_correction.block_cancel_of_reported_invoice",
         "on_cancel": "fbr_e_invoicing.api.fbr_validation.cleanup_fbr_queue_on_cancel",
         "on_submit": "fbr_e_invoicing.api.fbr_submission.submit_pos_invoice_on_submit",
     },
+}
+
+doctype_js = {
+    "Company": "public/js/company.js",
+    "Item": "public/js/item.js",
+    "Payment Entry": "public/js/payment_entry.js",
+    "Sales Invoice": "public/js/sales_invoice.js",
 }
 
 doctype_list_js = {
@@ -89,15 +113,12 @@ scheduler_events = {
 # ]
 
 # Jinja Environment
-# jinja = {
-# 	"methods": [
-# 		"fbr_e_invoicing.utils.jinja_methods.get_fbr_status",
-# 		"fbr_e_invoicing.utils.jinja_methods.format_fbr_datetime"
-# 	],
-# 	"filters": [
-# 		"fbr_e_invoicing.utils.jinja_filters.fbr_status_color"
-# 	]
-# }
+jinja = {
+    "methods": [
+        "fbr_e_invoicing.api.fbr_print.fbr_qr_code",
+        "fbr_e_invoicing.api.fbr_print.get_fbr_print_data",
+    ],
+}
 
 # Background Jobs
 # ---------------

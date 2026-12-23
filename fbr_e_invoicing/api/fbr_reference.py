@@ -4,16 +4,27 @@ import re
 
 import frappe
 import requests
-from frappe.utils import cstr
+from frappe import _
+from frappe.utils import cstr, flt, getdate, nowdate
 
 FBR_BASE_URL = "https://gw.fbr.gov.pk"
 REGISTRATION_URL = f"{FBR_BASE_URL}/dist/v1/Get_Reg_Type"
+ACTIVE_TAXPAYER_URL = f"{FBR_BASE_URL}/dist/v1/statl"
 HS_UOM_URL = f"{FBR_BASE_URL}/pdi/v2/HS_UOM"
+PROVINCES_URL = f"{FBR_BASE_URL}/pdi/v1/provinces"
+DOCUMENT_TYPES_URL = f"{FBR_BASE_URL}/pdi/v1/doctypecode"
+SALE_TYPES_URL = f"{FBR_BASE_URL}/pdi/v1/transtypecode"
+RATES_URL = f"{FBR_BASE_URL}/pdi/v2/SaleTypeToRate"
+SRO_SCHEDULES_URL = f"{FBR_BASE_URL}/pdi/v1/SroSchedule"
+SRO_ITEMS_URL = f"{FBR_BASE_URL}/pdi/v2/SROItem"
 LOOKUP_TIMEOUT = (5, 15)
 REGISTRATION_CACHE_SECONDS = 24 * 60 * 60
+REFERENCE_CACHE_SECONDS = 7 * 24 * 60 * 60
 FAILED_LOOKUP_CACHE_SECONDS = 30 * 60
 
-VALID_TAX_ID_LENGTHS = {7, 9, 13}
+# DI API v1.12, error codes 0401 (seller) and 0002 (buyer)
+SELLER_TAX_ID_LENGTHS = {7, 13}
+BUYER_TAX_ID_LENGTHS = {7, 9, 13}
 
 PROVINCES = (
     "PUNJAB",
@@ -78,8 +89,21 @@ def normalise_tax_id(value):
     return re.sub(r"[^0-9A-Z]", "", text)
 
 
-def is_valid_tax_id(value):
-    return len(cstr(value)) in VALID_TAX_ID_LENGTHS
+def parse_rate(text):
+    """(percent, rupees per unit) of an FBR rate description, or None if unclear.
+
+    FBR's rates are not always a percentage, e.g. "18% along with rupees 60 per
+    kilogram" or "Rs.200".
+    """
+    text = cstr(text).strip().casefold()
+    number = r"(\d+(?:\.\d+)?)"
+    if match := re.fullmatch(rf"{number}\s*%", text):
+        return flt(match.group(1)), 0.0
+    if match := re.fullmatch(rf"{number}\s*%\s+along with (?:rupees|rs\.?)\s*{number}\b.*", text):
+        return flt(match.group(1)), flt(match.group(2))
+    if match := re.fullmatch(rf"(?:rupees|rs\.?)\s*{number}(?:\s*(?:/|per\b).*)?", text):
+        return 0.0, flt(match.group(1))
+    return None
 
 
 def map_uom(uom):
@@ -104,13 +128,12 @@ def _get_token(company):
     return _get_pral_token(company)
 
 
-def get_live_registration_type(tax_id, company):
-    """Ask FBR whether a buyer is registered. Returns None when it cannot tell."""
+def _ask_about_taxpayer(url, request, answer_key, answers, cache_key, company):
+    """One cached question about a taxpayer. Returns None when FBR cannot tell."""
     token = _get_token(company)
-    if not (tax_id and token):
+    if not token:
         return None
 
-    cache_key = f"fbr_registration_type::{tax_id}"
     cached = frappe.cache.get_value(cache_key)
     if cached is not None:
         return cached or None
@@ -118,16 +141,12 @@ def get_live_registration_type(tax_id, company):
     result = None
     try:
         response = requests.post(
-            REGISTRATION_URL,
-            json={"Registration_No": tax_id},
-            headers=_headers(token),
-            timeout=LOOKUP_TIMEOUT,
+            url, json=request, headers=_headers(token), timeout=LOOKUP_TIMEOUT
         )
         data = response.json() if response.status_code == 200 else {}
         if isinstance(data, dict):
             values = {cstr(k).upper(): cstr(v) for k, v in data.items()}
-            text = values.get("REGISTRATION_TYPE", "").strip().casefold()
-            result = {"registered": "Registered", "unregistered": "Unregistered"}.get(text)
+            result = answers.get(values.get(answer_key, "").strip().casefold())
     except (requests.exceptions.RequestException, ValueError):
         result = None
 
@@ -137,6 +156,35 @@ def get_live_registration_type(tax_id, company):
         expires_in_sec=REGISTRATION_CACHE_SECONDS if result else FAILED_LOOKUP_CACHE_SECONDS,
     )
     return result
+
+
+def get_live_registration_type(tax_id, company):
+    """Ask FBR whether a buyer is registered. Returns None when it cannot tell."""
+    if not tax_id:
+        return None
+    return _ask_about_taxpayer(
+        REGISTRATION_URL,
+        {"Registration_No": tax_id},
+        "REGISTRATION_TYPE",
+        {"registered": "Registered", "unregistered": "Unregistered"},
+        f"fbr_registration_type::{tax_id}",
+        company,
+    )
+
+
+def get_active_taxpayer_status(tax_id, company, date=None):
+    """"Active" or "Inactive" on FBR's Active Taxpayers List, None when it cannot tell."""
+    if not tax_id:
+        return None
+    date = cstr(getdate(date or nowdate()))
+    return _ask_about_taxpayer(
+        ACTIVE_TAXPAYER_URL,
+        {"regno": tax_id, "date": date},
+        "STATUS",
+        {"active": "Active", "in-active": "Inactive", "inactive": "Inactive"},
+        f"fbr_active_taxpayer::{tax_id}::{date}",
+        company,
+    )
 
 
 def get_hs_code_uoms(hs_code, company, allow_remote=False):
@@ -178,3 +226,150 @@ def get_hs_code_uoms(hs_code, company, allow_remote=False):
     else:
         frappe.cache.set_value(cache_key, 1, expires_in_sec=FAILED_LOOKUP_CACHE_SECONDS)
     return uoms
+
+
+# ============================================================
+# REFERENCE LISTS: SALE TYPES, RATES, SRO SCHEDULES
+# ============================================================
+
+
+def _get_reference_list(company, url, id_key, label_key, params=None, allow_remote=True):
+    """[{"id", "label"}] from an FBR reference API, cached for a week."""
+    cache_key = f"fbr_reference::{url}::{frappe.as_json(params or {}, indent=None)}"
+    cached = frappe.cache.get_value(cache_key)
+    if cached is not None or not allow_remote:
+        return cached or []
+
+    token = _get_token(company)
+    if not token:
+        return []
+    rows = []
+    try:
+        response = requests.get(
+            url, params=params, headers=_headers(token), timeout=LOOKUP_TIMEOUT
+        )
+        data = response.json() if response.status_code == 200 else []
+        for row in data if isinstance(data, list) else []:
+            # FBR's key casing is erratic: "transactioN_TYPE_ID", "ratE_DESC".
+            values = {cstr(k).upper(): v for k, v in row.items()} if isinstance(row, dict) else {}
+            if cstr(values.get(label_key)).strip():
+                rows.append({"id": values.get(id_key), "label": cstr(values[label_key]).strip()})
+    except (requests.exceptions.RequestException, ValueError):
+        rows = []
+
+    frappe.cache.set_value(
+        cache_key,
+        rows,
+        expires_in_sec=REFERENCE_CACHE_SECONDS if rows else FAILED_LOOKUP_CACHE_SECONDS,
+    )
+    return rows
+
+
+def _sale_type_key(text):
+    # FBR spells SRO.297(I)/2023 with a pipe character.
+    return re.sub(r"[^a-z0-9]", "", cstr(text).casefold().replace("|", "i"))
+
+
+def _find_live_sale_type(sale_type, company, allow_remote):
+    key = _sale_type_key(sale_type)
+    rows = _get_reference_list(
+        company,
+        SALE_TYPES_URL,
+        "TRANSACTION_TYPE_ID",
+        "TRANSACTION_DESC",
+        allow_remote=allow_remote,
+    )
+    return next((row for row in rows if _sale_type_key(row["label"]) == key), None)
+
+
+def get_fbr_sale_type_name(sale_type, company, allow_remote=False):
+    """The sale type spelled the way FBR's own list spells it, if that is known."""
+    row = _find_live_sale_type(sale_type, company, allow_remote) if sale_type else None
+    return row["label"] if row else sale_type
+
+
+def _get_province_code(company):
+    province = normalise_province(
+        frappe.get_cached_value("Company", company, "custom_province")
+    )
+    rows = _get_reference_list(company, PROVINCES_URL, "STATEPROVINCECODE", "STATEPROVINCEDESC")
+    code = next((row["id"] for row in rows if normalise_province(row["label"]) == province), None)
+    if not (province and code):
+        frappe.throw(
+            _("Could not match the Province of Company {0} with FBR's list.").format(company)
+        )
+    return code
+
+
+def _check_reference_access(company):
+    frappe.has_permission("Item", "read", throw=True)
+    frappe.has_permission("Company", "read", doc=company, throw=True)
+    if not _get_token(company):
+        frappe.throw(_("Set the FBR token of Company {0} first.").format(company))
+
+
+@frappe.whitelist()
+def get_document_types(company: str):
+    """Document types FBR's API accepts today, to see when it adds one.
+
+    v1.12 lists only Sale Invoice and Debit Note.
+    """
+    _check_reference_access(company)
+    return get_live_document_types(company)
+
+
+def get_live_document_types(company):
+    return _get_reference_list(company, DOCUMENT_TYPES_URL, "DOCTYPEID", "DOCDESCRIPTION")
+
+
+@frappe.whitelist()
+def get_rates(company: str, sale_type: str):
+    """Rates FBR accepts today for a sale type."""
+    from fbr_e_invoicing.api.build_fbr_payload import get_scenario_id, map_sale_type_for_payload
+
+    _check_reference_access(company)
+    fbr_name = map_sale_type_for_payload(sale_type, get_scenario_id(sale_type))
+    row = _find_live_sale_type(fbr_name, company, allow_remote=True)
+    if not row:
+        frappe.throw(_("FBR's list of sale types has no {0}, or is unavailable.").format(fbr_name))
+    return _get_reference_list(
+        company,
+        RATES_URL,
+        "RATE_ID",
+        "RATE_DESC",
+        {
+            "date": getdate().strftime("%d-%b-%Y"),
+            "transTypeId": row["id"],
+            "originationSupplier": _get_province_code(company),
+        },
+    )
+
+
+@frappe.whitelist()
+def get_sro_schedules(company: str, rate_id: str | int):
+    """SROs and schedules FBR lists for a rate."""
+    _check_reference_access(company)
+    return _get_reference_list(
+        company,
+        SRO_SCHEDULES_URL,
+        "SRO_ID",
+        "SRO_DESC",
+        {
+            "rate_id": rate_id,
+            "date": getdate().strftime("%d-%b-%Y"),
+            "origination_supplier_csv": _get_province_code(company),
+        },
+    )
+
+
+@frappe.whitelist()
+def get_sro_items(company: str, sro_id: str | int):
+    """Serial numbers FBR lists for an SRO or schedule."""
+    _check_reference_access(company)
+    return _get_reference_list(
+        company,
+        SRO_ITEMS_URL,
+        "SRO_ITEM_ID",
+        "SRO_ITEM_DESC",
+        {"date": cstr(getdate()), "sro_id": sro_id},
+    )

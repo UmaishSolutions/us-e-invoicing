@@ -8,7 +8,11 @@ import re
 from frappe import _
 from frappe.utils import cstr, flt
 
-from fbr_e_invoicing.api.fbr_reference import is_valid_tax_id
+from fbr_e_invoicing.api.fbr_reference import (
+    BUYER_TAX_ID_LENGTHS,
+    SELLER_TAX_ID_LENGTHS,
+    parse_rate,
+)
 
 AMOUNT_TOLERANCE = 1.0
 
@@ -30,11 +34,14 @@ def check_payload(payload):
         message = _("Buyer address is missing")
         (errors if registered else warnings).append(message)
 
-    if not is_valid_tax_id(payload.get("sellerNTNCNIC")):
+    seller_tax_id = cstr(payload.get("sellerNTNCNIC"))
+    if len(seller_tax_id) not in SELLER_TAX_ID_LENGTHS:
         errors.append(_("Company Tax ID must be a 7 character NTN or 13 digit CNIC"))
-    buyer_tax_id = payload.get("buyerNTNCNIC")
-    if (registered or buyer_tax_id) and not is_valid_tax_id(buyer_tax_id):
+    buyer_tax_id = cstr(payload.get("buyerNTNCNIC"))
+    if (registered or buyer_tax_id) and len(buyer_tax_id) not in BUYER_TAX_ID_LENGTHS:
         errors.append(_("Customer Tax ID must be a 7 character NTN or 13 digit CNIC"))
+    if seller_tax_id and seller_tax_id == buyer_tax_id:
+        errors.append(_("FBR does not allow invoices to yourself: buyer and seller Tax ID match"))
 
     if not payload.get("items"):
         errors.append(_("At least one item is required"))
@@ -62,11 +69,22 @@ def _check_item(item, registered):
     if item.get("rate") == "Exempt":
         if sales_tax:
             errors.append(_("Exempt goods cannot carry sales tax"))
-    elif not (third_schedule and not retail_value):
-        rate = flt(cstr(item.get("rate")).rstrip("%"))
+    elif not (third_schedule and not retail_value) and (rate_parts := parse_rate(item.get("rate"))):
+        rate, per_unit = rate_parts
         base = retail_value if third_schedule else flt(item.get("valueSalesExcludingST"))
-        expected = base * rate / 100.0
-        if abs(expected - sales_tax) > AMOUNT_TOLERANCE:
+        expected = base * rate / 100.0 + per_unit * flt(item.get("quantity"))
+        if per_unit and abs(expected - sales_tax) > AMOUNT_TOLERANCE:
+            # Only a hint: the rate's unit may differ from the unit sold.
+            warnings.append(
+                _("Sales tax charged is {0}, but {1} comes to {2} for {3} {4}").format(
+                    flt(sales_tax, 2),
+                    item.get("rate"),
+                    flt(expected, 2),
+                    item.get("quantity"),
+                    item.get("uoM"),
+                )
+            )
+        elif abs(expected - sales_tax) > AMOUNT_TOLERANCE:
             message = _("Sales tax charged is {0}, but {1} of {2} is {3}").format(
                 flt(sales_tax, 2), item.get("rate"), flt(base, 2), flt(expected, 2)
             )

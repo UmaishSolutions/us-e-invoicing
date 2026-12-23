@@ -29,13 +29,13 @@ frappe.query_reports["FBR Invoice Status"] = {
 			fieldname: "fbr_status",
 			label: __("FBR Status"),
 			fieldtype: "Select",
-			options: "\nNot Posted\nValid\nInvalid\nError",
+			options: "\nNot Posted\nValid\nInvalid\nError\nCancelled\nEdited\nReturn, Not Sent\nPaid in Advance\nAdvance, No Invoice",
 		},
 	],
 	formatter(value, row, column, data, default_formatter) {
 		const formatted = default_formatter(value, row, column, data);
 		if (column.fieldname !== "fbr_status" || !data) return formatted;
-		const color = { Valid: "green", Invalid: "red", Error: "orange" }[data.fbr_status] || "gray";
+		const color = { Valid: "green", Invalid: "red", Error: "orange", "Advance, No Invoice": "orange" }[data.fbr_status] || "gray";
 		return `<span class="indicator-pill ${color}">${formatted}</span>`;
 	},
 };

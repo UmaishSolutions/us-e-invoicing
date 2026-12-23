@@ -1,0 +1,36 @@
+import frappe
+from frappe import _
+from frappe.model.document import Document
+from frappe.utils import cint
+
+# "at least one month", rule 150R(8) of the Sales Tax Rules
+MIN_RECORDING_DAYS = 31
+
+
+class FBROutlet(Document):
+    def validate(self):
+        to_do = self.get_to_do()
+        self.to_do = "\n".join(to_do)
+        self.status = "Action Needed" if to_do else "Ready"
+
+    def get_software_registration_no(self):
+        return self.software_registration_no or frappe.get_cached_value(
+            "Company", self.company, "custom_fbr_software_registration_no"
+        )
+
+    def get_to_do(self):
+        to_do = []
+        if not self.get_software_registration_no():
+            to_do.append(_("Enter the Software Registration No here or on the Company."))
+        if not self.signboard_displayed:
+            to_do.append(_("Print the signboard and put it on display."))
+        if self.camera_required:
+            if not self.camera_installed:
+                to_do.append(_("Install a camera that covers the point of sale."))
+            if cint(self.recording_days) < MIN_RECORDING_DAYS:
+                to_do.append(
+                    _("Keep recordings for at least one month ({0} days).").format(
+                        MIN_RECORDING_DAYS
+                    )
+                )
+        return to_do

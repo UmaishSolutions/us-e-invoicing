@@ -1,0 +1,199 @@
+{
+ "actions": [],
+ "creation": "2026-12-23 18:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "outlet_name",
+  "company",
+  "pos_profile",
+  "column_break_outlet",
+  "status",
+  "to_do",
+  "address_section",
+  "address",
+  "software_registration_no",
+  "signboard_section",
+  "signboard_displayed",
+  "column_break_signboard",
+  "signboard_photo",
+  "camera_section",
+  "camera_required",
+  "camera_installed",
+  "column_break_camera",
+  "recording_days",
+  "recording_checked_on",
+  "camera_notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "outlet_name",
+   "fieldtype": "Data",
+   "label": "Outlet Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "pos_profile",
+   "fieldtype": "Link",
+   "label": "POS Profile",
+   "options": "POS Profile"
+  },
+  {
+   "fieldname": "column_break_outlet",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Action Needed\nReady",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "default": "Action Needed"
+  },
+  {
+   "fieldname": "to_do",
+   "fieldtype": "Small Text",
+   "label": "To Do",
+   "read_only": 1,
+   "depends_on": "to_do"
+  },
+  {
+   "fieldname": "address_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "address",
+   "fieldtype": "Small Text",
+   "label": "Address"
+  },
+  {
+   "fieldname": "software_registration_no",
+   "fieldtype": "Data",
+   "label": "Software Registration No",
+   "in_list_view": 1,
+   "description": "Registration number at FBR of the invoicing or POS software used here. Blank uses the one of the Company."
+  },
+  {
+   "fieldname": "signboard_section",
+   "fieldtype": "Section Break",
+   "label": "Signboard",
+   "description": "Rule 150R(11): a signboard with FBR's logo, the text \"Integrated with FBR\" and the software registration number has to be displayed prominently. Print it with the FBR Signboard print format."
+  },
+  {
+   "fieldname": "signboard_displayed",
+   "fieldtype": "Check",
+   "label": "Signboard Is on Display"
+  },
+  {
+   "fieldname": "column_break_signboard",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "signboard_photo",
+   "fieldtype": "Attach Image",
+   "label": "Photo of the Signboard"
+  },
+  {
+   "fieldname": "camera_section",
+   "fieldtype": "Section Break",
+   "label": "Camera",
+   "description": "Rule 150R(8): FBR may require sales at this outlet to be recorded by a CCTV camera, and the recordings to be kept for at least one month."
+  },
+  {
+   "fieldname": "camera_required",
+   "fieldtype": "Check",
+   "label": "FBR Requires a Camera Here"
+  },
+  {
+   "fieldname": "camera_installed",
+   "fieldtype": "Check",
+   "label": "Camera Covers the Point of Sale",
+   "depends_on": "camera_required"
+  },
+  {
+   "fieldname": "column_break_camera",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "recording_days",
+   "fieldtype": "Int",
+   "label": "Recordings Are Kept for (Days)",
+   "depends_on": "camera_required"
+  },
+  {
+   "fieldname": "recording_checked_on",
+   "fieldtype": "Date",
+   "label": "Recording Last Checked On",
+   "depends_on": "camera_required"
+  },
+  {
+   "fieldname": "camera_notes",
+   "fieldtype": "Small Text",
+   "label": "Notes",
+   "depends_on": "camera_required",
+   "description": "For example where the recorder is and who can hand recordings to the Commissioner."
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-23 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "FBR E-Invoicing",
+ "name": "FBR Outlet",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "report": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "report": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "report": 1,
+   "share": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "field:outlet_name",
+ "naming_rule": "By fieldname",
+ "allow_rename": 1,
+ "track_changes": 1,
+ "default_print_format": "FBR Signboard"
+}

@@ -4,7 +4,7 @@ import frappe
 from frappe import _
 from datetime import datetime
 from time import perf_counter
-from frappe.utils import cint, flt, nowdate, now_datetime
+from frappe.utils import add_days, cint, flt, getdate, nowdate, now_datetime
 import requests
 from requests.exceptions import RequestException
 from urllib.parse import urlparse
@@ -13,7 +13,10 @@ from fbr_e_invoicing.api.build_fbr_payload import (
     _first_item_tax_rate,
     build_invoice_payload,
     get_not_reportable_reason,
+    get_note_type,
+    is_adjustment_note,
 )
+from fbr_e_invoicing.api.fbr_advance import is_covered_by_advances
 from fbr_e_invoicing.api.fbr_precheck import check_payload
 from fbr_e_invoicing.api.fbr_reference import normalise_province
 from fbr_e_invoicing.api.fbr_tax import SALES_TAX, get_item_taxes, has_sales_tax_row
@@ -25,6 +28,9 @@ from fbr_e_invoicing.utils import (
     _get_pral_token,
 )
 
+# Rule 22(4) of the Sales Tax Rules, DI API error 0034
+NOTE_WINDOW_DAYS = 180
+
 FBR_MODE_SANDBOX = "sandbox testing"
 FBR_MODE_PRODUCTION = "production"
 
@@ -35,7 +41,13 @@ def is_fbr_applicable(doc):
         is_fbr_enabled(doc.get("company"))
         and cint(doc.get("custom_submit_to_fbr"))
         and not cint(doc.get("is_consolidated"))
+        and not is_unreported_return(doc)
+        and not is_covered_by_advances(doc)
     )
+
+
+def is_unreported_return(doc):
+    return is_adjustment_note(doc) and not get_note_type(doc)
 
 
 def _get_payload_messages(doc):
@@ -50,7 +62,53 @@ def _get_payload_messages(doc):
     reason = get_not_reportable_reason(doc)
     if reason:
         warnings.append(reason)
+    if get_note_type(doc):
+        note_errors, note_warnings = _get_note_messages(doc)
+        errors.extend(note_errors)
+        warnings.extend(note_warnings)
     return errors, warnings
+
+
+def _get_note_messages(doc):
+    errors, warnings = [], []
+    if not doc.get("custom_fbr_note_reason"):
+        errors.append(_("Reason for Note is required on the FBR tab"))
+    if not doc.get("return_against"):
+        return errors, warnings
+
+    original_date = frappe.db.get_value(doc.doctype, doc.return_against, "posting_date")
+    # Invoices meant for FBR get today's date on submit.
+    if original_date and getdate(nowdate()) > getdate(add_days(original_date, NOTE_WINDOW_DAYS)):
+        warnings.append(
+            _(
+                "The original invoice is older than {0} days. FBR rejects such notes unless "
+                "the Commissioner has extended the period."
+            ).format(NOTE_WINDOW_DAYS)
+        )
+    other_note = frappe.db.get_value(
+        doc.doctype,
+        {
+            "return_against": doc.return_against,
+            "name": ["!=", doc.name],
+            "docstatus": 1,
+            "custom_fbr_invoice_number": ["is", "set"],
+        },
+    )
+    if other_note:
+        warnings.append(
+            _("FBR already has the note {0} for this invoice and may reject another one.").format(
+                other_note
+            )
+        )
+    return errors, warnings
+
+
+def set_note_reason_for_pos(doc, method=None):
+    """The POS screen has no place to pick a reason. What it takes back are goods."""
+    if cint(doc.get("is_return")) and (
+        doc.doctype == "POS Invoice" or cint(doc.get("is_created_using_pos"))
+    ):
+        doc.custom_fbr_note_reason = doc.get("custom_fbr_note_reason") or "Return of goods"
 
 
 def _get_tax_template_mismatches(doc):
@@ -125,6 +183,10 @@ def validate_fbr_fields(doc, method):
     """Validate FBR required fields before submitting Sales Invoice"""
     if is_fbr_applicable(doc):
         _throw_or_warn(doc, _collect_sales_invoice_errors(doc))
+    elif is_fbr_enabled(doc.company) and (
+        is_unreported_return(doc) or is_covered_by_advances(doc)
+    ):
+        frappe.msgprint(get_not_reportable_reason(doc), title=_("FBR"), indicator="orange", alert=True)
 
 
 def _collect_sales_invoice_errors(doc):
@@ -516,7 +578,7 @@ def get_fbr_compliance_report(
 
 def force_today_posting_date(doc, method):
     """Force posting_date/time to 'today' when submitting an invoice meant for FBR."""
-    if not is_fbr_applicable(doc):
+    if not is_fbr_applicable(doc) or doc.get("custom_fbr_invoice_number"):
         return
     doc.set_posting_time = 1
     doc.posting_date = nowdate()
@@ -553,28 +615,6 @@ def calculate_fbr_custom_taxes(doc, method=None):
 
         item.custom_tax_rate = rate
         item.custom_tax_amount = flt(flt(item.amount) * rate / 100.0, 2)
-
-
-def block_cancel_for_successfully_submitted_fbr_invoice(doc, method=None):
-    """
-    Prevent cancellation of documents already successfully submitted to FBR.
-
-    Blocking condition:
-    - custom_fbr_status is Valid (case-insensitive)
-    - custom_fbr_invoice_number is present
-    """
-    if not is_fbr_enabled(getattr(doc, "company", None)):
-        return
-    fbr_status = (getattr(doc, "custom_fbr_status", "") or "").strip().lower()
-    fbr_invoice_number = (getattr(doc, "custom_fbr_invoice_number", "") or "").strip()
-
-    if fbr_status == "valid" and fbr_invoice_number:
-        frappe.throw(
-            _(
-                "This cannot be cancelled as it has already been successfully submitted to FBR."
-            ),
-            title=_("Cancellation Not Allowed"),
-        )
 
 
 def cleanup_fbr_queue_on_cancel(doc, method=None):

@@ -1,5 +1,22 @@
 {
- "custom_fields": [],
+ "custom_fields": [
+  {
+   "docstatus": 0,
+   "dt": "Sales Taxes and Charges",
+   "fieldname": "custom_fbr_advance_row",
+   "fieldtype": "Check",
+   "insert_after": "description",
+   "is_system_generated": 0,
+   "label": "Takes Off an Advance Receipt Invoice",
+   "modified": "2026-12-23 18:00:00.000000",
+   "modified_by": "Administrator",
+   "name": "Sales Taxes and Charges-custom_fbr_advance_row",
+   "owner": "Administrator",
+   "read_only": 1,
+   "hidden": 1,
+   "print_hide": 1
+  }
+ ],
  "doctype": "Sales Taxes and Charges",
  "sync_on_migrate": 1,
  "property_setters": [

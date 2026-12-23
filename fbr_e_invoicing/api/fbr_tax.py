@@ -5,7 +5,9 @@ import re
 from collections import defaultdict
 
 import frappe
-from frappe.utils import cstr, flt
+from frappe.utils import cint, cstr, flt
+
+from fbr_e_invoicing.api.fbr_advance import get_advance_share
 
 SALES_TAX = "Sales Tax"
 FURTHER_TAX = "Further Tax"
@@ -81,10 +83,24 @@ def _iter_computed_details(doc):
                 yield item.name, tax.name, 0.0, (total * net / total_net) if total_net else 0.0
 
 
+def iter_tax_details(doc):
+    """(item row name, tax row name, rate, amount) with amounts in company currency.
+
+    Rows that take off advance receipt invoices are left out.
+    """
+    items = {item.name for item in doc.get("items") or []}
+    taxes = {
+        tax.name for tax in doc.get("taxes") or [] if not cint(tax.get("custom_fbr_advance_row"))
+    }
+    native = [row for row in _iter_native_details(doc) if row[0] in items and row[1] in taxes]
+    return native or [row for row in _iter_computed_details(doc) if row[1] in taxes]
+
+
 def get_item_taxes(doc):
     """{item row name: {"amounts": {bucket: amount}, "rates": {bucket: rate}}}.
 
-    Amounts are positive and in company currency.
+    Amounts are positive, in company currency and without the part that was already
+    invoiced on advance receipt invoices.
     """
     result = {
         item.name: {"amounts": defaultdict(float), "rates": defaultdict(float)}
@@ -93,23 +109,22 @@ def get_item_taxes(doc):
     taxes = {tax.name: tax for tax in doc.get("taxes") or []}
     buckets = {name: classify_tax_account(tax.account_head) for name, tax in taxes.items()}
 
-    details = [row for row in _iter_native_details(doc) if row[0] in result and row[1] in taxes]
-    if not details:
-        details = list(_iter_computed_details(doc))
-
-    for item_name, tax_name, rate, amount in details:
+    for item_name, tax_name, rate, amount in iter_tax_details(doc):
         entry = result[item_name]
         entry["amounts"][buckets[tax_name]] += amount
         if taxes[tax_name].charge_type == "On Net Total":
             entry["rates"][buckets[tax_name]] += rate
 
-    for entry in result.values():
-        for bucket in entry["amounts"]:
-            entry["amounts"][bucket] = flt(abs(entry["amounts"][bucket]), 2)
+    for item in doc.get("items") or []:
+        amounts, left = result[item.name]["amounts"], 1 - get_advance_share(item)
+        for bucket in amounts:
+            amounts[bucket] = flt(abs(amounts[bucket]) * left, 2)
     return result
 
 
 def has_sales_tax_row(doc):
     return any(
-        classify_tax_account(tax.account_head) == SALES_TAX for tax in doc.get("taxes") or []
+        classify_tax_account(tax.account_head) == SALES_TAX
+        for tax in doc.get("taxes") or []
+        if not cint(tax.get("custom_fbr_advance_row"))
     )

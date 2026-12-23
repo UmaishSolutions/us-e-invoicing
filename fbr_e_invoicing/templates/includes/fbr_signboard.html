@@ -1,0 +1,22 @@
+{#- Rule 150R(11), Sales Tax Rules 2006: FBR's logo, this text and the registration number. -#}
+{%- set company = frappe.get_cached_doc("Company", doc.company) -%}
+<style>
+    .fbr-signboard { border: 6px solid #0b4ea2; padding: 40px 30px; text-align: center; color: #000; }
+    .fbr-signboard .fbr-logo { width: 100%; max-width: 560px; }
+    .fbr-signboard .text { font-size: 58px; line-height: 1.15; font-weight: bold; color: #0b4ea2; margin: 50px 0; }
+    .fbr-signboard .label { font-size: 20px; }
+    .fbr-signboard .number { font-size: 34px; font-weight: bold; margin-bottom: 40px; word-break: break-all; }
+    .fbr-signboard .outlet { font-size: 22px; line-height: 1.5; border-top: 2px solid #0b4ea2; padding-top: 25px; }
+</style>
+<div class="fbr-signboard">
+    <img class="fbr-logo" src="/assets/fbr_e_invoicing/images/FBRLogo.png" alt="Federal Board of Revenue">
+    <div class="text">Integrated with FBR</div>
+    <div class="label">{{ _("Software Registration No") }}</div>
+    <div class="number">{{ (doc.get_software_registration_no() or "-") | e }}</div>
+    <div class="outlet">
+        <b>{{ company.company_name | e }}</b><br>
+        {{ doc.outlet_name | e }}
+        {% if doc.address %}<br>{{ doc.address | e }}{% endif %}
+        {% if company.tax_id %}<br>{{ _("NTN") }}: {{ company.tax_id | e }}{% endif %}
+    </div>
+</div>

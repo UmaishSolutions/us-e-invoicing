@@ -1,0 +1,76 @@
+{
+ "actions": [],
+ "creation": "2026-12-23 18:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "advance_invoice",
+  "item_code",
+  "value",
+  "column_break_fbr",
+  "fbr_invoice_number",
+  "advance_date"
+ ],
+ "fields": [
+  {
+   "fieldname": "advance_invoice",
+   "fieldtype": "Link",
+   "label": "Advance Receipt Invoice",
+   "options": "Sales Invoice",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "label": "Item",
+   "options": "Item",
+   "in_list_view": 1,
+   "columns": 2,
+   "description": "Leave blank to use all items of the advance receipt invoice."
+  },
+  {
+   "fieldname": "value",
+   "fieldtype": "Currency",
+   "label": "Value Excluding Sales Tax",
+   "options": "currency",
+   "in_list_view": 1,
+   "columns": 2,
+   "description": "Leave blank for as much as fits this invoice."
+  },
+  {
+   "fieldname": "column_break_fbr",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "fbr_invoice_number",
+   "fieldtype": "Data",
+   "label": "FBR Invoice Number",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 3,
+   "fetch_from": "advance_invoice.custom_fbr_invoice_number"
+  },
+  {
+   "fieldname": "advance_date",
+   "fieldtype": "Date",
+   "label": "Date",
+   "read_only": 1,
+   "fetch_from": "advance_invoice.posting_date"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-23 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "FBR E-Invoicing",
+ "name": "FBR Advance Adjustment",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "editable_grid": 1
+}

@@ -3,6 +3,7 @@
 
 import frappe
 from frappe import _
+from frappe.query_builder.functions import IfNull
 from frappe.utils import flt
 
 
@@ -144,7 +145,10 @@ def get_data(filters, province=None):
 
     select_fields = [
         sii.item_name,
-        sii.base_net_amount.as_("net_amount"),
+        # What advance receipt invoices already covered is listed under those.
+        (
+            sii.base_net_amount - IfNull(sii.custom_fbr_advance_value, 0) * si.conversion_rate
+        ).as_("net_amount"),
         sii.item_tax_template,
         sii.custom_hs_code,
         sii.custom_sale_type,

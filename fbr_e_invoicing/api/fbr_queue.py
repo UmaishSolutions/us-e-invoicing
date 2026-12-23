@@ -11,6 +11,9 @@ DEFAULT_MAX_RETRIES = 5
 STUCK_PROCESSING_TIMEOUT_MINUTES = 30
 VALID_QUEUE_STATUSES = {"Pending", "Processing", "Completed", "Failed"}
 SUPPORTED_DOCUMENT_TYPES = {"Sales Invoice", "POS Invoice"}
+# FBR never saw these invoices. They must be uploaded once it is reachable again
+# (rule 150XC), so they do not use up their retries.
+OUTAGE_FAILURE_TYPES = {"network_error", "service_unavailable"}
 NON_RETRYABLE_INVALID_FAILURE_TYPES = {
     "payload_error",
     "business_invalid",
@@ -672,7 +675,8 @@ def _process_single_queue_item(queue_item_name):
                 error_message,
                 response=response,
                 retryable=True,
-                increment_attempt=True,
+                increment_attempt=submission_result.get("failure_type")
+                not in OUTAGE_FAILURE_TYPES,
             )
             if not _has_retry_left(queue_entry):
                 _remove_terminal_queue_item(queue_entry)

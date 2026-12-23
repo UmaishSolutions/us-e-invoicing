@@ -22,6 +22,11 @@
   "column_break_resp",
   "response_status_code",
   "validation_errors",
+  "signature_section",
+  "signed_by",
+  "certificate_serial_no",
+  "digital_signature",
+  "certificate",
   "additional_info_section",
   "user_agent",
   "ip_address",
@@ -35,7 +40,8 @@
    "fieldtype": "Select",
    "label": "Naming Series",
    "options": "FBR-LOG-.YYYY.-.MM.-.DD.-.#####.",
-   "reqd": 1
+   "reqd": 1,
+   "read_only": 1
   },
   {
    "fieldname": "document_section",
@@ -49,7 +55,8 @@
    "in_standard_filter": 1,
    "label": "Document Type",
    "options": "Sales Invoice\nPOS Invoice",
-   "reqd": 1
+   "reqd": 1,
+   "read_only": 1
   },
   {
    "fieldname": "document_name",
@@ -58,14 +65,16 @@
    "in_standard_filter": 1,
    "label": "Document Name",
    "options": "document_type",
-   "reqd": 1
+   "reqd": 1,
+   "read_only": 1
   },
   {
    "fieldname": "fbr_invoice_number",
    "fieldtype": "Data",
    "in_list_view": 1,
    "label": "FBR Invoice Number",
-   "search_index": 1
+   "search_index": 1,
+   "read_only": 1
   },
   {
    "fieldname": "column_break_doc",
@@ -77,8 +86,9 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Status",
-   "options": "Success\nInvalid\nError\nTimeout\nCancelled",
-   "reqd": 1
+   "options": "Success\nInvalid\nError\nTimeout\nCancelled\nEdited",
+   "reqd": 1,
+   "read_only": 1
   },
   {
    "fieldname": "submitted_at",
@@ -86,13 +96,15 @@
    "in_list_view": 1,
    "label": "Submitted At",
    "reqd": 1,
-   "default": "Now"
+   "default": "Now",
+   "read_only": 1
   },
   {
    "fieldname": "processing_time",
    "fieldtype": "Float",
    "label": "Processing Time (ms)",
-   "precision": 2
+   "precision": 2,
+   "read_only": 1
   },
   {
    "fieldname": "request_section",
@@ -127,12 +139,45 @@
   {
    "fieldname": "response_status_code",
    "fieldtype": "Data",
-   "label": "HTTP Status Code"
+   "label": "HTTP Status Code",
+   "read_only": 1
   },
   {
    "fieldname": "validation_errors",
    "fieldtype": "Long Text",
-   "label": "Validation Errors"
+   "label": "Validation Errors",
+   "read_only": 1
+  },
+  {
+   "fieldname": "signature_section",
+   "fieldtype": "Section Break",
+   "label": "Digital Signature",
+   "depends_on": "digital_signature",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "signed_by",
+   "fieldtype": "Data",
+   "label": "Signed By",
+   "read_only": 1
+  },
+  {
+   "fieldname": "certificate_serial_no",
+   "fieldtype": "Data",
+   "label": "Certificate Serial No",
+   "read_only": 1
+  },
+  {
+   "fieldname": "digital_signature",
+   "fieldtype": "Small Text",
+   "label": "Signature (SHA-256)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "certificate",
+   "fieldtype": "Code",
+   "label": "Certificate",
+   "read_only": 1
   },
   {
    "fieldname": "additional_info_section",
@@ -144,12 +189,14 @@
   {
    "fieldname": "user_agent",
    "fieldtype": "Data",
-   "label": "User Agent"
+   "label": "User Agent",
+   "read_only": 1
   },
   {
    "fieldname": "ip_address",
    "fieldtype": "Data",
-   "label": "IP Address"
+   "label": "IP Address",
+   "read_only": 1
   },
   {
    "fieldname": "column_break_add",
@@ -158,18 +205,20 @@
   {
    "fieldname": "api_version",
    "fieldtype": "Data",
-   "label": "API Version"
+   "label": "API Version",
+   "read_only": 1
   },
   {
    "fieldname": "retry_attempt",
    "fieldtype": "Int",
    "label": "Retry Attempt",
-   "default": 0
+   "default": 0,
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-08-28 15:39:08.472896",
+ "modified": "2026-12-23 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "FBR E-Invoicing",
  "name": "FBR Logs",
@@ -177,7 +226,6 @@
  "owner": "Administrator",
  "permissions": [
   {
-   "create": 1,
    "delete": 1,
    "email": 1,
    "export": 1,
@@ -185,13 +233,20 @@
    "read": 1,
    "report": 1,
    "role": "System Manager",
-   "share": 1,
-   "write": 1
+   "share": 1
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager"
   }
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
  "title_field": "document_name",
- "track_changes": 1
+ "track_changes": 1,
+ "in_create": 1
 }
