@@ -160,14 +160,16 @@ def _get_rows(doctype, invoices):
         doc = frappe._dict(invoice, **{field: rows[invoice.name] for field, rows in children.items()})
         customer = customers.get(invoice.customer) or frappe._dict()
         tax_id, registration = get_buyer_identity(customer)
-        # `return` is not needed for debit notes: they raise the value.
-        sign = -1 if cint(invoice.is_return) else 1
         item_taxes = get_item_taxes(doc)
         for item in doc["items"]:
             left = 1 - get_advance_share(item)
             if not left:
                 continue
             taxes = item_taxes[item.name]
+            # Debit notes raise the value. A discount can be a line of its own, below zero. What is
+            # free has no value, but it can have tax.
+            value = flt(item.base_net_amount)
+            sign = -1 if value < 0 or (not value and cint(invoice.is_return)) else 1
             row = frappe._dict(
                 doctype=doctype,
                 name=invoice.name,

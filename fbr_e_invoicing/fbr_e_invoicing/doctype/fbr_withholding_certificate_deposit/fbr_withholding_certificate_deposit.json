@@ -1,0 +1,75 @@
+{
+ "actions": [],
+ "creation": "2026-12-24 15:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 0,
+ "engine": "InnoDB",
+ "field_order": [
+  "deposited_on",
+  "bank",
+  "branch",
+  "amount",
+  "cpr_no",
+  "deposit",
+  "currency"
+ ],
+ "fields": [
+  {
+   "fieldname": "deposited_on",
+   "fieldtype": "Date",
+   "label": "Date of Deposit",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "bank",
+   "fieldtype": "Data",
+   "label": "SBP / NBP / Treasury",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "branch",
+   "fieldtype": "Data",
+   "label": "Branch / City",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "label": "Amount",
+   "options": "currency",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cpr_no",
+   "fieldtype": "Data",
+   "label": "Challan / CPR No",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "deposit",
+   "fieldtype": "Link",
+   "label": "FBR Tax Deposit",
+   "options": "FBR Tax Deposit"
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "hidden": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-24 15:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "FBR E-Invoicing",
+ "name": "FBR Withholding Certificate Deposit",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

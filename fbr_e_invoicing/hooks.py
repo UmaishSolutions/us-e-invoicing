@@ -50,14 +50,32 @@ doc_events = {
         # ERPNext creates the chart of accounts first.
         "on_update": "fbr_e_invoicing.pakistan_tax_setup.on_company_update",
     },
-    "Customer": {"validate": "fbr_e_invoicing.api.fbr_taxpayer.on_party_validate"},
-    "Supplier": {"validate": "fbr_e_invoicing.api.fbr_taxpayer.on_party_validate"},
+    "Customer": {
+        "validate": [
+            "fbr_e_invoicing.api.fbr_taxpayer.on_party_validate",
+            "fbr_e_invoicing.api.fbr_withholding.set_group_of_party",
+        ]
+    },
+    "Supplier": {
+        "validate": [
+            "fbr_e_invoicing.api.fbr_taxpayer.on_party_validate",
+            "fbr_e_invoicing.api.fbr_withholding.set_group_of_party",
+        ]
+    },
+    "Item": {"before_validate": "fbr_e_invoicing.api.fbr_item.take_over_from_group"},
     "Purchase Invoice": {
-        "validate": "fbr_e_invoicing.api.fbr_purchase.check_supplier_invoice",
+        "before_validate": "fbr_e_invoicing.api.fbr_withholding.set_group",
+        "validate": [
+            "fbr_e_invoicing.api.fbr_purchase.check_supplier_invoice",
+            "fbr_e_invoicing.api.fbr_withholding.warn_about_group",
+        ],
         "before_update_after_submit": "fbr_e_invoicing.api.fbr_purchase.check_supplier_invoice",
     },
+    "Journal Entry": {"before_validate": "fbr_e_invoicing.api.fbr_withholding.set_group"},
     "Payment Entry": {
         "onload": "fbr_e_invoicing.api.fbr_advance.show_whether_fbr_is_used",
+        "before_validate": "fbr_e_invoicing.api.fbr_withholding.set_group",
+        "validate": "fbr_e_invoicing.api.fbr_withholding.warn_about_group",
         "on_submit": "fbr_e_invoicing.api.fbr_advance.remind_about_advance",
     },
     "Sales Invoice": {
@@ -65,6 +83,7 @@ doc_events = {
         "before_insert": "fbr_e_invoicing.api.fbr_correction.reset_fbr_result",
         "before_validate": [
             "fbr_e_invoicing.api.fbr_validation.set_buyer_province",
+            "fbr_e_invoicing.api.fbr_withholding.set_group",
             "fbr_e_invoicing.api.fbr_advance.apply_advances",
         ],
         "validate": [
@@ -125,6 +144,7 @@ extend_doctype_class = {
     doctype: ["fbr_e_invoicing.api.fbr_retail_price.TaxOnRetailPrice"]
     for doctype in ("Quotation", "Sales Order", "Delivery Note", "Sales Invoice", "POS Invoice")
 }
+extend_doctype_class["Sales Invoice"].append("fbr_e_invoicing.api.fbr_discount.DiscountBeforeAdvances")
 extend_doctype_class["File"] = ["fbr_e_invoicing.api.permissions.ProtectedFile"]
 erpnext_taxable_base_resolvers = {
     "On Retail Price": "fbr_e_invoicing.api.fbr_retail_price.get_taxable_base",

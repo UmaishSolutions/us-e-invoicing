@@ -68,6 +68,21 @@ class TestFBRSalesTaxReport(FBRTestCase):
         amounts = {row.name: (row.value, row.sales_tax, row.total) for row in self.report()[0]}
         self.assertEqual(amounts, {doc.name: (56000, 10080, 66080), note.name: (-28000, -5040, -33040)})
 
+    def test_discount_as_a_line_of_its_own(self):
+        """It lowers the tax as well as the value."""
+        frappe.db.set_single_value("Selling Settings", "allow_negative_rates_for_items", 1)
+        template = self.template()
+        self.invoice(
+            submit=True,
+            custom_submit_to_fbr=0,
+            items=[
+                {"item_code": self.item, "qty": 3, "rate": 100, "item_tax_template": template},
+                {"item_code": self.item, "qty": 1, "rate": -100, "item_tax_template": template},
+            ],
+        )
+        rows = [(row.value, row.sales_tax, row.total) for row in self.report()[0]]
+        self.assertEqual(rows, [(300, 54, 354), (-100, -18, -118)])
+
     def test_what_the_tax_of_3rd_schedule_goods_is_charged_on(self):
         soap = self._item(f"_FBR Soap {random_string(5)}", "3rd Schedule Goods", custom_fbr_retail_price=100)
         doc = self.invoice(

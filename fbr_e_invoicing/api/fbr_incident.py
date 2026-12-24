@@ -84,18 +84,33 @@ def note_submission_result(company, doctype, docname, result):
 
 
 def record_incident(company, incident_type, description, reason="", reference=None):
-    """Log a problem the app noticed by itself. One entry per document it was found in."""
-    if reference and (
-        existing := frappe.db.exists(
+    """Log a problem the app noticed by itself.
+
+    One entry per document it was found in, however often it is found again. What is new there is
+    added to the entry, or becomes another one if that has been dealt with already.
+    """
+    if reference:
+        existing = frappe.get_all(
             "FBR Incident",
-            {
+            filters={
                 "reference_doctype": reference.doctype,
                 "reference_name": reference.name,
                 "incident_type": incident_type,
             },
+            fields=["name", "status", "description"],
+            order_by="creation desc",
         )
-    ):
-        return existing
+        known = {line for row in existing for line in cstr(row.description).splitlines()}
+        new = [line for line in description.splitlines() if line not in known]
+        if existing and not new:
+            return existing[0].name
+        description = "\n".join(new)
+        if existing and existing[0].status == OPEN:
+            doc = frappe.get_doc("FBR Incident", existing[0].name)
+            doc.description = f"{doc.description}\n{description}"
+            # Staff have only been told about the first part.
+            doc.alerted_on = doc.reminded_on = None
+            return doc.save(ignore_permissions=True).name
     doc = frappe.get_doc(
         {
             "doctype": "FBR Incident",
@@ -149,6 +164,9 @@ def _run_safely(method, name):
 def _follow_up_open(doc):
     now = now_datetime()
     if doc.alerted_on:
+        if _is_report_overdue_to_send(doc):
+            _run_safely(send_report, doc.name)
+            return
         if not doc.reminded_on and now >= add_to_date(
             get_datetime(doc.report_by), hours=-REMIND_BEFORE_HOURS
         ):
@@ -182,6 +200,27 @@ def _follow_up_open(doc):
         doc.reload()
     _alert_staff(doc, _("{0} at {1}").format(_(doc.incident_type), doc.company))
     doc.db_set("alerted_on", now, update_modified=False)
+
+
+def _is_report_overdue_to_send(doc):
+    """The report of an outage could not be emailed, probably because nothing worked. Once the
+    connection is back it is tried again, one more time."""
+    return bool(
+        doc.restored_on
+        and not doc.last_sent_on
+        and cint(doc.detected_automatically)
+        and doc.incident_type == OPERATIONAL_FAILURE
+        and _reports_automatically(frappe.get_cached_doc("Company", doc.company))
+        and not frappe.db.exists(
+            "File",
+            {
+                "attached_to_doctype": doc.doctype,
+                "attached_to_name": doc.name,
+                "file_name": ["like", f"{REPORT_FILE_PREFIX}%"],
+                "creation": [">", doc.restored_on],
+            },
+        )
+    )
 
 
 def _follow_up_sent(doc):

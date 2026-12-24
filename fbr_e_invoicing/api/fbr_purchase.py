@@ -12,7 +12,7 @@ from collections import defaultdict
 
 import frappe
 from frappe import _
-from frappe.query_builder.functions import Sum
+from frappe.query_builder.functions import Max, Sum
 from frappe.utils import add_days, cint, create_batch, cstr, escape_html, flt, getdate, nowdate
 
 from fbr_e_invoicing.api.fbr_reference import BUYER_TAX_ID_LENGTHS, normalise_tax_id
@@ -190,10 +190,11 @@ def get_purchases(company, from_date, to_date, supplier=None):
         order_by="posting_date asc, name asc",
     )
     suppliers = _get_suppliers({row.supplier for row in rows})
-    taxes, in_cash = {}, set()
+    taxes, in_cash, last_payments = {}, set(), {}
     for batch in create_batch([row.name for row in rows], BATCH_SIZE):
         taxes.update(get_input_taxes(batch))
         in_cash.update(_get_paid_in_cash(batch))
+        last_payments.update(_get_last_payments(batch))
     bought, numbers = defaultdict(float), defaultdict(list)
     for row in rows:
         bought[_get_period_key(row)] += flt(row.base_grand_total)
@@ -218,7 +219,9 @@ def get_purchases(company, from_date, to_date, supplier=None):
                 *get_number_problems(
                     row.fbr_invoice_number, [found.tax_id, found.custom_cnic], company_tax_id, others
                 ),
-                *_get_payment_problems(row, bought[_get_period_key(row)], row.name in in_cash),
+                *_get_payment_problems(
+                    row, bought[_get_period_key(row)], row.name in in_cash, last_payments.get(row.name)
+                ),
             ]
     return rows
 
@@ -293,7 +296,39 @@ def _get_paid_in_cash(names):
         .where((payment.docstatus == 1) & (payment.paid_from_account_type == "Cash"))
         .where((reference.reference_doctype == "Purchase Invoice") & reference.reference_name.isin(names))
     ).run()
+    entry = frappe.qb.DocType("Journal Entry")
+    line = frappe.qb.DocType("Journal Entry Account")
+    other = frappe.qb.DocType("Journal Entry Account").as_("other")
+    account = frappe.qb.DocType("Account")
+    rows += (
+        frappe.qb.from_(line)
+        .inner_join(entry)
+        .on(entry.name == line.parent)
+        .inner_join(other)
+        .on(other.parent == entry.name)
+        .inner_join(account)
+        .on(account.name == other.account)
+        .select(line.reference_name)
+        .where((entry.docstatus == 1) & (line.debit > 0))
+        .where((line.reference_type == "Purchase Invoice") & line.reference_name.isin(names))
+        .where((account.account_type == "Cash") & (other.credit > 0))
+    ).run()
     return paid | {name for (name,) in rows}
+
+
+def _get_last_payments(names):
+    """{invoice: date of its last payment}. Returns are no payments."""
+    ledger = frappe.qb.DocType("Payment Ledger Entry")
+    return dict(
+        (
+            frappe.qb.from_(ledger)
+            .select(ledger.against_voucher_no, Max(ledger.posting_date))
+            .where((ledger.against_voucher_type == "Purchase Invoice") & (ledger.delinked == 0))
+            .where(ledger.against_voucher_no.isin(names))
+            .where(ledger.voucher_type.isin(["Payment Entry", "Journal Entry"]) & (ledger.amount < 0))
+            .groupby(ledger.against_voucher_no)
+        ).run()
+    )
 
 
 def _get_invoice_problems(row, imported):
@@ -327,12 +362,13 @@ def _get_invoice_problems(row, imported):
     return problems
 
 
-def _get_payment_problems(row, bought_in_period, in_cash):
+def _get_payment_problems(row, bought_in_period, in_cash, last_payment):
     if bought_in_period <= BANK_LIMIT:
         return []
     if in_cash:
         return [_("Paid in cash, but above Rs {0} a month the law wants a bank.").format(f"{BANK_LIMIT:,}")]
     due = getdate(add_days(row.bill_date or row.posting_date, PAYMENT_DAYS))
-    if flt(row.outstanding_amount) > 0 and due < getdate(nowdate()):
+    is_open = flt(row.outstanding_amount) > 0 and due < getdate(nowdate())
+    if is_open or (last_payment and getdate(last_payment) > due):
         return [_("Not paid within {0} days.").format(PAYMENT_DAYS)]
     return []

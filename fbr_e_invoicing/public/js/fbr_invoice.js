@@ -70,6 +70,8 @@ Object.assign(fbr_e_invoicing, {
 				label: __("Post to FBR"),
 				show: state.can_post && may_submit,
 				run: async () => {
+					// FBR gets what is saved: a correction that is only typed would be lost.
+					if (!(await fbr_e_invoicing.save_first(frm))) return;
 					if (await fbr_e_invoicing.post(doctype, docname)) reload();
 				},
 			},
@@ -77,7 +79,7 @@ Object.assign(fbr_e_invoicing, {
 				label: __("Check FBR Data"),
 				show: open,
 				run: async () => {
-					if (frm.is_dirty()) await frm.save();
+					if (!(await fbr_e_invoicing.save_first(frm))) return;
 					fbr_e_invoicing.check(doctype, docname);
 				},
 			},
@@ -85,7 +87,7 @@ Object.assign(fbr_e_invoicing, {
 				label: __("Validate with FBR"),
 				show: open && may_submit && !state.not_reportable_reason,
 				run: async () => {
-					if (frm.is_dirty()) await frm.save();
+					if (!(await fbr_e_invoicing.save_first(frm))) return;
 					fbr_e_invoicing.validate_with_fbr(doctype, docname);
 				},
 			},
@@ -107,7 +109,10 @@ Object.assign(fbr_e_invoicing, {
 					doc.docstatus === 1 &&
 					(state.unconfirmed ||
 						(state.attempts || []).some((attempt) => attempt.status === "Error")),
-				run: () => fbr_e_invoicing.record_number(doctype, docname, reload),
+				run: async () => {
+					if (!(await fbr_e_invoicing.save_first(frm))) return;
+					fbr_e_invoicing.record_number(doctype, docname, reload);
+				},
 			},
 			record_correction: {
 				label: __("Record FBR Correction"),
@@ -117,7 +122,10 @@ Object.assign(fbr_e_invoicing, {
 					doc.custom_fbr_invoice_number &&
 					!doc.custom_fbr_correction &&
 					frm.has_perm("cancel"),
-				run: () => fbr_e_invoicing.record_correction(doctype, docname, reload),
+				run: async () => {
+					if (!(await fbr_e_invoicing.save_first(frm))) return;
+					fbr_e_invoicing.record_correction(doctype, docname, reload);
+				},
 			},
 		};
 	},
@@ -129,7 +137,7 @@ Object.assign(fbr_e_invoicing, {
 		frm.add_child("taxes", row);
 		frm.refresh_field("taxes");
 		// The server calculates the invoice again when it is saved.
-		await frm.save();
+		if (!(await fbr_e_invoicing.save_first(frm))) return;
 		frappe.show_alert({
 			message: __("{0} is charged on all items. Look at the taxes before you submit.", [
 				row.description,

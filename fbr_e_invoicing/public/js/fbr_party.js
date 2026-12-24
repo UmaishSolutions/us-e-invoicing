@@ -146,6 +146,11 @@ Object.assign(fbr_e_invoicing, {
 		if (filer) show(__("Income Tax: {0}", [__(filer)]), fbr_e_invoicing.FILER_COLORS[filer]);
 	},
 
+	async check_party(frm) {
+		await fbr_e_invoicing.check_taxpayers(frm.doctype, [frm.docname]);
+		await frm.reload_doc();
+	},
+
 	party_events: {
 		refresh(frm) {
 			if (frm.is_new()) return;
@@ -153,15 +158,11 @@ Object.assign(fbr_e_invoicing, {
 			if (!frm.perm[0]?.write) return;
 			frm.add_custom_button(
 				__("Check Taxpayer Status"),
-				async () => {
-					frm.fbr_is_asked = true;
-					try {
-						if (frm.is_dirty()) await frm.save();
-						await fbr_e_invoicing.check_taxpayers(frm.doctype, [frm.doc.name]);
-					} finally {
-						frm.fbr_is_asked = false;
-					}
-					frm.reload_doc();
+				() => {
+					if (!frm.is_dirty()) return fbr_e_invoicing.check_party(frm);
+					// `after_save` goes on from here, also if a field has to be filled in first.
+					frm.fbr_check_after_save = frm.docname;
+					frm.save();
 				},
 				__("Actions")
 			);
@@ -169,9 +170,12 @@ Object.assign(fbr_e_invoicing, {
 
 		// Ask FBR about new numbers right away. Nobody has to wait for it.
 		async after_save(frm) {
+			const asked = frm.fbr_check_after_save === frm.docname;
+			frm.fbr_check_after_save = "";
+			if (asked) return fbr_e_invoicing.check_party(frm);
 			const doc = frappe.get_doc(frm.doctype, frm.docname);
 			const numbers = ["tax_id", "ntn", "nic", "custom_cnic", "stn", "custom_stn"];
-			if (frm.fbr_is_asked || doc.custom_fbr_checked_on || !numbers.some((field) => doc[field])) return;
+			if (doc.custom_fbr_checked_on || !numbers.some((field) => doc[field])) return;
 			const saved = { ...doc };
 			const found = await frappe.xcall("fbr_e_invoicing.api.fbr_taxpayer.check_new_numbers", {
 				doctype: doc.doctype,

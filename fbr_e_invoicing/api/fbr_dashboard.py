@@ -79,8 +79,9 @@ CERTIFICATE_NOTICE_DAYS = 30
 # ============================================================
 
 
-def get_open_invoices(company):
+def get_open_invoices(company, from_date=None, to_date=None, ignore_permissions=False):
     """Submitted invoices that FBR should have but does not, the most urgent first."""
+    from_date = max(getdate(from_date or get_reporting_start(company)), getdate(get_reporting_start(company)))
     queue = {
         (row.document_type, row.document_name): row
         for row in frappe.get_all(
@@ -91,14 +92,14 @@ def get_open_invoices(company):
     }
     rows = []
     for doctype in SUPPORTED_DOCTYPES:
-        if not frappe.has_permission(doctype, "read"):
+        if not (ignore_permissions or frappe.has_permission(doctype, "read")):
             continue
         filters = {
             "company": company,
             "docstatus": 1,
             "is_opening": ["!=", "Yes"],
             "custom_submit_to_fbr": 1,
-            "posting_date": [">=", get_reporting_start(company)],
+            "posting_date": ["between", [from_date, to_date]] if to_date else [">=", from_date],
             "custom_fbr_status": ["not in", NOTHING_TO_REPORT],
         }
         if doctype == "Sales Invoice":
@@ -115,7 +116,9 @@ def get_open_invoices(company):
             or_filters=not_reported,
             fields=["name", "posting_date", "custom_fbr_status"],
             order_by="posting_date asc, creation asc",
-            limit=MAX_OPEN,
+            # All of a period are needed. Without an end it is about what to do next.
+            limit=None if to_date else MAX_OPEN,
+            ignore_permissions=ignore_permissions,
         ):
             item = queue.get((doctype, row.name))
             rows.append(
@@ -146,8 +149,15 @@ def get_open_counts(company, invoices=None):
 
 
 def get_attention_list(company, limit=MAX_LISTED, invoices=None):
-    """The most urgent invoices with their customer, value and what is wrong."""
-    rows = (get_open_invoices(company) if invoices is None else invoices)[:limit]
+    """The most urgent invoices with their customer, value and what is wrong.
+
+    The dashboard also shows them by state, so each state gets its share.
+    """
+    rows, per_state = [], defaultdict(int)
+    for row in get_open_invoices(company) if invoices is None else invoices:
+        per_state[row.state] += 1
+        if per_state[row.state] <= limit:
+            rows.append(row)
     details = {}
     for doctype in SUPPORTED_DOCTYPES:
         if names := [row.name for row in rows if row.doctype == doctype]:
@@ -201,7 +211,7 @@ def get_dashboard(company: str | None = None):
         "allowance": get_correction_allowance(company) if production and may_see_allowance() else None,
         "scenarios": [] if production else get_scenarios(company),
         "closing": _get_last_closing(company) if production else None,
-        "tax_return": get_return_checks(company, invoices) if production else None,
+        "tax_return": get_return_checks(company) if production else None,
     }
 
 
@@ -392,7 +402,7 @@ def get_notices(company):
     return notices
 
 
-def get_return_checks(company, invoices):
+def get_return_checks(company):
     """What to look at before the sales tax return of last month is filed: {from_date, checks}.
 
     `checks`: [{text, state, route}], the state is "done", "open" or "missing".
@@ -406,7 +416,7 @@ def get_return_checks(company, invoices):
         checks.append({"text": text, "state": state, "route": list(route)})
 
     if may_read_invoices() and getdate(get_reporting_start(company)) <= getdate(to_date):
-        count = sum(from_date <= getdate(row.posting_date) <= to_date for row in invoices)
+        count = len(get_open_invoices(company, from_date, to_date))
         add(
             _("Sales that FBR does not have: {0}").format(count) if count else _("FBR has all sales"),
             "open" if count else "done",

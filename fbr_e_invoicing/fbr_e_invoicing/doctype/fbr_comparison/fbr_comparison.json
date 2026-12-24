@@ -131,7 +131,7 @@
    "fieldtype": "Currency",
    "label": "Amount at FBR",
    "options": "currency",
-   "description": "As it is in the list. FBR does not say whether it includes taxes.",
+   "description": "As it is in the list, without what is cancelled at FBR.",
    "read_only": 1,
    "no_copy": 1
   },
@@ -150,7 +150,7 @@
   {
    "fieldname": "invoice_amount",
    "fieldtype": "Currency",
-   "label": "Amount in ERPNext Including Taxes",
+   "label": "Amount in ERPNext",
    "options": "currency",
    "read_only": 1,
    "no_copy": 1

@@ -1,5 +1,6 @@
 // Copyright (c) 2027, Umaish Solutions and contributors
 // For license information, please see license.txt
+// {% include "fbr_e_invoicing/public/js/fbr_actions.js" %}
 
 frappe.query_reports["FBR Invoice Status"] = {
 	filters: [
@@ -41,5 +42,18 @@ frappe.query_reports["FBR Invoice Status"] = {
 				data.fbr_status
 			] || "gray";
 		return `<span class="indicator-pill ${color}">${formatted}</span>`;
+	},
+	...fbr_e_invoicing.report_with_ticks,
+	onload(report) {
+		if (!["Sales Invoice", "POS Invoice"].some((doctype) => frappe.model.can_submit(doctype))) return;
+		report.page.add_inner_button(__("Post Selected to FBR"), async () => {
+			const rows = fbr_e_invoicing.get_ticked_rows(report).filter((row) => row.can_post);
+			if (!rows.length) {
+				frappe.msgprint(__("Tick invoices that FBR does not have yet first."));
+				return;
+			}
+			await fbr_e_invoicing.post_many(rows);
+			report.refresh();
+		});
 	},
 };

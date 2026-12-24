@@ -1,0 +1,45 @@
+{
+ "doctype": "Item Group",
+ "sync_on_migrate": 1,
+ "custom_fields": [
+  {
+   "name": "Item Group-custom_fbr_section",
+   "dt": "Item Group",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_fbr_section",
+   "fieldtype": "Section Break",
+   "label": "FBR Digital Invoicing",
+   "insert_after": "taxes",
+   "description": "New items of this group, and of the groups below it, get these. Items that exist already stay as they are."
+  },
+  {
+   "name": "Item Group-custom_hs_code",
+   "dt": "Item Group",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_hs_code",
+   "fieldtype": "Link",
+   "label": "HS Code for New Items",
+   "options": "HS Code",
+   "insert_after": "custom_fbr_section"
+  },
+  {
+   "name": "Item Group-custom_fbr_column",
+   "dt": "Item Group",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_fbr_column",
+   "fieldtype": "Column Break",
+   "insert_after": "custom_hs_code"
+  },
+  {
+   "name": "Item Group-custom_sale_type",
+   "dt": "Item Group",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_sale_type",
+   "fieldtype": "Link",
+   "label": "Sale Type for New Items",
+   "options": "FBR Sale Type",
+   "insert_after": "custom_fbr_column"
+  }
+ ],
+ "property_setters": []
+}

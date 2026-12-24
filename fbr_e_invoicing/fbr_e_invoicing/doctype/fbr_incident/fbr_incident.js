@@ -1,5 +1,6 @@
 // Copyright (c) 2027, Umaish Solutions and contributors
 // For license information, please see license.txt
+// {% include "fbr_e_invoicing/public/js/fbr_actions.js" %}
 
 frappe.ui.form.on("FBR Incident", {
 	setup(frm) {
@@ -8,7 +9,7 @@ frappe.ui.form.on("FBR Incident", {
 	refresh(frm) {
 		if (frm.is_new()) return;
 		const run = async (method, args) => {
-			if (frm.is_dirty()) await frm.save();
+			if (!(await fbr_e_invoicing.save_first(frm))) return;
 			await frm.call({ doc: frm.doc, method, args, freeze: true });
 			await frm.reload_doc();
 		};

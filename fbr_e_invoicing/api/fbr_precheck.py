@@ -127,6 +127,15 @@ def _check_item(item, tolerance):
     ):
         rate, per_unit = rate_parts
         base = retail_value if third_schedule else value
+        fed = flt(item.get("fedPayable"))
+        if fed and not third_schedule and abs((value + fed) * rate / 100.0 - sales_tax) <= tolerance:
+            # The value of a supply includes excise duty, section 2(46) of the Sales Tax Act.
+            base = value + fed
+            warnings.append(
+                _(
+                    "Sales tax is charged on the value with FED. Use Validate with FBR to see whether it is accepted"
+                )
+            )
         expected = base * rate / 100.0 + per_unit * flt(item.get("quantity"))
         if per_unit and abs(expected - sales_tax) > tolerance:
             # Only a hint: the rate's unit may differ from the unit sold.

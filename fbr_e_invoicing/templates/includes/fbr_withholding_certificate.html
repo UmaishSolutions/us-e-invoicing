@@ -1,0 +1,118 @@
+{#- Certificate of collection or deduction of tax: rule 42 and Part VII of the second schedule to the
+    Income Tax Rules 2002. The wording is that of the form. -#}
+{%- from "fbr_e_invoicing/templates/includes/fbr_numbers.html" import amount -%}
+{%- from "fbr_e_invoicing/templates/includes/fbr_print_parts.html" import letterhead, page_foot, style -%}
+{%- set head = get_fbr_letterhead(doc) -%}
+{%- set company = frappe.get_cached_doc("Company", doc.company) -%}
+{%- set collected = doc.party_type == "Customer" -%}
+{%- set verb = _("collected from") if collected else _("deducted from") -%}
+{{ style(head.colors) }}
+<style>
+    .fbr-certificate { font-size: 12px; }
+    .fbr-certificate .fbr-title { text-align: center; margin-bottom: 0; }
+    .fbr-certificate .rule { text-align: center; margin-bottom: 10px; }
+    .fbr-certificate .fbr-box .fbr-label { width: 34%; }
+    .fbr-certificate .fbr-box td { padding: 4px 6px !important; }
+    .fbr-certificate .words { color: #4b5563; }
+    .fbr-certificate .details { font-size: 10px; }
+    .fbr-certificate .sentence { margin: 0 0 6px; }
+</style>
+<div class="fbr-print fbr-certificate">
+    {{ letterhead(head) }}
+    <div class="fbr-title">{{ _("Certificate of Collection or Deduction of Tax") }}</div>
+    <div class="rule">{{ _("(See rule 42)") }}</div>
+    {% if doc.docstatus != 1 %}
+    <div class="fbr-notice">{{ _("CANCELLED") if doc.docstatus == 2 else _("DRAFT") }}</div>
+    {% endif %}
+    <table class="fbr-columns">
+        <tr>
+            <td class="first">{{ _("S. No.") }} <b>{{ doc.name | e }}</b></td>
+            <td class="second"><b>{{ _("Duplicate") if doc.is_duplicate else _("Original") }}</b></td>
+            <td class="num">{{ _("Date of issue") }} <b>{{ frappe.format(doc.issued_on, "Date") }}</b></td>
+        </tr>
+    </table>
+
+    <table class="fbr-box">
+        <tr>
+            <td class="fbr-label">{{ _("Certified that a sum of Rupees") }}</td>
+            <td><b>{{ amount(doc.tax) }}</b><div class="words">{{ doc.get_words("tax") | e }}</div></td>
+        </tr>
+        <tr>
+            <td class="fbr-label">{{ _("on account of Income Tax has been {0}").format(verb) }}</td>
+            <td><b>{{ doc.party_name | e }}</b>{% if doc.address %}<div>{{ doc.address | e }}</div>{% endif %}</td>
+        </tr>
+        <tr><td class="fbr-label">{{ _("having National Tax Number") }}</td><td>{{ (doc.ntn or "-") | e }}</td></tr>
+        <tr><td class="fbr-label">{{ _("holder of CNIC No.") }}</td><td>{{ (doc.cnic or "-") | e }}</td></tr>
+        <tr>
+            <td class="fbr-label">{{ _("during the period") }}</td>
+            <td>{{ _("From {0} to {1}").format(frappe.format(doc.from_date, "Date"), frappe.format(doc.to_date, "Date")) }}</td>
+        </tr>
+        <tr>
+            <td class="fbr-label">{{ _("under section") }}</td>
+            <td>{{ doc.section | e }} {{ _("of the Income Tax Ordinance, 2001") }}</td>
+        </tr>
+        <tr><td class="fbr-label">{{ _("on account of") }}</td><td>{{ doc.get_nature() | e }}</td></tr>
+        <tr><td class="fbr-label">{{ _("vide") }}</td><td>{{ doc.get_particulars() | e }}</td></tr>
+        <tr>
+            <td class="fbr-label">{{ _("on the value/amount of Rupees") }}</td>
+            <td><b>{{ amount(doc.taxable_amount) }}</b><div class="words">{{ doc.get_words("taxable_amount") | e }}</div></td>
+        </tr>
+    </table>
+
+    <p class="sentence">{{ _("This is to further certify that the tax {0} has been deposited in the Federal Government Account as per the following details:").format(_("collected") if collected else _("deducted")) }}</p>
+    <table class="fbr-box">
+        <thead><tr>
+            <th>{{ _("Date of deposit") }}</th><th>{{ _("SBP / NBP / Treasury") }}</th><th>{{ _("Branch / City") }}</th>
+            <th class="right">{{ _("Amount (Rupees)") }}</th><th>{{ _("Challan / Treasury No. / CPR No.") }}</th>
+        </tr></thead>
+        <tbody>
+        {% for row in doc.deposits %}
+            <tr>
+                <td>{{ frappe.format(row.deposited_on, "Date") }}</td><td>{{ (row.bank or "") | e }}</td><td>{{ (row.branch or "") | e }}</td>
+                <td class="num">{{ amount(row.amount) }}</td><td>{{ row.cpr_no | e }}</td>
+            </tr>
+        {% endfor %}
+        {% if doc.not_deposited %}
+            <tr><td colspan="3"><b>{{ _("No deposit entered") }}</b></td><td class="num"><b>{{ amount(doc.not_deposited) }}</b></td><td></td></tr>
+        {% endif %}
+        </tbody>
+    </table>
+
+    <table class="fbr-columns fbr-together">
+        <tr>
+            <td class="first">
+                <div><b>{{ _("Company / office") }}</b></div>
+                <div>{{ _("Name") }}: {{ head.name | e }}</div>
+                <div>{{ _("Address") }}: {{ (head.address or "-") | e }}</div>
+                <div>{{ head.ntn_label }}: {{ (head.ntn or "-") | e }}</div>
+                <div>{{ _("Date") }}: {{ frappe.format(doc.issued_on, "Date") }}</div>
+            </td>
+            <td class="second">
+                <div style="height: 16mm">{{ _("Signature") }}:{% if head.signature %} <img src="{{ head.signature | e }}" alt="" style="max-width: 50mm !important; max-height: 15mm !important;">{% endif %}</div>
+                <div>{{ _("Name") }}: {{ (doc.signed_by or "") | e }}</div>
+                <div>{{ _("Designation") }}: {{ (doc.designation or "") | e }}</div>
+                <div>{{ _("Seal") }}:</div>
+            </td>
+        </tr>
+    </table>
+
+    {% if doc.details | length > 1 %}
+    <div class="fbr-heading">{{ _("Payments and tax in detail") }}</div>
+    <table class="fbr-box details">
+        <thead><tr>
+            <th>{{ _("Date") }}</th><th>{{ _("Document") }}</th><th>{{ _("On Account Of") }}</th>
+            <th class="right">{{ _("Amount") }}</th><th class="right">{{ _("Rate") }}</th><th class="right">{{ _("Tax") }}</th>
+        </tr></thead>
+        <tbody>
+        {% for row in doc.details %}
+            <tr>
+                <td>{{ frappe.format(row.date, "Date") }}</td><td>{{ row.document | e }}</td><td>{{ row.description | e }}</td>
+                <td class="num">{{ amount(row.taxable_amount) }}</td><td class="num">{{ "{:g}".format(row.rate) }}%</td><td class="num">{{ amount(row.tax) }}</td>
+            </tr>
+        {% endfor %}
+        <tr class="strong"><td colspan="3">{{ _("Total") }}</td><td class="num">{{ amount(doc.taxable_amount) }}</td><td></td><td class="num">{{ amount(doc.tax) }}</td></tr>
+        </tbody>
+    </table>
+    {% endif %}
+</div>
+{{ page_foot(doc.name) }}

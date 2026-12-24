@@ -162,8 +162,9 @@ def _get_sales_taxes(doc):
     """{item row name: {rate, amount}} of everything that is sales tax to FBR or a province, also if
     it was booked as a cost."""
     result = defaultdict(lambda: frappe._dict(rate=0.0, amount=0.0))
+    details = iter_tax_details(doc)
     accounts = {tax.name: tax.account_head for tax in doc.get("taxes") or []}
-    for item_name, tax_name, rate, amount in iter_tax_details(doc):
+    for item_name, tax_name, rate, amount in details:
         if _is_sales_tax(accounts[tax_name]):
             result[item_name].rate += flt(rate)
             result[item_name].amount += abs(flt(amount))

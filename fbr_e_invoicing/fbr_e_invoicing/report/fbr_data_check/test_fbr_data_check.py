@@ -33,6 +33,41 @@ class TestFBRDataCheck(FBRTestCase):
             self.assertIn(text, problems[name])
         self.assertFalse({self.item, fine, not_sold} & set(problems))
 
+    def test_defaults_of_the_item_group(self):
+        def group(parent, **values):
+            name = f"_FBR {random_string(6)}"
+            return (
+                frappe.get_doc(
+                    doctype="Item Group",
+                    item_group_name=name,
+                    parent_item_group=parent,
+                    is_group=1,
+                    **values,
+                )
+                .insert()
+                .name
+            )
+
+        code = "0101.2100"
+        upper = group("All Item Groups", custom_hs_code=code, custom_sale_type="3rd Schedule Goods")
+        lower = group(upper, custom_sale_type=STANDARD)
+        empty = {"custom_hs_code": None, "item_group": lower}
+        new = self._item(f"_FBR {random_string(6)}", None, **empty)
+        fields = ["custom_hs_code", "custom_sale_type"]
+        # The nearest group decides, field by field.
+        self.assertEqual(frappe.db.get_value("Item", new, fields), (code, STANDARD))
+        chosen = self._item(f"_FBR {random_string(6)}", "Exempt goods", **empty)
+        self.assertEqual(frappe.db.get_value("Item", chosen, fields), (code, "Exempt goods"))
+        # Emptied on purpose: saving does not fill it again.
+        doc = frappe.get_doc("Item", chosen)
+        doc.custom_hs_code = None
+        doc.save()
+        self.assertFalse(doc.custom_hs_code)
+
+        filters = {"check_for": "Items", "company": self.company.name, "item_group": upper}
+        found = [row["name"] for row in run("FBR Data Check", filters)["result"] if isinstance(row, dict)]
+        self.assertEqual(found, [chosen])
+
     def test_accounts_users_see_what_they_may_read(self):
         name = self._item(f"_FBR {random_string(6)}", None)
         customer = self._party("Customer", f"_FBR {random_string(6)}", custom_province=None)

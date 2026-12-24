@@ -14,11 +14,6 @@ frappe.query_reports["FBR Taxpayer Status"] = {
 			],
 			default: "Customer",
 			reqd: 1,
-			on_change(report) {
-				// The report would keep the ticks on rows that are somebody else now.
-				report.datatable?.rowmanager.checkAll(false);
-				report.refresh();
-			},
 		},
 		{
 			fieldname: "only_to_check",
@@ -27,9 +22,7 @@ frappe.query_reports["FBR Taxpayer Status"] = {
 		},
 	],
 
-	get_datatable_options(options) {
-		return Object.assign(options, { checkboxColumn: true });
-	},
+	...fbr_e_invoicing.report_with_ticks,
 
 	formatter(value, row, column, data, default_formatter) {
 		const color = {
@@ -42,14 +35,12 @@ frappe.query_reports["FBR Taxpayer Status"] = {
 
 	onload(report) {
 		report.page.add_inner_button(__("Check Selected with FBR"), async () => {
-			const rows = report.datatable?.rowmanager.getCheckedRows() || [];
-			const names = rows.map((index) => report.data[index]?.party).filter(Boolean);
+			const names = fbr_e_invoicing.get_ticked_rows(report).map((row) => row.party);
 			if (!names.length) {
 				frappe.msgprint(__("Tick the ones that FBR shall be asked about first."));
 				return;
 			}
 			await fbr_e_invoicing.check_taxpayers(report.get_filter_value("party_type"), names);
-			report.datatable.rowmanager.checkAll(false);
 			report.refresh();
 		});
 	},

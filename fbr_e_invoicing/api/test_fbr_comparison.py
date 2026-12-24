@@ -145,7 +145,9 @@ class TestSales(ComparisonTestCase):
             (self.fbr_number(extra=9), 500, "Cancelled"),
         )
         self.assertEqual((doc.result, doc.difference_count, doc.match_count), ("Balanced", 0, 3))
-        self.assertEqual((doc.listed_count, doc.invoice_count, doc.invoice_amount), (3, 2, 472))
+        self.assertEqual((doc.listed_count, doc.invoice_count), (2, 2))
+        # The same kind of amount on both sides.
+        self.assertEqual((doc.listed_amount, doc.invoice_amount), (436, 436))
 
     def test_differences(self):
         docs = [self.reported(extra) for extra in range(4)]
@@ -189,7 +191,7 @@ class TestSales(ComparisonTestCase):
             (kept.custom_fbr_invoice_number, 236, "Cancelled"),
             (edited.custom_fbr_invoice_number, 236, "Edited"),
         )
-        self.assertEqual((doc.result, doc.invoice_count), ("Balanced", 2))
+        self.assertEqual((doc.result, doc.invoice_count), ("Balanced", 1))
 
     def test_lost_answer(self):
         """FBR has the invoice, ERPNext does not know its number."""

@@ -2,6 +2,7 @@ import click
 import frappe
 from frappe import _
 
+from fbr_e_invoicing.api.fbr_print_formats import withdraw_print_formats
 from fbr_e_invoicing.api.fbr_retail_price import offer_charge_type, withdraw_charge_type
 from fbr_e_invoicing.master_data import create_fixed_lists
 from fbr_e_invoicing.pakistan_tax_setup import extend_withholding_rates, set_up_new_companies
@@ -42,3 +43,4 @@ def before_uninstall():
         for name in frappe.get_all(doctype, filters=filters, pluck="name"):
             frappe.delete_doc(doctype, name, force=True, ignore_permissions=True)
     withdraw_charge_type()
+    withdraw_print_formats()

@@ -42,7 +42,7 @@ def execute(filters=None):
     doctype = _get_doctype(filters.check_for)
     if not frappe.has_permission(doctype, "read"):
         return [], [], _("Your roles do not let you read {0}.").format(_(doctype))
-    columns, rows = check(company)
+    columns, rows = check(company, filters)
     data = []
     for row, problems in rows:
         if problems:
@@ -64,7 +64,7 @@ def _get_columns(*columns):
 # ============================================================
 
 
-def _check_items(company):
+def _check_items(company, filters):
     columns = _get_columns(
         get_report_column(_("Item"), "name", 170, "Link", "Item"),
         get_report_column(_("Item Name"), "item_name", 200),
@@ -72,9 +72,12 @@ def _check_items(company):
         get_report_column(_("HS Code"), "custom_hs_code", 100, "Link", "HS Code"),
         get_report_column(_("Sale Type"), "custom_sale_type", 200, "Link", "FBR Sale Type"),
     )
+    conditions = {"disabled": 0, "is_sales_item": 1, "has_variants": 0}
+    if filters.item_group:
+        conditions["item_group"] = ["descendants of (inclusive)", filters.item_group]
     items = frappe.get_list(
         "Item",
-        filters={"disabled": 0, "is_sales_item": 1, "has_variants": 0},
+        filters=conditions,
         fields=[
             "name",
             "item_name",
@@ -127,7 +130,7 @@ def _get_unknown_units(units):
 # ============================================================
 
 
-def _check_customers(company):
+def _check_customers(company, filters):
     columns = _get_columns(
         get_report_column(_("Customer"), "name", 180, "Link", "Customer"),
         get_report_column(_("Customer Name"), "customer_name", 200),
@@ -188,7 +191,7 @@ def _get_customer_problems(customer, has_address, company_tax_id):
 # ============================================================
 
 
-def _check_tax_templates(company):
+def _check_tax_templates(company, filters):
     columns = _get_columns(
         get_report_column(_("Type"), "doctype", 210),
         get_report_column(_("Template"), "name", 260, "Dynamic Link", "doctype"),

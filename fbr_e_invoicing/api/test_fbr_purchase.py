@@ -174,6 +174,49 @@ class TestPurchases(FBRTestCase):
         late.db_set("bill_date", add_days(nowdate(), -181))
         self.assertIn("within 180 days", self.get_problems(late))
 
+    def pay_by_journal(self, doc, account, date=None):
+        amount = doc.outstanding_amount
+        cost_center = frappe.db.get_value("Company", self.company.name, "cost_center")
+        return (
+            frappe.get_doc(
+                doctype="Journal Entry",
+                company=self.company.name,
+                posting_date=date or nowdate(),
+                accounts=[
+                    {
+                        "account": doc.credit_to,
+                        "party_type": "Supplier",
+                        "party": doc.supplier,
+                        "debit_in_account_currency": amount,
+                        "reference_type": doc.doctype,
+                        "reference_name": doc.name,
+                        "cost_center": cost_center,
+                    },
+                    {
+                        "account": account,
+                        "credit_in_account_currency": amount,
+                        "cost_center": cost_center,
+                    },
+                ],
+            )
+            .insert()
+            .submit()
+        )
+
+    def test_paid_in_cash_by_journal_entry(self):
+        doc = self.purchase(self.supplier, rate=60000, **{NUMBER_FIELD: self.fbr_number(SELLER)})
+        self.assertEqual(self.get_problems(doc), "")
+        self.pay_by_journal(doc, self.account("Cash"))
+        self.assertIn("above Rs 50,000", self.get_problems(doc))
+
+    def test_paid_too_late(self):
+        doc = self.purchase(self.supplier, rate=60000, **{NUMBER_FIELD: self.fbr_number(SELLER)})
+        bank = self.new_account("_FBR Bank", "Asset", account_type="Bank")
+        self.pay_by_journal(doc, bank)
+        self.assertEqual(self.get_problems(doc), "")
+        doc.db_set("bill_date", add_days(nowdate(), -181))
+        self.assertIn("within 180 days", self.get_problems(doc))
+
     def test_report(self):
         good = self.purchase(self.supplier, **{NUMBER_FIELD: self.fbr_number(SELLER)})
         bad = self.purchase(self.supplier, rate=500)

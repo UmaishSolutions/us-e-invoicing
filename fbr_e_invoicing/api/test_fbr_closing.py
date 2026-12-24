@@ -294,6 +294,35 @@ class TestIncidents(ClosingTestCase):
         self.assertEqual((incident.status, incident.reported_on), ("Open", None))
         self.assertIn("could not be emailed", self.sendmail.call_args.kwargs["subject"])
 
+    def test_report_is_sent_again_once_the_connection_is_back(self):
+        self.set_company(custom_fbr_failure_reports="Automatic", custom_fbr_board_email="board@example.com")
+        doc = self.invoice(submit=True)
+        self.process(doc, OFFLINE)
+        self.sendmail.side_effect = frappe.OutgoingEmailError("no network")
+        (incident,) = self.follow_up(minutes=40)
+        self.assertIsNone(incident.last_sent_on)
+        self.sendmail.side_effect = None
+        self.send(doc, fbr_answer())
+        self.incidents()[0].db_set("restored_on", add_to_date(now_datetime(), seconds=1))
+        fbr_incident.check_incidents()
+        self.assertTrue(self.incidents()[0].last_sent_on)
+
+    def test_more_of_the_same_problem(self):
+        reference = self.invoice(submit=True)
+        args = (self.company.name, fbr_incident.TAMPERING)
+        name = fbr_incident.record_incident(*args, "First", reference=reference)
+        frappe.db.set_value("FBR Incident", name, "alerted_on", now_datetime())
+        # Nothing new.
+        self.assertEqual(fbr_incident.record_incident(*args, "First", reference=reference), name)
+        self.assertTrue(frappe.db.get_value("FBR Incident", name, "alerted_on"))
+        self.assertEqual(fbr_incident.record_incident(*args, "First\nSecond", reference=reference), name)
+        doc = frappe.get_doc("FBR Incident", name)
+        self.assertEqual((doc.description, doc.alerted_on), ("First\nSecond", None))
+        doc.db_set("status", "Reported")
+        other = fbr_incident.record_incident(*args, "First\nThird", reference=reference)
+        self.assertNotEqual(other, name)
+        self.assertEqual(frappe.db.get_value("FBR Incident", other, "description"), "Third")
+
     def test_nothing_but_outages_is_reported_without_a_person(self):
         self.set_company(custom_fbr_failure_reports="Automatic", custom_fbr_board_email="board@example.com")
         fbr_incident.record_incident(self.company.name, fbr_incident.TAMPERING, "Seal broken")

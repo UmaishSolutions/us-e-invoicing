@@ -1,5 +1,6 @@
 // Copyright (c) 2027, Umaish Solutions and contributors
 // For license information, please see license.txt
+// {% include "fbr_e_invoicing/public/js/fbr_actions.js" %}
 
 // Frappe answers right away for fewer than 20 documents. More are done in the background, without
 // a word about those that could not be saved.
@@ -61,10 +62,15 @@ frappe.query_reports["FBR Data Check"] = {
 			default: frappe.defaults.get_user_default("Company"),
 			reqd: 1,
 		},
+		{
+			fieldname: "item_group",
+			label: __("Item Group"),
+			fieldtype: "Link",
+			options: "Item Group",
+			depends_on: "eval:doc.check_for === 'Items'",
+		},
 	],
-	get_datatable_options(options) {
-		return Object.assign(options, { checkboxColumn: true });
-	},
+	...fbr_e_invoicing.report_with_ticks,
 	onload(report) {
 		report.page.add_inner_button(__("Fill In for Selected"), () => fbr_fill_in(report));
 	},
@@ -76,7 +82,7 @@ function fbr_fill_in(report) {
 		frappe.msgprint(__("Open a tax template to change it."));
 		return;
 	}
-	const names = report.get_checked_items().map((row) => row.name);
+	const names = fbr_e_invoicing.get_ticked_rows(report).map((row) => row.name);
 	if (!names.length) {
 		frappe.msgprint(__("Tick the rows to fill in first."));
 		return;

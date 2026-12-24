@@ -354,10 +354,11 @@ def get_payment_data(doc):
     """What the print of a Payment Entry shows: a receipt for what came in, a voucher for what went out."""
     received = doc.payment_type == "Receive"
     company_currency = frappe.get_cached_value("Company", doc.company, "default_currency")
+    # What the bank has moved: without the income tax that was withheld from a supplier.
     amount, currency = (
-        (doc.received_amount, doc.paid_to_account_currency)
+        (flt(doc.get("received_amount_after_tax")) or doc.received_amount, doc.paid_to_account_currency)
         if received
-        else (doc.paid_amount, doc.paid_from_account_currency)
+        else (flt(doc.get("paid_amount_after_tax")) or doc.paid_amount, doc.paid_from_account_currency)
     )
     transfer = doc.payment_type == "Internal Transfer"
     title = _get_payment_title(doc)
@@ -425,11 +426,20 @@ def _get_deductions(doc):
     A cost on a payment that goes out is part of it, so it settles less.
     """
     sign = 1 if doc.payment_type == "Receive" else -1
-    return [
+    rows = [
         (strip_html(cstr(row.get("description"))) or _get_account_name(row.account), sign * flt(row.amount))
         for row in doc.get("deductions") or []
         if flt(row.amount) and not cint(row.get("is_exchange_gain_loss"))
     ]
+    rows += [
+        (
+            _get_account_name(tax.account_head) or strip_html(cstr(tax.description)),
+            flt(tax.base_tax_amount) * (1 if tax.add_deduct_tax == "Deduct" else -1),
+        )
+        for tax in doc.get("taxes") or []
+        if flt(tax.base_tax_amount)
+    ]
+    return rows
 
 
 def _get_payment_title(doc):

@@ -32,25 +32,35 @@ def follow_mode(doc, method=None):
         doc.custom_fbr_reporting_since = nowdate()
     if doc.is_new() or not doc.has_value_changed("custom_fbr_mode"):
         return
-    if doc.custom_fbr_mode == PRODUCTION:
-        frappe.msgprint(
-            _("From now on the invoices of {0} are reported to FBR for real.").format(doc.name),
-            title=_("FBR"),
-            indicator="green",
-        )
+    is_live = doc.custom_fbr_mode == PRODUCTION
+    if is_live:
+        message = _("From now on the invoices of {0} are reported to FBR for real.").format(doc.name)
     else:
-        frappe.msgprint(
-            _(
-                "From now on the invoices of {0} only go to FBR's test system. What it accepts are "
-                "not tax invoices."
-            ).format(doc.name),
-            title=_("FBR"),
-            indicator="orange",
-        )
+        message = _(
+            "From now on the invoices of {0} only go to FBR's test system. What it accepts are "
+            "not tax invoices."
+        ).format(doc.name)
+    if waiting := _empty_queue(doc.name, status=["!=", "Processing"] if is_live else "Pending"):
+        message += "<br><br>" + _(
+            "{0} invoices were still waiting to be sent. They were taken out of the queue: they were "
+            "meant for the other system. The FBR Dashboard shows those that FBR should have."
+        ).format(waiting)
+    frappe.msgprint(message, title=_("FBR"), indicator="green" if is_live else "orange")
+
+
+def _empty_queue(company, status):
+    """An invoice is sent to the system that is chosen by then. A test must not become a sale."""
+    names = frappe.get_all("FBR Queue", filters={"company": company, "status": status}, pluck="name")
+    for name in names:
+        frappe.delete_doc("FBR Queue", name, force=True, ignore_permissions=True)
+    return len(names)
 
 
 def get_setup_steps(company):
-    """[{title, help, done, route}] in the order in which they are best done."""
+    """[{title, help, done, route, field}] in the order in which they are best done.
+
+    `field` is the place on the form of the route, if there is one.
+    """
     from fbr_e_invoicing.api.build_fbr_payload import get_address_text
     from fbr_e_invoicing.api.fbr_letterhead import get_missing_details
     from fbr_e_invoicing.api.fbr_reference import normalise_tax_id
@@ -69,31 +79,42 @@ def get_setup_steps(company):
             _("The NTN or CNIC the Company is registered with."),
             bool(normalise_tax_id(doc.tax_id)),
             form,
+            "tax_id",
         ),
-        (_("Province"), _("The province the Company sells from."), bool(doc.get("custom_province")), form),
+        (
+            _("Province"),
+            _("The province the Company sells from."),
+            bool(doc.get("custom_province")),
+            form,
+            "custom_province",
+        ),
         (
             _("Address"),
             _("FBR wants the address of the seller on every invoice."),
             bool(get_address_text("Company", company)),
             form,
+            "address_html",
         ),
         (
             _("Enable FBR Digital Invoicing"),
             _("On the FBR tab of the Company. Start with the Mode Sandbox Testing."),
             is_fbr_enabled(company) and bool(mode),
             form,
+            "custom_fbr_mode" if is_fbr_enabled(company) else "custom_fbr_enabled",
         ),
         (
             _("{0} Token").format(_(mode) if mode else ""),
             _("PRAL gives it out in IRIS under Digital Invoicing."),
             bool(get_token(company)),
             form,
+            "custom_fbr_production_token" if mode == PRODUCTION else "custom_fbr_sandbox_token",
         ),
         (
             _("HS Codes and Units"),
             _("Fetch FBR's lists on FBR E-Invoicing Setup."),
             bool(frappe.db.get_value("HS Code", {})),
             ["Form", SETTINGS],
+            "fetch_master_data",
         ),
         (
             _("Items"),
@@ -102,12 +123,14 @@ def get_setup_steps(company):
             else _("All items for sale have an HS Code and a Sale Type."),
             not items,
             ["query-report", "FBR Data Check", {"check_for": "Items"}],
+            None,
         ),
         (
             _("Print Formats"),
             choose_formats,
             has_print_formats(company),
             ["Form", SETTINGS],
+            "choose_print_formats",
         ),
         (
             _("Header of Prints"),
@@ -118,6 +141,7 @@ def get_setup_steps(company):
             else _("The top of every FBR print shows the logo, address, phone, NTN and STRN."),
             not missing,
             form,
+            next(iter(missing.values()), None),
         ),
         (
             _("Test Invoice"),
@@ -125,17 +149,19 @@ def get_setup_steps(company):
             is_production(company)
             or bool(frappe.db.exists("FBR Logs", {"company": company, "status": "Success"})),
             ["List", "Sales Invoice"],
+            None,
         ),
         (
             _("Go Live"),
             _("Enter the token for Production and change the Mode."),
             is_fbr_enabled(company) and is_production(company),
             form,
+            "custom_fbr_mode",
         ),
     ]
     return [
-        {"title": cstr(title).strip(), "help": text, "done": bool(done), "route": route}
-        for title, text, done, route in steps
+        {"title": cstr(title).strip(), "help": text, "done": bool(done), "route": route, "field": field}
+        for title, text, done, route, field in steps
     ]
 
 

@@ -90,6 +90,15 @@ class TestDashboard(LiveTestCase):
         self.assertEqual(fbr_dashboard.get_open_counts(self.company.name)["not_reported"], 25)
         self.assertEqual(len(fbr_dashboard.get_attention_list(self.company.name, limit=10)), 10)
 
+    def test_each_state_gets_its_share_of_the_list(self):
+        for _count in range(4):
+            self.invoice(submit=True)
+        rejected = self.invoice(submit=True)
+        self.process(rejected, fbr_answer("Invalid"))
+        rows = fbr_dashboard.get_attention_list(self.company.name, limit=2)
+        self.assertEqual(len(rows), 3)
+        self.assertIn(rejected.name, [row["name"] for row in rows])
+
     def test_returns_count_if_the_company_reports_them(self):
         from erpnext.controllers.sales_and_purchase_return import make_return_doc
 

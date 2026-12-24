@@ -292,6 +292,22 @@ class TestInvoicePaper(DocumentTestCase):
             get_fbr_print_data(self.invoice(items=items, submit=True)).paid, [("Rounded Total", 118)]
         )
 
+    def test_charges_that_fbr_does_not_get(self):
+        doc = self.invoice(taxes=(("GST 18%", 18), ("Freight and Forwarding Charges", 5)), submit=True)
+        data = get_fbr_print_data(doc)
+        self.assertEqual(data.other_charges, [("Freight and Forwarding Charges", 10)])
+        self.assertIn("Freight and Forwarding Charges", self.render(doc))
+
+    def test_paid_after_the_invoice(self):
+        doc = self.invoice(submit=True)
+        doc.db_set({"redeem_loyalty_points": 1, "loyalty_amount": 36, "outstanding_amount": 200})
+        points = ("Loyalty Points", 36)
+        self.assertEqual(get_fbr_print_data(doc).paid, [points, ("Balance Due", 200)])
+        doc.db_set("outstanding_amount", 50)
+        self.assertEqual(get_fbr_print_data(doc).paid, [points, ("Settled Since", 150), ("Balance Due", 50)])
+        doc.db_set("outstanding_amount", 0)
+        self.assertEqual(get_fbr_print_data(doc).paid, [points, ("Settled Since", 200)])
+
     def test_foreign_currency(self):
         debtors = frappe.get_doc(
             doctype="Account",

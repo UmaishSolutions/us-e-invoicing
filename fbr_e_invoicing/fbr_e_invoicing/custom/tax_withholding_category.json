@@ -1,0 +1,19 @@
+{
+ "doctype": "Tax Withholding Category",
+ "sync_on_migrate": 1,
+ "custom_fields": [
+  {
+   "name": "Tax Withholding Category-custom_fbr_section",
+   "dt": "Tax Withholding Category",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_fbr_section",
+   "fieldtype": "Select",
+   "label": "Section (Income Tax Ordinance)",
+   "options": "\n150\n151\n152\n153(1)(a)\n153(1)(b)\n153(1)(c)\n153(2)\n153(2A)\n154\n155\n156\n233\n236G\n236H",
+   "insert_after": "category_name",
+   "in_list_view": 0,
+   "description": "For the withholding statement and the certificates"
+  }
+ ],
+ "property_setters": []
+}

@@ -8,7 +8,12 @@ import frappe
 from frappe.utils import cint, cstr, flt
 
 from fbr_e_invoicing.api.fbr_advance import get_advance_share
-from fbr_e_invoicing.api.fbr_retail_price import ON_NET_TOTAL, ON_RETAIL_PRICE
+from fbr_e_invoicing.api.fbr_retail_price import (
+    ON_NET_TOTAL,
+    ON_RETAIL_PRICE,
+    get_retail_value,
+    get_row_price,
+)
 
 SALES_TAX = "Sales Tax"
 FURTHER_TAX = "Further Tax"
@@ -16,6 +21,7 @@ EXTRA_TAX = "Extra Tax"
 FED = "FED"
 SALES_TAX_WITHHELD = "Sales Tax Withheld"
 NOT_REPORTED = "Not Reported"
+ON_TOTAL_SO_FAR = "On Previous Row Total"
 
 
 def classify_tax_account(account):
@@ -63,6 +69,14 @@ def _parse_item_tax_rate(value):
     return value or {}
 
 
+def name_rows(doc):
+    """Taxes are found by the names of the rows. ERPNext and API clients add rows without one, which
+    they otherwise only get when they are saved."""
+    for row in [*(doc.get("items") or []), *(doc.get("taxes") or [])]:
+        if not row.name:
+            row.name = frappe.generate_hash(length=10)
+
+
 def _iter_native_details(doc):
     """(item row name, tax row name, rate, amount) from ERPNext's own per-item split."""
     unsaved = doc.get("_item_wise_tax_details")
@@ -75,36 +89,72 @@ def _iter_native_details(doc):
         yield row.item_row, row.tax_row, flt(row.rate), flt(row.amount)
 
 
-def _iter_computed_details(doc):
-    """Same tuples for ERPNext versions (or old invoices) without a per-item split."""
+def _iter_computed_details(doc, taxes):
+    """The same tuples for taxes without a split by item: in old invoices, and for amounts merged
+    from delivery notes, whose split ERPNext forgets when the invoice is saved again."""
     items = doc.get("items") or []
     total_net = sum(flt(item.base_net_amount) for item in items)
-    for tax in doc.get("taxes") or []:
+    for tax in taxes:
         total = flt(tax.base_tax_amount_after_discount_amount) or flt(tax.base_tax_amount)
+        split = None if tax.charge_type == ON_NET_TOTAL else _split_by_rates(items, tax, total)
         for item in items:
             net = flt(item.base_net_amount)
             if tax.charge_type == ON_NET_TOTAL:
                 rate = flt(_parse_item_tax_rate(item.item_tax_rate).get(tax.account_head, tax.rate))
                 yield item.name, tax.name, rate, net * rate / 100.0
+            elif split:
+                yield item.name, tax.name, *split[item.name]
             else:
-                yield item.name, tax.name, 0.0, (total * net / total_net) if total_net else 0.0
+                # Nobody knows the rate, which is not the same as 0%.
+                yield item.name, tax.name, None, (total * net / total_net) if total_net else 0.0
+
+
+def _split_by_rates(items, tax, total):
+    """{item row name: (rate, amount)} if the rates of the items' own tax templates explain the total."""
+    split = {}
+    for item in items:
+        rate = _parse_item_tax_rate(item.item_tax_rate).get(tax.account_head)
+        if rate is None:
+            return None
+        base = flt(item.base_net_amount)
+        if classify_tax_account(tax.account_head) == SALES_TAX and flt(item.get("custom_fbr_retail_price")):
+            base = get_retail_value(item, get_row_price(item))
+        split[item.name] = (flt(rate), base * flt(rate) / 100.0)
+    explained = sum(amount for _rate, amount in split.values())
+    return split if total and abs(explained - total) <= 1 + 0.01 * len(items) else None
 
 
 def iter_tax_details(doc):
     """(item row name, tax row name, rate, amount) with amounts in company currency.
 
-    Rows that take off advance receipt invoices are left out.
+    Rows that take off advance receipt invoices are left out. The rate is None if it is not known.
     """
+    name_rows(doc)
     items = {item.name for item in doc.get("items") or []}
-    taxes = {tax.name for tax in doc.get("taxes") or [] if not cint(tax.get("custom_fbr_advance_row"))}
+    taxes = {tax.name: tax for tax in doc.get("taxes") or [] if not cint(tax.get("custom_fbr_advance_row"))}
     native = [row for row in _iter_native_details(doc) if row[0] in items and row[1] in taxes]
-    return native or [row for row in _iter_computed_details(doc) if row[1] in taxes]
+    found = {row[1] for row in native}
+    return native + list(
+        _iter_computed_details(
+            doc,
+            [
+                tax
+                for name, tax in taxes.items()
+                if name not in found and (not native or flt(tax.base_tax_amount))
+            ],
+        )
+    )
 
 
 def _is_rate_of_goods(tax):
     """Not that of a tax on another tax. Taxes merged from several delivery notes are fixed
-    amounts, but ERPNext still knows their rates."""
-    return tax.charge_type in (ON_NET_TOTAL, ON_RETAIL_PRICE) or cint(tax.get("dont_recompute_tax"))
+    amounts, but ERPNext still knows their rates. Sales tax is due on the value with excise duty,
+    section 2(46) of the Sales Tax Act, so it stays a rate if it is charged on the total so far."""
+    return (
+        tax.charge_type in (ON_NET_TOTAL, ON_RETAIL_PRICE)
+        or cint(tax.get("dont_recompute_tax"))
+        or (tax.charge_type == ON_TOTAL_SO_FAR and classify_tax_account(tax.account_head) == SALES_TAX)
+    )
 
 
 def get_item_taxes(doc):
@@ -113,6 +163,7 @@ def get_item_taxes(doc):
     Amounts are positive, in company currency and without the part that was already
     invoiced on advance receipt invoices.
     """
+    name_rows(doc)
     result = {
         item.name: {"amounts": defaultdict(float), "rates": defaultdict(float)}
         for item in doc.get("items") or []
@@ -123,7 +174,7 @@ def get_item_taxes(doc):
     for item_name, tax_name, rate, amount in iter_tax_details(doc):
         entry = result[item_name]
         entry["amounts"][buckets[tax_name]] += amount
-        if _is_rate_of_goods(taxes[tax_name]):
+        if rate is not None and _is_rate_of_goods(taxes[tax_name]):
             entry["rates"][buckets[tax_name]] += rate
 
     for item in doc.get("items") or []:
@@ -135,6 +186,7 @@ def get_item_taxes(doc):
 
 def get_charged_taxes(doc):
     """{item row name: (rate, amount)} of the taxes FBR gets to see, in the currency of the invoice."""
+    name_rows(doc)
     taxes = {
         tax.name: tax
         for tax in doc.get("taxes") or []
@@ -144,7 +196,7 @@ def get_charged_taxes(doc):
     for item_name, tax_name, rate, amount in iter_tax_details(doc):
         if tax_name in taxes:
             amounts[item_name] += amount
-            if _is_rate_of_goods(taxes[tax_name]):
+            if rate is not None and _is_rate_of_goods(taxes[tax_name]):
                 rates[item_name] += rate
     exchange_rate = flt(doc.get("conversion_rate")) or 1
     return {

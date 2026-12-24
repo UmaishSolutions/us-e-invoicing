@@ -27,8 +27,10 @@ In the folder `fbr_e_invoicing`:
 | `api/fbr_precheck.py`, `fbr_validation.py` | checks before an invoice is submitted |
 | `api/fbr_queue.py`, `fbr_submission.py`, `fbr_client.py` | the queue, one attempt, and the connection to FBR |
 | `api/fbr_correction.py`, `fbr_rejection.py` | invoices corrected at FBR, and rejected ones |
+| `api/fbr_advance.py`, `fbr_discount.py` | advance receipt invoices, and what they take off the final invoice |
 | `api/fbr_tax.py`, `pakistan_tax_setup.py`, `data/` | what each tax account is, and the accounts and templates for a new Company |
 | `api/fbr_purchase.py`, `fbr_taxpayer.py` | input tax, and the status of customers and suppliers |
+| `api/fbr_withholding.py` | withholding tax: which rate, the statement, deposits and certificates |
 | `api/fbr_comparison.py`, `fbr_list.py` | the comparison with the list from FBR's portal |
 | `api/fbr_closing.py`, `fbr_alerts.py` | closings, and reports about failures |
 | `api/fbr_print_data.py`, `fbr_notes.py`, `fbr_documents.py` | what is printed on invoices, on debit and credit notes, and on the papers around them |

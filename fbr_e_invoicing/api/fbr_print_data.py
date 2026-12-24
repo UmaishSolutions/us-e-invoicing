@@ -24,7 +24,13 @@ from fbr_e_invoicing.api.fbr_encryption import UnreadableRecordError, decrypt_te
 from fbr_e_invoicing.api.fbr_letterhead import get_letterhead, get_signature_image
 from fbr_e_invoicing.api.fbr_notes import get_changes
 from fbr_e_invoicing.api.fbr_reference import get_tax_id_label
-from fbr_e_invoicing.api.fbr_tax import FED, classify_tax_account, get_item_taxes
+from fbr_e_invoicing.api.fbr_tax import (
+    FED,
+    NOT_REPORTED,
+    SALES_TAX_WITHHELD,
+    classify_tax_account,
+    get_item_taxes,
+)
 from fbr_e_invoicing.api.fbr_validation import is_fbr_applicable
 from fbr_e_invoicing.utils import is_fbr_enabled
 
@@ -80,7 +86,7 @@ def get_print_data(doc):
         number_label=number_label,
         invoice=invoice,
         totals=totals,
-        other_charges=flt(grand_total - totals["totalValues"], 2),
+        other_charges=_get_other_charges(doc, grand_total - totals["totalValues"]),
         grand_total=grand_total,
         currency=company.default_currency,
         time=_get_time(doc),
@@ -127,6 +133,30 @@ def _get_totals(invoice):
         fieldname: flt(sum(flt(item.get(fieldname)) for item in invoice["items"]), 2)
         for fieldname in TOTAL_FIELDS
     }
+
+
+def _get_other_charges(doc, difference):
+    """[(label, amount)]: what is on the invoice, but not in what FBR gets. Freight, advance income
+    tax or sales tax that the customer withholds."""
+    sign = -1 if cint(doc.get("is_return")) else 1
+    accounts = {
+        tax.account_head
+        for tax in doc.get("taxes") or []
+        if not cint(tax.get("custom_fbr_advance_row"))
+        and classify_tax_account(tax.account_head) in (NOT_REPORTED, SALES_TAX_WITHHELD)
+    }
+    amounts = dict.fromkeys(accounts, 0.0)
+    for tax in doc.get("taxes") or []:
+        if tax.account_head in accounts:
+            amounts[tax.account_head] += flt(tax.base_tax_amount_after_discount_amount) * sign
+    rows = [
+        (cstr(frappe.get_cached_value("Account", account, "account_name")), flt(amount, 2))
+        for account, amount in sorted(amounts.items())
+        if flt(amount, 2)
+    ]
+    if rest := flt(difference - sum(amount for _label, amount in rows), 2):
+        rows.append((_("Other Charges and Rounding"), rest))
+    return rows
 
 
 def _get_time(doc):
@@ -246,6 +276,8 @@ def _get_payments(doc):
     company_currency = frappe.get_cached_value("Company", doc.company, "default_currency")
     if flt(doc.get("total_advance")) and doc.get("party_account_currency") == company_currency:
         paid.append((_("Paid in Advance"), flt(doc.total_advance)))
+    if cint(doc.get("redeem_loyalty_points")) and flt(doc.get("loyalty_amount")):
+        paid.append((_("Loyalty Points"), flt(doc.loyalty_amount)))
     rows += paid
     if change:
         rows.append((_("Change"), change))
@@ -253,7 +285,14 @@ def _get_payments(doc):
         to_pay - sum(amount for _label, amount in paid) + change - flt(doc.get("base_write_off_amount")), 2
     )
     if paid and due > 0:
-        rows.append((_("Balance Due"), due))
+        if doc.docstatus == 1 and doc.get("party_account_currency") == company_currency:
+            # What was paid since then, if this is not the first print.
+            left = min(due, max(flt(doc.outstanding_amount), 0))
+            if settled := flt(due - left, 2):
+                rows.append((_("Settled Since"), settled))
+            due = left
+        if due:
+            rows.append((_("Balance Due"), due))
     return rows
 
 

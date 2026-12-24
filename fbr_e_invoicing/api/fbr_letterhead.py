@@ -61,17 +61,17 @@ def get_letterhead(doc, details, seller=None):
 
 
 def get_missing_details(company):
-    """Labels of what the top of a print still lacks."""
+    """{label: field} of what the top of a print still lacks."""
     phones = _get_phones(company.phone_no, get_address("Company", company.name).phone)
-    return [
-        label
-        for label, value in (
-            (_("Company Logo"), company.company_logo),
-            (_("Phone No"), phones),
-            (_("Sales Tax Registration No (STRN)"), company.get("custom_fbr_strn")),
+    return {
+        label: field
+        for label, field, value in (
+            (_("Company Logo"), "company_logo", company.company_logo),
+            (_("Phone No"), "phone_no", phones),
+            (_("Sales Tax Registration No (STRN)"), "custom_fbr_strn", company.get("custom_fbr_strn")),
         )
         if not value
-    ]
+    }
 
 
 def get_signature_image(doc):

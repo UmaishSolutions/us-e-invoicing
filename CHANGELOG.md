@@ -1,5 +1,55 @@
 # Changelog
 
+## 1.13.0 (December 2026)
+
+Withholding tax from the invoice to the certificate, and many corrections in reports, prints and in what FBR gets.
+
+### After upgrading
+
+1. **Withholding tax.** Existing Companies keep their old categories. If you withhold tax, open `FBR E-Invoicing Setup`, click `Create Missing Accounts and Templates`, and choose the new categories, whose names begin with `WHT`, on your suppliers or items. The old ones do not know who is a filer, and they take the tax from the amount without sales tax. By law, it is taken from the amount with sales tax. [How to switch](docs/administration.md#withholding-tax).
+2. **Payment receipts:** enter tax that a customer has withheld with the new button `Tax Withheld by Customer`, on the draft of the Payment Entry.
+3. **Freight and other charges on advance receipt invoices:** look at final invoices that are still drafts. When you save them, they take off only the charges that were really invoiced in advance.
+
+### New
+
+- `WHT` categories for 18 kinds of payment (sections 153, 155, 233, 236G and 236H) with the rates of tax year 2027. The app chooses the rate by the type and the filer status of the supplier, and warns if it does not fit.
+- `FBR Withholding Statement`: the figures for the quarterly statement (section 165), and what is still missing
+- `FBR Tax Deposit`: the challan (CPR) for the tax you withheld, compared with what was withheld
+- `FBR Withholding Certificate`: certificates for all suppliers at once, in the wording of the Income Tax Rules
+- `Tax Withheld by Customer` on payments you receive: calculates the tax and books it, so that the invoice is fully paid
+- `HS Code for New Items` and `Sale Type for New Items` on the Item Group, and a filter for the Item Group in `FBR Data Check`
+- `Post Selected to FBR` in the report `FBR Invoice Status`
+- The setup steps go to the field that is meant
+
+### Changed
+
+- If you change `Mode` on the Company, invoices that were waiting for the other system are taken out of the queue. Until now, a test could have been reported as a real sale.
+- If a gateway in front of FBR fails (HTTP 502), the invoice is not sent again by itself, because FBR may have it. You look it up in IRIS first, as after a lost answer.
+- Sales tax can be charged on the value with FED. The app stopped such invoices, although this is how the Sales Tax Act defines the value. It now asks you to check the first one with `Validate with FBR`.
+- If a customer withholds only a part of the sales tax, FBR is told that nothing was withheld, because it accepts only all or nothing. The app tells you so, and the print shows the amount.
+- If FBR wants another unit for an HS Code, the app also looks at the units in the item's own table.
+- Prints name each charge that FBR does not get, such as freight, instead of adding them up. They show paid loyalty points, and what was paid since the invoice was written.
+- `FBR Comparison` leaves out what is cancelled at FBR on both sides, counts all invoices of a period, and has the same result for everybody.
+- `FBR Input Tax Report` also finds cash paid by Journal Entry, and payments made after more than 180 days.
+- Buttons on forms save first what you have typed, instead of working with the old values.
+- An `FBR Incident` gets new findings about the same document, or a new incident is created if the old one is dealt with. If the report of a failure could not be emailed, it is sent once more when the connection is back.
+- Asking FBR about many customers or suppliers is divided into several jobs, so that none of them runs out of time.
+- After uninstalling the app, no document or till uses its print formats any more.
+
+### Fixed
+
+- Final invoices after an advance: freight and other charges were taken off by the share of the goods, not by what had been invoiced. Withheld tax was taken off as well.
+- Final invoices after an advance: a discount in percent on the whole invoice was calculated wrongly.
+- The taxes of an invoice made from several delivery notes were lost for FBR when the invoice was saved again.
+- The taxes of an invoice that another program inserted and submitted in one step were missing.
+- `FBR Sales Tax Report`: a discount as a line of its own raised the tax instead of lowering it.
+- Registered customers without an address were rejected by FBR if the app only learned during sending that they are registered. FBR now gets the province as the address.
+- Dashboard: if there were many open invoices, those of some states and of last month were missing in the lists and counts.
+- Dashboard: updating by itself took away the focus and closed what was open. Invoices that were ticked but not visible could be sent.
+- Reports with ticks: after a new filter, other rows than before were ticked.
+- `Rate and SRO` on the item offered the SROs of the rate chosen before.
+- Payment vouchers showed the amount before the withheld tax as paid.
+
 ## 1.12.0 (December 2026)
 
 Who is a filer, and who is active for sales tax: the app now asks FBR by CNIC, NTN and STN, and says what to do about it.

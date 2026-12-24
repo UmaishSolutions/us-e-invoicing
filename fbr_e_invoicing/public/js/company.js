@@ -67,7 +67,7 @@ Object.assign(fbr_e_invoicing, {
 	},
 
 	async test_connection(frm) {
-		if (frm.is_dirty()) await frm.save();
+		if (!(await fbr_e_invoicing.save_first(frm))) return;
 		const result = await fbr_e_invoicing.call(
 			"fbr_client.test_connection",
 			{ company: frm.doc.name },

@@ -22,9 +22,14 @@ The app is called `Pak Compliance` on the desk. Its technical name, used for ins
 - invoices that were cancelled or edited in FBR's portal, with FBR's monthly limit
 
 **Taxes**
-- creates the tax accounts, tax templates and withholding categories that Pakistani companies need
+- creates the tax accounts and tax templates that Pakistani companies need
 - taxes goods at their own rate, 3rd Schedule goods on their retail price, and services by the province of the buyer
 - has a check for missing HS Codes, provinces and rates
+
+**Withholding tax**
+- withholds income tax from suppliers at the rate for their type and filer status
+- reports what the quarterly statement needs, keeps the deposits, and prints the certificates
+- books the tax that customers withhold from you
 
 **Printing**
 - invoices and receipts with everything rule 150R(13) asks for, on A4 or 80 mm paper
@@ -113,7 +118,8 @@ If you pull the code yourself, run `bench --site <site-name> migrate` and `bench
 ## Not Covered
 
 - **Cancelling or editing invoices at FBR.** This is only possible in FBR's portal. The app records what was done there.
-- **Filing the sales tax return.** The app prepares it. You file it in IRIS.
+- **Filing the sales tax return and the withholding statement.** The app prepares them. You file them in IRIS.
+- **Withholding tax on salaries, imports and payments abroad.** The rates of other sections can be entered in categories of your own.
 - **Downloading FBR's list of invoices.** FBR has no interface for it. Download the file from the portal and attach it to an `FBR Comparison`.
 - **Alerts sent directly into FBR's system**, rule 150R(6). FBR has published no interface for them, so they go by email or through PRAL's portal.
 - **Noticing that the server itself is off.** Create an `FBR Incident` yourself.
@@ -129,6 +135,8 @@ If you pull the code yourself, run `bench --site <site-name> migrate` and `bench
 - [SRO 2063(I)/2026](https://download1.fbr.gov.pk/SROs/202611512115850979SRO2063dated5-11-2026.pdf), 5 November 2026, on advance receipt invoices
 - [STGO 01 of 2026](https://download1.fbr.gov.pk/Docs/2026331133557466STGO01of2026.pdf), 30 March 2026, on cancelling and editing
 - [Checking the Active Taxpayer status by SMS](https://www.fbr.gov.pk/categ/check-active-taxpayer-status/51147/30859/71169)
+- [Income Tax Ordinance 2001](https://download1.fbr.gov.pk/Docs/2026724177725705IncomeTaxOrdinanace2001.pdf), sections 153, 155, 164, 165, 233, 236G and 236H, updated to 30 June 2026
+- [Income Tax Rules 2002](https://download1.fbr.gov.pk/Docs/20173171231746811IncomeTaxRules2002Amendedupto10.02.2017.pdf), rules 42 and 43. This is the newest edition we found on FBR's website, updated to 10 February 2017.
 - [Withholding tax rate card for tax year 2027](https://download1.fbr.gov.pk/Docs/202681113864992WithholdingTaxRatesCard2027.pdf)
 - PRAL's Digital Invoicing User Manual v1.6, April 2026
 

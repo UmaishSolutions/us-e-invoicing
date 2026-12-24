@@ -24,7 +24,10 @@ fbr_e_invoicing.Dashboard = class {
 		not_reported: [__("Not Sent"), "orange"],
 		waiting: [__("Waiting"), "blue"],
 	};
+	// What the report FBR Invoice Status calls them. The others have no name of their own there.
+	static STATUSES = { rejected: "Invalid", failed: "Error" };
 	static DOCTYPES = ["Sales Invoice", "POS Invoice"];
+	static MAX_SHOWN = 100;
 	// While many invoices are being sent, one refresh is enough for all of them.
 	static REFRESH_AFTER = 5000;
 
@@ -90,7 +93,7 @@ fbr_e_invoicing.Dashboard = class {
 			const data = await fbr_e_invoicing.call("fbr_dashboard.get_dashboard", { company: this.company });
 			if (request !== this.request) return;
 			this.data = data;
-			this.render();
+			this.keep_place(() => this.render());
 			// The lists give up their subscription when an update arrives while they are hidden.
 			for (const doctype of fbr_e_invoicing.Dashboard.DOCTYPES) {
 				frappe.realtime.emit("doctype_subscribe", doctype);
@@ -111,7 +114,7 @@ fbr_e_invoicing.Dashboard = class {
 		});
 		this.$body.on("click", "[data-state]", (event) => {
 			this.state = event.currentTarget.dataset.state;
-			this.render_invoices();
+			this.keep_place(() => this.render_invoices());
 		});
 		this.$body.on("change", "[data-invoice]", (event) => {
 			const { dataset, checked } = event.currentTarget;
@@ -122,7 +125,7 @@ fbr_e_invoicing.Dashboard = class {
 			for (const row of this.get_shown_invoices().filter((row) => this.may_post(row))) {
 				this.selected[event.currentTarget.checked ? "add" : "delete"](this.get_key(row));
 			}
-			this.render_invoices();
+			this.keep_place(() => this.render_invoices());
 		});
 		this.$body.on("click", ".fbr-post", () => this.post_selected());
 		this.$body.on("mouseenter", ".fbr-day", (event) => this.show_tooltip(event.currentTarget));
@@ -130,13 +133,33 @@ fbr_e_invoicing.Dashboard = class {
 	}
 
 	async post_selected() {
-		const rows = this.data.invoices.filter((row) => this.selected.has(this.get_key(row)));
-		await fbr_e_invoicing.post_many(rows);
+		await fbr_e_invoicing.post_many(this.get_selected_invoices());
 		this.selected.clear();
 		this.refresh();
 	}
 
 	// ------------------------------------------------------------ page
+
+	// Drawing again would take the focus away from somebody who works with the keyboard, and
+	// close what is open.
+	keep_place(draw) {
+		const $focus = $(document.activeElement).filter((_, element) => $.contains(this.$body[0], element));
+		const { state, invoice } = $focus.get(0)?.dataset || {};
+		const is_open = this.$body.find("details").prop("open");
+		draw();
+		this.$body.find("details").prop("open", Boolean(is_open));
+		if (!$focus.length) return;
+		const $same = this.$body
+			.find("[data-state], [data-invoice], .fbr-select-all, .fbr-post")
+			.filter((_, element) => {
+				if (state !== undefined) return element.dataset.state === state;
+				if (invoice !== undefined) return element.dataset.invoice === invoice;
+				return [".fbr-select-all", ".fbr-post"].some(
+					(name) => $focus.is(name) && $(element).is(name)
+				);
+			});
+		$same.first().trigger("focus");
+	}
 
 	render() {
 		const data = this.data;
@@ -292,7 +315,16 @@ fbr_e_invoicing.Dashboard = class {
 	}
 
 	get_shown_invoices() {
-		return this.data.invoices.filter((row) => !this.state || row.state === this.state);
+		return this.data.invoices
+			.filter((row) => !this.state || row.state === this.state)
+			.slice(0, fbr_e_invoicing.Dashboard.MAX_SHOWN);
+	}
+
+	// Only what is on the screen: what FBR accepts cannot be taken back.
+	get_selected_invoices() {
+		return this.get_shown_invoices().filter(
+			(row) => this.may_post(row) && this.selected.has(this.get_key(row))
+		);
 	}
 
 	render_invoices() {
@@ -346,6 +378,7 @@ fbr_e_invoicing.Dashboard = class {
 						<a ${this.get_route("query-report", "FBR Invoice Status", {
 							company: this.data.company,
 							from_date: this.data.since,
+							fbr_status: fbr_e_invoicing.Dashboard.STATUSES[this.state] || "",
 						})}>${__("Show All")}</a></p>`
 					: ""
 			}`);
@@ -374,7 +407,7 @@ fbr_e_invoicing.Dashboard = class {
 
 	render_selection() {
 		const rows = this.get_shown_invoices().filter((row) => this.may_post(row));
-		const count = rows.filter((row) => this.selected.has(this.get_key(row))).length;
+		const count = this.get_selected_invoices().length;
 		this.$body
 			.find(".fbr-post")
 			.prop("disabled", !count)

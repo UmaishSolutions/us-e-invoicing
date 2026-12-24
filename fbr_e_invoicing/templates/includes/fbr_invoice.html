@@ -175,9 +175,9 @@
                     {% for field, label in more_taxes if totals[field] %}
                     <tr><td>{{ label }}</td><td class="num">{{ amount(totals[field]) }}</td></tr>
                     {% endfor %}
-                    {% if data.other_charges %}
-                    <tr><td>{{ _("Other Charges and Rounding") }}</td><td class="num">{{ amount(data.other_charges) }}</td></tr>
-                    {% endif %}
+                    {% for label, value in data.other_charges %}
+                    <tr><td>{{ label | e }}</td><td class="num">{{ amount(value) }}</td></tr>
+                    {% endfor %}
                     <tr class="total"><td>{{ _("Grand Total") }} ({{ data.currency }})</td><td class="num">{{ amount(data.grand_total) }}</td></tr>
                     {% if data.foreign %}
                     <tr class="strong"><td>{{ _("In {0}, at {1} {2}").format(data.foreign.currency, data.currency, quantity(data.foreign.rate)) }}</td><td class="num">{{ amount(data.foreign.total) }}</td></tr>

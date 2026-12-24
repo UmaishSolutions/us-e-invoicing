@@ -164,5 +164,5 @@ class TestLetterhead(FBRTestCase):
         self.assertFalse(step()["done"])
         self.assertIn("Company Logo, Phone No, Sales Tax Registration No (STRN)", step()["help"])
         self.complete()
-        self.assertEqual(get_missing_details(frappe.get_cached_doc("Company", company)), [])
+        self.assertEqual(get_missing_details(frappe.get_cached_doc("Company", company)), {})
         self.assertTrue(step()["done"])

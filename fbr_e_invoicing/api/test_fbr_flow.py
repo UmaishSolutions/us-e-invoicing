@@ -31,7 +31,7 @@ from fbr_e_invoicing.api.fbr_status import (
     is_reported,
 )
 from fbr_e_invoicing.api.fbr_tax import classify_tax_account
-from fbr_e_invoicing.api.fbr_test_case import FBRTestCase, fbr_answer
+from fbr_e_invoicing.api.fbr_test_case import STANDARD, FBRTestCase, fbr_answer
 from fbr_e_invoicing.api.fbr_validation import get_messages, validate_fbr_document
 from fbr_e_invoicing.master_data import start_sync
 from fbr_e_invoicing.pakistan_tax_setup import create_missing
@@ -151,6 +151,17 @@ class TestFBRFlow(FBRTestCase):
         self.assertEqual((item["uoM"], item["quantity"]), ("Box", 2))
         frappe.db.set_value("HS Code", "0101.2100", "fbr_uom", "")
 
+    def test_other_unit_of_the_item(self):
+        """Sold in pieces, but FBR wants kilograms for this HS Code."""
+        frappe.db.set_value("HS Code", "0101.2100", "fbr_uom", "KG")
+        self.addCleanup(frappe.db.set_value, "HS Code", "0101.2100", "fbr_uom", "")
+        name = self._item(
+            f"_FBR Sack {random_string(5)}", STANDARD, uoms=[{"uom": "Kg", "conversion_factor": 0.02}]
+        )
+        doc = self.invoice(items=[{"item_code": name, "qty": 2, "rate": 100}])
+        item = build_invoice_payload(doc)["items"][0]
+        self.assertEqual((item["uoM"], item["quantity"]), ("KG", 100))
+
     def test_normalisation(self):
         self.assertEqual(normalise_province("KYBER PAKHTUNKHWA"), "KHYBER PAKHTUNKHWA")
         self.assertEqual(normalise_province("In-State"), "")
@@ -170,6 +181,57 @@ class TestFBRFlow(FBRTestCase):
         item = build_invoice_payload(doc)["items"][0]
         self.assertEqual((item["rate"], item["salesTaxApplicable"]), ("8%", 16))
         self.assertEqual((item["fedPayable"], item["totalValues"]), (0, 216))
+
+    def test_sales_tax_on_the_value_with_fed(self):
+        """Section 2(46) of the Sales Tax Act: excise duty is part of the value of a supply."""
+        doc = self.invoice(taxes=(("Federal Excise Duty (FED)", 10),))
+        doc.append(
+            "taxes",
+            {
+                "charge_type": "On Previous Row Total",
+                "row_id": 1,
+                "account_head": self.account("GST 18%"),
+                "description": "GST",
+                "rate": 18,
+            },
+        )
+        doc.items[0].item_tax_template = None
+        doc.save()
+        item = build_invoice_payload(doc)["items"][0]
+        self.assertEqual((item["fedPayable"], item["salesTaxApplicable"], item["rate"]), (20, 39.6, "18%"))
+        errors, warnings = get_messages(doc)
+        self.assertEqual(errors, [])
+        self.assertIn("value with FED", " ".join(warnings))
+
+    def test_sales_tax_withheld_by_the_customer(self):
+        """FBR takes all of it or nothing, error 0008."""
+        for withheld, told in ((36, 36), (7.2, 0)):
+            with self.subTest(withheld=withheld):
+                doc = self.invoice()
+                doc.append(
+                    "taxes",
+                    {
+                        "charge_type": "Actual",
+                        "account_head": self.account("Sales Tax Withheld by Customers"),
+                        "description": "Withheld",
+                        "tax_amount": -withheld,
+                    },
+                )
+                doc.save()
+                self.assertEqual(build_invoice_payload(doc)["items"][0]["salesTaxWithheldAtSource"], told)
+                _errors, warnings = get_messages(doc)
+                self.assertEqual("only be told that all or nothing" in " ".join(warnings), not told)
+
+    def test_taxes_of_an_invoice_that_is_submitted_at_once(self):
+        """An API client can insert and submit in one step, so the rows have no names yet."""
+        doc = self.invoice()
+        values = frappe.copy_doc(doc).as_dict()
+        for row in [*values["items"], *values["taxes"]]:
+            row.pop("name", None)
+        new = frappe.get_doc({**values, "docstatus": 1}).insert()
+        self.assertEqual(new.docstatus, 1)
+        self.assertEqual((new.items[0].custom_tax_rate, new.items[0].custom_tax_amount), (18, 36))
+        self.assertEqual(build_invoice_payload(new)["items"][0]["salesTaxApplicable"], 36)
 
     def test_rates_that_are_not_a_percentage(self):
         self.assertEqual(parse_rate("18%"), (18, 0))

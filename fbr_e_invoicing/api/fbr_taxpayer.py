@@ -26,7 +26,16 @@ import time
 import frappe
 import requests
 from frappe import _
-from frappe.utils import add_days, add_to_date, cint, cstr, format_date, getdate, now_datetime
+from frappe.utils import (
+    add_days,
+    add_to_date,
+    cint,
+    create_batch,
+    cstr,
+    format_date,
+    getdate,
+    now_datetime,
+)
 
 from fbr_e_invoicing.api.fbr_reference import (
     BUYER_TAX_ID_LENGTHS,
@@ -68,8 +77,12 @@ VALID_DAYS = 7
 VALID_DAYS_BY_HAND = 90
 # Customers and suppliers each, so that many customers do not keep the suppliers waiting.
 MAX_PER_DAY = 500
+# The same for the time, if FBR is slow: a job in the background may take 25 minutes.
+MAX_SECONDS_PER_NIGHT = 600
 # How long a user waits. The rest is done in the background.
 MAX_SECONDS = 40
+# So many are asked about in one job there, even if each answer takes some seconds.
+MAX_PER_JOB = 100
 MAX_WITHOUT_ANSWER = 3
 
 
@@ -305,12 +318,12 @@ def check_taxpayers(doctype: str, names: list[str] | str):
     company = get_company_to_ask()
     results, silent = check_parties(doctype, names, company, thorough=len(names) == 1, seconds=MAX_SECONDS)
     waiting = [] if silent else names[len(results) :]
-    if waiting:
+    for batch in create_batch(waiting, MAX_PER_JOB):
         frappe.enqueue(
             "fbr_e_invoicing.api.fbr_taxpayer.check_parties",
             queue="long",
             party_type=doctype,
-            names=waiting,
+            names=batch,
             company=company,
         )
     return {
@@ -360,7 +373,9 @@ def check_due_taxpayers():
         # In another order every night: a few that FBR never answers must not end it each time.
         random.shuffle(due)
         due.sort(key=lambda row: (row[CHECKED_FIELD] is not None, row[CHECKED_FIELD] or 0))
-        _results, silent = check_parties(doctype, [row.name for row in due[:MAX_PER_DAY]], company)
+        _results, silent = check_parties(
+            doctype, [row.name for row in due[:MAX_PER_DAY]], company, seconds=MAX_SECONDS_PER_NIGHT
+        )
         if silent:
             return
 
@@ -398,6 +413,12 @@ def get_advice(doctype, row):
     return [*advice, *_get_filer_advice(doctype, row, numbers)]
 
 
+def _follows_filer_status(category):
+    from fbr_e_invoicing.api.fbr_withholding import GROUPS, get_groups_with_rates
+
+    return bool(get_groups_with_rates(category) & set(GROUPS))
+
+
 def _get_filer_advice(doctype, row, numbers):
     filer, by_hand_on = row.get(FILER_FIELD), row.get(FILER_DATE_FIELD)
     advice = []
@@ -405,6 +426,13 @@ def _get_filer_advice(doctype, row, numbers):
         category = row.get("tax_withholding_category")
         if doctype == "Customer":
             text = _("If you collect advance tax (sections 236G and 236H), the rate for non-filers applies.")
+        elif category and _follows_filer_status(category):
+            if filer == NON_FILER:
+                text = _("Income tax is withheld at the rate for non-filers.")
+            else:
+                text = _(
+                    "Income tax is withheld at the rate of filers until the Filer Status says {0}."
+                ).format(_(NON_FILER))
         elif category:
             text = _("Income tax is usually withheld at twice the rate of filers. Check {0}.").format(
                 category

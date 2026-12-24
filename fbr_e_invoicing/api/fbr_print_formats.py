@@ -4,6 +4,7 @@ import frappe
 from frappe import _
 from frappe.utils import cstr
 
+MODULE = "FBR E-Invoicing"
 RECEIPT, SALES_RECEIPT = "FBR Receipt", "FBR Sales Receipt"
 # A returned purchase has a print format as well, but it is not one for all purchases.
 PRINT_FORMATS = {
@@ -83,3 +84,17 @@ def use_print_formats(doctypes: list[str] | str, tills: list[str] | str):
         profile = frappe.get_doc("POS Profile", till)
         profile.print_format = get_receipt_format()
         profile.save()
+
+
+def withdraw_print_formats():
+    """Before the app is removed. A POS Profile with a print format that is gone cannot be saved."""
+    names = frappe.get_all("Print Format", filters={"module": MODULE}, pluck="name") or [""]
+    for till in frappe.get_all("POS Profile", filters={"print_format": ["in", names]}, pluck="name"):
+        frappe.db.set_value("POS Profile", till, "print_format", None)
+    for setter in frappe.get_all(
+        "Property Setter",
+        filters={"property": "default_print_format", "value": ["in", names]},
+        fields=["name", "doc_type"],
+    ):
+        frappe.delete_doc("Property Setter", setter.name, force=True, ignore_permissions=True)
+        frappe.clear_cache(doctype=setter.doc_type)

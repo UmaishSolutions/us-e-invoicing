@@ -24,6 +24,7 @@ from fbr_e_invoicing.api.fbr_print_formats import (
     get_tills_without_qr_code,
     shows_qr_code,
     use_print_formats,
+    withdraw_print_formats,
 )
 from fbr_e_invoicing.api.fbr_test_case import FBRTestCase, fbr_answer
 
@@ -97,6 +98,15 @@ class TestPrintFormats(FBRTestCase):
         with self.set_user(self.user("Accounts Manager")):
             self.assertRaises(frappe.PermissionError, get_choices)
             self.assertRaises(frappe.PermissionError, use_print_formats, ["Quotation"], [])
+
+    def test_nothing_points_at_them_after_the_app_is_gone(self):
+        till = self.till(print_format=RECEIPT)
+        self.set_default_print_format("Quotation", PRINT_FORMATS["Quotation"])
+        withdraw_print_formats()
+        self.assertIsNone(frappe.db.get_value("POS Profile", till, "print_format"))
+        self.assertFalse(
+            frappe.db.exists("Property Setter", {"doc_type": "Quotation", "property": "default_print_format"})
+        )
 
 
 class TestColors(FBRTestCase):

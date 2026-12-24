@@ -1,0 +1,234 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "autoname": "format:CPR-{YYYY}-{#####}",
+ "creation": "2026-12-24 15:00:00.000000",
+ "description": "A payment of withheld income tax to FBR",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "section",
+  "column_break_period",
+  "from_date",
+  "to_date",
+  "column_break_party",
+  "party_type",
+  "party",
+  "deposit_section",
+  "cpr_no",
+  "deposited_on",
+  "amount",
+  "column_break_bank",
+  "bank",
+  "branch",
+  "attachment",
+  "check_section",
+  "withheld_amount",
+  "column_break_difference",
+  "difference",
+  "currency"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "section",
+   "fieldtype": "Select",
+   "label": "Section",
+   "options": "150\n151\n152\n153(1)(a)\n153(1)(b)\n153(1)(c)\n153(2)\n153(2A)\n154\n155\n156\n233\n236G\n236H",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Of the Income Tax Ordinance"
+  },
+  {
+   "fieldname": "column_break_period",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "Withheld From",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "Withheld To",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "FBR wants what was withheld in a week by the next Sunday."
+  },
+  {
+   "fieldname": "column_break_party",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "party_type",
+   "fieldtype": "Select",
+   "label": "Party Type",
+   "options": "\nSupplier\nCustomer",
+   "description": "Only if the challan is for a single supplier or customer"
+  },
+  {
+   "fieldname": "party",
+   "fieldtype": "Dynamic Link",
+   "label": "Party",
+   "options": "party_type",
+   "depends_on": "party_type",
+   "mandatory_depends_on": "party_type",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "deposit_section",
+   "fieldtype": "Section Break",
+   "label": "Deposit"
+  },
+  {
+   "fieldname": "cpr_no",
+   "fieldtype": "Data",
+   "label": "CPR No",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_global_search": 1,
+   "bold": 1,
+   "description": "Of the Computerized Payment Receipt, for example IT-20260914-0101-1234567"
+  },
+  {
+   "fieldname": "deposited_on",
+   "fieldtype": "Date",
+   "label": "Deposited On",
+   "reqd": 1
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "label": "Amount",
+   "options": "currency",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "column_break_bank",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "bank",
+   "fieldtype": "Data",
+   "label": "Bank",
+   "default": "State Bank of Pakistan"
+  },
+  {
+   "fieldname": "branch",
+   "fieldtype": "Data",
+   "label": "Branch / City"
+  },
+  {
+   "fieldname": "attachment",
+   "fieldtype": "Attach",
+   "label": "CPR as PDF"
+  },
+  {
+   "fieldname": "check_section",
+   "fieldtype": "Section Break",
+   "label": "Compared With ERPNext"
+  },
+  {
+   "fieldname": "withheld_amount",
+   "fieldtype": "Currency",
+   "label": "Withheld in This Period",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "column_break_difference",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "difference",
+   "fieldtype": "Currency",
+   "label": "Not Deposited",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Below zero: more was deposited than ERPNext has entries for."
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "hidden": 1,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-24 15:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "FBR E-Invoicing",
+ "name": "FBR Tax Deposit",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1
+  },
+  {
+   "role": "Auditor",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "search_fields": "cpr_no, section, from_date",
+ "sort_field": "from_date",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "cpr_no",
+ "track_changes": 1
+}

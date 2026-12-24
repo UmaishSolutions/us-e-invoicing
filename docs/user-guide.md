@@ -20,6 +20,10 @@ For the people who write invoices and file returns. Setup, taxes, permissions an
 - [Purchases and input tax](#purchases-and-input-tax)
 - [Comparing with FBR's list](#comparing-with-fbrs-list)
 
+**Withholding tax**
+- [Tax you withhold](#tax-you-withhold)
+- [Tax that customers withhold from you](#tax-that-customers-withhold-from-you)
+
 **Items, customers and records**
 - [Preparing items and customers](#preparing-items-and-customers)
 - [Active taxpayers and filers](#active-taxpayers-and-filers)
@@ -43,7 +47,7 @@ Open `FBR Dashboard` from the `Pak Compliance` workspace. It lists every invoice
 | `Not Sent` | Nobody has posted it yet. | Post it. |
 | `Waiting` | It is in the queue. | Nothing. It is sent automatically. |
 
-To send several invoices at once, tick them and click `Post to FBR`.
+To send several invoices at once, tick them and click `Post to FBR`. Click a state to see only its invoices.
 
 The boxes above the list count the invoices that need attention, and show the sales and taxes FBR accepted this month. `Left to Correct This Month` is FBR's [limit for corrections](#correcting-an-invoice-fbr-has-accepted).
 
@@ -62,7 +66,7 @@ In the list of Sales Invoices, tick several and use `Actions > Post to FBR` to s
 
 **Sales to another province**: `Buyer Province` on the FBR tab comes from the customer. Change it if this sale goes elsewhere.
 
-The `FBR` menu also has:
+The `FBR` menu also has the following. If you have typed something, it saves the invoice first.
 
 | Menu | What it does |
 | --- | --- |
@@ -234,9 +238,50 @@ To file the result with your tax return, print it with the format `FBR Compariso
 
 The file can be Excel or CSV. It needs one row for each invoice or item and a column with the FBR Invoice Numbers. The app finds the columns for the amount and the status by their headings. If it takes the wrong ones, choose others under `Columns of the List` and save. FBR does not describe its file and may change it, so check the totals the first time.
 
+## Tax you withhold
+
+ERPNext calculates the income tax that you withhold from suppliers. The app adds the rates of Pakistan, chooses the one that applies, and prepares the statement and the certificates.
+
+**1. Choose what you pay for.** On the Supplier, choose a `Tax Withholding Category`, for example `WHT 153(1)(b) Services`. If you buy different things from one supplier, choose it on the Tax tab of the Items as well. It comes before that of the supplier. If only the Items have one, tick `Consider for Tax Withholding` on the invoice yourself.
+
+**2. Write the Purchase Invoice as usual.** The tax is taken from the amount with sales tax, as section 153 says, and rounded to rupees. The rate depends on two fields of the supplier:
+
+| Field | Effect |
+| --- | --- |
+| `Supplier Type` | `Company` has the rate for companies, everything else that for individuals and AOPs. |
+| `Filer Status (Income Tax)` | `Non-Filer` has the higher rate. All others have the rate of filers. If the status is not known, the app says so: [ask FBR](#active-taxpayers-and-filers). |
+
+Goods are taxed once you have bought for Rs 75,000 from a supplier in the financial year, services from Rs 30,000 on. The tax is then due on the earlier invoices as well, and ERPNext adds it by itself.
+
+**3. Deposit the tax**, then click `Enter Deposit` in the report `FBR Withholding Statement` and enter the number of the challan (CPR). The app fills in the section, the days and the amount that have no deposit yet. One deposit is enough for everything under one section in a week or month. FBR wants the tax within 7 days after the week ends on Sunday (rule 43).
+
+**4. File the statement.** FBR wants it for every quarter until the 20th of the next month, also if nothing was withheld (section 165). The same report has the figures for it. `What to Check` shows what is missing: the NTN or CNIC, a deposit that is late, or a non-filer who was taxed at the rate of filers.
+
+**5. Give out the certificates.** In the report, click `Create Certificates`. Each supplier gets a draft for each section. Check them, submit and print them. By law, a supplier gets the certificate with the payment. If not, it is due within 15 days after the financial year, or within 7 days if the supplier asks for it (section 164, rule 42). A certificate can only be submitted when the tax is deposited, because it confirms this.
+
+Good to know:
+- **ERPNext withholds with the invoice, not with the payment.** The law asks for the tax when you pay. If you pay in another month, enter the deposit for the period in which ERPNext has withheld.
+- **Advances:** on the Payment Entry, tick `Consider for Tax Withholding` and choose the category. The later invoice only withholds the rest.
+- **Supplier with a reduced rate or an exemption:** enter FBR's certificate as `Lower Deduction Certificate`. ERPNext then uses its rate up to its limit.
+- **Rent to a person or an AOP** has a rate that rises with the amount, which ERPNext cannot calculate. Enter this tax as a deduction in the taxes table. It is not in the statement and not on a certificate.
+- **No tax to withhold:** leave the category blank, for example for importers who sell the goods as they were imported.
+- **Advance tax from customers** (sections 236G and 236H) works in the same way with the categories `WHT 236G` and `WHT 236H` on the Customer. It is added to the invoice and is not sent to FBR with it.
+
+![The withholding statement of a made-up company: two entries need attention](images/withholding-statement.png)
+
+## Tax that customers withhold from you
+
+A customer who withholds tax pays less than the invoice says. On the draft of the Payment Entry, click `Tax Withheld by Customer`. Enter what is settled altogether and the rate or the amount of the tax. The app books the tax to `Income Tax Withheld by Customers` or `Sales Tax Withheld by Customers`, and the invoice is fully paid.
+
+Do not choose a `Tax Withholding Category` for such a customer. It would add tax to your invoices.
+
+Ask the customer for the certificate. You need it to claim the tax in your return.
+
 ## Preparing items and customers
 
 The report `FBR Data Check` lists the items, customers and tax templates whose invoices FBR would reject, and what is missing. Tick rows and use `Fill In for Selected` to complete many at once.
+
+**New items get their data from the Item Group.** Enter `HS Code for New Items` and `Sale Type for New Items` there. A group without its own values uses those of the group above it. Items that exist already do not change: choose the `Item Group` as a filter in `FBR Data Check` and fill them in together.
 
 **Items**, on the Tax tab:
 
@@ -274,7 +319,7 @@ FBR has two Active Taxpayers Lists (ATL), one for sales tax and one for income t
 **Why it matters**
 
 - **Sales tax:** further tax is usually due on sales to customers who are not active. The input tax on purchases from such suppliers is at risk.
-- **Income tax:** withholding tax on payments to non-filers is usually twice as high. If you collect advance tax (sections 236G and 236H), non-filers pay more.
+- **Income tax:** [withholding tax](#tax-you-withhold) on payments to non-filers is usually twice as high. The app uses the higher rate only if the status is `Non-Filer`, never for a `Likely Non-Filer`. If you collect advance tax (sections 236G and 236H), non-filers pay more.
 
 **If the filer status is `Likely Non-Filer` or blank, ask FBR by SMS** before you withhold more. Send this to 9966:
 
@@ -309,9 +354,12 @@ Amounts are reported in the currency of the Company.
 
 | On the invoice | How it is reported |
 | --- | --- |
-| Sales tax, further tax, extra tax, sales tax withheld | Under its own name. The `FBR Tax Type` of the tax account decides. If that is blank, the name of the account does. |
+| Sales tax, further tax, extra tax | Under its own name. The `FBR Tax Type` of the tax account decides. If that is blank, the name of the account does. |
 | Excise duty (FED) in sales tax mode | As sales tax. |
 | Other excise duty | As FED. |
+| Sales tax that the customer withholds | As withheld, if it is the whole sales tax. FBR accepts no part of it, so then it is told nothing. The print shows the amount. |
+| Sales tax charged on the value with FED | As it is on the invoice. Use `Validate with FBR` before you send the first one. |
+| Freight and other charges without sales tax | Not at all. The print lists them below FBR's figures. |
 | Discount on an item | Without sales tax, on that item. |
 | Discount on the whole invoice | Without sales tax, divided among the items. |
 
@@ -362,6 +410,7 @@ An administrator [chooses once](administration.md#printing) which formats are us
 | `FBR Debit Note` | [goods you send back](#goods-you-send-back-to-a-supplier) to a supplier |
 | `FBR Comparison Report` | a [comparison with FBR's list](#comparing-with-fbrs-list) |
 | `FBR Closing Report` | a [closing](#closings) |
+| `FBR Withholding Certificate` | a certificate of the [tax you have withheld](#tax-you-withhold) |
 | `FBR Failure Report` | the [24-hour report](#failures-and-the-24-hour-report) |
 | `FBR Signboard` | the sign that has to be displayed at each [outlet](administration.md#outlets-signboard-and-camera) |
 
@@ -381,7 +430,7 @@ The first four have the particulars of rule 150R(13), FBR's logo and FBR's own Q
 
 ![A quotation, a delivery challan, a payment receipt and a debit note of a made-up company](images/pak-documents.png)
 
-A receipt also shows income tax that the customer has withheld, if you enter it under `Deductions or Loss` of the Payment Entry.
+A receipt also shows [tax that the customer has withheld](#tax-that-customers-withhold-from-you), and a voucher the tax that you have withheld.
 
 | The print says | Because |
 | --- | --- |
@@ -393,9 +442,10 @@ A receipt also shows income tax that the customer has withheld, if you enter it 
 
 | Report | What it shows |
 | --- | --- |
-| `FBR Invoice Status` | Every invoice with its status at FBR, its number, how long it has been waiting, and why. |
+| `FBR Invoice Status` | Every invoice with its status at FBR, its number, how long it has been waiting, and why. Tick invoices and click `Post Selected to FBR` to send them. |
 | `FBR Sales Tax Report` | Sales and taxes by item, for the monthly return. Filter by province to get the sales tax on services of each provincial authority. |
 | `FBR Input Tax Report` | Purchases with the taxes on them, and what could keep FBR from accepting the [input tax](#purchases-and-input-tax). |
+| `FBR Withholding Statement` | Income tax you have [withheld](#tax-you-withhold), with the deposits, for the quarterly statement. |
 | `FBR Data Check` | Items, customers and tax templates that need attention. |
 | `FBR Taxpayer Status` | Customers or suppliers with their numbers, whether they are [active taxpayers and filers](#active-taxpayers-and-filers), and what to do about it. |
 

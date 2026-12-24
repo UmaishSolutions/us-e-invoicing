@@ -73,10 +73,10 @@ def compare(doc):
         doc.append("differences", row)
     doc.update(
         {
-            "listed_count": len(listed.invoices),
+            "listed_count": len(comparison.listed_amounts),
             "listed_amount": flt(sum(comparison.listed_amounts), 2),
-            "invoice_count": len(comparison.here),
-            "invoice_amount": flt(sum(comparison.get_total(name) for name in comparison.here), 2),
+            "invoice_count": len(here := comparison.get_valid_here()),
+            "invoice_amount": flt(sum(comparison.get_amount_like_fbr(key) for key in here), 2),
             "without_number_count": comparison.without_number_count,
             "match_count": comparison.match_count,
             "difference_count": len(rows),
@@ -109,7 +109,8 @@ class _Comparison:
         self.load()
         for number, entry in self.listed.items():
             found = self.by_number.get(number)
-            self.listed_amounts.append(self.get_listed_amount(entry, found))
+            if entry.status != fbr_list.CANCELLED:
+                self.listed_amounts.append(self.get_listed_amount(entry, found))
             if not found:
                 self.add_unknown(entry)
             elif difference := self.get_difference(entry, found):
@@ -154,9 +155,26 @@ class _Comparison:
     def get_total(self, key):
         return max(self.amounts.get(key) or [0.0], key=abs)
 
+    def get_valid_here(self):
+        """Without those that are cancelled at FBR: they are not in FBR's total either."""
+        return [key for key, invoice in self.here.items() if self.is_expected(invoice)]
+
+    def get_amount_like_fbr(self, key):
+        """With or without the taxes, as in FBR's list. Else the two totals could not be compared."""
+        entry = self.listed.get(self.here[key].number)
+        if entry:
+            listed = self.get_listed_amount(entry, key)
+            for amount in self.amounts.get(key) or ():
+                if abs(abs(amount) - abs(listed)) <= self.get_tolerance(entry):
+                    return amount
+        return self.get_total(key)
+
+    def get_tolerance(self, entry):
+        return TOLERANCE + 0.01 * len(entry.amounts)
+
     def is_same(self, amount, entry, key):
         """FBR does not say whether an amount includes the taxes, so either will do."""
-        tolerance = TOLERANCE + 0.01 * len(entry.amounts)
+        tolerance = self.get_tolerance(entry)
         return any(abs(abs(amount) - abs(other)) <= tolerance for other in self.amounts.get(key) or ())
 
     def get_listed_amount(self, entry, key=None):
@@ -334,11 +352,13 @@ class _Sales(_Comparison):
         self.add(ONLY_AT_FBR, entry.number, None, entry, text)
 
     def add_without_number(self):
-        from_date, to_date = getdate(self.doc.from_date), getdate(self.doc.to_date)
         found = {(row["document_type"], row["document_name"]) for row in self.differences}
-        for row in get_open_invoices(self.doc.company):
+        # All of them, also those that this user may not open: the result is there for everybody.
+        for row in get_open_invoices(
+            self.doc.company, self.doc.from_date, self.doc.to_date, ignore_permissions=True
+        ):
             key = (row.doctype, row.name)
-            if key in self.invoices and from_date <= getdate(row.posting_date) <= to_date:
+            if key in self.invoices:
                 self.without_number_count += 1
                 if key not in found:
                     self.add(NOT_REPORTED, "", key, None, self._describe_state(row))

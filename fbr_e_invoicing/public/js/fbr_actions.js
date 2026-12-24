@@ -74,9 +74,31 @@ Object.assign(fbr_e_invoicing, {
 				.find("a")
 				.on("click", (event) => {
 					event.preventDefault();
-					frappe.set_route(...step.route);
+					fbr_e_invoicing.open_step(step);
 				});
 		}
+	},
+
+	// Go to the field of a step, also when its form is open already.
+	async open_step({ route, field }) {
+		await frappe.set_route(...route);
+		if (!field) return;
+		const [, doctype, name] = route;
+		for (let tries = 0; tries < 50; tries++) {
+			await frappe.after_ajax();
+			const frm = frappe.container.page?.frm;
+			if (frm?.doctype === doctype && frm.docname === name && frm.scroll_to_field(field) !== false) {
+				return;
+			}
+			await frappe.timeout(0.1);
+		}
+	},
+
+	// Save what was typed before something works with the saved document. Returns whether it is
+	// saved: Frappe's own promise says nothing about a refusal, and a missing field leaves it open.
+	async save_first(frm) {
+		if (frm.is_dirty()) await frm.save(frm.doc.docstatus === 1 ? "Update" : "Save");
+		return !frm.is_dirty();
 	},
 
 	// One of the app's own methods, `fbr_queue.post_invoice_to_fbr` for example.
@@ -132,18 +154,38 @@ Object.assign(fbr_e_invoicing, {
 		});
 	},
 
+	// For the settings of a report whose rows can be ticked.
+	report_with_ticks: {
+		get_datatable_options(options) {
+			return Object.assign(options, { checkboxColumn: true });
+		},
+		after_refresh(report) {
+			// The report would keep the ticks at places where other rows are now.
+			report.datatable?.rowmanager.checkAll(false);
+		},
+	},
+
+	// The rows of a report that are ticked, without a total at the end.
+	get_ticked_rows(report) {
+		const indexes = report.datatable?.rowmanager.getCheckedRows() || [];
+		return indexes.map((index) => report.data[index]).filter(Boolean);
+	},
+
 	// Send several invoices now. `rows`: [{doctype, name}]
 	async post_many(rows) {
 		const results = [];
 		for (const doctype of new Set(rows.map((row) => row.doctype))) {
 			const docnames = rows.filter((row) => row.doctype === doctype).map((row) => row.name);
-			results.push(
-				await fbr_e_invoicing.call(
-					"fbr_queue.post_invoices_to_fbr",
-					{ doctype, docnames },
-					__("Adding the invoices to the queue...")
-				)
-			);
+			// A request must not take too long.
+			for (let start = 0; start < docnames.length; start += 100) {
+				results.push(
+					await fbr_e_invoicing.call(
+						"fbr_queue.post_invoices_to_fbr",
+						{ doctype, docnames: docnames.slice(start, start + 100) },
+						__("Adding the invoices to the queue...")
+					)
+				);
+			}
 		}
 		fbr_e_invoicing.show_queued({
 			queued: results.flatMap((result) => result.queued),

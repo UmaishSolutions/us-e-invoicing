@@ -31,6 +31,7 @@ from fbr_e_invoicing.api.fbr_tax import (
     FED,
     FURTHER_TAX,
     SALES_TAX,
+    SALES_TAX_WITHHELD,
     classify_tax_account,
     get_charged_taxes,
     get_item_taxes,
@@ -258,6 +259,8 @@ def get_messages(doc):
     )
     if warning := _get_taxpayer_warning(doc, payload):
         warnings.append(warning)
+    if warning := _get_withheld_warning(doc, payload):
+        warnings.append(warning)
     errors.extend(_get_tax_template_mismatches(doc))
     warnings.extend(_get_other_retail_prices(doc))
     if free_rows := get_free_rows_left_out(doc):
@@ -290,6 +293,18 @@ def _get_taxpayer_warning(doc, payload):
     if status == NOT_REGISTERED:
         return _("FBR does not know the customer as registered for sales tax. Further Tax is usually due.")
     return ""
+
+
+def _get_withheld_warning(doc, payload):
+    """FBR takes the whole sales tax as withheld or nothing, error 0008."""
+    withheld = sum(taxes["amounts"].get(SALES_TAX_WITHHELD, 0.0) for taxes in get_item_taxes(doc).values())
+    told = sum(flt(item["salesTaxWithheldAtSource"]) for item in payload["items"])
+    if abs(withheld - told) <= 1:
+        return ""
+    return _(
+        "The customer withholds {0} of the sales tax. FBR can only be told that all or nothing of it is "
+        "withheld, so it is told {1}. The printed invoice shows the amount."
+    ).format(fmt_money(withheld), fmt_money(told))
 
 
 def _get_paid_rows(doc):

@@ -35,7 +35,8 @@ FAILURE_BY_HTTP_STATUS = {
     403: UNAUTHORIZED,
     422: HTTP_VALIDATION_ERROR,
     503: SERVICE_UNAVAILABLE,
-    # A gateway gave up waiting for FBR, which may still have finished its work.
+    # A gateway got no proper answer from FBR, which may still have finished its work.
+    502: UNCONFIRMED,
     504: UNCONFIRMED,
 }
 

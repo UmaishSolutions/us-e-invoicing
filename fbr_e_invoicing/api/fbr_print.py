@@ -139,7 +139,9 @@ def get_fbr_debit_note(doc):
 
 
 def get_fbr_letterhead(doc):
-    """The top of a closing, a failure report or a signboard."""
-    from fbr_e_invoicing.api.fbr_letterhead import get_letterhead
+    """The top of a closing, a failure report, a signboard or a withholding certificate."""
+    from fbr_e_invoicing.api.fbr_letterhead import get_letterhead, get_signature_image
 
-    return get_letterhead(doc, doc.get_print_details())
+    head = get_letterhead(doc, doc.get_print_details())
+    head.signature = get_signature_image(doc)
+    return head

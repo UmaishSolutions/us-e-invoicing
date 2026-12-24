@@ -194,6 +194,28 @@ class TestFBRQueue(FBRTestCase):
             self.assertEqual(self.run_worker(answer).call_count, 1)
             self.assertTrue(fbr_queue.get_pause(self.company.name))
 
+    def test_gateway_without_a_proper_answer(self):
+        """FBR may have the invoice, so it is not sent again before somebody has looked."""
+        for http_status in (502, 504):
+            doc = self.queued()
+            self.run_worker(fbr_answer(http_status=http_status, body={}))
+            self.assertEqual(self.queue_item(doc).failure_type, UNCONFIRMED, http_status)
+
+    def test_changing_the_mode_empties_the_queue(self):
+        """What was waiting for the test system must not become a sale."""
+        doc = self.queued()
+        self.go_live()
+        self.assertIsNone(self.queue_item(doc))
+        self.assertIn("taken out of the queue", json.dumps(frappe.get_message_log()))
+        # Back to testing: an entry whose answer was lost still has to be looked at.
+        waiting, lost = self.queued(), self.queued()
+        frappe.db.set_value("FBR Queue", self.queue_item(lost).name, "status", "Failed")
+        company = frappe.get_doc("Company", self.company.name)
+        company.custom_fbr_mode = "Sandbox Testing"
+        company.save()
+        self.assertIsNone(self.queue_item(waiting))
+        self.assertTrue(self.queue_item(lost))
+
     def test_errors_of_fbr_are_retried_ever_later(self):
         doc = self.queued()
         waits = []

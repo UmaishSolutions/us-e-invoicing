@@ -273,8 +273,9 @@ def _get_buyer(doc, allow_remote=False):
     if allow_remote:
         registration = get_live_registration_type(tax_id, doc.company) or registration
     address = get_address_text("Customer", doc.customer, doc.get("customer_address"))
-    if not address and registration != "Registered":
-        # FBR wants an address of every buyer, and nobody asks for it at a till.
+    if not address and (allow_remote or registration != "Registered"):
+        # FBR wants an address of every buyer, and nobody asks for it at a till. The check before
+        # may not have known yet that this one is registered.
         address = get_buyer_province(doc)
 
     return {
@@ -415,8 +416,10 @@ def _build_item(doc, row, paid_row, taxes, sales_tax_charged, allow_remote):
         "valueSalesExcludingST": value,
         "fixedNotifiedValueOrRetailPrice": retail_value,
         "salesTaxApplicable": sales_tax,
-        # FBR accepts either zero or the full sales tax here.
-        "salesTaxWithheldAtSource": sales_tax if amounts.get(SALES_TAX_WITHHELD) else 0.0,
+        # FBR accepts either zero or the full sales tax here (error 0008). A part cannot be told.
+        "salesTaxWithheldAtSource": sales_tax
+        if sales_tax and abs(amounts.get(SALES_TAX_WITHHELD, 0.0) - sales_tax) <= 1
+        else 0.0,
         # FBR expects this to be empty, not zero, when it does not apply.
         "extraTax": extra_tax or "",
         "furtherTax": further_tax,
@@ -478,7 +481,8 @@ def _get_item_fbr_details(item_code):
 
 
 def _get_uom_and_quantity(doc, row, allow_remote):
-    """Stock UOM with stock quantity, or the selling UOM if only that suits the HS Code."""
+    """Stock UOM with stock quantity. If it does not suit the HS Code, the selling UOM or another
+    one that the item can be converted to."""
     stock = (
         map_uom(row.stock_uom or row.uom),
         flt(abs(flt(row.stock_qty) or flt(row.qty)), 4),
@@ -486,8 +490,18 @@ def _get_uom_and_quantity(doc, row, allow_remote):
     selling = (map_uom(row.uom or row.stock_uom), flt(abs(flt(row.qty)), 4))
 
     allowed = {uom.casefold() for uom in get_hs_code_uoms(row.custom_hs_code, doc.company, allow_remote)}
-    if allowed and stock[0].casefold() not in allowed and selling[0].casefold() in allowed:
+    if not allowed or stock[0].casefold() in allowed:
+        return stock
+    if selling[0].casefold() in allowed:
         return selling
+    for other in frappe.get_all(
+        "UOM Conversion Detail",
+        filters={"parenttype": "Item", "parent": row.item_code or "", "conversion_factor": [">", 0]},
+        fields=["uom", "conversion_factor"],
+        order_by="idx",
+    ):
+        if map_uom(other.uom).casefold() in allowed:
+            return map_uom(other.uom), flt(stock[1] / other.conversion_factor, 4)
     return stock
 
 

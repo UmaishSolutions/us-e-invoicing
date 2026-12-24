@@ -169,6 +169,87 @@ class TestAdvanceReceiptInvoices(FBRTestCase):
             payment.run_method("onload")
             self.assertEqual(payment.get_onload("uses_fbr"), bool(enabled))
 
+    def test_percentage_discount_on_the_order(self):
+        order = self.order()
+        order = frappe.copy_doc(order)
+        order.update({"apply_discount_on": "Grand Total", "additional_discount_percentage": 10})
+        order.insert().submit()
+        self.assertEqual((order.net_total, order.grand_total), (900, 1062))
+        advance = self.advance(self.pay(order, 531))
+        self.assertEqual((advance.net_total, advance.grand_total), (450, 531))
+
+        final = self.final(order, submit=False)
+        for _again in range(2):
+            self.assertEqual((final.net_total, final.discount_amount), (900, 118))
+            self.assertEqual(final.grand_total, 531)
+            final.save()
+        # Without the advance the percentage counts again.
+        used = [row.as_dict() for row in final.custom_fbr_advances]
+        final.set("custom_fbr_advances", [])
+        final.save()
+        self.assertEqual((final.net_total, final.grand_total), (900, 1062))
+        final.set("custom_fbr_advances", used)
+        final.save()
+        self.assertEqual((final.net_total, final.grand_total), (900, 531))
+        final.submit()
+        item = build_invoice_payload(final)["items"][0]
+        self.assertEqual((item["valueSalesExcludingST"], item["salesTaxApplicable"]), (450, 81))
+
+    def test_charge_added_to_the_final_invoice(self):
+        """Freight that was not part of the order was not invoiced in advance either."""
+        order = self.order()
+        self.advance(self.pay(order, 590))
+        final = self.final(order, submit=False)
+        self.assertEqual(final.grand_total, 590)
+        freight = {
+            "charge_type": "Actual",
+            "account_head": self.freight_account(),
+            "description": "Freight",
+            "tax_amount": 500,
+            "cost_center": final.items[0].cost_center,
+        }
+        final.append("taxes", freight)
+        for _again in range(2):
+            final.save()
+            self.assertEqual(len({tax.idx for tax in final.taxes}), len(final.taxes))
+            self.assertEqual([tax.tax_amount for tax in final.taxes if tax.description == "Freight"], [500])
+            self.assertEqual((final.net_total, final.grand_total), (1000, 1090))
+        final.submit()
+        item = build_invoice_payload(final)["items"][0]
+        self.assertEqual((item["valueSalesExcludingST"], item["salesTaxApplicable"]), (500, 90))
+
+    def freight_account(self):
+        company = self.company.name
+        return frappe.db.get_value(
+            "Account", {"company": company, "account_name": ["like", "Freight%"], "is_group": 0}
+        )
+
+    def test_charge_on_the_order(self):
+        """Freight of the order is invoiced in advance in part, and that part is taken off."""
+        gst = {
+            "charge_type": "On Net Total",
+            "account_head": self.account("GST 18%"),
+            "description": "GST 18%",
+            "rate": 18,
+        }
+        freight = {
+            "charge_type": "Actual",
+            "account_head": self.freight_account(),
+            "description": "Freight",
+            "tax_amount": 500,
+        }
+        order = self.order(tax_rows=[gst, freight])
+        self.assertEqual(order.grand_total, 1680)
+        advance = self.advance(self.pay(order, 840))
+        self.assertEqual((advance.net_total, advance.grand_total), (500, 840))
+        final = self.final(order, submit=False)
+        self.assertEqual(final.grand_total, 840)
+        final.append(
+            "taxes", {**freight, "description": "More freight", "cost_center": final.items[0].cost_center}
+        )
+        final.save()
+        self.assertEqual(final.grand_total, 1340)
+
     def test_final_invoice_takes_advances_off(self):
         order = self.order()
         payments = [self.pay(order, 236), self.pay(order, 472)]

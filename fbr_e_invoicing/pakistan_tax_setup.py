@@ -5,7 +5,7 @@ the user: what was changed or deleted stays that way until somebody asks for the
 ones on FBR E-Invoicing Setup.
 
 Withholding categories are the exception. ERPNext wants a rate for every period, so they get
-one for the new tax year each July. The rate itself is part of their name and stays the same.
+one for the new tax year each July, with the same rate as before.
 """
 
 from collections import defaultdict
@@ -13,6 +13,8 @@ from collections import defaultdict
 import frappe
 from frappe import _
 from frappe.utils import add_days, cstr, flt, getdate, nowdate
+
+from fbr_e_invoicing.api.fbr_withholding import GROUPS, get_group_name
 
 SALES_TEMPLATE = "Sales Taxes and Charges Template"
 PURCHASE_TEMPLATE = "Purchase Taxes and Charges Template"
@@ -256,28 +258,42 @@ def _get_tax_year(date=None):
 
 
 def _create_withholding_categories(result, accounts):
+    """One for each kind of payment that the law has a rate for.
+
+    Which of its rates counts is decided by the Tax Withholding Group of the supplier or customer.
+    """
     from_date, to_date = _get_tax_year()
+    for group in GROUPS:
+        if not frappe.db.exists("Tax Withholding Group", group):
+            _create(result, doctype="Tax Withholding Group", group_name=group)
     for row in _load("withholding_categories"):
-        name, account = row["name"], accounts.get((row["account_name"], row["root_type"]))
+        account = accounts.get((f"Income Tax Withheld {row['section']}", "Liability"))
         if not account:
             continue
-        if frappe.db.exists(WITHHOLDING_CATEGORY, name):
-            _add_company_to_category(result, name, account)
+        if frappe.db.exists(WITHHOLDING_CATEGORY, row["name"]):
+            _add_company_to_category(result, row["name"], account)
             continue
-        if not frappe.db.exists("Tax Withholding Group", name):
-            _create(result, doctype="Tax Withholding Group", group_name=name)
         _create(
             result,
             doctype=WITHHOLDING_CATEGORY,
-            name=name,
-            tax_deduction_basis="Net Total",
+            name=row["name"],
+            category_name=row["description"],
+            custom_fbr_section=row["section"],
+            # The law takes the tax from the gross amount, with sales tax.
+            tax_deduction_basis="Gross Total",
+            round_off_tax_amount=1,
             rates=[
                 {
                     "from_date": from_date,
                     "to_date": to_date,
-                    "tax_withholding_group": name,
-                    "tax_withholding_rate": row["rate"],
+                    "tax_withholding_group": get_group_name(kind, is_filer),
+                    "tax_withholding_rate": rate,
+                    # Without the first one, ERPNext takes the second for reached at once.
+                    "single_threshold": row["threshold"],
+                    "cumulative_threshold": row["threshold"],
                 }
+                for kind, rates in row["rates"].items()
+                for is_filer, rate in zip((True, False), rates, strict=True)
             ],
             accounts=[{"company": result.company, "account": account}],
         )
@@ -305,6 +321,7 @@ def _save_category(doc, errors=None):
 def extend_withholding_rates():
     """Every month: a rate for the current tax year where the last one has run out."""
     names = [row["name"] for row in _load("withholding_categories")]
+    names += _load("former_withholding_categories")
     from_date, to_date = _get_tax_year()
     for name in frappe.get_all(WITHHOLDING_CATEGORY, filters={"name": ["in", names]}, pluck="name"):
         doc = frappe.get_doc(WITHHOLDING_CATEGORY, name)

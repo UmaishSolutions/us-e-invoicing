@@ -5,6 +5,7 @@ For those who set up the app and keep it running. The first setup is in the [REA
 **Settings**
 - [The FBR tab of the Company](#the-fbr-tab-of-the-company)
 - [Taxes](#taxes)
+- [Withholding tax](#withholding-tax)
 - [How invoices are sent](#how-invoices-are-sent)
 - [Notifications](#notifications)
 - [Invoices by email](#invoices-by-email)
@@ -52,11 +53,12 @@ Every Company in Pakistan gets these once, when it has its chart of accounts:
 - tax accounts
 - 40 item tax templates, among them `FBR Standard GST 18%`
 - a sales and a purchase tax template for each province with a sales tax on services
-- 23 withholding tax categories
+- 18 withholding tax categories, one for each kind of payment, with the rates for companies and others, filers and non-filers
+- a ledger for each section of the income tax you withhold, and two for the tax that customers withhold from you
 
 After that they are yours. The app does not change them or bring back what you deleted. To get missing ones, open `FBR E-Invoicing Setup` and click `Create Missing Accounts and Templates`.
 
-The withholding categories are the one exception: ERPNext needs a rate for every tax year, so each July they get an entry for the new year with **the same rate as before**.
+The withholding categories are the one exception: ERPNext needs a rate for every tax year, so each July they get an entry for the new year with **the same rate as before**. See [Withholding tax](#withholding-tax).
 
 ### When rates change
 
@@ -101,6 +103,37 @@ Two mistakes lead to a wrong tax. `FBR Data Check` finds both:
 [3rd Schedule goods](user-guide.md#3rd-schedule-goods) are taxed on their `FBR Retail Price`. For this, the app adds the type `On Retail Price` to ERPNext's taxes table. Your templates can stay as they are: when such goods are sold, the type of the sales tax changes from `On Net Total` by itself.
 
 ERPNext can calculate this since version 16.33. On an older version, either update ERPNext and run `migrate`, or enter this tax by hand: in the taxes table of the invoice, with the type `Actual` and its amount. The app stops invoices on which it is wrong.
+
+## Withholding tax
+
+The categories have the rates of [FBR's card for tax year 2027](https://download1.fbr.gov.pk/Docs/202681113864992WithholdingTaxRatesCard2027.pdf), July 2026 to June 2027. How they are used is in the [User Guide](user-guide.md#tax-you-withhold).
+
+| Payment for | To a company | To anyone else |
+| --- | --- | --- |
+| Goods | 5% | 5.5% |
+| Rice, cotton seed, edible oils | 1.5% | 1.5% |
+| Toll manufacturing | 9% | 11% |
+| Services | 14% | 14% |
+| Listed services with a reduced rate | 7% | 7% |
+| IT services | 4% | 4% |
+| Independent professionals | 15% | 15% |
+| Advertising in electronic and print media | 1.5% | 1.5% |
+| Terminal and port services | 12% | no rate |
+| Contracts | 7.5% | 8% |
+| Contracts of sportspersons | 15% | 15% |
+| Services to exporters | 1% | 1% |
+| Rent | 15% | rises with the amount |
+| Brokerage and commission | 12% | 12% |
+| Commission of advertising agents | 10% | 10% |
+
+They are doubled if the supplier is not on the Active Taxpayers List. For sales to dealers and retailers, there are also `WHT 236G` and `WHT 236H`.
+
+- **Each July**, compare the rates with the new card. Change them in the `Tax Withholding Category`, in the rows of the new year.
+- **Which rate counts** is decided by the `Tax Withholding Group`, for example `Company, Non-Filer`. The app sets it from the type and the filer status of the supplier. A group of your own stays, if the category has a rate for it.
+- **For the statement and the certificates**, a category needs a `Section`. Enter it in categories of your own.
+- **Not everybody has to withhold.** Individual traders, for example, only have to under section 153 with a turnover above Rs 200 million. Ask your tax adviser.
+
+**Sites from before version 1.13** also have the old categories. Their names contain a rate, and they take the tax from the amount without sales tax. They still work and are not changed. To switch, click `Create Missing Accounts and Templates` on `FBR E-Invoicing Setup`, then choose the new categories on your suppliers and items. Start with a new financial year or quarter if you can: ERPNext counts the limit of Rs 75,000 or Rs 30,000 for each category from the beginning.
 
 ## How invoices are sent
 
@@ -157,7 +190,7 @@ This starts once a Company is in `Production` mode. To stop it, untick `Check Cu
 
 The app uses `Get_Reg_Type` and `statl` of FBR's interface for digital invoicing. FBR gets nothing but the number and the date.
 
-FBR has no interface for the income tax list of filers. So the app concludes `Filer Status (Income Tax)` from the answers about sales tax. [What that proves](user-guide.md#active-taxpayers-and-filers) is in the user guide. The app never adds or removes a tax by itself.
+FBR has no interface for the income tax list of filers. So the app concludes `Filer Status (Income Tax)` from the answers about sales tax. [What that proves](user-guide.md#active-taxpayers-and-filers) is in the user guide. The app never adds or removes further tax by itself. `Non-Filer`, which only a person can enter, raises the [withholding tax](#withholding-tax).
 
 ## Permissions
 
@@ -238,18 +271,7 @@ To change one of the app's formats, duplicate it and edit the copy, because an u
 
 **`Software Registration No`** is the number FBR gave your invoicing software. It is printed at the bottom of everything. An outlet can have its own.
 
-**The income tax note** reminds business customers to withhold tax under section 153. It names no rate, because the rate depends on the seller and changes every July. To print one, enter your own `Income Tax Note`. These are the rates of [FBR's card for tax year 2027](https://download1.fbr.gov.pk/Docs/202681113864992WithholdingTaxRatesCard2027.pdf), July 2026 to June 2027:
-
-| Payment for | To a company | To anyone else |
-| --- | --- | --- |
-| Goods | 5% | 5.5% |
-| Rice, cotton seed, edible oils | 1.5% | 1.5% |
-| IT services | 4% | 4% |
-| Certain listed services | 7% | 7% |
-| Other services | 14% | 14% |
-| Contracts | 7.5% | 8% |
-
-They are doubled if the seller is not on the Active Taxpayers List. The report `FBR Taxpayer Status` shows [which suppliers are filers, as far as FBR's interface tells](user-guide.md#active-taxpayers-and-filers).
+**The income tax note** reminds business customers to withhold tax under section 153. It names no rate, because the rate depends on the seller and changes every July. To print one, enter your own `Income Tax Note`. The rates are under [Withholding tax](#withholding-tax).
 
 ## Digital signatures
 

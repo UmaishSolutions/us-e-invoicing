@@ -5,11 +5,22 @@ Object.assign(fbr_e_invoicing, {
 	choose_rate(frm) {
 		const options = { rate: [], schedule: [], serial: [] };
 
-		const load = async (fieldname, method, args) => {
-			options[fieldname] = (await fbr_e_invoicing.call(`fbr_reference.${method}`, args, " ")) || [];
-			const labels = options[fieldname].map((row) => row.label);
-			dialog.set_df_property(fieldname, "options", ["", ...labels]);
+		const show = (fieldname, rows) => {
+			options[fieldname] = rows;
+			dialog.set_df_property(fieldname, "options", ["", ...rows.map((row) => row.label)]);
 			dialog.set_value(fieldname, "");
+		};
+		const load = async (fieldname, method, args) => {
+			// An SRO belongs to one rate, and a serial number to one SRO.
+			const order = Object.keys(options);
+			order.slice(order.indexOf(fieldname)).forEach((name) => show(name, []));
+			show(fieldname, (await fbr_e_invoicing.call(`fbr_reference.${method}`, args, " ")) || []);
+			if (fieldname === "rate" && !options.rate.length) {
+				frappe.show_alert({
+					message: __("FBR has no rate for this Sale Type, or does not answer right now."),
+					indicator: "orange",
+				});
+			}
 		};
 		const chosen = (fieldname) =>
 			options[fieldname].find((row) => row.label === dialog.get_value(fieldname));
@@ -81,7 +92,7 @@ Object.assign(fbr_e_invoicing, {
 	// An HS Code or Sale Type that FBR did not accept is corrected on the item once, and from
 	// there on all invoices that were rejected because of it.
 	async correct_rejected(frm) {
-		if (frm.is_dirty()) await frm.save();
+		if (!(await fbr_e_invoicing.save_first(frm))) return;
 		const { name: item_code, custom_hs_code, custom_sale_type } = frm.doc;
 		const { invoices, total } = await fbr_e_invoicing.call(
 			"fbr_rejection.get_rejected_invoices",

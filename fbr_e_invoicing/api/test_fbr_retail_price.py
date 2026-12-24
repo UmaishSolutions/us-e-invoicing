@@ -320,6 +320,10 @@ class TestOtherDocuments(RetailPriceTestCase):
         self.assertEqual([tax.charge_type for tax in invoice.taxes], ["Actual"])
         self.assertEqual(invoice.total_taxes_and_charges, 108)
         self.assert_accepted(invoice, *[(160, 200, 36), (100, 0, 18)] * 2)
+        # Neither does opening and saving it change anything.
+        invoice.reload()
+        invoice.save()
+        self.assert_accepted(invoice, *[(160, 200, 36), (100, 0, 18)] * 2)
 
     def test_return(self):
         doc = self.sell(self.row(qty=2), self.row(self.item, rate=100))

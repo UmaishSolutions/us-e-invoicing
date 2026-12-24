@@ -111,6 +111,7 @@ def _get_invoices(doctype, filters):
             fbr_status=status,
             fbr_invoice_number=number,
             hours_waiting=flt(time_diff_in_hours(now_datetime(), issued_on), 1) if waits else None,
+            can_post=waits,
             message=(
                 errors.get(row.name)
                 or (as_text(get_messages(cstr(row.custom_fbr_response))) if row.custom_fbr_response else "")

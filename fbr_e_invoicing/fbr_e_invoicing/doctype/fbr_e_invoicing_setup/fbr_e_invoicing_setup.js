@@ -1,5 +1,6 @@
 // Copyright (c) 2027, Umaish Solutions and contributors
 // For license information, please see license.txt
+// {% include "fbr_e_invoicing/public/js/fbr_actions.js" %}
 
 frappe.ui.form.on("FBR E-Invoicing Setup", {
 	refresh(frm) {
@@ -9,11 +10,16 @@ frappe.ui.form.on("FBR E-Invoicing Setup", {
 			Failed: [__("HS Codes and units could not be fetched from FBR."), "red"],
 		}[frm.doc.master_data_status] || ["", ""];
 		if (message) frm.dashboard.set_headline(message, color);
+		// These change the whole site, so the server asks for the same role.
+		frm.toggle_display(
+			["fetch_master_data", "choose_print_formats"],
+			frappe.user.has_role("System Manager")
+		);
 	},
 
 	// The answer arrives in the background and refreshes this form.
 	async fetch_master_data(frm) {
-		if (frm.is_dirty()) await frm.save();
+		if (!(await fbr_e_invoicing.save_first(frm))) return;
 		await frappe.call({ method: "fbr_e_invoicing.master_data.start_sync", freeze: true });
 		frm.reload_doc();
 	},

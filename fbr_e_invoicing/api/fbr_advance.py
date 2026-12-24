@@ -252,6 +252,9 @@ def apply_advances(doc, method=None):
 
     had_rows = any(cint(tax.get("custom_fbr_advance_row")) for tax in doc.taxes)
     doc.set("taxes", [tax for tax in doc.taxes if not cint(tax.get("custom_fbr_advance_row"))])
+    # ERPNext tells the rows apart by their number, and gives a new one the length of the table.
+    for number, tax in enumerate(doc.taxes, 1):
+        tax.idx = number
     for item in doc.items:
         item.custom_fbr_advance_value = 0
 
@@ -488,18 +491,31 @@ def _spread_over_items(doc):
 
 
 def _append_deductions(doc):
-    from fbr_e_invoicing.api.fbr_tax import iter_tax_details
+    from fbr_e_invoicing.api.fbr_tax import (
+        NOT_REPORTED,
+        classify_tax_account,
+        iter_tax_details,
+        name_rows,
+    )
 
     if not doc.custom_fbr_advances:
         return
-    accounts = {tax.name: tax.account_head for tax in doc.taxes}
+    name_rows(doc)
+    # What ERPNext withholds or collects, it calculates on what is left.
+    accounts = {
+        tax.name: tax.account_head for tax in doc.taxes if not cint(tax.get("is_tax_withholding_account"))
+    }
+    charges = {account for account in accounts.values() if classify_tax_account(account) == NOT_REPORTED}
     shares = {item.name: get_advance_share(item) for item in doc.items}
     # {account: {item row name: amount}}
     taxes = defaultdict(lambda: defaultdict(float))
     for item_name, tax_name, _rate, amount in iter_tax_details(doc):
-        taxes[accounts[tax_name]][item_name] += (
-            amount * shares.get(item_name, 0) / (flt(doc.conversion_rate) or 1)
-        )
+        if account := accounts.get(tax_name):
+            # The law wants the rate of today for what is left. Other charges are no matter of rates.
+            share = 1 if account in charges else shares.get(item_name, 0)
+            taxes[account][item_name] += amount * share / (flt(doc.conversion_rate) or 1)
+    for account in charges & set(taxes):
+        _limit_to_invoiced(doc, account, taxes[account])
 
     taken = defaultdict(float)
     for item in doc.items:
@@ -527,6 +543,44 @@ def _append_deductions(doc):
         for account, amounts in deductions.items():
             account_name = frappe.get_cached_value("Account", account, "account_name")
             _append_deduction(doc, account, label.format(names, account_name), amounts)
+
+
+def _limit_to_invoiced(doc, account, amounts):
+    """Freight and the like: take off what the advance receipt invoices really charged, and what
+    no other invoice has taken off yet. Some of it may only have been added to this invoice."""
+    here = sum(amounts.values())
+    if cint(doc.is_return):
+        charged, taken = _get_charges([doc.return_against], account)
+        share = abs(taken / charged) if charged else 0
+    else:
+        invoices = [row.advance_invoice for row in doc.custom_fbr_advances]
+        charged, _taken = _get_charges(invoices, account)
+        others = frappe.get_all(
+            "FBR Advance Adjustment",
+            filters={"advance_invoice": ["in", invoices], "docstatus": 1, "parent": ["!=", cstr(doc.name)]},
+            pluck="parent",
+            distinct=True,
+        )
+        # Credit notes of the advance receipt invoices give a part back.
+        notes = frappe.get_all(
+            "Sales Invoice", filters={"return_against": ["in", invoices], "docstatus": 1}, pluck="name"
+        )
+        still_open = charged + _get_charges(notes, account)[0] + _get_charges(others, account)[1]
+        share = min(max(still_open, 0) / here, 1) if here > 0 else 0
+    for item_name in amounts:
+        amounts[item_name] *= share
+
+
+def _get_charges(invoices, account):
+    """(what these invoices charge on an account, what they take off as invoiced in advance)."""
+    totals = [0.0, 0.0]
+    for row in frappe.get_all(
+        "Sales Taxes and Charges",
+        filters={"parenttype": "Sales Invoice", "parent": ["in", invoices or [""]], "account_head": account},
+        fields=["custom_fbr_advance_row", "tax_amount_after_discount_amount"],
+    ):
+        totals[cint(row.custom_fbr_advance_row)] += flt(row.tax_amount_after_discount_amount)
+    return totals
 
 
 def _append_deduction(doc, account, description, amounts):
