@@ -1,13 +1,45 @@
-<!-- The icon of the app, a receipt with a check mark, in the two styles that Frappe draws icons of modules in:
-     "soft" for the dock, "duotone" for the head of the sidebar. The classes and variables are Frappe's. -->
+<!-- The icons of the app's modules, in the two styles that Frappe draws icons of modules in:
+     "soft" for the rail, "duotone" for the head of the sidebar. The classes and variables are Frappe's. -->
 <svg id="fbr-e-invoicing-symbols" aria-hidden="true" style="display: none;" class="icon" xmlns="http://www.w3.org/2000/svg">
-	<symbol id="icon-pak-compliance-soft" viewBox="0 0 24 24" class="soft-icon">
+	<!-- FBR E-Invoicing: a receipt with a check mark -->
+	<symbol id="icon-fbr-invoicing-soft" viewBox="0 0 24 24" class="soft-icon">
 		<path d="M5.5 2.5h13a1 1 0 0 1 1 1v18L17 20l-2.5 1.5L12 20l-2.5 1.5L7 20l-2.5 1.5v-18a1 1 0 0 1 1-1z" class="soft-body"/>
 		<path d="M8.5 6.5h7" class="soft-accent-line"/>
 		<path d="m8.75 12.5 2.25 2.25 4.25-4.5"/>
 	</symbol>
-	<symbol id="icon-pak-compliance-duotone" viewBox="0 0 24 24" stroke="none">
+	<symbol id="icon-fbr-invoicing-duotone" viewBox="0 0 24 24" stroke="none">
 		<path d="M6 2h12a2 2 0 0 1 2 2v18l-3-1.8-2.5 1.8-2.5-1.8L9.5 22 7 20.2 4 22V4a2 2 0 0 1 2-2z" style="fill: var(--duotone-light, var(--ink-gray-3))"/>
 		<path d="m8 11.5 3 3 5.25-5.75" style="fill: none; stroke: var(--duotone-dark, var(--ink-gray-6)); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round"/>
+	</symbol>
+	<!-- Tax Return: a form with a percent sign -->
+	<symbol id="icon-fbr-return-soft" viewBox="0 0 24 24" class="soft-icon">
+		<path d="M6.5 2.5H14L19.5 8v12a1.5 1.5 0 0 1-1.5 1.5H6.5A1.5 1.5 0 0 1 5 20V4a1.5 1.5 0 0 1 1.5-1.5z" class="soft-body"/>
+		<path d="M14 2.5V7a1 1 0 0 0 1 1h4.5"/>
+		<path d="m9.75 17.25 4.75-4.75M9.75 12.5h.01M14.5 17.25h.01" class="soft-accent-line"/>
+	</symbol>
+	<symbol id="icon-fbr-return-duotone" viewBox="0 0 24 24" stroke="none">
+		<path d="M6 2h8.5L20 7.5V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" style="fill: var(--duotone-light, var(--ink-gray-3))"/>
+		<path d="m9 17.5 6-6.5" style="fill: none; stroke: var(--duotone-dark, var(--ink-gray-6)); stroke-width: 2; stroke-linecap: round"/>
+		<path d="M7.25 11.5a1.75 1.75 0 1 0 3.5 0 1.75 1.75 0 1 0-3.5 0zM13.25 17a1.75 1.75 0 1 0 3.5 0 1.75 1.75 0 1 0-3.5 0z" style="fill: var(--duotone-dark, var(--ink-gray-6))"/>
+	</symbol>
+	<!-- Withholding Tax: a banknote with a minus sign -->
+	<symbol id="icon-fbr-withholding-soft" viewBox="0 0 24 24" class="soft-icon">
+		<rect x="2.5" y="5.5" width="19" height="13" rx="2" class="soft-body"/>
+		<path d="M9 12h6" class="soft-accent-line"/>
+		<path d="M5.75 8.75h.01M18.25 15.25h.01"/>
+	</symbol>
+	<symbol id="icon-fbr-withholding-duotone" viewBox="0 0 24 24" stroke="none">
+		<rect x="2" y="5" width="20" height="14" rx="2.5" style="fill: var(--duotone-light, var(--ink-gray-3))"/>
+		<path d="M8.5 12h7" style="fill: none; stroke: var(--duotone-dark, var(--ink-gray-6)); stroke-width: 2.5; stroke-linecap: round"/>
+		<path d="M4.5 8.5a1 1 0 1 0 2 0 1 1 0 1 0-2 0zM17.5 15.5a1 1 0 1 0 2 0 1 1 0 1 0-2 0z" style="fill: var(--duotone-dark, var(--ink-gray-6))"/>
+	</symbol>
+	<!-- FBR Setup: a nut -->
+	<symbol id="icon-fbr-setup-soft" viewBox="0 0 24 24" class="soft-icon">
+		<path d="M10.9 2.8a2.2 2.2 0 0 1 2.2 0l6 3.47a2.2 2.2 0 0 1 1.1 1.9v7.66a2.2 2.2 0 0 1-1.1 1.9l-6 3.47a2.2 2.2 0 0 1-2.2 0l-6-3.47a2.2 2.2 0 0 1-1.1-1.9V8.17a2.2 2.2 0 0 1 1.1-1.9z" class="soft-body"/>
+		<path d="M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0z" class="soft-accent-line"/>
+	</symbol>
+	<symbol id="icon-fbr-setup-duotone" viewBox="0 0 24 24" stroke="none">
+		<path d="M10.75 2.3a2.5 2.5 0 0 1 2.5 0l6.25 3.6a2.5 2.5 0 0 1 1.25 2.17v7.86a2.5 2.5 0 0 1-1.25 2.17l-6.25 3.6a2.5 2.5 0 0 1-2.5 0L4.5 18.1a2.5 2.5 0 0 1-1.25-2.17V8.07A2.5 2.5 0 0 1 4.5 5.9z" style="fill: var(--duotone-light, var(--ink-gray-3))"/>
+		<path d="M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0z" style="fill: none; stroke: var(--duotone-dark, var(--ink-gray-6)); stroke-width: 2.25"/>
 	</symbol>
 </svg>

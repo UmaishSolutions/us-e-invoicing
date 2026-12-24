@@ -2,7 +2,7 @@
 
 FBR digital invoicing for ERPNext. The app reports Sales Invoices and POS Invoices to Pakistan's Federal Board of Revenue (FBR), and prints them with the FBR invoice number and QR code, on A4 or on the 80 mm paper of a till.
 
-The app is called `Pak Compliance` on the desk. Its technical name, used for installing, is `fbr_e_invoicing`.
+The app is called `Pak Compliance` on the desk, and has its own place there next to ERPNext. Its technical name, used for installing, is `fbr_e_invoicing`.
 
 ![The FBR Dashboard with made-up sample data: how many invoices need attention, which ones FBR does not have and why, what is open for last month's tax return, and the invoices of the last 31 days](docs/images/fbr-dashboard.png)
 

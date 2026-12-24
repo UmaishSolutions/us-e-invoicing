@@ -303,7 +303,7 @@ def build_invoice_payload(doc, allow_remote=False):
         frappe.throw(_("Unsupported document type for FBR: {0}").format(doc.doctype))
 
     if not get_mode(doc.company):
-        frappe.throw(_("Choose the Mode on the FBR tab of Company {0}.").format(doc.company))
+        frappe.throw(_("On the FBR tab of Company {0}, choose the Mode.").format(doc.company))
     payload = build_invoice_data(doc, allow_remote)
     if not is_production(doc.company):
         payload["scenarioId"] = _get_sandbox_scenario(

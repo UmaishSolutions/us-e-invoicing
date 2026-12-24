@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.15.0 (December 2026)
+
+`Pak Compliance` is now an app of its own on the desk, next to ERPNext, with its own logo and modules.
+
+### After upgrading
+
+1. **Where the app is now.** Its icon on ERPNext's left edge is gone. Click the logo at the top left of the desk: `Pak Compliance` is on the apps screen.
+2. **After login**, people start on the apps screen if ERPNext was their only app before. To start in ERPNext as before, choose it as `Default App` in `System Settings`. [More about this](docs/administration.md#permissions)
+3. **Bookmarks** from 1.14.0 that begin with `/desk/pak-compliance/` open the home page of the app. Save them again.
+
+In the first releases of version 16, the app was on the apps screen already. There, only its logo changes.
+
+### New
+
+- Four modules on the left edge, each with its own sidebar: `FBR E-Invoicing`, `Tax Return`, `Withholding Tax` and `FBR Setup`. [What is where](docs/user-guide.md#finding-your-way)
+- Customers, suppliers, items, purchase invoices and payments are in these sidebars too, so you can work on them without leaving the app.
+- A logo that can be recognized when it is small: the shield with the check mark
+
+### Changed
+
+- Only people with an accounting role or `System Manager` see the app. Before, everybody saw its icon.
+- What you rearranged in the sidebar of `Pak Compliance` is kept, in the sidebar of `FBR E-Invoicing`.
+- `POS Invoice` and `UOM` are no longer in the sidebar, only on the home page of the app.
+
+### Fixed
+
+- A POS Invoice or a unit of measure that you opened in ERPNext appeared with the sidebar of `Pak Compliance`.
+- Messages about a company whose name ends in "Ltd." no longer end with two full stops.
+
 ## 1.14.0 (December 2026)
 
 Every screen of the app now looks and works like the current desk of Frappe, in light and dark mode, on computers and phones.

@@ -494,7 +494,7 @@ class _Purchases(_Comparison):
                 ", ".join(name for _doctype, name in same[:5])
             )
         elif suppliers:
-            text = _("There is no Purchase Invoice for it yet from {0}.").format(", ".join(suppliers[:3]))
+            text = _("There is no Purchase Invoice from {0} for it yet.").format(", ".join(suppliers[:3]))
             if returns:
                 text += " " + _("If it is their note for the return {0}, enter the number there.").format(
                     ", ".join(returns[:3])

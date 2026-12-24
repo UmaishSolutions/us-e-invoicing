@@ -49,7 +49,7 @@ def make_advance_receipt_invoice(source_name: str, target_doc: str | None = None
     )
     if not account:
         frappe.throw(
-            _("Set the Advance Receipt Invoice Account on the FBR tab of Company {0}.").format(
+            _("On the FBR tab of Company {0}, set the Advance Receipt Invoice Account.").format(
                 payment.company
             )
         )

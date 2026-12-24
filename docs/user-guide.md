@@ -3,6 +3,7 @@
 For the people who write invoices and file returns. Setup, taxes, permissions and troubleshooting are in [Administration](administration.md).
 
 **Every day**
+- [Finding your way](#finding-your-way)
 - [The FBR Dashboard](#the-fbr-dashboard)
 - [Sales Invoices](#sales-invoices)
 - [POS Invoices](#pos-invoices)
@@ -35,9 +36,28 @@ For the people who write invoices and file returns. Setup, taxes, permissions an
 - [Closings](#closings)
 - [Failures and the 24-hour report](#failures-and-the-24-hour-report)
 
+## Finding Your Way
+
+`Pak Compliance` is an app of its own, next to ERPNext. To open it, click the logo at the top left of the desk and choose the green icon with the shield.
+
+![The apps screen with ERPNext and Pak Compliance](images/apps-screen.png)
+
+Its modules are on the left edge:
+
+| Module | What you find there |
+| --- | --- |
+| `FBR E-Invoicing` | the home page, the dashboard, invoices and the queue, customers and suppliers, what is missing in your data, and the records of what was sent |
+| `Tax Return` | sales tax, input tax, the comparison with FBR's list, and closings |
+| `Withholding Tax` | the quarterly statement, deposits and certificates |
+| `FBR Setup` | the settings, outlets, HS Codes and FBR's other lists |
+
+Invoices, customers and items are the same in both apps. If you open them from the sidebar of `Pak Compliance`, you stay there. POS Invoices are on its home page, and open in ERPNext.
+
+You can rearrange the sidebar and the left edge for yourself, as in ERPNext. In the first releases of version 16, all modules are in one sidebar.
+
 ## The FBR Dashboard
 
-`Pak Compliance` is on the left edge of the desk, below ERPNext's own modules: a receipt with a check mark. In the first releases of version 16, it is on the apps screen instead. Open it and choose `FBR Dashboard`.
+Open `Pak Compliance` and choose `Dashboard`.
 
 The dashboard lists every invoice that FBR should have but does not, the most urgent first.
 

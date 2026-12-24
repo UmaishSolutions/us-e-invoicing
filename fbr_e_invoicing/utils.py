@@ -93,9 +93,9 @@ def get_endpoint_mode_error(company=None):
 def get_configuration_error(company):
     """Why invoices of this Company cannot be sent, or ''."""
     if not get_endpoint(company):
-        return _("Choose the Mode on the FBR tab of Company {0}.").format(company)
+        return _("On the FBR tab of Company {0}, choose the Mode.").format(company)
     if not get_token(company):
-        return _("Enter the {0} token on the FBR tab of Company {1}.").format(_(get_mode(company)), company)
+        return _("On the FBR tab of Company {0}, enter the {1} token.").format(company, _(get_mode(company)))
     return get_endpoint_mode_error(company)
 
 

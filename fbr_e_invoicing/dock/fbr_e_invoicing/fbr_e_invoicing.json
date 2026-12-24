@@ -8,15 +8,38 @@
   {
    "added": 0,
    "hidden": 0,
-   "icon": "pak-compliance-soft",
-   "link_to": "Pak Compliance",
+   "icon": "fbr-invoicing-soft",
+   "link_to": "FBR E-Invoicing",
    "link_type": "Sidebar",
-   "title": "Pak Compliance"
+   "title": "FBR E-Invoicing"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "fbr-return-soft",
+   "link_to": "Tax Return",
+   "link_type": "Sidebar",
+   "title": "Tax Return"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "fbr-withholding-soft",
+   "link_to": "Withholding Tax",
+   "link_type": "Sidebar",
+   "title": "Withholding Tax"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "fbr-setup-soft",
+   "link_to": "FBR Setup",
+   "link_type": "Sidebar",
+   "title": "FBR Setup"
   }
  ],
- "modified": "2026-12-24 18:00:00.000000",
+ "modified": "2026-12-25 12:00:00.000000",
  "modified_by": "Administrator",
- "mount_on": "erpnext",
  "name": "fbr_e_invoicing",
  "owner": "Administrator",
  "standard": 1,

@@ -3,6 +3,7 @@
 import frappe
 from frappe.utils import cstr
 
+MODULE = "FBR E-Invoicing"
 # The roles that may open the workspace and the FBR Dashboard.
 ROLES = {"Accounts Manager", "Accounts User", "System Manager"}
 CERTIFICATE_FIELD = "custom_fbr_signing_certificate"
@@ -13,8 +14,16 @@ CERTIFICATE_TYPES = (".p12", ".pfx")
 
 
 def check_app_permission():
-    """Who sees this app on the apps screen."""
+    """Who may work with this app."""
     return not ROLES.isdisjoint(frappe.get_roles())
+
+
+def is_on_apps_screen():
+    """Who sees this app on the desk. An administrator can hide it from somebody by blocking its
+    module. That takes no rights away, so nothing else may ask this."""
+    if not check_app_permission():
+        return False
+    return MODULE not in frappe.get_cached_doc("User", frappe.session.user).get_blocked_modules()
 
 
 def may_open_file(doc, ptype=None, user=None, debug=False):

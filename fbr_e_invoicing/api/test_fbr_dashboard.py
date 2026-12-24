@@ -142,7 +142,7 @@ class TestDashboard(LiveTestCase):
         self.assertIn("Sending is paused", notices())
         self.assertIn("Operational Failure", notices())
         self.set_company(custom_fbr_mode="")
-        self.assertIn("Choose the Mode", notices())
+        self.assertIn("choose the Mode", notices())
 
     def test_nobody_sees_more_than_in_the_lists(self):
         self.one_of_each()
@@ -222,20 +222,20 @@ class TestDashboard(LiveTestCase):
                 self.assertEqual(may_see_chart(status_chart, "read", user), allowed, role)
 
     def test_links_on_the_desk_lead_somewhere(self):
-        # Early version 16 reads the last of these files, every later version the one before it.
-        for path in (
-            "fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json",
-            "fbr_e_invoicing/sidebar/pak_compliance/pak_compliance.json",
-            "workspace_sidebar/pak_compliance.json",
-        ):
-            desk = frappe.get_file_json(frappe.get_app_path("fbr_e_invoicing", *path.split("/")))
+        # Early version 16 reads `workspace_sidebar`, every later version the sidebars of the modules.
+        app = Path(frappe.get_app_path("fbr_e_invoicing"))
+        home = app / "fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json"
+        sidebars = [*app.glob("fbr_e_invoicing/sidebar/*/*.json"), *app.glob("workspace_sidebar/*.json")]
+        self.assertEqual(len(sidebars), 5)
+        for path in (home, *sidebars):
+            desk = frappe.get_file_json(str(path))
             links = [
                 (row.get("link_type") or row["type"], row["link_to"])
                 for table in ("links", "shortcuts", "items")
                 for row in desk.get(table, [])
                 if row.get("link_to")
             ]
-            self.assertGreater(len(links), 15)
+            self.assertGreater(len(links), 4, path)
             for doctype, name in links:
                 self.assertTrue(frappe.db.exists(doctype, name), f"{path}: {doctype} {name}")
 
@@ -378,4 +378,4 @@ class TestSetup(FBRTestCase):
             self.assertEqual((result["ok"], bool(fbr_queue.get_pause(self.company.name))), (ok, not ok))
             self.assertIn(text, result["message"])
         self.set_company(custom_fbr_mode="Production")
-        self.assertIn("Enter the Production token", fbr_client.test_connection(self.company.name)["message"])
+        self.assertIn("enter the Production token", fbr_client.test_connection(self.company.name)["message"])

@@ -289,8 +289,8 @@ def send_report(doc):
     if not recipients:
         frappe.throw(
             _(
-                "Enter the email addresses of FBR and the Commissioner on the FBR tab of "
-                "Company {0}. Or print the report, hand it in yourself and use Mark as Reported."
+                "On the FBR tab of Company {0}, enter the email addresses of FBR and the Commissioner. "
+                "Or print the report, hand it in yourself and use Mark as Reported."
             ).format(doc.company)
         )
     if not cstr(doc.reason).strip():

@@ -11,13 +11,18 @@ required_apps = ["erpnext"]
 # Every whitelisted method must declare its argument types.
 require_type_annotated_api_methods = True
 
+# An app of its own on the desk. Its modules and their order are in `dock/`. There is no
+# `app_logo_url`: with three of them, Frappe shows its own logo on the login page, not ERPNext's.
+app_home = "/desk/pak-compliance"
 add_to_apps_screen = [
     {
         "name": app_name,
-        "logo": "/assets/fbr_e_invoicing/icon.png",
+        "logo": "/assets/fbr_e_invoicing/images/pak-compliance-logo.svg",
         "title": app_title,
-        "route": "/desk/pak-compliance",  # the workspace and the sidebar share this address
-        "has_permission": "fbr_e_invoicing.api.permissions.check_app_permission",
+        "route": app_home,
+        "setup_wizard_text": "Let's get your invoices accepted by FBR.",
+        "has_permission": "fbr_e_invoicing.api.permissions.is_on_apps_screen",
+        "sequence_id": 3,  # after ERPNext (1) and Frappe HR (2)
     }
 ]
 

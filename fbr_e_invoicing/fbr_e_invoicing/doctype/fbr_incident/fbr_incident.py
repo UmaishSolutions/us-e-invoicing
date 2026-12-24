@@ -19,7 +19,7 @@ class FBRIncident(Document):
         if self.restored_on and get_datetime(self.restored_on) < started_on:
             frappe.throw(_("Working Again Since cannot be before Started On."))
         if self.outlet and self.company != frappe.db.get_value("FBR Outlet", self.outlet, "company"):
-            frappe.throw(_("Outlet {0} does not belong to {1}.").format(self.outlet, self.company))
+            frappe.throw(_("Outlet {0} belongs to another Company.").format(self.outlet))
         self.report_by = fbr_incident.get_report_deadline(started_on)
 
     def on_trash(self):

@@ -158,7 +158,7 @@ def _fetch(url, timeout):
     except requests.HTTPError as error:
         code = error.response.status_code if error.response is not None else ""
         if code in (401, 403):
-            raise MasterDataError(_("FBR refused the token of Company {0}.").format(company)) from error
+            raise MasterDataError(_("Company {0}: FBR refused the token.").format(company)) from error
         raise MasterDataError(_("FBR answered with error {0}.").format(code)) from error
     except ValueError as error:
         raise MasterDataError(_("FBR's answer could not be read.")) from error
