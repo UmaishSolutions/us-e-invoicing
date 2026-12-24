@@ -13,6 +13,7 @@ from collections import defaultdict
 
 import frappe
 from frappe import _
+from frappe.permissions import get_allowed_docs_for_doctype, get_user_permissions
 from frappe.utils import add_days, cint, cstr, flt, getdate
 
 from fbr_e_invoicing.api.build_fbr_payload import get_address
@@ -228,6 +229,7 @@ def get_entries(company, from_date, to_date, section=None, party_type=None, part
         ENTRY,
         filters=filters,
         fields=[
+            "name",
             "party_type",
             "party",
             "tax_withholding_category as category",
@@ -293,60 +295,113 @@ def get_statement_date(to_date):
 
 
 class Deposits:
-    """The deposits of a Company, to find the one that a deduction was paid with."""
+    """The deposits of a Company, and which deductions each of them has paid.
 
-    def __init__(self, company, from_date, to_date):
-        self.rows = frappe.get_all(
-            DEPOSIT,
-            filters={"company": company, "from_date": ["<=", to_date], "to_date": [">=", from_date]},
-            fields=[
-                "name",
-                "section",
-                "from_date",
-                "to_date",
-                "party_type",
-                "party",
-                "cpr_no",
-                "deposited_on",
-                "bank",
-                "branch",
-            ],
-            order_by="from_date",
-        )
+    A deposit pays what was withheld in its period, the oldest first, until its amount is used up.
+    What it was not enough for is open, so that nobody certifies a tax that FBR never got.
+    """
 
-    def find(self, entry):
-        """One that was made for this supplier alone comes before the one for all of them."""
-        found = [
-            row
-            for row in self.rows
-            if row.section == entry.section
-            and row.from_date <= entry.withholding_date <= row.to_date
-            and (not row.party or (row.party_type, row.party) == (entry.party_type, entry.party))
-        ]
-        return next((row for row in found if row.party), next(iter(found), None))
+    # A challan is in whole rupees.
+    TOLERANCE = 1
+
+    def __init__(self, company, from_date, to_date, without=None):
+        self.company = company
+        self.rows = self._load(getdate(from_date), getdate(to_date), without)
+        self.paid = defaultdict(list)
+        if self.rows:
+            entries = get_entries(company, self.from_date, self.to_date)
+            self.left = {entry.name: flt(entry.withholding_amount, 2) for entry in entries}
+            for row in self.rows:
+                self._pay(row, entries)
+
+    def _load(self, from_date, to_date, without):
+        """Those with a day in this period. What a deposit has paid also depends on the rest of its
+        own period, and on the deposits that share that one."""
+        while True:
+            rows = frappe.get_all(
+                DEPOSIT,
+                filters={
+                    "company": self.company,
+                    "from_date": ["<=", to_date],
+                    "to_date": [">=", from_date],
+                    "name": ["!=", without or ""],
+                },
+                fields=[
+                    "name",
+                    "section",
+                    "from_date",
+                    "to_date",
+                    "party_type",
+                    "party",
+                    "cpr_no",
+                    "deposited_on",
+                    "bank",
+                    "branch",
+                    "amount",
+                ],
+                order_by="from_date, creation, name",
+            )
+            self.from_date = min([from_date, *(row.from_date for row in rows)])
+            self.to_date = max([to_date, *(row.to_date for row in rows)])
+            if (self.from_date, self.to_date) == (from_date, to_date):
+                break
+            from_date, to_date = self.from_date, self.to_date
+        # The more a deposit is about, the later it comes: one for a single supplier is first.
+        return sorted(rows, key=lambda row: (not row.party, row.to_date - row.from_date))
+
+    def _pay(self, deposit, entries):
+        entries = [entry for entry in entries if is_about(deposit, entry)]
+        # What was given back needed no deposit.
+        given_back = [entry for entry in entries if self.left[entry.name] < 0]
+        for entry in given_back + [entry for entry in entries if self.left[entry.name] > 0]:
+            due = self.left[entry.name]
+            amount = min(due, flt(deposit.amount, 2))
+            if 0 < due - amount < self.TOLERANCE:
+                amount = due
+            if amount:
+                deposit.amount = max(flt(deposit.amount - amount, 2), 0)
+                self.left[entry.name] = flt(due - amount, 2)
+                self.paid[entry.name].append((deposit, amount))
+
+    def get(self, entry):
+        """[(deposit, amount)] that have paid this deduction."""
+        return self.paid.get(entry.name) or []
+
+    def get_open(self, entry):
+        """How much of it was not deposited."""
+        return flt(flt(entry.withholding_amount) - sum(amount for _deposit, amount in self.get(entry)), 2)
+
+
+def is_about(deposit, entry):
+    return (
+        deposit.section == entry.section
+        and getdate(deposit.from_date) <= entry.withholding_date <= getdate(deposit.to_date)
+        and (not deposit.party or (deposit.party_type, deposit.party) == (entry.party_type, entry.party))
+    )
 
 
 @frappe.whitelist()
 def get_open_deposit(company: str, from_date: str, to_date: str, section: str | None = None):
     """For a new deposit: {section, from_date, to_date, amount} of what has none yet. It ends before
-    the next one, because two deposits cannot be about the same days."""
+    the next one, so that each deposit has a period of its own."""
     frappe.has_permission(DEPOSIT, "create", throw=True)
     frappe.has_permission("Company", "read", doc=company, throw=True)
     deposits, found = Deposits(company, from_date, to_date), None
     for entry in get_entries(company, from_date, to_date, section):
         if not entry.section or (found and entry.section != found.section):
             continue
-        if deposit := deposits.find(entry):
-            if found and not deposit.party:
+        amount = deposits.get_open(entry)
+        if not amount or (not found and amount < 0):
+            if found and any(not deposit.party for deposit, _amount in deposits.get(entry)):
                 break
             continue
         found = found or frappe._dict(section=entry.section, from_date=entry.withholding_date, amount=0.0)
         found.to_date = entry.withholding_date
-        found.amount = flt(found.amount + flt(entry.withholding_amount), 2)
+        found.amount = flt(found.amount + amount, 2)
     return found
 
 
-def get_problems(entry, party, deposit):
+def get_problems(entry, party, deposits):
     """What to look at before this goes into the statement, in sentences."""
     problems = []
     if not entry.section:
@@ -356,12 +411,23 @@ def get_problems(entry, party, deposit):
     if party.get("filer_status") == NON_FILER and not entry.lower_deduction_certificate:
         due_rate = get_rate(entry.category, get_group(entry.party_type, party), entry.withholding_date)
         if flt(entry.tax_rate) < due_rate:
-            problems.append(_("The rate for non-filers is {0}%.").format(f"{due_rate:g}"))
-    if entry.section and not deposit and flt(entry.withholding_amount):
-        due = get_due_date(entry.withholding_date)
-        if due < getdate():
-            problems.append(_("No deposit entered. It was due on {0}.").format(frappe.format(due, "Date")))
+            problems.append(_("A non-filer now. The rate for non-filers is {0}%.").format(f"{due_rate:g}"))
+    if entry.section and flt(entry.withholding_amount) > 0:
+        problems.extend(_get_deposit_problems(entry, deposits))
     return problems
+
+
+def _get_deposit_problems(entry, deposits):
+    due, paid, left = get_due_date(entry.withholding_date), deposits.get(entry), deposits.get_open(entry)
+    due_text = frappe.format(due, "Date")
+    if left > 0 and paid:
+        return [_("The deposit is too low: {0} of this tax is missing.").format(f"{left:,.2f}")]
+    if left > 0 and due < getdate():
+        return [_("No deposit entered. It was due on {0}.").format(due_text)]
+    last = max((getdate(deposit.deposited_on) for deposit, _amount in paid), default=due)
+    if last > due:
+        return [_("Deposited late: it was due on {0}.").format(due_text)]
+    return []
 
 
 # ============================================================
@@ -394,9 +460,9 @@ def fill_certificate(doc):
 
     deposits, amounts, known = Deposits(doc.company, doc.from_date, doc.to_date), defaultdict(float), {}
     for row in entries:
-        if deposit := deposits.find(row):
+        for deposit, amount in deposits.get(row):
             known[deposit.name] = deposit
-            amounts[deposit.name] += flt(row.withholding_amount)
+            amounts[deposit.name] += amount
     doc.set("deposits", [])
     for name, deposit in known.items():
         if amount := flt(amounts[name], 2):
@@ -424,20 +490,73 @@ def fill_certificate(doc):
 
 
 def get_open_certificates(company, from_date, to_date, section=None, party_type=None, party=None):
-    """[(party type, party, section)] with tax in this period that no certificate is about yet."""
-    amounts = defaultdict(float)
+    """What to certify in this period: ([wanted], [changed]).
+
+    Wanted are {party_type, party, section, from_date, to_date} with tax that no certificate is about.
+    Changed are the certificates from which something is missing, because it was entered later.
+    """
+    entries = defaultdict(list)
     for row in get_entries(company, from_date, to_date, section, party_type, party):
-        if row.section:
-            amounts[row.party_type, row.party, row.section] += flt(row.withholding_amount)
-    certified = {
-        (row.party_type, row.party, row.section)
-        for row in frappe.get_all(
-            CERTIFICATE,
-            filters=get_overlap(company, from_date, to_date),
-            fields=["party_type", "party", "section"],
+        if row.section and may_see_party(row.party_type, row.party):
+            entries[row.party_type, row.party, row.section].append(row)
+    certificates = defaultdict(list)
+    for row in frappe.get_all(
+        CERTIFICATE,
+        filters=get_overlap(company, from_date, to_date),
+        fields=["name", "party_type", "party", "party_name", "section", "from_date", "to_date"],
+        order_by="from_date",
+    ):
+        certificates[row.party_type, row.party, row.section].append(row)
+
+    wanted, changed = [], []
+    for key, rows in entries.items():
+        for start, end in _get_gaps(getdate(from_date), getdate(to_date), certificates[key]):
+            tax = sum(flt(row.withholding_amount) for row in rows if start <= row.withholding_date <= end)
+            if flt(tax, 2) > 0:
+                wanted.append(
+                    dict(
+                        zip(
+                            ("party_type", "party", "section", "from_date", "to_date"),
+                            (*key, start, end),
+                            strict=True,
+                        )
+                    )
+                )
+        for certificate in certificates[key]:
+            if missing := _get_uncertified(certificate, rows):
+                changed.append({**certificate, "documents": missing})
+    return wanted, changed
+
+
+def _get_gaps(from_date, to_date, certificates):
+    """The parts of a period that none of these certificates is about, the oldest first."""
+    gaps = []
+    for certificate in certificates:
+        if from_date < certificate.from_date:
+            gaps.append((from_date, add_days(certificate.from_date, -1)))
+        from_date = max(from_date, getdate(add_days(certificate.to_date, 1)))
+    return [*gaps, (from_date, to_date)] if from_date <= to_date else gaps
+
+
+def _get_uncertified(certificate, entries):
+    """Documents of its period that a certificate does not have."""
+    listed = set(
+        frappe.get_all(
+            "FBR Withholding Certificate Detail", filters={"parent": certificate.name}, pluck="document"
         )
-    }
-    return [key for key, amount in amounts.items() if flt(amount, 2) > 0 and key not in certified]
+    )
+    found = (
+        row.taxable_name or row.withholding_name
+        for row in entries
+        if certificate.from_date <= row.withholding_date <= certificate.to_date
+    )
+    return list(dict.fromkeys(name for name in found if name not in listed))
+
+
+def may_see_party(doctype, name):
+    """Whether a User Permission keeps this Customer or Supplier from the current user."""
+    permissions = get_user_permissions(frappe.session.user).get(doctype)
+    return not permissions or name in get_allowed_docs_for_doctype(permissions, ENTRY)
 
 
 def get_overlap(company, from_date, to_date):
@@ -462,22 +581,12 @@ def create_certificates(
     """Drafts for everybody from whom tax was withheld in this period."""
     frappe.has_permission(CERTIFICATE, "create", throw=True)
     frappe.has_permission("Company", "read", doc=company, throw=True)
-    wanted = get_open_certificates(company, from_date, to_date, section, party_type, party)
-    created = []
-    for its_type, name, its_section in wanted[:MAX_CERTIFICATES]:
-        doc = frappe.new_doc(CERTIFICATE)
-        doc.update(
-            {
-                "company": company,
-                "party_type": its_type,
-                "party": name,
-                "section": its_section,
-                "from_date": from_date,
-                "to_date": to_date,
-            }
-        )
-        created.append(doc.insert().name)
-    return {"created": created, "left": len(wanted) - len(created)}
+    wanted, changed = get_open_certificates(company, from_date, to_date, section, party_type, party)
+    created = [
+        frappe.get_doc({"doctype": CERTIFICATE, "company": company, **values}).insert().name
+        for values in wanted[:MAX_CERTIFICATES]
+    ]
+    return {"created": created, "left": len(wanted) - len(created), "changed": changed}
 
 
 # ============================================================

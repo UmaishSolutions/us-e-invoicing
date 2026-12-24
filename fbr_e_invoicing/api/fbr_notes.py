@@ -26,6 +26,7 @@ from fbr_e_invoicing.api.fbr_tax import (
     get_bucket_by_name,
     iter_tax_details,
 )
+from fbr_e_invoicing.api.fbr_withheld_sales_tax import ROW_FIELD
 
 
 def get_changes(doc, get_amounts):
@@ -91,25 +92,14 @@ def get_debit_note_data(doc):
         if doc.get("return_against")
         else None
     )
-    taxes = _get_sales_taxes(doc)
-    items = [
-        frappe._dict(
-            name=get_name_beside_description(row),
-            description=get_item_description(row),
-            hs_code=(frappe.get_cached_value("Item", row.item_code, "custom_hs_code") or "")
-            if row.item_code
-            else "",
-            qty=abs(flt(row.qty)),
-            uom=row.uom,
-            value=abs(flt(row.base_net_amount)),
-            rate=taxes[row.name].rate,
-            tax=taxes[row.name].amount,
-        )
-        for row in doc.items
-    ]
+    items = get_purchase_items(doc)
     value = flt(sum(item.value for item in items), 2)
     tax = flt(sum(item.tax for item in items), 2)
-    total = abs(flt(doc.base_grand_total))
+    # The value of the note does not depend on who pays the tax to FBR.
+    withheld = sum(
+        flt(row.base_tax_amount_after_discount_amount) for row in doc.taxes if cint(row.get(ROW_FIELD))
+    )
+    total = abs(flt(doc.base_grand_total) + withheld)
     currency = frappe.get_cached_value("Company", doc.company, "default_currency")
     title = _("DEBIT NOTE")
     notice = get_notice(doc) if is_note else _("THIS PURCHASE INVOICE IS NOT A RETURN")
@@ -150,6 +140,26 @@ def get_debit_note_data(doc):
         changes=get_changes(doc, _get_purchase_amounts) if is_note and original else [],
         signature=get_signature_image(doc),
     )
+
+
+def get_purchase_items(doc):
+    """The rows of a Purchase Invoice with their sales tax, in company currency and all positive."""
+    taxes = _get_sales_taxes(doc)
+    return [
+        frappe._dict(
+            name=get_name_beside_description(row),
+            description=get_item_description(row),
+            hs_code=(frappe.get_cached_value("Item", row.item_code, "custom_hs_code") or "")
+            if row.item_code
+            else "",
+            qty=abs(flt(row.qty)),
+            uom=row.uom,
+            value=abs(flt(row.base_net_amount)),
+            rate=taxes[row.name].rate,
+            tax=taxes[row.name].amount,
+        )
+        for row in doc.items
+    ]
 
 
 def _get_purchase_amounts(doc):

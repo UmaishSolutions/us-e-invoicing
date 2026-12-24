@@ -138,6 +138,13 @@ def get_fbr_debit_note(doc):
     return get_debit_note_data(doc)
 
 
+def get_fbr_sales_tax_certificate(doc):
+    """What a supplier gets for sales tax that was withheld, rule 150ZZI(8) of the Sales Tax Rules."""
+    from fbr_e_invoicing.api.fbr_sales_tax_certificate import get_certificate_data
+
+    return get_certificate_data(doc)
+
+
 def get_fbr_letterhead(doc):
     """The top of a closing, a failure report, a signboard or a withholding certificate."""
     from fbr_e_invoicing.api.fbr_letterhead import get_letterhead, get_signature_image

@@ -6,6 +6,8 @@ For those who set up the app and keep it running. The first setup is in the [REA
 - [The FBR tab of the Company](#the-fbr-tab-of-the-company)
 - [Taxes](#taxes)
 - [Withholding tax](#withholding-tax)
+- [Sales tax withheld from suppliers](#sales-tax-withheld-from-suppliers)
+- [Tax deadlines](#tax-deadlines)
 - [How invoices are sent](#how-invoices-are-sent)
 - [Notifications](#notifications)
 - [Invoices by email](#invoices-by-email)
@@ -43,6 +45,8 @@ Each Company has its own settings and tokens. The top of the tab shows what it d
 | `Signing Certificate`, `Certificate Password` | See [Digital signatures](#digital-signatures). |
 | `Email Invoices to Customers`, `Email Template` | See [Invoices by email](#invoices-by-email). |
 | `Failure Reports` | See [Notifications](#notifications). |
+| `Withhold Sales Tax from Suppliers` and its accounts | See [Sales tax withheld from suppliers](#sales-tax-withheld-from-suppliers). |
+| `Remind of Tax Deadlines` and everything below it | See [Tax deadlines](#tax-deadlines). |
 
 ## Taxes
 
@@ -135,6 +139,30 @@ They are doubled if the supplier is not on the Active Taxpayers List. For sales 
 
 **Sites from before version 1.13** also have the old categories. Their names contain a rate, and they take the tax from the amount without sales tax. They still work and are not changed. To switch, click `Create Missing Accounts and Templates` on `FBR E-Invoicing Setup`, then choose the new categories on your suppliers and items. Start with a new financial year or quarter if you can: ERPNext counts the limit of Rs 75,000 or Rs 30,000 for each category from the beginning.
 
+## Sales tax withheld from suppliers
+
+This is about the 5% that a buyer keeps back from suppliers who are not active taxpayers. What it means for purchases is in the [User Guide](user-guide.md#sales-tax-you-withhold).
+
+1. Look at the report `FBR Taxpayer Status` for your suppliers. The app goes by their `Sales Tax Status`, so everybody should have a number and a status. FBR is asked every week if the Company is in `Production` mode.
+2. On the FBR tab of the Company, tick `Withhold Sales Tax from Suppliers` and save.
+
+If you choose no accounts, the app creates two under your liabilities: `Sales Tax Withheld from Suppliers`, which you owe to FBR, and `Sales Tax on Services Withheld from Suppliers`, which you owe to a province. When you pay, book the payment against them.
+
+Purchase Invoices that are submitted already do not change. Drafts change when they are saved. `FBR Input Tax Report` lists purchases on which the tax was not kept back.
+
+## Tax deadlines
+
+Tick `Remind of Tax Deadlines` on the FBR tab of the Company to get the [list of deadlines](user-guide.md#tax-deadlines) of the next three months. It grows every night.
+
+| Setting | What it does |
+| --- | --- |
+| `Remind Days Before` | How many days before a date the first reminder is sent. |
+| `Kind of Taxpayer`, `Last Month of the Tax Year` | Decide when advance tax and the income tax return are due. |
+| `Sales Tax`, `Withheld Income Tax`, `Income Tax` | What you want to be reminded of. |
+| `Sales Tax on Services of a Province` | Tick it if you file a return in a province. |
+
+If you change these, the coming entries change with them. Entries with another date, a remark or an attachment stay as they are.
+
 ## How invoices are sent
 
 An invoice waits in the `FBR Queue` until FBR has answered. A background job sends the invoices of each Company one after the other, new sales before older ones. FBR has 30 seconds to answer.
@@ -157,11 +185,12 @@ Whatever is sent and answered is kept in `FBR Logs`. Nobody can change these rec
 | --- | --- | --- |
 | The person who sent the invoice | FBR did not accept it | In ERPNext, 10 per hour at most |
 | The people in charge | Every morning at 8, if invoices need attention | In ERPNext and by email |
+| The people in charge | At 8 in the morning, if a [tax deadline](#tax-deadlines) is near, today or over | In ERPNext and by email |
 | The people in charge | FBR cannot be reached, records do not match, or a [24-hour report](user-guide.md#failures-and-the-24-hour-report) is due | In ERPNext and by email |
 
 In ERPNext, the people in charge are all users with the role `Accounts Manager` who may see the Company. Emails go to the addresses in `Alert These Staff Members`, or to the same managers if that is blank. They need an outgoing `Email Account`.
 
-You can switch off the first two on `FBR E-Invoicing Setup`. The last two only happen in `Production` mode.
+You can switch off the first two on `FBR E-Invoicing Setup`, and the deadlines on the Company. The daily summary and the alerts in the last row only happen in `Production` mode.
 
 **Reports to FBR and the Commissioner** are sent by a person, with one exception. If you set `Reports to FBR` to `Automatic`, connection failures are emailed to the two addresses below it without asking, and again once the connection is back.
 
@@ -198,7 +227,7 @@ The app uses ERPNext's own roles. You can change them in the `Role Permissions M
 
 | Role | What it can do |
 | --- | --- |
-| `Accounts User` | Open the dashboard and the reports, compare with FBR's lists, read closings and the queue, record failures and send their report. |
+| `Accounts User` | Open the dashboard and the reports, compare with FBR's lists, read closings and the queue, record failures and send their report, mark tax deadlines as done. |
 | `Accounts Manager` | All of that. Also create closings, manage outlets and the queue, read `FBR Logs`, and create missing tax accounts and templates. |
 | `Sales Manager` | Manage the queue. |
 | `System Manager` | Everything, including the settings and `Fetch from FBR`. |
@@ -306,6 +335,8 @@ Records from before the encryption was introduced are encrypted by `migrate`. Ba
 
 Create an `FBR Outlet` for each shop or counter. Its `To Do` shows what is missing there.
 
+Choose the `POS Profile` that is used there. Its invoices then get the `Province` and the `Software Registration No` of the outlet. If you leave these blank, they get those of the Company. `Show Invoices` opens the report about them.
+
 **Signboard:** every outlet has to display FBR's logo, the text "Integrated with FBR" and the software registration number (rule 150R(11)). Print it with the `FBR Signboard` format. The logo in the app is small. Ask FBR for a larger file if the sign gets big.
 
 **Camera:** FBR may require sales at an outlet to be filmed, and the recordings to be kept for at least a month (rule 150R(8)). Tick `FBR Requires a Camera Here` only if it does. The app does not connect to the camera. It keeps track of whether the camera is there, how long recordings are kept, and when somebody last checked.
@@ -316,8 +347,9 @@ Create an `FBR Outlet` for each shop or counter. Its `To Do` shows what is missi
 | --- | --- |
 | Send waiting invoices | every 5 minutes, and right after an invoice is posted |
 | Follow up on failures and their reports | every 15 minutes |
-| Daily summary | 8:00 |
+| Daily summary, reminders of tax deadlines | 8:00 |
 | Closings of the days, weeks and months that ended | every night |
+| Tax deadlines of the next three months | every night |
 | Ask FBR about [customers and suppliers](#active-taxpayers-and-filers) | every night |
 | Update HS Codes and units from FBR | every week |
 | Withholding rates for a new tax year | every month |
@@ -350,6 +382,7 @@ The function gets the invoice as `doc` and the name of the event as `method`. An
 | Tax is missing, doubled or at an old rate | Run `FBR Data Check` with the type `Tax Templates`. |
 | `FBR Logs` says that a record cannot be decrypted | The `encryption_key` in `site_config.json` is not the one it was stored with. Bring back the old one. |
 | New fields or buttons are missing after an update | Run `bench --site <site-name> migrate` and `bench restart`. |
+| `migrate` or the installation stops with `Row size too large` | A table of MariaDB has room for a limited number of fields, and other apps have filled it. `bench --site <site-name> trim-tables --dry-run` lists columns whose fields were deleted long ago. Without `--dry-run`, it makes a backup and removes them. Then run `migrate` again. |
 | Emails do not arrive | Is there an outgoing `Email Account`? The `Email Queue` shows what went wrong. |
 
 Technical errors are in the `Error Log`. Their titles begin with `FBR`. If a connection failed, its details are in the `FBR Logs` of the invoice, as `connectionError` in `Response Data`.

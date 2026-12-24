@@ -163,24 +163,26 @@ Object.assign(fbr_e_invoicing, {
 
 	// Send several invoices now. `rows`: [{doctype, name}]
 	async post_many(rows) {
-		const results = [];
-		for (const doctype of new Set(rows.map((row) => row.doctype))) {
-			const docnames = rows.filter((row) => row.doctype === doctype).map((row) => row.name);
-			// A request must not take too long.
-			for (let start = 0; start < docnames.length; start += 100) {
-				results.push(
-					await fbr_e_invoicing.call(
+		const queued = [];
+		const skipped = [];
+		try {
+			for (const doctype of new Set(rows.map((row) => row.doctype))) {
+				const docnames = rows.filter((row) => row.doctype === doctype).map((row) => row.name);
+				// A request must not take too long.
+				for (let start = 0; start < docnames.length; start += 100) {
+					const result = await fbr_e_invoicing.call(
 						"fbr_queue.post_invoices_to_fbr",
 						{ doctype, docnames: docnames.slice(start, start + 100) },
 						__("Adding the invoices to the queue...")
-					)
-				);
+					);
+					queued.push(...result.queued);
+					skipped.push(...result.skipped);
+				}
 			}
+		} finally {
+			// Also if a later request failed: the first invoices are on their way already.
+			fbr_e_invoicing.show_queued({ queued, skipped });
 		}
-		fbr_e_invoicing.show_queued({
-			queued: results.flatMap((result) => result.queued),
-			skipped: results.flatMap((result) => result.skipped),
-		});
 	},
 
 	// What became of several invoices: how many are being sent, and why the others are not.
@@ -375,7 +377,7 @@ Object.assign(fbr_e_invoicing, {
 					fieldname: "corrected_on",
 					fieldtype: "Datetime",
 					label: __("On"),
-					default: frappe.datetime.now_datetime(),
+					default: frappe.datetime.system_datetime(),
 					reqd: 1,
 				},
 				{ fieldtype: "Column Break" },

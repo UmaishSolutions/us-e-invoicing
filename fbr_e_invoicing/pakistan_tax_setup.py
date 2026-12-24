@@ -12,7 +12,7 @@ from collections import defaultdict
 
 import frappe
 from frappe import _
-from frappe.utils import add_days, cstr, flt, getdate, nowdate
+from frappe.utils import add_days, cstr, escape_html, flt, getdate, nowdate
 
 from fbr_e_invoicing.api.fbr_withholding import GROUPS, get_group_name
 
@@ -54,7 +54,7 @@ def create_missing(company: str | None = None):
         errors.extend(result.errors)
         for doctype, count in result.created.items():
             created[doctype] += count
-    extend_withholding_rates()
+    extend_withholding_rates(errors)
     return {"companies": companies, "created": created, "errors": errors}
 
 
@@ -138,8 +138,29 @@ def _create(result, **values):
     return doc.name
 
 
+def get_or_create_account(company, key):
+    """One ledger of `tax_accounts.json`, for whoever has just decided to use it."""
+    result = frappe._dict(company=company, created=defaultdict(int), errors=[])
+    account = _get_finder(result)(key)
+    if result.errors:
+        errors = "<br>".join(escape_html(error) for error in result.errors)
+        frappe.msgprint(errors, title=_("Account"), indicator="orange")
+    return account
+
+
 def _create_accounts(result):
     """Returns {(account name, root type): account} of the ledgers."""
+    get = _get_finder(result)
+    # Groups come with the first account in them.
+    return {
+        (row["account_name"], row["root_type"]): get(row["key"])
+        for row in _load("tax_accounts")
+        if not row.get("is_group")
+    }
+
+
+def _get_finder(result):
+    """A function that finds or creates an account of `tax_accounts.json`."""
     company = result.company
     currency = frappe.get_cached_value("Company", company, "default_currency")
     existing, roots = {}, {}
@@ -184,12 +205,7 @@ def _create_accounts(result):
             )
         return existing[found]
 
-    # Groups come with the first account in them.
-    return {
-        (row["account_name"], row["root_type"]): get(key)
-        for key, row in rows.items()
-        if not row.get("is_group")
-    }
+    return get
 
 
 def _get_tax_account(accounts, name):
@@ -311,6 +327,9 @@ def _add_company_to_category(result, name, account):
 def _save_category(doc, errors=None):
     try:
         doc.save(ignore_permissions=True)
+    except frappe.QueryDeadlockError:
+        # The database has undone everything that was created so far.
+        raise
     except Exception as error:
         frappe.clear_last_message()
         frappe.log_error(title=f"Pakistan Tax Setup: {doc.name}", message=frappe.get_traceback())
@@ -318,7 +337,7 @@ def _save_category(doc, errors=None):
             errors.append(f"{doc.name}: {error}")
 
 
-def extend_withholding_rates():
+def extend_withholding_rates(errors=None):
     """Every month: a rate for the current tax year where the last one has run out."""
     names = [row["name"] for row in _load("withholding_categories")]
     names += _load("former_withholding_categories")
@@ -344,4 +363,4 @@ def extend_withholding_rates():
                 },
             )
         if ended:
-            _save_category(doc)
+            _save_category(doc, errors)

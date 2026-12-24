@@ -1,11 +1,14 @@
 # Copyright (c) 2027, Umaish Solutions and contributors
 # For license information, please see license.txt
 
+from unittest.mock import patch
+
 import frappe
 from frappe.desk.query_report import run
 from frappe.utils import random_string
 
 from fbr_e_invoicing.api.fbr_test_case import STANDARD, FBRTestCase
+from fbr_e_invoicing.fbr_e_invoicing.report.fbr_data_check.fbr_data_check import execute
 from fbr_e_invoicing.utils import SETTINGS
 
 
@@ -174,3 +177,8 @@ class TestFBRDataCheck(FBRTestCase):
         self.assertEqual(set(problems), {items.name, template.name})
         self.assertIn("Sindh is 15%", problems[items.name])
         self.assertIn("Islamabad Capital Territory is 15%", problems[template.name])
+
+    def test_nothing_to_check_is_not_the_same_as_nothing_missing(self):
+        for rows, text in (([], "nothing to check"), ([(frappe._dict(name="x"), [])], "Nothing is missing")):
+            with patch(f"{execute.__module__}._check_items", return_value=([], rows)):
+                self.assertIn(text, execute({"check_for": "Items", "company": self.company.name})[2])

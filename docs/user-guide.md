@@ -16,13 +16,15 @@ For the people who write invoices and file returns. Setup, taxes, permissions an
 - [Returns and debit notes](#returns-and-debit-notes)
 - [Correcting an invoice FBR has accepted](#correcting-an-invoice-fbr-has-accepted)
 
-**Before the sales tax return**
-- [What to look at](#before-the-sales-tax-return)
+**Returns and deadlines**
+- [Tax deadlines](#tax-deadlines)
+- [Before the sales tax return](#before-the-sales-tax-return)
 - [Purchases and input tax](#purchases-and-input-tax)
 - [Comparing with FBR's list](#comparing-with-fbrs-list)
 
 **Withholding tax**
 - [Tax you withhold](#tax-you-withhold)
+- [Sales tax you withhold](#sales-tax-you-withhold)
 - [Tax that customers withhold from you](#tax-that-customers-withhold-from-you)
 
 **Items, customers and records**
@@ -47,7 +49,7 @@ Its modules are on the left edge:
 | Module | What you find there |
 | --- | --- |
 | `FBR E-Invoicing` | the home page, the dashboard, invoices and the queue, customers and suppliers, what is missing in your data, and the records of what was sent |
-| `Tax Return` | sales tax, input tax, the comparison with FBR's list, and closings |
+| `Tax Return` | tax deadlines, sales tax, input tax, the comparison with FBR's list, and closings |
 | `Withholding Tax` | the quarterly statement, deposits and certificates |
 | `FBR Setup` | the settings, outlets, HS Codes and FBR's other lists |
 
@@ -74,6 +76,8 @@ To send several invoices at once, tick them and click `Post to FBR`. Click a sta
 The boxes above the list count the invoices that need attention, and show the sales and taxes FBR accepted this month. Click `Waiting to Be Sent`, `Accepted This Month` or `Taxes This Month` to see the invoices behind the figure. `Left to Correct This Month` is FBR's [limit for corrections](#correcting-an-invoice-fbr-has-accepted).
 
 If FBR does not accept an invoice you sent, ERPNext notifies you as well.
+
+`Connections` on an invoice leads to everything that was sent to FBR and answered, and to its place in the queue.
 
 ## Sales Invoices
 
@@ -123,7 +127,7 @@ The FBR tab shows what FBR said and where to look. FBR has not recorded the invo
 
 You do not have to do anything. Invoices wait in the queue and are sent when FBR answers again. Until then they print with `ISSUED IN OFFLINE MODE`.
 
-They have to be uploaded within 24 hours after the connection is back (rule 150XC). The report `FBR Invoice Status` shows how long each one has been waiting.
+They have to be uploaded within 24 hours after the connection is back (rule 150XC). The report `FBR Invoice Status` shows how long each one has been waiting, and the dashboard warns you when invoices are older than that.
 
 ## When FBR's answer got lost
 
@@ -197,6 +201,36 @@ FBR lets each item be edited once. An invoice that was edited can no longer be c
 
 **The monthly limit:** corrections may not exceed 10% of last month's sales. The dashboard, the dialog and `FBR Invoice Status` show how much is left. This is an estimate from the records in ERPNext, so it warns you but blocks nothing. FBR's portal decides. Corrections approved by the Commissioner do not count.
 
+## Tax Deadlines
+
+The app keeps a list of what is due, and reminds you in time. It is off at first. Somebody who may edit the Company turns it on with `Remind of Tax Deadlines` on its [FBR tab](administration.md#tax-deadlines).
+
+The FBR Dashboard shows what comes next. The whole list is under `Tax Return` > `Tax Deadline`, where you can also change to the calendar.
+
+![The list of tax deadlines of a made-up company](images/tax-deadlines.png)
+
+| What is due | When |
+| --- | --- |
+| Sales tax of a month | pay by the 15th, file by the 18th of the next month (rule 18 of the Sales Tax Rules) |
+| Sales tax on services, for a province | usually the same days |
+| Withheld income tax | deposit within 7 days after the week ends on Sunday (rule 43 of the Income Tax Rules) |
+| Withholding statement of a quarter | by the 20th of the next month (section 165 of the Income Tax Ordinance) |
+| Advance income tax of a quarter | companies and AOPs by 25 September, 25 December, 25 March and 15 June. Individuals by the 15th of these months (section 147). |
+| Income tax return | by 31 December for companies whose tax year ends from January to June, by 30 September for everybody else (section 118) |
+
+**When something is done**, open it and click `Mark as Done`. You can enter the number of the challan (CPR) or the acknowledgement and the amount, and attach the file. If it does not apply to you, click `Not Needed`. `Show the Figures` opens the report with the amounts.
+
+**If FBR extends a date**, change the `Due Date`.
+
+**For anything else** that is due, such as EOBI or professional tax, add a `Tax Deadline` with `What Is Due` = `Other`.
+
+The people in charge are reminded some days before, on the day itself, on the day after, and then every week until it is done.
+
+Good to know:
+- Withheld income tax has no entry in the list, because it depends on your payments. It appears on the dashboard and in the reminders as long as [no deposit](#tax-you-withhold) was entered for a week.
+- **Provinces have dates of their own for some services.** Ask your tax adviser, and change the date.
+- Nothing is filed or paid by this. You do that in IRIS and at your bank.
+
 ## Before the sales tax return
 
 FBR fills in the sales of your return (Annexure-C) from the invoices it has, and matches your purchases with what your suppliers have reported. What is missing on either side has to be found before you file.
@@ -209,6 +243,8 @@ The FBR Dashboard has a card `Sales Tax Return` for last month, which shows what
 | whether the month is closed, and balanced | [Closings](#closings) |
 | whether sales and purchases match FBR's own lists | [Comparing with FBR's list](#comparing-with-fbrs-list) |
 | whether something on a purchase could cost you its input tax | [Purchases and input tax](#purchases-and-input-tax) |
+
+It also shows the [sales tax you have withheld](#sales-tax-you-withhold) from suppliers, which you pay with this return.
 
 The card changes nothing at FBR and does not file the return.
 
@@ -275,11 +311,11 @@ ERPNext calculates the income tax that you withhold from suppliers. The app adds
 
 Goods are taxed once you have bought for Rs 75,000 from a supplier in the financial year, services from Rs 30,000 on. The tax is then due on the earlier invoices as well, and ERPNext adds it by itself.
 
-**3. Deposit the tax**, then click `Enter Deposit` in the report `FBR Withholding Statement` and enter the number of the challan (CPR). The app fills in the section, the days and the amount that have no deposit yet. One deposit is enough for everything under one section in a week or month. FBR wants the tax within 7 days after the week ends on Sunday (rule 43).
+**3. Deposit the tax**, then click `Enter Deposit` in the report `FBR Withholding Statement` and enter the number of the challan (CPR). The app fills in the section, the days and the amount that have no deposit yet. One deposit is enough for everything under one section in a week or month. If it was too low, enter a second one for the same days. FBR wants the tax within 7 days after the week ends on Sunday (rule 43), and the app can [remind you](#tax-deadlines).
 
-**4. File the statement.** FBR wants it for every quarter until the 20th of the next month, also if nothing was withheld (section 165). The same report has the figures for it. `What to Check` shows what is missing: the NTN or CNIC, a deposit that is late, or a non-filer who was taxed at the rate of filers.
+**4. File the statement.** FBR wants it for every quarter until the 20th of the next month, also if nothing was withheld (section 165). The same report has the figures for it. `What to Check` shows what is missing: the NTN or CNIC, a deposit that is late or too low, or a non-filer who was taxed at the rate of filers.
 
-**5. Give out the certificates.** In the report, click `Create Certificates`. Each supplier gets a draft for each section. Check them, submit and print them. By law, a supplier gets the certificate with the payment. If not, it is due within 15 days after the financial year, or within 7 days if the supplier asks for it (section 164, rule 42). A certificate can only be submitted when the tax is deposited, because it confirms this.
+**5. Give out the certificates.** In the report, click `Create Certificates`. Each supplier gets a draft for each section. Check them, submit and print them. By law, a supplier gets the certificate with the payment. If not, it is due within 15 days after the financial year, or within 7 days if the supplier asks for it (section 164, rule 42). A certificate can only be submitted when the tax is deposited, because it confirms this. If you enter an invoice of the period later, `Create Certificates` tells you which certificate does not have it.
 
 Good to know:
 - **ERPNext withholds with the invoice, not with the payment.** The law asks for the tax when you pay. If you pay in another month, enter the deposit for the period in which ERPNext has withheld.
@@ -290,6 +326,38 @@ Good to know:
 - **Advance tax from customers** (sections 236G and 236H) works in the same way with the categories `WHT 236G` and `WHT 236H` on the Customer. It is added to the invoice and is not sent to FBR with it.
 
 ![The withholding statement of a made-up company: two entries need attention](images/withholding-statement.png)
+
+## Sales Tax You Withhold
+
+If you buy taxable goods from a supplier who is not on FBR's Active Taxpayers List, you keep back 5% of their value and pay it to FBR yourself, with your sales tax return (section 3(7) and the Eleventh Schedule of the Sales Tax Act). Since the Finance Act, 2026 this applies to individuals and AOPs as well as companies.
+
+It starts when an administrator ticks `Withhold Sales Tax from Suppliers` on the [FBR tab of the Company](administration.md#sales-tax-withheld-from-suppliers).
+
+**1. Write the Purchase Invoice as usual.** If the `Sales Tax Status` of the supplier is not `Active`, a row in the taxes table takes off 5% of the value of the goods. If the supplier has no NTN, CNIC or STN, the same happens. If there is a number but no status yet, the app keeps nothing back and tells you to [ask FBR](#active-taxpayers-and-filers).
+
+**2. Change it if you have to**, with `Withhold Sales Tax` on the FBR tab of the invoice:
+
+| Choice | For |
+| --- | --- |
+| Blank | what the app finds out by itself, as above |
+| `5% of the Value` | goods that the app does not recognize as taxable |
+| `Whole Sales Tax` | advertisements. Also cane molasses, and all goods that government bodies buy, if the supplier is not active. |
+| `80% of the Sales Tax` | coal, crushed stone, silica, waste paper and plastic waste. Also lead, if you make batteries, and gypsum and limestone, if you make cement. |
+| `1/5 of the Sales Tax` | government bodies and companies that are not registered for sales tax, when they buy from active taxpayers |
+| `1/10 of the Sales Tax` | the same, if the supplier is registered as a wholesaler, dealer or distributor |
+| `Nothing` | when the law makes an exception, for example for importers who have paid the value addition tax on the goods |
+
+**3. Give the supplier the certificate.** On the submitted invoice, use `View > Sales Tax Certificate`.
+
+**4. Pay it with the return of the month** in which you bought the goods. If you are not registered for sales tax, use form STR-28. The FBR Dashboard shows the amount. For the single invoices, open `FBR Input Tax Report` and tick `Only with Sales Tax Withheld`.
+
+Good to know:
+- What you keep back is **not input tax**. You cannot claim it (rule 150ZZI of the Sales Tax Rules).
+- The app leaves out what the Schedule leaves out, such as electricity, gas, petroleum products, cooking oil, telecommunication and 3rd Schedule goods, as well as exempt goods, services, and suppliers abroad. It goes by the `HS Code` and the `Sale Type` of the item.
+- A return gives the supplier back the same share.
+- Sales tax on services that you keep back belongs to the province, and has an account of its own.
+- **Toll manufacturing** has a rule of its own that the app does not calculate. Enter this tax in the taxes table yourself, as a deduction with the type `Actual`. It is then not on the certificate and not in the report.
+- The rules have many exceptions. Ask your tax adviser which apply to you.
 
 ## Tax that customers withhold from you
 
@@ -432,7 +500,8 @@ An administrator [chooses once](administration.md#printing) which formats are us
 | `FBR Debit Note` | [goods you send back](#goods-you-send-back-to-a-supplier) to a supplier |
 | `FBR Comparison Report` | a [comparison with FBR's list](#comparing-with-fbrs-list) |
 | `FBR Closing Report` | a [closing](#closings) |
-| `FBR Withholding Certificate` | a certificate of the [tax you have withheld](#tax-you-withhold) |
+| `FBR Withholding Certificate` | a certificate of the [income tax you have withheld](#tax-you-withhold) |
+| `FBR Sales Tax Certificate` | a certificate of the [sales tax you have withheld](#sales-tax-you-withhold), from the Purchase Invoice |
 | `FBR Failure Report` | the [24-hour report](#failures-and-the-24-hour-report) |
 | `FBR Signboard` | the sign that has to be displayed at each [outlet](administration.md#outlets-signboard-and-camera) |
 
@@ -464,8 +533,8 @@ A receipt also shows [tax that the customer has withheld](#tax-that-customers-wi
 
 | Report | What it shows |
 | --- | --- |
-| `FBR Invoice Status` | Every invoice with its status at FBR, its number, how long it has been waiting, and why. Tick invoices and click `Post Selected to FBR` to send them. |
-| `FBR Sales Tax Report` | Sales and taxes by item, for the monthly return. Filter by province to get the sales tax on services of each provincial authority. |
+| `FBR Invoice Status` | Every invoice with its status at FBR, its number, how long it has been waiting, and why. Tick invoices and click `Post Selected to FBR` to send them. Filter by `POS Profile` to see one till. |
+| `FBR Sales Tax Report` | Sales and taxes by item, for the monthly return. Choose `Goods` under `Sales Tax On` for the return to FBR. Choose `Services` and a province for the return to its authority. |
 | `FBR Input Tax Report` | Purchases with the taxes on them, and what could keep FBR from accepting the [input tax](#purchases-and-input-tax). |
 | `FBR Withholding Statement` | Income tax you have [withheld](#tax-you-withhold), with the deposits, for the quarterly statement. |
 | `FBR Data Check` | Items, customers and tax templates that need attention. |
@@ -493,7 +562,7 @@ Failures, damage and tampering have to be reported to FBR and the Commissioner w
 
 | Type | When |
 | --- | --- |
-| `Operational Failure` | FBR cannot be reached or refuses the token. It ends by itself when FBR answers again. |
+| `Operational Failure` | FBR cannot be reached or refuses the token. It ends by itself when FBR answers again. The app asks every 15 minutes, also when nothing is sold. |
 | `Inconsistent Data` | A closing finds an invoice whose amounts differ from what FBR accepted, that has no record, or that was cancelled only in ERPNext. |
 | `Tampering` | Records sent to FBR were changed or removed after their day was closed, or cannot be decrypted. Restoring a backup or changing the encryption key also causes this, so look first. |
 

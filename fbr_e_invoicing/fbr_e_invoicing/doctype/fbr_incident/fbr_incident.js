@@ -2,6 +2,20 @@
 // For license information, please see license.txt
 // {% include "fbr_e_invoicing/public/js/fbr_actions.js" %}
 
+// Stays open with what was typed when the server refuses.
+function ask_and_run(title, fields, run) {
+	const dialog = new frappe.ui.Dialog({
+		title,
+		fields,
+		primary_action_label: __("Save"),
+		async primary_action(values) {
+			await run(values);
+			dialog.hide();
+		},
+	});
+	dialog.show();
+}
+
 frappe.ui.form.on("FBR Incident", {
 	setup(frm) {
 		frm.set_query("outlet", () => ({ filters: { company: frm.doc.company } }));
@@ -15,7 +29,7 @@ frappe.ui.form.on("FBR Incident", {
 		};
 
 		if (frm.doc.status === "Open") {
-			const hours = moment(frm.doc.report_by).diff(frappe.datetime.now_datetime(), "minutes") / 60;
+			const hours = moment(frm.doc.report_by).diff(frappe.datetime.system_datetime(), "minutes") / 60;
 			frm.dashboard.set_headline(
 				hours > 0
 					? __("Report this to FBR and the Commissioner within {0} hours.", [Math.floor(hours)])
@@ -23,15 +37,17 @@ frappe.ui.form.on("FBR Incident", {
 				hours > 6 ? "orange" : "red"
 			);
 			frm.add_custom_button(__("No Report Needed"), () =>
-				frappe.prompt(
-					{
-						fieldname: "reason",
-						fieldtype: "Small Text",
-						label: __("Why No Report Is Needed"),
-						reqd: 1,
-					},
-					({ reason }) => run("set_no_report_needed", { reason }),
-					__("No Report Needed")
+				ask_and_run(
+					__("No Report Needed"),
+					[
+						{
+							fieldname: "reason",
+							fieldtype: "Small Text",
+							label: __("Why No Report Is Needed"),
+							reqd: 1,
+						},
+					],
+					({ reason }) => run("set_no_report_needed", { reason })
 				)
 			);
 		}
@@ -50,7 +66,8 @@ frappe.ui.form.on("FBR Incident", {
 			frm.add_custom_button(
 				__("Mark as Reported"),
 				() =>
-					frappe.prompt(
+					ask_and_run(
+						__("Mark as Reported"),
 						[
 							{
 								fieldname: "reported_through",
@@ -64,7 +81,7 @@ frappe.ui.form.on("FBR Incident", {
 								fieldname: "reported_on",
 								fieldtype: "Datetime",
 								label: __("Reported On"),
-								default: frappe.datetime.now_datetime(),
+								default: frappe.datetime.system_datetime(),
 								reqd: 1,
 							},
 							{ fieldname: "reported_to", fieldtype: "Small Text", label: __("Reported To") },
@@ -74,8 +91,7 @@ frappe.ui.form.on("FBR Incident", {
 								label: __("Case or Diary Number"),
 							},
 						],
-						(values) => run("mark_as_reported", values),
-						__("Mark as Reported")
+						(values) => run("mark_as_reported", values)
 					),
 				__("Report")
 			);

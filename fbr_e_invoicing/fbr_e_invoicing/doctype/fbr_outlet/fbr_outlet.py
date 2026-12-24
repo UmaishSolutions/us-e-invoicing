@@ -10,11 +10,31 @@ from frappe.utils import cint
 MIN_RECORDING_DAYS = 31
 
 
+def get_outlet(doc):
+    """The FBR Outlet where an invoice was made, by its POS Profile."""
+    name = doc.get("pos_profile") and frappe.db.get_value(
+        "FBR Outlet", {"pos_profile": doc.pos_profile, "company": doc.company}
+    )
+    return frappe.get_cached_doc("FBR Outlet", name) if name else None
+
+
 class FBROutlet(Document):
     def validate(self):
+        self.check_pos_profile()
         to_do = self.get_to_do()
         self.to_do = "\n".join(to_do)
         self.status = "Action Needed" if to_do else "Ready"
+
+    def check_pos_profile(self):
+        if not self.pos_profile:
+            return
+        if frappe.db.get_value("POS Profile", self.pos_profile, "company") != self.company:
+            frappe.throw(_("POS Profile {0} belongs to another Company.").format(self.pos_profile))
+        other = frappe.db.get_value(
+            "FBR Outlet", {"pos_profile": self.pos_profile, "name": ["!=", self.name]}
+        )
+        if other:
+            frappe.throw(_("{0} already has this POS Profile.").format(frappe.bold(other)))
 
     def get_software_registration_no(self):
         return self.software_registration_no or frappe.get_cached_value(

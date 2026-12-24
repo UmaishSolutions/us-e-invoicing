@@ -189,7 +189,7 @@ class _Comparison:
         return bool(entry.amounts) and key in self.amounts and not self.has_same_amount(entry, key)
 
     def describe_amounts(self, entry, key):
-        amounts = (self.get_listed_amount(entry, key), self.amounts[key][-1], self.amounts[key][0])
+        amounts = (self.get_listed_amount(entry, key), self.amounts[key][1], self.amounts[key][0])
         return _("FBR has {0}, ERPNext has {1} including and {2} excluding taxes.").format(
             *(f"{flt(amount, 2):,.2f}" for amount in amounts)
         )
@@ -454,9 +454,10 @@ class _Purchases(_Comparison):
                     self.here[key] = row
         # Withholding tax and freight are not in FBR's amounts.
         for batch in create_batch(list(rows), BATCH_SIZE):
-            for name, taxes in get_input_taxes(batch).items():
+            taxes = get_input_taxes(batch)
+            for name in batch:
                 amounts = self.amounts[(PURCHASE_INVOICE, name)]
-                amounts.insert(1, flt(amounts[0] + sum(taxes.values()), 2))
+                amounts.insert(1, flt(amounts[0] + sum((taxes.get(name) or {}).values()), 2))
 
     def note(self, key, result):
         self.results[key[1]] = result

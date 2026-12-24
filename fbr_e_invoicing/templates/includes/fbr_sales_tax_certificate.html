@@ -1,0 +1,43 @@
+{#- Certificate about sales tax withheld from a supplier, rule 150ZZI(8) of the Sales Tax Rules 2006. -#}
+{%- from "fbr_e_invoicing/templates/includes/fbr_numbers.html" import amount, quantity -%}
+{%- from "fbr_e_invoicing/templates/includes/fbr_print_parts.html" import card, letterhead, page_foot, signatures, style, title -%}
+{%- set data = get_fbr_sales_tax_certificate(doc) -%}
+<meta name="pdfkit-disable-smart-shrinking" content="">
+{{ style(data.letterhead.colors) }}
+<div class="fbr-print">
+    {{ letterhead(data.letterhead) }}
+    {{ title(data.title, data.notice, copy_label) }}
+    <table class="fbr-columns">
+        <tr>
+            <td class="first">{{ card(_("Supplier"), data.supplier_facts, data.supplier) }}</td>
+            <td class="second">{{ card(_("Details"), data.facts) }}</td>
+        </tr>
+    </table>
+
+    <table class="fbr-box">
+        <thead><tr>
+            <th>#</th><th>{{ _("Description of Goods or Services") }}</th><th>{{ _("HS Code") }}</th><th class="right">{{ _("Quantity") }}</th>
+            <th class="right">{{ _("Value Excluding Sales Tax") }}</th><th class="right">{{ _("Sales Tax") }}</th>
+        </tr></thead>
+        <tbody>
+        {% for item in data["items"] %}
+            <tr>
+                <td>{{ loop.index }}</td><td>{% if item.name %}<b>{{ item.name | e }}</b><br>{% endif %}{{ item.description | e }}</td><td>{{ item.hs_code | e }}</td>
+                <td class="right">{{ quantity(item.qty) }}<div class="small">{{ (item.uom or "") | e }}</div></td>
+                <td class="num">{{ amount(item.value) }}</td><td class="num">{{ amount(item.tax) }}</td>
+            </tr>
+        {% endfor %}
+            <tr class="strong"><td></td><td colspan="3">{{ _("Total") }} ({{ data.currency }})</td><td class="num">{{ amount(data.value) }}</td><td class="num">{{ amount(data.tax) }}</td></tr>
+            <tr class="total"><td></td><td colspan="4">{{ _("Sales Tax Withheld") }}{% if data.rule %} ({{ data.rule | e }}){% endif %}</td><td class="num">{{ amount(data.withheld) }}</td></tr>
+        </tbody>
+    </table>
+
+    {% if data.withheld %}
+    <p>{{ _("Certified that sales tax of {0} was withheld from the supplier named above.").format("<b>" ~ (data.in_words | e) ~ "</b>") }}
+    {% if data.paid_to_province %}{{ _("It is paid to the revenue authority of the province.") }}{% else %}{{ _("It is paid to FBR with our sales tax return for {0}.").format(data.month) }}{% endif %}</p>
+    {% endif %}
+
+    {{ signatures([_("Signature and Seal, for {0}").format(data.letterhead.name)], data.signature) }}
+    <p class="small">{{ _("Issued by the withholding agent under rule 150ZZI(8) of the Sales Tax Rules, 2006, read with the Eleventh Schedule to the Sales Tax Act, 1990.") }}</p>
+</div>
+{{ page_foot(doc.name) }}

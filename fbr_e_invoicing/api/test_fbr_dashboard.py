@@ -6,6 +6,7 @@ from unittest.mock import Mock, patch
 import frappe
 import requests
 from frappe.desk.doctype.dashboard_chart.dashboard_chart import has_permission as may_see_chart
+from frappe.desk.notifications import get_open_count
 from frappe.utils import add_days, getdate, nowdate, random_string
 
 from fbr_e_invoicing.api import fbr_alerts, fbr_client, fbr_dashboard, fbr_queue
@@ -73,6 +74,38 @@ class TestDashboard(LiveTestCase):
         self.assertEqual(len(trend["dates"]), fbr_dashboard.TREND_DAYS)
         # Everything has to survive the way to the browser.
         json.loads(frappe.as_json(data))
+
+    def test_invoices_that_wait_for_more_than_a_day(self):
+        def get_notice():
+            texts = [row["text"] for row in fbr_dashboard.get_dashboard()["notices"]]
+            return next((text for text in texts if "24 hours" in text), None)
+
+        docs = [self.invoice(submit=True) for _count in range(2)]
+        self.assertIsNone(get_notice())
+        docs[0].db_set("posting_date", add_days(nowdate(), -2))
+        self.assertTrue(get_notice().startswith("1 invoice is older"))
+        docs[1].db_set("posting_date", add_days(nowdate(), -3))
+        self.assertTrue(get_notice().startswith("2 invoices are older"))
+        # FBR's test system has no such rule.
+        self.set_company(custom_fbr_mode="Sandbox Testing")
+        self.assertIsNone(get_notice())
+
+    def test_connections(self):
+        for doctype, items, fieldname in (
+            ("Sales Invoice", {"FBR Logs", "FBR Queue"}, "document_name"),
+            ("POS Invoice", {"FBR Logs", "FBR Queue"}, "document_name"),
+            ("Customer", {"FBR Withholding Certificate", "FBR Tax Deposit"}, "party"),
+            ("Supplier", {"FBR Withholding Certificate", "FBR Tax Deposit"}, "party"),
+        ):
+            data = frappe.get_meta(doctype).get_dashboard_data()
+            listed = {item for group in data.transactions for item in group["items"]}
+            self.assertLessEqual(items, listed, doctype)
+            self.assertEqual({data.non_standard_fieldnames[item] for item in items}, {fieldname})
+        doc = self.invoice(submit=True)
+        self.process(doc, fbr_answer())
+        counts = get_open_count(doc.doctype, doc.name, ["FBR Logs", "FBR Queue"])["count"]
+        found = {row["doctype"]: row["count"] for row in counts["external_links_found"]}
+        self.assertEqual(found["FBR Logs"], 1)
 
     def test_cards_and_chart_agree_with_the_dashboard(self):
         self.one_of_each()

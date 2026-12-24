@@ -38,6 +38,11 @@ frappe.query_reports["FBR Input Tax Report"] = {
 			label: __("Only Invoices to Check"),
 			fieldtype: "Check",
 		},
+		{
+			fieldname: "only_withheld",
+			label: __("Only with Sales Tax Withheld"),
+			fieldtype: "Check",
+		},
 	],
 	formatter(value, row, column, data, default_formatter) {
 		if (column.fieldname === "taxpayer_status") return fbr_e_invoicing.sales_tax_badge(value);

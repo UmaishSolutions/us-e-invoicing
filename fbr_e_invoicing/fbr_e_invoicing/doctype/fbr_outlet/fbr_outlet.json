@@ -12,6 +12,7 @@
   "to_do",
   "address_section",
   "address",
+  "province",
   "software_registration_no",
   "signboard_section",
   "signboard_displayed",
@@ -31,7 +32,8 @@
    "fieldtype": "Data",
    "label": "Outlet Name",
    "reqd": 1,
-   "unique": 1
+   "unique": 1,
+   "in_global_search": 1
   },
   {
    "fieldname": "company",
@@ -46,7 +48,9 @@
    "fieldname": "pos_profile",
    "fieldtype": "Link",
    "label": "POS Profile",
-   "options": "POS Profile"
+   "options": "POS Profile",
+   "description": "Invoices of this profile get the province and the Software Registration No of the outlet.",
+   "in_list_view": 1
   },
   {
    "fieldname": "column_break_outlet",
@@ -77,6 +81,13 @@
    "fieldname": "address",
    "fieldtype": "Small Text",
    "label": "Address"
+  },
+  {
+   "fieldname": "province",
+   "fieldtype": "Link",
+   "label": "Province",
+   "options": "Province",
+   "description": "Where this outlet sells from. Blank uses the one of the Company."
   },
   {
    "fieldname": "software_registration_no",
@@ -147,8 +158,13 @@
   }
  ],
  "index_web_pages_for_search": 0,
- "links": [],
- "modified": "2026-12-23 18:00:00.000000",
+ "links": [
+  {
+   "link_doctype": "FBR Incident",
+   "link_fieldname": "outlet"
+  }
+ ],
+ "modified": "2026-12-25 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "FBR E-Invoicing",
  "name": "FBR Outlet",
@@ -195,5 +211,7 @@
  "naming_rule": "By fieldname",
  "allow_rename": 1,
  "track_changes": 1,
- "default_print_format": "FBR Signboard"
+ "default_print_format": "FBR Signboard",
+ "title_field": "outlet_name",
+ "search_fields": "company,pos_profile"
 }

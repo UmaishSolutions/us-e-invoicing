@@ -33,6 +33,15 @@ frappe.query_reports["FBR Invoice Status"] = {
 			options:
 				"\nNot Posted\nValid\nInvalid\nError\nCancelled\nEdited\nReturn, Not Sent\nPaid in Advance\nNo Value\nAdvance, No Invoice",
 		},
+		{
+			fieldname: "pos_profile",
+			label: __("POS Profile"),
+			fieldtype: "Link",
+			options: "POS Profile",
+			get_query: () => ({
+				filters: { company: frappe.query_report.get_filter_value("company") },
+			}),
+		},
 	],
 	formatter(value, row, column, data, default_formatter) {
 		return column.fieldname === "fbr_status" && value

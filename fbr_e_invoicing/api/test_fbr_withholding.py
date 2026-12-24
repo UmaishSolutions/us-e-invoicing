@@ -327,6 +327,37 @@ class TestDepositsAndCertificates(WithholdingTestCase):
         self.assertRaisesRegex(frappe.ValidationError, "already about a part", self.deposit, 100)
         self.deposit(100, section="153(1)(b)")
 
+    def test_deposit_that_was_not_enough(self):
+        first, second = self.buy(100000), self.buy(50000)
+        short = self.deposit(6000)
+        doc = self.certificate().insert()
+        self.assertEqual(doc.not_deposited, 2850)
+        rows = execute(self.report_filters())[1]
+        problems = {row.taxable_name or row.document: row.what_to_check for row in rows}
+        self.assertFalse(problems[first.name])
+        self.assertIn("2,850.00", problems[second.name])
+
+        # The rest, with a challan of its own.
+        rest = self.deposit(2850)
+        self.assertEqual((rest.withheld_amount, rest.difference), (2850, 0))
+        doc.save()
+        self.assertEqual(doc.not_deposited, 0)
+        self.assertEqual({row.deposit for row in doc.deposits}, {short.name, rest.name})
+        self.assertFalse([row for row in execute(self.report_filters())[1] if row.what_to_check])
+
+    def report_filters(self):
+        return frappe._dict(company=self.company.name, from_date=nowdate(), to_date=nowdate())
+
+    def test_certificates_that_lack_something(self):
+        self.buy(100000)
+        period = {"company": self.company.name, "from_date": nowdate(), "to_date": nowdate()}
+        [name] = withholding.create_certificates(**period)["created"]
+        late = self.buy(50000)
+        result = withholding.create_certificates(**period)
+        self.assertEqual(result["created"], [])
+        [changed] = result["changed"]
+        self.assertEqual((changed["name"], changed["documents"]), (name, [late.name]))
+
     def test_deposit_for_a_single_supplier(self):
         other = self.new_supplier()
         self.buy(100000)

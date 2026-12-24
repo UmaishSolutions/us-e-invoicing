@@ -75,6 +75,12 @@ def queue_on_submit(doc, method=None):
         )
 
 
+def queue_when_ticked(doc, method=None):
+    """`on_update_after_submit`: Submit to FBR was ticked later than the invoice was submitted."""
+    if cint(doc.get("custom_submit_to_fbr")) and doc.has_value_changed("custom_submit_to_fbr"):
+        queue_on_submit(doc)
+
+
 # ============================================================
 # SENDING
 # ============================================================
@@ -109,14 +115,16 @@ def submit_single_invoice(doctype, docname, attempt=1, before_send=None):
         )
 
     failure_type = result["failure_type"]
+    sandbox = result.get("sandbox", not is_production(doc.company))
     status = VALID if not failure_type else INVALID if failure_type in fbr_client.REJECTED else ERROR
     # FBR's answer comes first: it stays even if something below fails.
-    saved = status == ERROR or _save_at_once(doc, status, result["response"])
+    saved = status == ERROR or _save_at_once(doc, status, result["response"], sandbox)
     log = _log_answer(
         doc,
         status,
         payload,
         result["response"],
+        sandbox=sandbox,
         status_code=result.get("status_code"),
         attempt=attempt,
         processing_time=round((perf_counter() - started) * 1000, 2),
@@ -134,13 +142,13 @@ def submit_single_invoice(doctype, docname, attempt=1, before_send=None):
     return result
 
 
-def _save_at_once(doc, status, response):
+def _save_at_once(doc, status, response, sandbox):
     """Save FBR's answer and nothing else. Returns whether that was possible."""
     for attempt in range(1, SAVE_ATTEMPTS + 1):
         try:
             # From here on the database shows the invoice as it is now.
             frappe.db.rollback()
-            save_answer(doc, status, response)
+            save_answer(doc, status, response, sandbox)
             frappe.db.commit()  # nosemgrep
             return True
         except Exception:
@@ -273,14 +281,14 @@ def _note_missing_log(doc):
     frappe.log_error(title=f"FBR Logs: {doc.name} not logged", message=frappe.get_traceback())
 
 
-def _insert_log(doc, status, payload, response, status_code="", attempt=0, processing_time=0):
+def _insert_log(doc, status, payload, response, sandbox=None, status_code="", attempt=0, processing_time=0):
     log = frappe.new_doc("FBR Logs")
     log.update(
         {
             "document_type": doc.doctype,
             "document_name": doc.name,
             "company": doc.company,
-            "sandbox": cint(not is_production(doc.company)),
+            "sandbox": cint(not is_production(doc.company) if sandbox is None else sandbox),
             "scenario_id": payload.get("scenarioId"),
             "request_payload": json.dumps(payload, indent=2) if payload else "",
             "response_data": json.dumps(response, indent=2) if response else "",
@@ -365,7 +373,7 @@ def record_fbr_invoice_number(doctype: str, docname: str, fbr_invoice_number: st
         frappe.throw(
             _("This invoice already has the FBR Invoice Number {0}.").format(doc.custom_fbr_invoice_number)
         )
-    _check_invoice_number(doc, number)
+    check_invoice_number(doc, number)
     generated_on = get_datetime(generated_on)
     if generated_on > now_datetime() or generated_on.date() < get_datetime(doc.creation).date():
         frappe.throw(_("The date at FBR must be between the creation of the invoice and now."))
@@ -396,7 +404,7 @@ def record_fbr_invoice_number(doctype: str, docname: str, fbr_invoice_number: st
     doc.add_comment("Info", _("FBR Invoice Number {0} entered by hand.").format(number))
 
 
-def _check_invoice_number(doc, number):
+def check_invoice_number(doc, number):
     from fbr_e_invoicing.api.fbr_reference import normalise_tax_id
 
     if not FBR_NUMBER.fullmatch(number):

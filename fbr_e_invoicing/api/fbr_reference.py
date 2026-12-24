@@ -1,6 +1,7 @@
 """Normalisation helpers and live FBR lookups used while building payloads."""
 
 import re
+from urllib.parse import urlparse
 
 import frappe
 import requests
@@ -21,6 +22,8 @@ LOOKUP_TIMEOUT = (5, 15)
 REGISTRATION_CACHE_SECONDS = 24 * 60 * 60
 REFERENCE_CACHE_SECONDS = 7 * 24 * 60 * 60
 FAILED_LOOKUP_CACHE_SECONDS = 30 * 60
+# After a lookup that got no answer. Otherwise each invoice in the queue would wait for its own.
+LOOKUP_PAUSE_SECONDS = 5 * 60
 
 # DI API v1.12, error codes 0401 (seller) and 0002 (buyer)
 SELLER_TAX_ID_LENGTHS = {7, 13}
@@ -152,6 +155,19 @@ def _get_token(company):
     return get_token(company)
 
 
+def _get_pause_key(url, company):
+    """For each of the services behind FBR's gateway: the first part of their addresses."""
+    return f"fbr_lookup_pause::{urlparse(url).path.split('/')[1]}::{company}"
+
+
+def _pause_lookups(url, company):
+    frappe.cache.set_value(_get_pause_key(url, company), 1, expires_in_sec=LOOKUP_PAUSE_SECONDS)
+
+
+def _are_lookups_paused(url, company):
+    return bool(frappe.cache.get_value(_get_pause_key(url, company)))
+
+
 def _ask_about_taxpayer(url, request, answer_key, answers, cache_key, company, fresh=False):
     """One cached question about a taxpayer. Returns None when FBR cannot tell.
 
@@ -164,6 +180,8 @@ def _ask_about_taxpayer(url, request, answer_key, answers, cache_key, company, f
     cached = None if fresh else frappe.cache.get_value(cache_key)
     if cached is not None:
         return cached or None
+    if not fresh and _are_lookups_paused(url, company):
+        return None
 
     result = failure = None
     options = {"json": request, "headers": _headers(token), "timeout": LOOKUP_TIMEOUT}
@@ -180,6 +198,7 @@ def _ask_about_taxpayer(url, request, answer_key, answers, cache_key, company, f
         pass
     except requests.exceptions.RequestException as error:
         failure = error
+        _pause_lookups(url, company)
 
     frappe.cache.set_value(
         cache_key,
@@ -234,7 +253,7 @@ def get_hs_code_uoms(hs_code, company, allow_remote=False):
 
     token = _get_token(company)
     cache_key = f"fbr_hs_uom_failed::{hs_code}"
-    if not token or frappe.cache.get_value(cache_key):
+    if not token or frappe.cache.get_value(cache_key) or _are_lookups_paused(HS_UOM_URL, company):
         return []
 
     try:
@@ -251,8 +270,12 @@ def get_hs_code_uoms(hs_code, company, allow_remote=False):
                 for row in data
                 if isinstance(row, dict) and cstr(row.get("description")).strip()
             ]
-    except (requests.exceptions.RequestException, ValueError):
+    except ValueError:
+        # An answer, but none that can be read.
         uoms = []
+    except requests.exceptions.RequestException:
+        uoms = []
+        _pause_lookups(HS_UOM_URL, company)
 
     if uoms:
         frappe.db.set_value("HS Code", hs_code, "fbr_uom", "\n".join(uoms), update_modified=False)
@@ -270,7 +293,7 @@ def _get_reference_list(company, url, id_key, label_key, params=None, allow_remo
     """[{"id", "label"}] from an FBR reference API, cached for a week."""
     cache_key = f"fbr_reference::{url}::{frappe.as_json(params or {}, indent=None)}"
     cached = frappe.cache.get_value(cache_key)
-    if cached is not None or not allow_remote:
+    if cached is not None or not allow_remote or _are_lookups_paused(url, company):
         return cached or []
 
     token = _get_token(company)
@@ -285,8 +308,12 @@ def _get_reference_list(company, url, id_key, label_key, params=None, allow_remo
             values = {cstr(k).upper(): v for k, v in row.items()} if isinstance(row, dict) else {}
             if cstr(values.get(label_key)).strip():
                 rows.append({"id": values.get(id_key), "label": cstr(values[label_key]).strip()})
-    except (requests.exceptions.RequestException, ValueError):
+    except ValueError:
+        # An answer, but none that can be read.
         rows = []
+    except requests.exceptions.RequestException:
+        rows = []
+        _pause_lookups(url, company)
 
     frappe.cache.set_value(
         cache_key,

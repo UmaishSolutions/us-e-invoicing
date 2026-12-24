@@ -127,7 +127,10 @@ Object.assign(fbr_e_invoicing, {
 	// The address of a route such as ["List", "FBR Queue", {status: "Failed"}]
 	url(route) {
 		const parts = route.filter((part) => !$.isPlainObject(part));
-		const filters = Object.entries(route.find((part) => $.isPlainObject(part)) || {});
+		const filters = Object.entries(route.find((part) => $.isPlainObject(part)) || {})
+			.filter(([, value]) => value !== null && value !== undefined)
+			// ["is", "set"] and the like: desk reads them back from JSON.
+			.map(([key, value]) => [key, typeof value === "object" ? JSON.stringify(value) : value]);
 		const path = frappe.router.make_url(frappe.router.convert_from_standard_route(parts));
 		return filters.length ? `${path}?${new URLSearchParams(filters)}` : path;
 	},

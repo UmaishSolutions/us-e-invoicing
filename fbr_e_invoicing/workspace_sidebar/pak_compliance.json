@@ -82,6 +82,17 @@
    "collapsible": 1,
    "indent": 0,
    "keep_closed": 0,
+   "label": "Tax Deadline",
+   "link_to": "Tax Deadline",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 0,
    "label": "FBR Sales Tax Report",
    "link_to": "FBR Sales Tax Report",
    "link_type": "Report",
@@ -331,7 +342,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-24 12:00:00.000000",
+ "modified": "2026-12-25 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "FBR E-Invoicing",
  "name": "Pak Compliance",

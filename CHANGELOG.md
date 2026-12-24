@@ -1,5 +1,52 @@
 # Changelog
 
+## 1.16.0 (December 2026)
+
+Two duties are new in the app: the sales tax that you withhold from suppliers, and the dates on which taxes and returns are due. Many corrections make sending, failure reports, withholding tax and the reports more reliable.
+
+### After upgrading
+
+1. **Sales tax withheld from suppliers.** Who buys goods from a supplier who is not on FBR's Active Taxpayers List has to keep back 5% of their value. Since the Finance Act, 2026 this also applies to individuals and AOPs. If it applies to you, tick `Withhold Sales Tax from Suppliers` on the FBR tab of the Company. Until then nothing changes on your purchases. [How it works](docs/user-guide.md#sales-tax-you-withhold)
+2. **Tax deadlines.** To get the list and the reminders, tick `Remind of Tax Deadlines` in the same place. [More about this](docs/user-guide.md#tax-deadlines)
+3. **Deposits of withheld income tax.** The app now compares their amounts with the tax. Open `FBR Withholding Statement` for the current year: it shows deposits that were too low, which nobody noticed before.
+4. **`FBR Sales Tax Report`** has a column of its own for the sales tax on services. Until now it was part of `Sales Tax`. Adjust spreadsheets that you fill from the report.
+
+### New
+
+- `Withhold Sales Tax from Suppliers`: the app keeps back the tax on Purchase Invoices, as the Eleventh Schedule of the Sales Tax Act asks for. It knows from FBR's answers which suppliers are not active. The print format `FBR Sales Tax Certificate` is the certificate for the supplier.
+- `Tax Deadline`: a list and a calendar of what is due for sales tax, withheld income tax, advance tax and income tax, with reminders. You can add dates of your own.
+- Dashboard: the next deadlines, the withheld sales tax you have to pay with the return, and a warning about invoices that are not at FBR after 24 hours
+- `FBR Outlet`: a province and a registration number of its own. Invoices from the `POS Profile` of an outlet use them.
+- Filters: `POS Profile` in `FBR Invoice Status`, `Sales Tax On` in `FBR Sales Tax Report`, and `Only with Sales Tax Withheld` in `FBR Input Tax Report`
+- Invoices, customers and suppliers show their FBR records, deposits and certificates under `Connections`.
+
+### Changed
+
+- If FBR cannot be reached and no new sale comes in, the app checks by itself whether the connection is back. A short failure in the evening is no longer reported as one of the whole night.
+- The failure report also lists the invoices that waited for the connection, not only those that were tried.
+- If FBR's lists do not answer, the app pauses for 5 minutes before it asks them again. Before, every invoice waited for its own answer.
+- One deposit can be followed by a second one for the same days, if the first was too low.
+- `Create Certificates` also covers the days of a period that no certificate is about yet, and names certificates to which documents were added later.
+- If the token is missing, a till can go on selling. The sales wait in the `FBR Queue`.
+- When you submit an invoice on a later day, its due dates move with the posting date.
+- For automatic `Failure Reports`, an email address of FBR or the Commissioner is needed.
+- Short fields on the Company and the Purchase Invoice take up less room in the database, because the new ones did not fit on sites with many apps.
+
+### Fixed
+
+- If the connection broke while FBR's answer was on its way, some invoices were sent again without asking. Now you have to look them up in IRIS first.
+- An invoice could be sent twice if a background worker was so slow that another one took over.
+- If somebody changed the `Mode` of the Company while an invoice was being sent, it was recorded in the wrong mode.
+- Ticking `Submit to FBR` after an invoice was submitted did not send it, even if the Company sends automatically.
+- While a cashier's shift was being closed, all POS Invoices of the Company were held back. Now it is only those of that shift.
+- FBR Invoice Numbers that came with imported invoices were not checked.
+- `FBR Input Tax Report` counted the purchases of a supplier only within the chosen dates when it looked for more than Rs 50,000 a month.
+- `Party Type` in `FBR Withholding Statement` did not refresh the report.
+- People with a User Permission for some suppliers saw the withholding tax of all of them. Auditors could not open the report.
+- The dashboard called a comparison with FBR's list finished although invoices were entered after it.
+- Times on an `FBR Incident` were wrong for users in another time zone than the server.
+- The icons of the app's modules were missing after an update from 1.14.0, because browsers kept the old file with the icons.
+
 ## 1.15.0 (December 2026)
 
 `Pak Compliance` is now an app of its own on the desk, next to ERPNext, with its own logo and modules.

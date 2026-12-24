@@ -32,7 +32,18 @@ from fbr_e_invoicing.api.fbr_tax import (
     get_item_taxes,
 )
 from fbr_e_invoicing.api.fbr_validation import is_fbr_applicable
+from fbr_e_invoicing.fbr_e_invoicing.doctype.fbr_outlet.fbr_outlet import get_outlet
 from fbr_e_invoicing.utils import is_fbr_enabled
+
+
+def _get_software_registration_no(doc, company):
+    outlet = get_outlet(doc)
+    return cstr(
+        outlet.get_software_registration_no()
+        if outlet
+        else company.get("custom_fbr_software_registration_no")
+    )
+
 
 TOTAL_FIELDS = (
     "valueSalesExcludingST",
@@ -91,7 +102,7 @@ def get_print_data(doc):
         currency=company.default_currency,
         time=_get_time(doc),
         tax_period=getdate(invoice["invoiceDate"]).strftime("%b-%Y"),
-        software_registration_no=company.get("custom_fbr_software_registration_no") or "",
+        software_registration_no=_get_software_registration_no(doc, company),
         buyer_tax_id_label=get_tax_id_label(invoice["buyerNTNCNIC"]),
         buyer_stn=frappe.db.get_value("Customer", doc.customer, "stn") or "",
         fed_details=_get_fed_details(doc),

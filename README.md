@@ -29,6 +29,7 @@ The app is called `Pak Compliance` on the desk, and has its own place there next
 **Withholding tax**
 - withholds income tax from suppliers at the rate for their type and filer status
 - reports what the quarterly statement needs, keeps the deposits, and prints the certificates
+- keeps back the sales tax on goods from suppliers who are not active taxpayers, with the certificate for them
 - books the tax that customers withhold from you
 
 **Printing**
@@ -42,6 +43,10 @@ The app is called `Pak Compliance` on the desk, and has its own place there next
 - reports the sales tax by item, and the input tax with what could keep FBR from accepting it
 - compares sales and purchases with the list from FBR's portal
 - asks FBR every week by CNIC, NTN and STN whether customers and suppliers are active for sales tax, and concludes who is a filer
+
+**Tax deadlines**
+- lists when sales tax, withheld income tax, advance tax and the returns are due, in a list, a calendar and on the dashboard
+- reminds the people in charge in time, and every week when something is late
 
 **Records FBR asks for**
 - daily, weekly and monthly closings of all sales
@@ -59,6 +64,7 @@ The tests pass on 16.0.0, 16.64 and the development version of 17. On version 16
 - Before 16.33, ERPNext cannot calculate the tax on the retail price of 3rd Schedule goods. You would have to [enter it by hand](docs/administration.md#tax-on-the-retail-price).
 - ERPNext 16.0.0 refuses a credit note for an invoice with allocated payments until you clear its Advance Payments table.
 - ERPNext 16.0.0 refuses some invoices in a foreign currency (`Item Wise Tax Details do not match with Taxes and Charges`), because it takes its own rounding for a mistake.
+- ERPNext 16.0.0 counts the limits of Rs 75,000 and Rs 30,000 for [withholding tax](docs/user-guide.md#tax-you-withhold) over all years, not for each financial year.
 
 ## Installation
 
@@ -119,6 +125,7 @@ If you pull the code yourself, run `bench --site <site-name> migrate` and `bench
 
 - **Cancelling or editing invoices at FBR.** This is only possible in FBR's portal. The app records what was done there.
 - **Filing the sales tax return and the withholding statement.** The app prepares them. You file them in IRIS.
+- **Sales tax on toll manufacturing that you withhold.** Enter it as a deduction of your own in the taxes table.
 - **Withholding tax on salaries, imports and payments abroad.** The rates of other sections can be entered in categories of your own.
 - **Downloading FBR's list of invoices.** FBR has no interface for it. Download the file from the portal and attach it to an `FBR Comparison`.
 - **Alerts sent directly into FBR's system**, rule 150R(6). FBR has published no interface for them, so they go by email or through PRAL's portal.
@@ -129,13 +136,13 @@ If you pull the code yourself, run `bench --site <site-name> migrate` and `bench
 ## Rules This App Follows
 
 - [Technical Documentation for DI API v1.12](https://download1.fbr.gov.pk/Docs/20257301172130815TechnicalDocumentationforDIAPIV1.12.pdf), 24 July 2025
-- [Sales Tax Act 1990](https://download1.fbr.gov.pk/Docs/20267171373418951SalesTaxAct1990updatedupto30.06.2026.pdf), mainly sections 3, 7, 23, 24, 33 and 73, updated to 30 June 2026
-- [Sales Tax Rules 2006](https://download1.fbr.gov.pk/Docs/202691810951482SalesTaxRules.pdf), Chapters III and XIV
+- [Sales Tax Act 1990](https://download1.fbr.gov.pk/Docs/20267171373418951SalesTaxAct1990updatedupto30.06.2026.pdf), mainly sections 3, 7, 23, 24, 33 and 73 and the Eleventh Schedule, updated to 30 June 2026
+- [Sales Tax Rules 2006](https://download1.fbr.gov.pk/Docs/202691810951482SalesTaxRules.pdf), Chapters II, III, XIV and XIV-D
 - [SRO 1666(I)/2026](https://download1.fbr.gov.pk/SROs/202693089244653SRO1666dated29-09-2026.pdf), 29 September 2026
 - [SRO 2063(I)/2026](https://download1.fbr.gov.pk/SROs/202611512115850979SRO2063dated5-11-2026.pdf), 5 November 2026, on advance receipt invoices
 - [STGO 01 of 2026](https://download1.fbr.gov.pk/Docs/2026331133557466STGO01of2026.pdf), 30 March 2026, on cancelling and editing
 - [Checking the Active Taxpayer status by SMS](https://www.fbr.gov.pk/categ/check-active-taxpayer-status/51147/30859/71169)
-- [Income Tax Ordinance 2001](https://download1.fbr.gov.pk/Docs/2026724177725705IncomeTaxOrdinanace2001.pdf), sections 153, 155, 164, 165, 233, 236G and 236H, updated to 30 June 2026
+- [Income Tax Ordinance 2001](https://download1.fbr.gov.pk/Docs/2026724177725705IncomeTaxOrdinanace2001.pdf), sections 118, 147, 153, 155, 164, 165, 233, 236G and 236H, updated to 30 June 2026
 - [Income Tax Rules 2002](https://download1.fbr.gov.pk/Docs/20173171231746811IncomeTaxRules2002Amendedupto10.02.2017.pdf), rules 42 and 43. This is the newest edition we found on FBR's website, updated to 10 February 2017.
 - [Withholding tax rate card for tax year 2027](https://download1.fbr.gov.pk/Docs/202681113864992WithholdingTaxRatesCard2027.pdf)
 - PRAL's Digital Invoicing User Manual v1.6, April 2026

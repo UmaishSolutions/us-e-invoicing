@@ -247,6 +247,7 @@ def record_fbr_correction(
             "document_type": doctype,
             "document_name": docname,
             "company": doc.company,
+            "sandbox": cint(doc.custom_fbr_sandbox),
             "status": correction,
             "submitted_at": now_datetime(),
             "fbr_invoice_number": doc.custom_fbr_invoice_number,
@@ -350,6 +351,11 @@ def reset_fbr_result(doc, method=None):
         # An imported invoice may bring the number that FBR gave it in another system.
         if not _is_unused_number(doc.get("custom_fbr_invoice_number")):
             doc.update(dict.fromkeys(fields))
+        elif is_fbr_enabled(doc.company):
+            from fbr_e_invoicing.api.fbr_submission import check_invoice_number
+
+            # With a number it counts as reported. So a made-up one would hide a sale.
+            check_invoice_number(doc, cstr(doc.custom_fbr_invoice_number).strip())
         return
     # An amended invoice is new to FBR, unless it follows an edit made in the portal.
     original = (
@@ -389,8 +395,8 @@ def validate_edited_invoice(doc, method=None):
 
 
 def keep_fbr_result(doc, method=None):
-    """`before_update_after_submit` and `before_cancel`: FBR may have answered since `doc` was
-    loaded. Its answer is never entered here, so what the database has is right."""
+    """`before_validate`, `before_update_after_submit` and `before_cancel`: FBR may have answered
+    since `doc` was loaded. Its answer is never entered here, so what the database has is right."""
     if before := doc.get_doc_before_save():
         doc.update({fieldname: before.get(fieldname) for fieldname in RESULT_FIELDS})
 

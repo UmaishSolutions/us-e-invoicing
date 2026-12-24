@@ -3,11 +3,13 @@ from unittest.mock import patch
 import frappe
 import requests
 from erpnext.controllers.sales_and_purchase_return import make_return_doc
+from frappe.desk.query_report import run
 from frappe.utils import add_days, nowdate, random_string
 
 from fbr_e_invoicing.api import fbr_queue
 from fbr_e_invoicing.api.build_fbr_payload import build_invoice_payload
 from fbr_e_invoicing.api.fbr_dashboard import get_open_invoices
+from fbr_e_invoicing.api.fbr_print import get_fbr_print_data
 from fbr_e_invoicing.api.fbr_print_formats import get_tills_without_qr_code
 from fbr_e_invoicing.api.fbr_rejection import correct_rejected_invoices
 from fbr_e_invoicing.api.fbr_retail_price import is_offered
@@ -654,6 +656,45 @@ class TestPOS(FBRTestCase):
         self.assertEqual(
             {row.name for row in get_open_invoices(self.company.name)}, {doc.name for doc in sales}
         )
+
+    def test_outlet_of_the_till(self):
+        self.set_company(custom_fbr_software_registration_no="HEAD-1")
+        sale = self.sale()
+        self.assertEqual(
+            (sale.custom_province, get_fbr_print_data(sale).software_registration_no), ("PUNJAB", "HEAD-1")
+        )
+        outlet = {"doctype": "FBR Outlet", "company": self.company.name, "pos_profile": self.profile.name}
+        frappe.get_doc(
+            {
+                **outlet,
+                "outlet_name": f"_FBR {random_string(5)}",
+                "province": "SINDH",
+                "software_registration_no": "SHOP-1",
+            }
+        ).insert()
+        sale = self.sale()
+        self.assertEqual(
+            (sale.custom_province, get_fbr_print_data(sale).software_registration_no), ("SINDH", "SHOP-1")
+        )
+        second = frappe.get_doc({**outlet, "outlet_name": f"_FBR {random_string(5)}"})
+        self.assertRaisesRegex(frappe.ValidationError, "already has this POS Profile", second.insert)
+
+    def test_report_for_one_till(self):
+        other = self.invoice(submit=True)
+        sale = self.sale()
+        filters = {"company": self.company.name, "from_date": nowdate(), "to_date": nowdate()}
+
+        def names(**more):
+            rows = run("FBR Invoice Status", {**filters, **more})["result"]
+            return {row["name"] for row in rows if isinstance(row, dict)}
+
+        self.assertEqual(names(), {other.name, sale.name})
+        self.assertEqual(names(pos_profile=self.profile.name), {sale.name})
+
+    def test_missing_token_does_not_stop_a_till(self):
+        self.set_company(custom_fbr_mode="Production", custom_fbr_sales_invoice_posting="Automatic")
+        self.assertRaisesRegex(frappe.ValidationError, "Production", self.invoice, submit=True)
+        self.assertTrue(self.queue_item(self.sale()))
 
 
 class TestOpeningInvoices(FBRTestCase):

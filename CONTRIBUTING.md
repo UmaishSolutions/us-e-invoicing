@@ -31,6 +31,8 @@ In the folder `fbr_e_invoicing`:
 | `api/fbr_tax.py`, `pakistan_tax_setup.py`, `data/` | what each tax account is, and the accounts and templates for a new Company |
 | `api/fbr_purchase.py`, `fbr_taxpayer.py` | input tax, and the status of customers and suppliers |
 | `api/fbr_withholding.py` | withholding tax: which rate, the statement, deposits and certificates |
+| `api/fbr_withheld_sales_tax.py`, `fbr_sales_tax_certificate.py` | sales tax that is withheld from suppliers, and its certificate |
+| `api/fbr_deadlines.py` | tax deadlines: when something is due, and reminding people of it |
 | `api/fbr_comparison.py`, `fbr_list.py` | the comparison with the list from FBR's portal |
 | `api/fbr_closing.py`, `fbr_alerts.py` | closings, and reports about failures |
 | `api/fbr_print_data.py`, `fbr_notes.py`, `fbr_documents.py` | what is printed on invoices, on debit and credit notes, and on the papers around them |

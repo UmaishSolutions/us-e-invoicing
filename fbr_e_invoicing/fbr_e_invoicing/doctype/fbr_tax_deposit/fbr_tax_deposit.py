@@ -6,7 +6,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cstr, flt, getdate, nowdate
 
-from fbr_e_invoicing.api.fbr_withholding import DEPOSIT, Deposits, get_entries
+from fbr_e_invoicing.api.fbr_withholding import DEPOSIT, Deposits, get_entries, is_about
 
 
 class FBRTaxDeposit(Document):
@@ -23,8 +23,8 @@ class FBRTaxDeposit(Document):
         self.check_dates()
         if flt(self.amount) <= 0:
             frappe.throw(_("Enter the amount that was deposited."))
-        self.check_overlap()
         self.compare()
+        self.check_others()
         if abs(self.difference) >= 1:
             frappe.msgprint(
                 _("{0} was withheld in this period, but {1} was deposited.").format(
@@ -42,22 +42,21 @@ class FBRTaxDeposit(Document):
         if getdate(self.deposited_on) > getdate(nowdate()):
             frappe.throw(_("Deposited On cannot be in the future."))
 
-    def check_overlap(self):
-        """Each deduction belongs to one deposit, or a certificate would not know which to name."""
-        for row in frappe.get_all(
-            DEPOSIT,
-            filters={
-                "name": ["!=", self.name],
-                "company": self.company,
-                "section": self.section,
-                "from_date": ["<=", self.to_date],
-                "to_date": [">=", self.from_date],
-            },
-            fields=["name", "cpr_no", "party_type", "party"],
-        ):
+    def check_others(self):
+        """Another deposit for the same days is only needed if the first one was not enough."""
+        if self.withheld_amount > 0:
+            return
+        filters = {
+            "name": ["!=", self.name],
+            "company": self.company,
+            "section": self.section,
+            "from_date": ["<=", self.to_date],
+            "to_date": [">=", self.from_date],
+        }
+        for row in frappe.get_all(DEPOSIT, filters=filters, fields=["name", "cpr_no", "party_type", "party"]):
             if (cstr(row.party_type), cstr(row.party)) == (cstr(self.party_type), cstr(self.party)):
                 frappe.throw(
-                    _("{0} is already about a part of this period: {1}.").format(
+                    _("{0} is already about a part of this period, and it was enough: {1}.").format(
                         frappe.bold(row.cpr_no), frappe.utils.get_link_to_form(DEPOSIT, row.name)
                     )
                 )
@@ -66,13 +65,13 @@ class FBRTaxDeposit(Document):
         if not (self.company and self.section and self.from_date and self.to_date):
             return
         self.currency = frappe.get_cached_value("Company", self.company, "default_currency")
-        entries = get_entries(
-            self.company, self.from_date, self.to_date, self.section, self.party_type, self.party
+        others = Deposits(self.company, self.from_date, self.to_date, without=self.name)
+        self.withheld_amount = flt(
+            sum(
+                others.get_open(entry)
+                for entry in get_entries(self.company, self.from_date, self.to_date, self.section)
+                if is_about(self, entry)
+            ),
+            2,
         )
-        if not self.party:
-            # What has a deposit of its own is not part of this one.
-            others = Deposits(self.company, self.from_date, self.to_date)
-            others.rows = [row for row in others.rows if row.party]
-            entries = [entry for entry in entries if not others.find(entry)]
-        self.withheld_amount = flt(sum(flt(entry.withholding_amount) for entry in entries), 2)
         self.difference = flt(self.withheld_amount - flt(self.amount), 2)

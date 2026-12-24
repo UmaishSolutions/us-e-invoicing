@@ -13,6 +13,7 @@ from frappe.utils import (
     cint,
     create_batch,
     cstr,
+    flt,
     formatdate,
     get_first_day,
     get_last_day,
@@ -33,6 +34,7 @@ from fbr_e_invoicing.api.fbr_correction import (
     get_correction_allowance,
     may_see_allowance,
 )
+from fbr_e_invoicing.api.fbr_deadlines import get_panel
 from fbr_e_invoicing.api.fbr_errors import as_text, get_messages
 from fbr_e_invoicing.api.fbr_purchase import get_purchases
 from fbr_e_invoicing.api.fbr_queue import FAILED as NEEDS_PERSON
@@ -43,8 +45,10 @@ from fbr_e_invoicing.api.fbr_status import (
     INVALID,
     NOTHING_TO_REPORT,
     SUPPORTED_DOCTYPES,
+    VALID,
     get_sandbox_flag,
 )
+from fbr_e_invoicing.api.fbr_withheld_sales_tax import is_used
 from fbr_e_invoicing.api.permissions import check_app_permission
 from fbr_e_invoicing.utils import (
     SETTINGS,
@@ -212,6 +216,7 @@ def get_dashboard(company: str | None = None):
         "scenarios": [] if production else get_scenarios(company),
         "closing": _get_last_closing(company) if production else None,
         "tax_return": get_return_checks(company) if production else None,
+        "deadlines": get_panel(company),
     }
 
 
@@ -234,6 +239,35 @@ def may_read_invoices():
     return len(get_hidden_doctypes()) < len(SUPPORTED_DOCTYPES)
 
 
+def _get_late_notices(company, invoices):
+    """Rule 150XC: what was issued without FBR is uploaded within 24 hours."""
+    # The day before yesterday is over by more than that, whatever the time was.
+    limit = getdate(add_days(nowdate(), -1))
+    late = [row for row in invoices if getdate(row.posting_date) < limit]
+    if not late or not is_production(company):
+        return []
+    first = min(getdate(row.posting_date) for row in late)
+    return [
+        {
+            "color": "red",
+            "text": _(
+                "{0} invoices are older than 24 hours and not at FBR. FBR wants them within 24 hours after "
+                "the connection is back."
+            ).format(len(late))
+            if len(late) > 1
+            else _(
+                "1 invoice is older than 24 hours and not at FBR. FBR wants it within 24 hours after the "
+                "connection is back."
+            ),
+            "route": [
+                "query-report",
+                "FBR Invoice Status",
+                {"company": company, "from_date": cstr(first), "to_date": nowdate()},
+            ],
+        }
+    ]
+
+
 def _get_status(company, invoices):
     enabled = is_fbr_enabled(company)
     return {
@@ -244,7 +278,7 @@ def _get_status(company, invoices):
         "mode": get_mode(company),
         "since": get_reporting_start(company),
         "counts": get_open_counts(company, invoices),
-        "notices": get_notices(company) if enabled else [],
+        "notices": [*_get_late_notices(company, invoices), *get_notices(company)] if enabled else [],
         "steps": get_setup_steps(company) if frappe.has_permission("Company", "write", doc=company) else [],
     }
 
@@ -410,7 +444,7 @@ def get_return_checks(company):
     from_date = get_first_day(add_days(get_first_day(nowdate()), -1))
     to_date = get_last_day(from_date)
     period = {"company": company, "from_date": cstr(from_date), "to_date": cstr(to_date)}
-    checks = []
+    checks, to_pay = [], 0.0
 
     def add(text, state, *route):
         checks.append({"text": text, "state": state, "route": list(route)})
@@ -436,37 +470,51 @@ def get_return_checks(company):
         else:
             add(_("Month not closed yet"), "missing", "List", "FBR Closing")
     if frappe.has_permission("FBR Comparison", "read"):
-        for kind, matches, differs, not_done in (
+        for kind, matches, differs, not_done, entered_later in (
             (
                 "Sales",
                 _("Sales match FBR's list"),
                 _("Sales differ from FBR's list: {0}"),
                 _("Sales not compared with FBR's list yet"),
+                _("Sales were entered after the comparison with FBR's list"),
             ),
             (
                 "Purchases",
                 _("Purchases match FBR's list"),
                 _("Purchases differ from FBR's list: {0}"),
                 _("Purchases not compared with FBR's list yet"),
+                _("Purchases were entered after the comparison with FBR's list"),
             ),
         ):
             comparison = _get_comparison(company, kind, from_date, to_date)
             if not comparison:
                 add(not_done, "missing", "List", "FBR Comparison", {"company": company, "compare": kind})
+            elif _is_older_than_invoices(comparison, company, kind, from_date, to_date):
+                add(entered_later, "open", "Form", "FBR Comparison", comparison.name)
             elif comparison.difference_count:
                 text = differs.format(comparison.difference_count)
                 add(text, "open", "Form", "FBR Comparison", comparison.name)
             else:
                 add(matches, "done", "Form", "FBR Comparison", comparison.name)
     if frappe.has_permission("Purchase Invoice", "read"):
-        count = sum(bool(row.problems) for row in get_purchases(company, from_date, to_date))
-        text = _("Purchases to check for input tax: {0}").format(count)
+        purchases = get_purchases(company, from_date, to_date)
+        to_pay = flt(sum(row.sales_tax_withheld for row in purchases), 2)
+        count = sum(bool(row.problems) for row in purchases)
         add(
-            text if count else _("Nothing to check on purchases"),
+            _("Purchases to check: {0}").format(count) if count else _("Nothing to check on purchases"),
             "open" if count else "done",
             *("query-report", "FBR Input Tax Report", {**period, "only_to_check": cint(count > 0)}),
         )
-    return {"from_date": cstr(from_date), "checks": checks}
+        not_withheld = sum(bool(row.not_withheld) for row in purchases)
+        if not_withheld and not is_used(company):
+            add(
+                _(
+                    "Bought from suppliers who are not active taxpayers, without withholding sales tax: {0}"
+                ).format(not_withheld),
+                "open",
+                *("Form", "Company", company),
+            )
+    return {"from_date": cstr(from_date), "checks": checks, "withheld": to_pay}
 
 
 def _get_comparison(company, kind, from_date, to_date):
@@ -479,11 +527,26 @@ def _get_comparison(company, kind, from_date, to_date):
             "from_date": ["<=", from_date],
             "to_date": [">=", to_date],
         },
-        fields=["name", "difference_count"],
+        fields=["name", "difference_count", "compared_on"],
         order_by="compared_on desc",
         limit=1,
     )
     return rows[0] if rows else None
+
+
+def _is_older_than_invoices(comparison, company, kind, from_date, to_date):
+    return any(
+        frappe.db.exists(
+            doctype,
+            {
+                "company": company,
+                "docstatus": 1,
+                "posting_date": ["between", [from_date, to_date]],
+                "creation": [">", comparison.compared_on],
+            },
+        )
+        for doctype in (SUPPORTED_DOCTYPES if kind == "Sales" else ("Purchase Invoice",))
+    )
 
 
 def _get_last_closing(company):
@@ -513,12 +576,17 @@ def get_card_company():
     return company if company and frappe.has_permission("Company", "read", doc=company) else None
 
 
-def _get_card(count, *route):
+def _get_card(count, *route, **filters):
     if not may_read_invoices():
         # The desk shows a text as it is. A zero would say that everything is fine.
         return _("N/A")
     company = get_card_company()
-    return {"value": count(company) if company else 0, "fieldtype": "Int", "route": list(route)}
+    return {
+        "value": count(company) if company else 0,
+        "fieldtype": "Int",
+        "route": list(route),
+        "route_options": {"company": company, **filters},
+    }
 
 
 def _count(company, *states):
@@ -540,4 +608,11 @@ def get_waiting_card(filters: dict | str | None = None):
 
 @frappe.whitelist()
 def get_accepted_card(filters: dict | str | None = None):
-    return _get_card(count_accepted, "query-report", "FBR Invoice Status")
+    return _get_card(
+        count_accepted,
+        "query-report",
+        "FBR Invoice Status",
+        from_date=cstr(get_first_day(nowdate())),
+        to_date=nowdate(),
+        fbr_status=VALID,
+    )

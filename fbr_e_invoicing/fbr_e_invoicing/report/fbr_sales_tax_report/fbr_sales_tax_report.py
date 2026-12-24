@@ -30,6 +30,8 @@ from fbr_e_invoicing.api.fbr_tax import (
     FURTHER_TAX,
     SALES_TAX,
     SALES_TAX_WITHHELD,
+    SERVICE_TAX,
+    classify_output_tax,
     get_item_taxes,
     get_template_rates,
 )
@@ -37,11 +39,13 @@ from fbr_e_invoicing.utils import get_report_column, is_fbr_enabled
 
 TAX_COLUMNS = {
     "sales_tax": SALES_TAX,
+    "service_tax": SERVICE_TAX,
     "further_tax": FURTHER_TAX,
     "extra_tax": EXTRA_TAX,
     "fed": FED,
     "sales_tax_withheld": SALES_TAX_WITHHELD,
 }
+GOODS, SERVICES = "Goods", "Services"
 DOCSTATUS = {"Draft": 0, "Cancelled": 2}
 BATCH_SIZE = 500
 
@@ -80,6 +84,8 @@ def get_columns():
         # What the sales tax on 3rd Schedule goods is charged on.
         amount(_("Retail Value"), "retail_value"),
         amount(_("Sales Tax"), "sales_tax"),
+        # Provincial: each province has a return of its own.
+        amount(_("Sales Tax on Services"), "service_tax", 170),
         amount(_("Further Tax"), "further_tax"),
         amount(_("Extra Tax"), "extra_tax"),
         amount(_("FED"), "fed"),
@@ -100,6 +106,8 @@ def get_data(filters):
             rows.extend(_get_rows(doctype, invoices[start : start + BATCH_SIZE]))
     if province := normalise_province(filters.province):
         rows = [row for row in rows if row.province == province]
+    if filters.sales_tax_on:
+        rows = [row for row in rows if row.sales_tax_on == filters.sales_tax_on]
     if filters.fbr_status:
         rows = [row for row in rows if row.fbr_status == filters.fbr_status]
     return sorted(rows, key=lambda row: (row.posting_date, row.name))
@@ -160,7 +168,7 @@ def _get_rows(doctype, invoices):
         doc = frappe._dict(invoice, **{field: rows[invoice.name] for field, rows in children.items()})
         customer = customers.get(invoice.customer) or frappe._dict()
         tax_id, registration = get_buyer_identity(customer)
-        item_taxes = get_item_taxes(doc)
+        item_taxes = get_item_taxes(doc, classify_output_tax)
         for item in doc["items"]:
             left = 1 - get_advance_share(item)
             if not left:
@@ -169,6 +177,8 @@ def _get_rows(doctype, invoices):
             # Debit notes raise the value. A discount can be a line of its own, below zero. What is
             # free has no value, but it can have tax.
             value = flt(item.base_net_amount)
+            is_service = SERVICE_TAX in taxes["amounts"]
+            tax = SERVICE_TAX if is_service else SALES_TAX
             sign = -1 if value < 0 or (not value and cint(invoice.is_return)) else 1
             row = frappe._dict(
                 doctype=doctype,
@@ -187,14 +197,18 @@ def _get_rows(doctype, invoices):
                 sale_type=item.custom_sale_type,
                 qty=flt(item.qty) * left,
                 uom=item.uom,
-                rate=taxes["rates"].get(SALES_TAX) or get_template_rates(item.item_tax_template)[SALES_TAX],
+                sales_tax_on=SERVICES if is_service else GOODS,
+                rate=taxes["rates"].get(tax)
+                or get_template_rates(item.item_tax_template, classify_output_tax)[tax],
                 value=flt(flt(item.base_net_amount) * left, 2),
                 retail_value=flt(get_retail_value(item, get_row_price(item)) * left, 2),
                 fbr_status=get_fbr_status(invoice) if enabled else "",
                 fbr_invoice_number=get_invoice_number(invoice),
             )
-            row.update({field: sign * taxes["amounts"][tax] for field, tax in TAX_COLUMNS.items()})
-            row.total = flt(row.value + row.sales_tax + row.further_tax + row.extra_tax + row.fed, 2)
+            row.update({field: sign * taxes["amounts"][bucket] for field, bucket in TAX_COLUMNS.items()})
+            row.total = flt(
+                row.value + row.sales_tax + row.service_tax + row.further_tax + row.extra_tax + row.fed, 2
+            )
             yield row
 
 
@@ -267,8 +281,11 @@ def get_summary(data):
         for label, fieldname in (
             (_("Value Excl. Sales Tax"), "value"),
             (_("Sales Tax"), "sales_tax"),
+            (_("Sales Tax on Services"), "service_tax"),
             (_("Further Tax"), "further_tax"),
         )
+        # Most Companies sell no services.
+        if fieldname != "service_tax" or any(row.service_tax for row in data)
     ] + [
         {
             "label": _("Invoices Not at FBR"),

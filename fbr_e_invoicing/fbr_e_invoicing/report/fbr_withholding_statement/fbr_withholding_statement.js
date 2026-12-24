@@ -55,8 +55,11 @@ frappe.query_reports["FBR Withholding Statement"] = {
 			label: __("Party Type"),
 			fieldtype: "Select",
 			options: "\nSupplier\nCustomer",
-			on_change(report) {
-				report.set_filter_value("party", "");
+			async on_change(report) {
+				const { party } = report.get_values();
+				// Without a change of it, the report would not notice the new Party Type.
+				if (party) await report.set_filter_value("party", "");
+				else report.refresh();
 			},
 		},
 		{
@@ -82,6 +85,26 @@ frappe.query_reports["FBR Withholding Statement"] = {
 			const { company, from_date, to_date, section, party_type, party } = report.get_values();
 			return { company, from_date, to_date, section, party_type, party };
 		};
+		// Certificates of this period to which something was added after they were made.
+		const show_changed = (certificates) =>
+			frappe.msgprint({
+				title: __("Certificates That Are No Longer Complete"),
+				indicator: "orange",
+				message: fbr_e_invoicing.stack(
+					__(
+						"These documents were entered later. Click Update on a draft. Cancel and amend what has been submitted."
+					),
+					fbr_e_invoicing.table(
+						certificates.map((row) => [
+							fbr_e_invoicing.link("FBR Withholding Certificate", row.name),
+							fbr_e_invoicing.escape(row.party_name),
+							fbr_e_invoicing.escape(row.documents.join(", ")),
+						]),
+						{ headings: [__("Certificate"), __("Name"), __("Missing Documents")] }
+					)
+				),
+				wide: true,
+			});
 		if (frappe.model.can_create("FBR Tax Deposit")) {
 			report.page.add_inner_button(__("Enter Deposit"), async () => {
 				const { company, section, from_date, to_date } = report.get_values();
@@ -112,7 +135,9 @@ frappe.query_reports["FBR Withholding Statement"] = {
 							freeze: true,
 							freeze_message: __("Creating certificates..."),
 						});
+						if (message.changed.length) show_changed(message.changed);
 						if (!message.created.length) {
+							if (message.changed.length) return;
 							frappe.msgprint(
 								__("There is nothing to certify, or everybody has a certificate already.")
 							);

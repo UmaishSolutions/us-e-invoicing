@@ -56,7 +56,8 @@ def get_data(filters):
     for doctype in SUPPORTED_DOCTYPES:
         if frappe.has_permission(doctype, "read"):
             rows.extend(_get_invoices(doctype, filters))
-    rows.extend(_get_advances(filters))
+    if not filters.pos_profile:
+        rows.extend(_get_advances(filters))
     if filters.fbr_status:
         rows = [row for row in rows if row.fbr_status == filters.fbr_status]
     return sorted(rows, key=lambda row: (row.posting_date, row.name), reverse=True)
@@ -73,6 +74,8 @@ def _get_invoices(doctype, filters):
     if doctype == "Sales Invoice":
         # Their POS Invoices are reported individually.
         conditions["is_consolidated"] = 0
+    if filters.pos_profile:
+        conditions["pos_profile"] = filters.pos_profile
     errors = dict(
         frappe.get_all(
             "FBR Queue",

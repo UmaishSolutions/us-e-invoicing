@@ -147,7 +147,9 @@ frappe.ui.form.on("Item", {
 	refresh(frm) {
 		const { custom_hs_code, custom_sale_type } = frm.doc;
 		if (frm.is_new() || !custom_sale_type) return;
-		frm.add_custom_button(__("Rate and SRO"), () => fbr_e_invoicing.choose_rate(frm), __("FBR"));
+		if (frm.perm[0]?.write) {
+			frm.add_custom_button(__("Rate and SRO"), () => fbr_e_invoicing.choose_rate(frm), __("FBR"));
+		}
 		if (custom_hs_code && ["Sales Invoice", "POS Invoice"].some(frappe.model.can_submit)) {
 			frm.add_custom_button(
 				__("Correct Rejected Invoices"),

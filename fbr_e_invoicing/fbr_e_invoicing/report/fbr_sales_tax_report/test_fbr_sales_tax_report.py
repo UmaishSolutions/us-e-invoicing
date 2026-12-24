@@ -124,3 +124,23 @@ class TestFBRSalesTaxReport(FBRTestCase):
         frappe.get_doc(doctype="User Permission", user=user, allow="Company", for_value=other).insert()
         with self.set_user(user):
             self.assertRaises(frappe.PermissionError, self.report)
+
+    def test_sales_tax_on_services_is_apart(self):
+        province = "Standard Sales Service Tax Punjab 16%"
+        goods, service = self.invoice(submit=True), self.service(province)
+        rows, result = self.report()
+        by_name = {row.name: row for row in rows}
+        self.assertEqual((by_name[goods.name].sales_tax, by_name[goods.name].service_tax), (36, 0))
+        row = by_name[service.name]
+        self.assertEqual((row.sales_tax, row.service_tax, row.rate, row.total), (0, 32, 16, 232))
+        self.assertIn("Sales Tax on Services", [card["label"] for card in result["report_summary"]])
+        for wanted, name in (("Goods", goods.name), ("Services", service.name)):
+            rows, result = self.report(sales_tax_on=wanted)
+            self.assertEqual([row.name for row in rows if row.name], [name])
+        # Most Companies sell none.
+        labels = [card["label"] for card in self.report(sales_tax_on="Goods")[1]["report_summary"]]
+        self.assertNotIn("Sales Tax on Services", labels)
+
+    def service(self, account):
+        item = {"item_code": self.item, "qty": 2, "rate": 100}
+        return self.invoice(items=[item], taxes=((account, 16),), submit=True, custom_submit_to_fbr=0)

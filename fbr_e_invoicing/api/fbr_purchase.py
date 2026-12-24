@@ -13,7 +13,18 @@ from collections import defaultdict
 import frappe
 from frappe import _
 from frappe.query_builder.functions import Max, Sum
-from frappe.utils import add_days, cint, create_batch, cstr, escape_html, flt, getdate, nowdate
+from frappe.utils import (
+    add_days,
+    cint,
+    create_batch,
+    cstr,
+    escape_html,
+    flt,
+    get_first_day,
+    get_last_day,
+    getdate,
+    nowdate,
+)
 
 from fbr_e_invoicing.api.fbr_reference import BUYER_TAX_ID_LENGTHS, normalise_tax_id
 from fbr_e_invoicing.api.fbr_status import FBR_NUMBER
@@ -24,9 +35,12 @@ from fbr_e_invoicing.api.fbr_tax import (
     NOT_REPORTED,
     SALES_TAX,
     SALES_TAX_WITHHELD,
+    SERVICE_TAX,
     get_bucket_by_name,
+    is_for_services,
 )
-from fbr_e_invoicing.api.fbr_taxpayer import INACTIVE, NOT_REGISTERED
+from fbr_e_invoicing.api.fbr_taxpayer import INACTIVE, NOT_REGISTERED, PARTY_FIELDS
+from fbr_e_invoicing.api.fbr_withheld_sales_tax import get_missing, get_withheld, is_inactive, is_used
 from fbr_e_invoicing.utils import is_fbr_enabled
 
 NUMBER_FIELD = "custom_fbr_invoice_number"
@@ -43,8 +57,6 @@ NUMBER_IN_TEXT = re.compile(r"(?:\d{13}|[0-9A-Z]{7})DI\d{13}")
 # "DI" and the time in milliseconds follow the tax number of the seller.
 SUFFIX_LENGTH = 15
 
-# Provincial tax. It is not part of FBR's digital invoicing.
-SERVICE_TAX = "Sales Tax on Services"
 TAX_FIELDS = {
     SALES_TAX: "sales_tax",
     SERVICE_TAX: "service_tax",
@@ -144,14 +156,14 @@ def classify_input_tax(account):
         )
         or frappe._dict()
     )
-    name = cstr(row.account_name or account).casefold()
+    name = cstr(row.account_name or account)
     bucket = row.custom_fbr_tax_type
     # Tax that is booked as a cost is not claimed.
     if not bucket and row.root_type != "Expense":
         bucket = get_bucket_by_name(name, row.account_type)
     if bucket in (None, "", NOT_REPORTED, SALES_TAX_WITHHELD):
         return None
-    if bucket == SALES_TAX and "service" in name:
+    if bucket == SALES_TAX and is_for_services(name):
         return SERVICE_TAX
     return bucket
 
@@ -190,17 +202,20 @@ def get_purchases(company, from_date, to_date, supplier=None):
         order_by="posting_date asc, name asc",
     )
     suppliers = _get_suppliers({row.supplier for row in rows})
-    taxes, in_cash, last_payments = {}, set(), {}
+    taxes, in_cash, last_payments, withheld, missing = {}, set(), {}, {}, {}
+    inactive = {name for name, party in suppliers.items() if is_inactive(party)}
+    for batch in create_batch([row.name for row in rows if row.supplier in inactive], BATCH_SIZE):
+        missing.update(get_missing(batch))
     for batch in create_batch([row.name for row in rows], BATCH_SIZE):
+        withheld.update(get_withheld(batch))
         taxes.update(get_input_taxes(batch))
         in_cash.update(_get_paid_in_cash(batch))
         last_payments.update(_get_last_payments(batch))
-    bought, numbers = defaultdict(float), defaultdict(list)
-    for row in rows:
-        bought[_get_period_key(row)] += flt(row.base_grand_total)
+    bought, numbers = _get_bought(company, from_date, to_date, list(suppliers)), defaultdict(list)
     for row in _get_same_numbers({row[NUMBER_FIELD] for row in rows if row[NUMBER_FIELD]}):
         numbers[row[NUMBER_FIELD]].append(row.name)
     company_tax_id = frappe.get_cached_value("Company", company, "tax_id")
+    withholds = is_used(company)
 
     for row in rows:
         row.update(dict.fromkeys(TAX_FIELDS.values(), 0.0))
@@ -210,6 +225,11 @@ def get_purchases(company, from_date, to_date, supplier=None):
         row.taxpayer_status = found.custom_fbr_taxpayer_status
         row.filer_status = found.custom_fbr_filer_status
         row.input_tax = flt(row.sales_tax + row.service_tax, 2)
+        # Paid to FBR with the return, or to a province.
+        kept_back = withheld.get(row.name) or {}
+        row.sales_tax_withheld = flt(kept_back.get(SALES_TAX), 2)
+        row.service_tax_withheld = flt(kept_back.get(SERVICE_TAX), 2)
+        row.not_withheld = missing.get(row.name) or 0.0
         row.fbr_invoice_number = row[NUMBER_FIELD]
         row.problems = []
         if row.input_tax and not cint(row.is_return):
@@ -223,7 +243,37 @@ def get_purchases(company, from_date, to_date, supplier=None):
                     row, bought[_get_period_key(row)], row.name in in_cash, last_payments.get(row.name)
                 ),
             ]
+        if withholds and row.not_withheld:
+            row.problems.append(
+                _("Sales tax of {0} was not withheld, but the supplier is not an active taxpayer.").format(
+                    f"{row.not_withheld:,.2f}"
+                )
+            )
     return rows
+
+
+def _get_bought(company, from_date, to_date, suppliers):
+    """{(supplier, year, month): value with taxes} in whole months. What was withheld is part of it."""
+    bought = defaultdict(float)
+    for suppliers_batch in create_batch(suppliers, BATCH_SIZE):
+        rows = frappe.get_all(
+            "Purchase Invoice",
+            filters={
+                "company": company,
+                "docstatus": 1,
+                "is_opening": ["!=", "Yes"],
+                "posting_date": ["between", [get_first_day(from_date), get_last_day(to_date)]],
+                "supplier": ["in", suppliers_batch],
+            },
+            fields=["name", "supplier", "posting_date", "base_net_total"],
+        )
+        for batch in create_batch(rows, BATCH_SIZE):
+            taxes = get_input_taxes([row.name for row in batch])
+            for row in batch:
+                bought[_get_period_key(row)] += flt(row.base_net_total) + sum(
+                    (taxes.get(row.name) or {}).values()
+                )
+    return bought
 
 
 def _get_period_key(row):
@@ -237,14 +287,7 @@ def _get_suppliers(names):
         for row in frappe.get_all(
             "Supplier",
             filters={"name": ["in", list(names)]},
-            fields=[
-                "name",
-                "tax_id",
-                "custom_cnic",
-                "country",
-                "custom_fbr_taxpayer_status",
-                "custom_fbr_filer_status",
-            ],
+            fields=PARTY_FIELDS["Supplier"],
         )
     }
 

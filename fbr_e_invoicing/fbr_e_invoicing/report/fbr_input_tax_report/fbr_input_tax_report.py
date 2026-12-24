@@ -23,6 +23,8 @@ def execute(filters=None):
     summary = get_summary(rows)
     if cint(filters.only_to_check):
         rows = [row for row in rows if row.problems]
+    if cint(filters.only_withheld):
+        rows = [row for row in rows if row.sales_tax_withheld or row.service_tax_withheld]
     for row in rows:
         row.what_to_check = " ".join(row.problems)
     return get_columns(), rows, None, None, summary
@@ -45,6 +47,9 @@ def get_columns():
         amount(_("Further Tax"), "further_tax"),
         amount(_("Extra Tax"), "extra_tax"),
         amount(_("FED"), "fed"),
+        # What the supplier does not get. It is owed to FBR, or to a province.
+        amount(_("Sales Tax Withheld"), "sales_tax_withheld", 150),
+        amount(_("Sales Tax on Services Withheld"), "service_tax_withheld", 220),
         amount(_("Total"), "base_grand_total", 130),
         get_report_column(_("FBR Invoice Number"), "fbr_invoice_number", 230),
         get_report_column(_("Supplier Invoice No"), "bill_no", 160),
@@ -58,6 +63,19 @@ def get_columns():
 def get_summary(rows):
     to_check = [row for row in rows if row.problems]
     currency = frappe.get_cached_value("Company", rows[0].company, "default_currency") if rows else None
+    withheld = [
+        {
+            "label": label,
+            "value": value,
+            "datatype": "Currency",
+            "currency": currency,
+        }
+        for label, value in (
+            (_("Withheld for FBR"), flt(sum(row.sales_tax_withheld for row in rows), 2)),
+            (_("Withheld for a Province"), flt(sum(row.service_tax_withheld for row in rows), 2)),
+        )
+        if value
+    ]
     return [
         {
             "label": _("Input Tax"),
@@ -78,4 +96,5 @@ def get_summary(rows):
             "datatype": "Int",
             "indicator": "Red" if to_check else "Green",
         },
+        *withheld,
     ]

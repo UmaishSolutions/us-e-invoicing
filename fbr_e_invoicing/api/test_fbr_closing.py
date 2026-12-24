@@ -310,6 +310,39 @@ class TestIncidents(ClosingTestCase):
         fbr_incident.check_incidents()
         self.assertTrue(self.incidents()[0].last_sent_on)
 
+    def test_end_of_an_outage_shows_without_new_sales(self):
+        self.process(self.invoice(submit=True), OFFLINE)
+        frappe.db.set_value("FBR Logs", {}, "submitted_at", add_to_date(now_datetime(), minutes=-20))
+        reachable = "fbr_e_invoicing.api.fbr_incident.fbr_client.ask_whether_reachable"
+        with patch(reachable, return_value={"ok": False}) as ask:
+            (incident,) = self.follow_up(minutes=20)
+            ask.assert_called_once()
+        self.assertFalse(incident.restored_on)
+        with patch(reachable, return_value={"ok": True}):
+            fbr_incident.check_incidents()
+        (incident,) = self.incidents()
+        self.assertTrue(incident.restored_on)
+        self.assertEqual(incident.status, "No Report Needed")
+
+    def test_automatic_report_without_an_address_is_tried_once(self):
+        self.set_company(custom_fbr_failure_reports="Automatic")
+        self.process(self.invoice(submit=True), OFFLINE)
+        with patch(
+            "fbr_e_invoicing.api.fbr_incident.send_report", side_effect=frappe.ValidationError
+        ) as send:
+            (incident,) = self.follow_up(minutes=40)
+            fbr_incident.check_incidents()
+        send.assert_called_once()
+        self.assertTrue(incident.report_tried_on)
+        self.assertEqual(incident.status, "Open")
+        # The staff are told all the same.
+        self.assertTrue(incident.alerted_on)
+
+    def test_automatic_reports_need_an_address(self):
+        company = frappe.get_doc("Company", self.company.name)
+        company.custom_fbr_failure_reports = "Automatic"
+        self.assertRaisesRegex(frappe.ValidationError, "email address", company.save)
+
     def test_more_of_the_same_problem(self):
         reference = self.invoice(submit=True)
         args = (self.company.name, fbr_incident.TAMPERING)

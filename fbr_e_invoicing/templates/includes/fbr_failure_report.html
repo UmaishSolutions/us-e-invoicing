@@ -38,13 +38,13 @@
     </p>
     <table class="fbr-box invoices">
         <thead><tr>
-            <th>{{ _("Invoice") }}</th><th>{{ _("First Attempt") }}</th><th>{{ _("Attempts") }}</th>
+            <th>{{ _("Invoice") }}</th><th>{{ _("Not Sent Since") }}</th><th>{{ _("Attempts") }}</th>
             <th>{{ _("Error") }}</th><th>{{ _("FBR Invoice No") }}</th>
         </tr></thead>
         <tbody>
         {% for row in affected.rows %}
             <tr>
-                <td>{{ row.name | e }}</td><td>{{ frappe.utils.format_datetime(row.first_attempt) }}</td>
+                <td>{{ row.name | e }}</td><td>{{ frappe.utils.format_datetime(row.since) }}</td>
                 <td>{{ row.attempts }}</td><td>{{ row.error | e }}</td><td>{{ (row.fbr_invoice_number or "-") | e }}</td>
             </tr>
         {% endfor %}
@@ -57,6 +57,6 @@
     <p>{{ _("For {0}").format(head.name) | e }}</p>
     {% call fbr_foot(logo=false) %}
         {{ _("Software Registration No") }}
-        <div class="number">{{ (company.custom_fbr_software_registration_no or "-") | e }}</div>
+        <div class="number">{{ (doc.get_software_registration_no() or "-") | e }}</div>
     {% endcall %}
 </div>

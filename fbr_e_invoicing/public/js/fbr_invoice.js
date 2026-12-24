@@ -268,7 +268,7 @@ Object.assign(fbr_e_invoicing, {
 			return { color: "blue", title: __("Being Sent"), text: __("FBR's answer is on its way.") };
 		}
 		if (queue && queue.status === "Pending") {
-			const next = queue.next_retry_at > frappe.datetime.now_datetime();
+			const next = queue.next_retry_at > frappe.datetime.system_datetime();
 			return {
 				color: "blue",
 				title: __("Waiting to Be Sent"),

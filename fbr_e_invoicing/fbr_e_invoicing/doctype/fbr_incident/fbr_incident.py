@@ -39,6 +39,11 @@ class FBRIncident(Document):
             ),
         ]
 
+    def get_software_registration_no(self):
+        if self.outlet:
+            return frappe.get_cached_doc("FBR Outlet", self.outlet).get_software_registration_no()
+        return frappe.get_cached_value("Company", self.company, "custom_fbr_software_registration_no")
+
     def get_affected_invoices(self):
         return fbr_incident.get_affected_invoices(self)
 

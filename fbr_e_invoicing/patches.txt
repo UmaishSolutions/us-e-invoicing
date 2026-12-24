@@ -2,6 +2,7 @@
 # Patches added in this section will be executed before doctypes are migrated
 # Read docs to understand patches: https://docs.frappe.io/framework/user/en/database-migrations
 fbr_e_invoicing.patches.v1_4.rename_fbr_e_inv_setup
+fbr_e_invoicing.patches.v1_16.make_room_in_tables
 
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated

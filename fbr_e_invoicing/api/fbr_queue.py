@@ -314,8 +314,8 @@ def _claim_next(company):
         return None
     now = now_datetime()
     due = {"company": company, "status": PENDING, "next_retry_at": ["<=", now]}
-    if is_shift_closing(company):
-        due["document_type"] = ["!=", "POS Invoice"]
+    if closing := get_invoices_being_closed(company):
+        due["document_name"] = ["not in", closing]
     new_sales = {
         **due,
         "retry_count": 0,
@@ -335,19 +335,29 @@ def _claim_next(company):
     return None
 
 
-def is_shift_closing(company):
+def get_invoices_being_closed(company):
     """ERPNext merges the POS Invoices of a shift right now, and stops if one of them changes."""
-    return bool(
-        frappe.db.exists(
-            "POS Closing Entry",
-            {
-                "company": company,
-                "status": "Queued",
-                # One whose job was lost must not hold the invoices back for good.
-                "modified": [">", add_to_date(now_datetime(), minutes=-CLOSING_MINUTES)],
-            },
-        )
+    closings = frappe.get_all(
+        "POS Closing Entry",
+        filters={
+            "company": company,
+            "status": "Queued",
+            # One whose job was lost must not hold the invoices back for good.
+            "modified": [">", add_to_date(now_datetime(), minutes=-CLOSING_MINUTES)],
+        },
+        pluck="name",
     )
+    if not closings:
+        return []
+    return frappe.get_all(
+        "POS Invoice Reference",
+        filters={"parenttype": "POS Closing Entry", "parent": ["in", closings]},
+        pluck="pos_invoice",
+    )
+
+
+class _TakenOver(Exception):
+    """This entry was given to another worker, because this one seemed to be dead."""
 
 
 def process_item(name):
@@ -357,6 +367,8 @@ def process_item(name):
         return ""
 
     def before_send():
+        if frappe.db.get_value("FBR Queue", item.name, "status", for_update=True) != PROCESSING:
+            raise _TakenOver
         # If this process dies now, nobody knows whether FBR got the invoice.
         item.db_set("sent_at", now_datetime())
         frappe.db.commit()  # nosemgrep
@@ -368,6 +380,9 @@ def process_item(name):
             attempt=cint(item.retry_count) + 1,
             before_send=before_send,
         )
+    except _TakenOver:
+        frappe.db.rollback()
+        return WAITING
     except Exception as error:
         frappe.db.rollback()
         frappe.log_error(title=f"FBR Queue: {item.document_name}", message=frappe.get_traceback())

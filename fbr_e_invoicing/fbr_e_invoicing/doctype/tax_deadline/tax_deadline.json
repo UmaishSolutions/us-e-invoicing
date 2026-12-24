@@ -1,0 +1,235 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "autoname": "format:TD-{YYYY}-{#####}",
+ "creation": "2026-12-25 10:00:00.000000",
+ "description": "What is due at FBR or a province, and by when",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "obligation",
+  "company",
+  "column_break_due",
+  "due_date",
+  "first_due_date",
+  "status",
+  "period_section",
+  "from_date",
+  "column_break_period",
+  "to_date",
+  "done_section",
+  "done_on",
+  "reference_no",
+  "column_break_done",
+  "amount",
+  "currency",
+  "notes_section",
+  "remarks",
+  "column_break_notes",
+  "attachment"
+ ],
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "mandatory_depends_on": "eval:doc.obligation === 'Other'",
+   "read_only_depends_on": "eval:doc.obligation !== 'Other'",
+   "bold": 1,
+   "width": "380px"
+  },
+  {
+   "fieldname": "obligation",
+   "fieldtype": "Select",
+   "label": "What Is Due",
+   "options": "Sales Tax Payment\nSales Tax Return\nProvincial Sales Tax Payment\nProvincial Sales Tax Return\nWithholding Statement\nAdvance Income Tax\nIncome Tax Return\nOther",
+   "reqd": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "column_break_due",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "due_date",
+   "fieldtype": "Date",
+   "label": "Due Date",
+   "reqd": 1,
+   "in_list_view": 1,
+   "search_index": 1,
+   "description": "Change it if FBR or the province extends it."
+  },
+  {
+   "fieldname": "first_due_date",
+   "fieldtype": "Date",
+   "label": "Due Date Before It Was Changed",
+   "read_only": 1,
+   "no_copy": 1,
+   "depends_on": "eval:doc.first_due_date && doc.first_due_date !== doc.due_date"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Open\nDone\nNot Needed",
+   "default": "Open",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "period_section",
+   "fieldtype": "Section Break",
+   "label": "Period"
+  },
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "From Date"
+  },
+  {
+   "fieldname": "column_break_period",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To Date",
+   "mandatory_depends_on": "from_date"
+  },
+  {
+   "fieldname": "done_section",
+   "fieldtype": "Section Break",
+   "label": "How It Was Done",
+   "depends_on": "eval:doc.status === 'Done'"
+  },
+  {
+   "fieldname": "done_on",
+   "fieldtype": "Date",
+   "label": "Done On",
+   "mandatory_depends_on": "eval:doc.status === 'Done'",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "reference_no",
+   "fieldtype": "Data",
+   "label": "CPR or Acknowledgement No",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "column_break_done",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "label": "Amount Paid",
+   "options": "currency",
+   "non_negative": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "hidden": 1,
+   "read_only": 1,
+   "fetch_from": "company.default_currency"
+  },
+  {
+   "fieldname": "notes_section",
+   "fieldtype": "Section Break",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "column_break_notes",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "attachment",
+   "fieldtype": "Attach",
+   "label": "Attachment",
+   "no_copy": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "is_calendar_and_gantt": 1,
+ "links": [],
+ "modified": "2026-12-25 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "FBR E-Invoicing",
+ "name": "Tax Deadline",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1
+  },
+  {
+   "role": "Auditor",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "search_fields": "title, due_date, status",
+ "sort_field": "due_date",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "title",
+ "track_changes": 1
+}

@@ -34,7 +34,8 @@
   "no_report_reason",
   "last_sent_on",
   "alerted_on",
-  "reminded_on"
+  "reminded_on",
+  "report_tried_on"
  ],
  "fields": [
   {
@@ -232,11 +233,19 @@
    "hidden": 1,
    "no_copy": 1,
    "read_only": 1
+  },
+  {
+   "fieldname": "report_tried_on",
+   "fieldtype": "Datetime",
+   "label": "Automatic Report Tried On",
+   "hidden": 1,
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-23 19:00:00.000000",
+ "modified": "2026-12-25 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "FBR E-Invoicing",
  "name": "FBR Incident",

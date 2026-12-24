@@ -21,6 +21,8 @@ EXTRA_TAX = "Extra Tax"
 FED = "FED"
 SALES_TAX_WITHHELD = "Sales Tax Withheld"
 NOT_REPORTED = "Not Reported"
+# Provincial tax. It is no part of the return to FBR.
+SERVICE_TAX = "Sales Tax on Services"
 ON_TOTAL_SO_FAR = "On Previous Row Total"
 
 
@@ -39,6 +41,18 @@ def classify_tax_account(account):
         return row.custom_fbr_tax_type
 
     return get_bucket_by_name(row.get("account_name") or account, row.get("account_type"), on_sales=True)
+
+
+def classify_output_tax(account):
+    """The same, but with the sales tax of the provinces apart from that of FBR."""
+    bucket = classify_tax_account(account)
+    if bucket == SALES_TAX and is_for_services(frappe.get_cached_value("Account", account, "account_name")):
+        return SERVICE_TAX
+    return bucket
+
+
+def is_for_services(account_name):
+    return "service" in cstr(account_name).casefold()
 
 
 def get_bucket_by_name(name, account_type, on_sales=False):
@@ -157,7 +171,7 @@ def _is_rate_of_goods(tax):
     )
 
 
-def get_item_taxes(doc):
+def get_item_taxes(doc, classify=classify_tax_account):
     """{item row name: {"amounts": {bucket: amount}, "rates": {bucket: rate}}}.
 
     Amounts are positive, in company currency and without the part that was already
@@ -169,7 +183,7 @@ def get_item_taxes(doc):
         for item in doc.get("items") or []
     }
     taxes = {tax.name: tax for tax in doc.get("taxes") or []}
-    buckets = {name: classify_tax_account(tax.account_head) for name, tax in taxes.items()}
+    buckets = {name: classify(tax.account_head) for name, tax in taxes.items()}
 
     for item_name, tax_name, rate, amount in iter_tax_details(doc):
         entry = result[item_name]
@@ -205,12 +219,12 @@ def get_charged_taxes(doc):
     }
 
 
-def get_template_rates(item_tax_template):
+def get_template_rates(item_tax_template, classify=classify_tax_account):
     """{bucket: rate} of an Item Tax Template."""
     rates = defaultdict(float)
     if item_tax_template and frappe.db.exists("Item Tax Template", item_tax_template):
         for row in frappe.get_cached_doc("Item Tax Template", item_tax_template).taxes:
-            rates[classify_tax_account(row.tax_type)] += flt(row.tax_rate)
+            rates[classify(row.tax_type)] += flt(row.tax_rate)
     return rates
 
 

@@ -8,6 +8,7 @@
    "module": "FBR E-Invoicing",
    "fieldname": "custom_fbr_invoice_number",
    "fieldtype": "Data",
+   "length": 64,
    "label": "Supplier's FBR Invoice Number",
    "options": "Barcode",
    "insert_after": "bill_date",
@@ -38,6 +39,7 @@
    "module": "FBR E-Invoicing",
    "fieldname": "custom_fbr_note_reason",
    "fieldtype": "Select",
+   "length": 64,
    "label": "Reason for Note",
    "options": "\nReturn of goods\nCancellation of supply\nChange in value of supply\nChange in nature of supply\nOther",
    "insert_after": "custom_fbr_match",
@@ -45,6 +47,34 @@
    "no_copy": 1,
    "depends_on": "is_return",
    "description": "Why the goods go back. Printed on the FBR Debit Note."
+  },
+  {
+   "name": "Purchase Invoice-custom_fbr_sales_tax_withholding",
+   "dt": "Purchase Invoice",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_fbr_sales_tax_withholding",
+   "fieldtype": "Select",
+   "length": 64,
+   "label": "Withhold Sales Tax",
+   "insert_after": "taxes",
+   "options": "\n5% of the Value\nWhole Sales Tax\n80% of the Sales Tax\n1/5 of the Sales Tax\n1/10 of the Sales Tax\nNothing",
+   "no_copy": 1,
+   "print_hide": 1,
+   "description": "Leave it blank to keep back 5% of the value of goods from suppliers who are not active taxpayers. The law asks for another part on advertisements (whole sales tax) and on coal, lead, gypsum, limestone, crushed stone, silica, waste paper and plastic waste (80%)."
+  },
+  {
+   "name": "Purchase Invoice-custom_fbr_sales_tax_withheld_as",
+   "dt": "Purchase Invoice",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_fbr_sales_tax_withheld_as",
+   "fieldtype": "Data",
+   "length": 64,
+   "label": "Sales Tax Withheld As",
+   "insert_after": "custom_fbr_sales_tax_withholding",
+   "hidden": 1,
+   "read_only": 1,
+   "no_copy": 1,
+   "print_hide": 1
   }
  ],
  "property_setters": []

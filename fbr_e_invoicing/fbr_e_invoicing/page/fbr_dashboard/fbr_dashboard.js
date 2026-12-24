@@ -48,6 +48,7 @@ fbr_e_invoicing.Dashboard = class {
 				</div>
 				<div class="fbr-side">
 					<section data-part="steps"></section>
+					<section data-part="deadlines"></section>
 					<section data-part="scenarios"></section>
 					<section data-part="tax_return"></section>
 					<section data-part="closing"></section>
@@ -68,7 +69,14 @@ fbr_e_invoicing.Dashboard = class {
 			},
 		});
 		page.set_secondary_action(__("Refresh"), () => this.refresh(), "refresh-cw");
-		for (const doctype of ["FBR Queue", "FBR Logs", "FBR Incident", "FBR Closing", "FBR Comparison"]) {
+		for (const doctype of [
+			"FBR Queue",
+			"FBR Logs",
+			"FBR Incident",
+			"FBR Closing",
+			"FBR Comparison",
+			"Tax Deadline",
+		]) {
 			if (frappe.model.can_read(doctype)) {
 				page.add_menu_item(__(doctype), () => frappe.set_route("List", doctype));
 			}
@@ -114,7 +122,10 @@ fbr_e_invoicing.Dashboard = class {
 		if (request !== this.request) return;
 		this.$body.attr("aria-busy", false);
 		if (!data) {
-			if (!this.data) this.show_error();
+			if (!this.data) return this.show_error();
+			// What is on the screen belongs to the Company from before.
+			this.company = this.data.company;
+			this.company_field.set_input(this.company);
 			return;
 		}
 		// The lists give up their subscription when an update arrives while they are hidden.
@@ -210,7 +221,9 @@ fbr_e_invoicing.Dashboard = class {
 				? frappe.ui.skeleton({ width: "100%", height: "240px" })
 				: `<div class="fbr-note">${__("Loading...")}</div>`,
 		});
-		for (const name of ["trend", "steps", "scenarios", "tax_return", "closing"]) this.show_part(name);
+		for (const name of ["trend", "steps", "deadlines", "scenarios", "tax_return", "closing"]) {
+			this.show_part(name);
+		}
 		await this.show_cards(labels.map((label) => ({ label, loading: true })));
 	}
 
@@ -229,6 +242,7 @@ fbr_e_invoicing.Dashboard = class {
 		this.show_invoices();
 		this.show_trend();
 		this.show_steps();
+		this.show_deadlines();
 		this.show_scenarios();
 		this.show_return();
 		this.show_closing();
@@ -546,6 +560,50 @@ fbr_e_invoicing.Dashboard = class {
 		fbr_e_invoicing.show_steps($steps, steps, production);
 	}
 
+	// What is due next at FBR or a province.
+	show_deadlines() {
+		const { deadlines, company } = this.data;
+		if (!deadlines) return this.show_part("deadlines");
+		const title = __("Tax Deadlines");
+		if (!deadlines.tracked) {
+			const text = __("Get a list of what is due at FBR, and a reminder before each date. {0}");
+			const link = fbr_e_invoicing.link_to(["Form", "Company", company], __("Turn It On"));
+			const [before, after] = text.split("{0}");
+			this.show_part("deadlines", {
+				title,
+				content: $(`<p class="fbr-note"></p>`).append(document.createTextNode(before), link, after),
+			});
+			return;
+		}
+		if (!deadlines.rows.length) {
+			const nothing = { icon: "circle-check", title: __("Nothing is due soon.") };
+			this.show_part("deadlines", { title, content: fbr_e_invoicing.empty_state(nothing) });
+			return;
+		}
+		const rows = deadlines.rows.map((row) => {
+			const link = fbr_e_invoicing.link_to(row.route || ["Form", "Tax Deadline", row.name], row.title);
+			return [
+				`${link.prop("outerHTML")}<div class="fbr-note">${this.date(row.due_date)}</div>`,
+				this.get_time_left(row.days),
+			];
+		});
+		this.show_part("deadlines", {
+			title,
+			action: fbr_e_invoicing.button({
+				label: __("Calendar"),
+				route: ["List", "Tax Deadline", "Calendar", "default", { company }],
+			}),
+			content: fbr_e_invoicing.table(rows, { numbers: [1] }),
+		});
+	}
+
+	get_time_left(days) {
+		if (days < 0) return fbr_e_invoicing.badge(__("Overdue"), "red");
+		if (days === 0) return fbr_e_invoicing.badge(__("Today"), "orange");
+		if (days === 1) return fbr_e_invoicing.badge(__("Tomorrow"), "orange");
+		return fbr_e_invoicing.badge(__("In {0} days", [days]), days <= 7 ? "orange" : "gray");
+	}
+
 	show_scenarios() {
 		const { scenarios, enabled } = this.data;
 		if (!enabled || !scenarios.length) return this.show_part("scenarios");
@@ -572,16 +630,32 @@ fbr_e_invoicing.Dashboard = class {
 		const { tax_return } = this.data;
 		if (!tax_return?.checks.length) return this.show_part("tax_return");
 		const states = { done: "done", open: "check", missing: "open" };
-		const month = moment(tax_return.from_date).format("MMMM YYYY");
+		const from_date = tax_return.from_date;
+		const withheld = tax_return.withheld && {
+			company: this.company,
+			from_date,
+			to_date: moment(from_date).endOf("month").format(frappe.defaultDateFormat),
+			only_withheld: 1,
+		};
 		this.show_part("tax_return", {
-			title: __("Sales Tax Return for {0}", [month]),
-			content: fbr_e_invoicing.checklist(
-				tax_return.checks.map(({ text, state, route }) => ({
-					title: text,
-					state: states[state],
-					route,
-				}))
-			),
+			title: __("Sales Tax Return for {0}", [moment(from_date).format("MMMM YYYY")]),
+			content: [
+				fbr_e_invoicing.checklist(
+					tax_return.checks.map(({ text, state, route }) => ({
+						title: text,
+						state: states[state],
+						route,
+					}))
+				),
+				withheld &&
+					$(`<p class="fbr-note"></p>`).append(
+						`${__("Pay with it what was withheld from suppliers:")} `,
+						fbr_e_invoicing.link_to(
+							["query-report", "FBR Input Tax Report", withheld],
+							this.money(tax_return.withheld)
+						)
+					),
+			].filter(Boolean),
 		});
 	}
 

@@ -78,5 +78,7 @@
   {"key": "Further Tax 4%", "account_name": "Further Tax 4%", "parent": "Duties and Taxes", "root_type": "Liability", "account_type": "Tax", "tax_rate": 4.0},
   {"key": "Extra Tax", "account_name": "Extra Tax", "parent": "Duties and Taxes", "root_type": "Liability", "account_type": "Tax", "tax_rate": 0.0},
   {"key": "Federal Excise Duty (FED)", "account_name": "Federal Excise Duty (FED)", "parent": "Duties and Taxes", "root_type": "Liability", "account_type": "Tax", "tax_rate": 0.0},
+  {"key": "Sales Tax Withheld from Suppliers", "account_name": "Sales Tax Withheld from Suppliers", "parent": "Withholding Tax L", "root_type": "Liability", "account_type": "Tax", "tax_rate": 0.0},
+  {"key": "Sales Tax on Services Withheld from Suppliers", "account_name": "Sales Tax on Services Withheld from Suppliers", "parent": "Withholding Tax L", "root_type": "Liability", "account_type": "Tax", "tax_rate": 0.0},
   {"key": "Sales Tax Withheld by Customers", "account_name": "Sales Tax Withheld by Customers", "parent": "Duties and Taxes", "root_type": "Liability", "account_type": "Tax", "tax_rate": 0.0}
 ]

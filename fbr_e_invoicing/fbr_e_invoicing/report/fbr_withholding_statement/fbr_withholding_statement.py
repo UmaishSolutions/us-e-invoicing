@@ -14,6 +14,7 @@ from fbr_e_invoicing.api.fbr_withholding import (
     get_parties,
     get_problems,
     get_statement_date,
+    may_see_party,
 )
 from fbr_e_invoicing.utils import get_report_column
 
@@ -22,29 +23,35 @@ def execute(filters=None):
     filters = frappe._dict(filters or {})
     if not (filters.company and filters.from_date and filters.to_date):
         return get_columns(), []
-    frappe.has_permission("Company", "read", doc=filters.company, throw=True)
-    rows = get_entries(
-        filters.company,
-        filters.from_date,
-        filters.to_date,
-        filters.section,
-        filters.party_type,
-        filters.party,
-    )
+    # An auditor may only select a Company.
+    right = "read" if frappe.has_permission("Company", "read", doc=filters.company) else "select"
+    frappe.has_permission("Company", right, doc=filters.company, throw=True)
+    rows = [
+        row
+        for row in get_entries(
+            filters.company,
+            filters.from_date,
+            filters.to_date,
+            filters.section,
+            filters.party_type,
+            filters.party,
+        )
+        if may_see_party(row.party_type, row.party)
+    ]
     parties = get_parties(rows)
     deposits = Deposits(filters.company, filters.from_date, filters.to_date)
     for row in rows:
         party = parties.get((row.party_type, row.party)) or frappe._dict()
-        deposit = deposits.find(row)
-        row.problems = get_problems(row, party, deposit)
+        paid_with = [deposit for deposit, _amount in deposits.get(row)]
+        row.problems = get_problems(row, party, deposits)
         row.update(
             {
                 "party_name": party.title or row.party,
                 "tax_id": party.tax_id,
                 "filer_status": party.filer_status,
-                "cpr_no": deposit.cpr_no if deposit else "",
-                "deposit": deposit.name if deposit else "",
-                "deposited_on": deposit.deposited_on if deposit else None,
+                "cpr_no": ", ".join(deposit.cpr_no for deposit in paid_with),
+                "deposited_on": max((deposit.deposited_on for deposit in paid_with), default=None),
+                "not_deposited": deposits.get_open(row),
                 "company": filters.company,
                 "what_to_check": " ".join(row.problems),
             }
@@ -96,12 +103,10 @@ def get_summary(rows, company):
     currency = frappe.get_cached_value("Company", company, "default_currency")
     to_check = [row for row in rows if row.problems]
 
-    def total(rows):
-        return flt(sum(flt(row.withholding_amount) for row in rows), 2)
-
-    open_amount = total(row for row in rows if not row.cpr_no)
+    open_amount = flt(sum(row.not_deposited for row in rows), 2)
+    withheld = flt(sum(flt(row.withholding_amount) for row in rows), 2)
     return [
-        {"label": _("Tax Withheld"), "value": total(rows), "datatype": "Currency", "currency": currency},
+        {"label": _("Tax Withheld"), "value": withheld, "datatype": "Currency", "currency": currency},
         {
             "label": _("Without a Deposit"),
             "value": open_amount,

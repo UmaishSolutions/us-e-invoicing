@@ -9,11 +9,14 @@ FBR has published no interface for such alerts, so a report is an email with a P
 same PDF handed in by other means. Every FBR Incident is one entry of the log.
 """
 
+from collections import defaultdict
+
 import frappe
 from frappe import _
 from frappe.utils import (
     add_to_date,
     cint,
+    create_batch,
     cstr,
     format_datetime,
     get_datetime,
@@ -24,6 +27,7 @@ from frappe.utils.pdf import get_pdf
 
 from fbr_e_invoicing.api import fbr_client
 from fbr_e_invoicing.api.fbr_alerts import get_staff_emails, tell_staff
+from fbr_e_invoicing.api.fbr_status import SUPPORTED_DOCTYPES
 from fbr_e_invoicing.utils import is_live
 
 OPERATIONAL_FAILURE = "Operational Failure"
@@ -39,6 +43,10 @@ REMIND_BEFORE_HOURS = 6
 REPORT_TEMPLATE = "fbr_e_invoicing/templates/includes/fbr_failure_report.html"
 REPORT_FILE_PREFIX = "FBR-Report-"
 MAX_LISTED_INVOICES = 50
+# Without a failed attempt for so long, it is worth asking FBR whether the outage is over.
+QUIET_MINUTES = 10
+# An invoice that FBR got sooner than this was not held up.
+DELAY_SECONDS = 60
 
 # Endings of an attempt that say something about the connection to FBR.
 CONNECTION_FAILURES = {*fbr_client.NOT_SENT, fbr_client.HTTP_ERROR, fbr_client.UNCONFIRMED}
@@ -163,9 +171,12 @@ def _run_safely(method, name):
 
 def _follow_up_open(doc):
     now = now_datetime()
+    is_outage = cint(doc.detected_automatically) and doc.incident_type == OPERATIONAL_FAILURE
+    if is_outage and not doc.restored_on and _is_over(doc):
+        doc.restored_on = now
+        doc.save(ignore_permissions=True)
     if doc.alerted_on:
-        if _is_report_overdue_to_send(doc):
-            _run_safely(send_report, doc.name)
+        if _is_report_overdue_to_send(doc) and _send_automatically(doc):
             return
         if not doc.reminded_on and now >= add_to_date(
             get_datetime(doc.report_by), hours=-REMIND_BEFORE_HOURS
@@ -180,7 +191,6 @@ def _follow_up_open(doc):
         return
 
     company = frappe.get_cached_doc("Company", doc.company)
-    is_outage = cint(doc.detected_automatically) and doc.incident_type == OPERATIONAL_FAILURE
     if is_outage:
         until = get_datetime(doc.restored_on) if doc.restored_on else now
         minutes = time_diff_in_seconds(until, doc.started_on) / 60
@@ -196,10 +206,29 @@ def _follow_up_open(doc):
 
     # Only an outage speaks for itself. Anything else needs a person to look first.
     if is_outage and _reports_automatically(company):
-        _run_safely(send_report, doc.name)
-        doc.reload()
+        _send_automatically(doc)
     _alert_staff(doc, _("{0} at {1}").format(_(doc.incident_type), doc.company))
     doc.db_set("alerted_on", now, update_modified=False)
+
+
+def _is_over(doc):
+    """Whether FBR can be reached again. Without new sales nobody would notice, and a short failure
+    in the evening would be reported as one of the whole night."""
+    quiet_since = add_to_date(now_datetime(), minutes=-QUIET_MINUTES)
+    if get_datetime(doc.started_on) > quiet_since or frappe.db.exists(
+        "FBR Logs", {"company": doc.company, "status": "Error", "submitted_at": [">", quiet_since]}
+    ):
+        return False
+    return fbr_client.ask_whether_reachable(doc.company)["ok"]
+
+
+def _send_automatically(doc):
+    """Returns whether it could be sent. The attempt is noted either way, so that it is not made
+    again and again."""
+    doc.db_set("report_tried_on", now_datetime(), update_modified=False)
+    _run_safely(send_report, doc.name)
+    doc.reload()
+    return doc.status == REPORTED
 
 
 def _is_report_overdue_to_send(doc):
@@ -211,15 +240,7 @@ def _is_report_overdue_to_send(doc):
         and cint(doc.detected_automatically)
         and doc.incident_type == OPERATIONAL_FAILURE
         and _reports_automatically(frappe.get_cached_doc("Company", doc.company))
-        and not frappe.db.exists(
-            "File",
-            {
-                "attached_to_doctype": doc.doctype,
-                "attached_to_name": doc.name,
-                "file_name": ["like", f"{REPORT_FILE_PREFIX}%"],
-                "creation": [">", doc.restored_on],
-            },
-        )
+        and not (doc.report_tried_on and get_datetime(doc.report_tried_on) > get_datetime(doc.restored_on))
     )
 
 
@@ -364,47 +385,75 @@ def _attach_report(doc):
 
 
 def get_affected_invoices(doc):
-    """The evidence from FBR Logs: which invoices failed during an operational failure."""
+    """The evidence: which invoices could not be sent to FBR during an operational failure.
+
+    While the connection is down only one of them is tried from time to time. The others wait.
+    """
     if doc.incident_type != OPERATIONAL_FAILURE:
-        return frappe._dict(total=0, rows=[])
-    attempts = frappe.get_all(
-        "FBR Logs",
-        filters={
-            "status": "Error",
-            # An attempt is logged just before its incident is.
-            "submitted_at": [
-                "between",
-                [
-                    add_to_date(get_datetime(doc.started_on), minutes=-2),
-                    get_datetime(doc.restored_on) if doc.restored_on else now_datetime(),
-                ],
-            ],
-        },
-        fields=["document_type", "document_name", "submitted_at", "validation_errors"],
-        order_by="submitted_at",
-    )
-    invoices = {}
-    for doctype in {row.document_type for row in attempts}:
-        names = {row.document_name for row in attempts if row.document_type == doctype}
-        for invoice in frappe.get_all(
-            doctype,
-            filters={"name": ["in", list(names)], "company": doc.company},
-            fields=["name", "custom_fbr_invoice_number"],
-        ):
-            invoices[(doctype, invoice.name)] = frappe._dict(
-                doctype=doctype,
-                name=invoice.name,
-                fbr_invoice_number=invoice.custom_fbr_invoice_number,
-                attempts=0,
-            )
-    for row in attempts:
-        if entry := invoices.get((row.document_type, row.document_name)):
-            entry.attempts += 1
-            entry.setdefault("first_attempt", row.submitted_at)
-            entry.error = cstr(row.validation_errors)[:200]
-    rows = sorted(invoices.values(), key=lambda entry: entry.first_attempt)
+        return frappe._dict(total=0, uploaded=0, rows=[])
+    # An attempt is logged just before its incident is.
+    start = add_to_date(get_datetime(doc.started_on), minutes=-2)
+    end = get_datetime(doc.restored_on) if doc.restored_on else now_datetime()
+    failed, sent_later = _get_attempts(doc.company, start, end)
+    waiting = {
+        (row.document_type, row.document_name): row.created_at
+        for row in frappe.get_all(
+            "FBR Queue",
+            filters={"company": doc.company, "created_at": ["between", [start, end]]},
+            fields=["document_type", "document_name", "created_at"],
+        )
+    }
+    rows = []
+    for doctype in SUPPORTED_DOCTYPES:
+        names = {name for its_type, name in (*failed, *waiting, *sent_later) if its_type == doctype}
+        for batch in create_batch(sorted(names), 1000):
+            for invoice in frappe.get_all(
+                doctype,
+                filters={"name": ["in", batch], "company": doc.company},
+                fields=["name", "posting_date", "posting_time", "custom_fbr_invoice_number"],
+            ):
+                key = (doctype, invoice.name)
+                issued = get_datetime(f"{invoice.posting_date} {invoice.posting_time}")
+                if key not in failed and key not in waiting:
+                    was_held_up = start <= issued <= end and issued < add_to_date(
+                        sent_later[key], seconds=-DELAY_SECONDS
+                    )
+                    if not was_held_up:
+                        continue
+                attempts = failed.get(key) or []
+                rows.append(
+                    frappe._dict(
+                        doctype=doctype,
+                        name=invoice.name,
+                        fbr_invoice_number=invoice.custom_fbr_invoice_number,
+                        attempts=len(attempts),
+                        first_attempt=attempts[0].submitted_at if attempts else None,
+                        since=attempts[0].submitted_at if attempts else waiting.get(key) or issued,
+                        error=cstr(attempts[-1].validation_errors)[:200]
+                        if attempts
+                        else _("Waited for the connection"),
+                    )
+                )
+    rows.sort(key=lambda row: get_datetime(row.since))
     return frappe._dict(
         total=len(rows),
         uploaded=sum(bool(row.fbr_invoice_number) for row in rows),
         rows=rows[:MAX_LISTED_INVOICES],
     )
+
+
+def _get_attempts(company, start, end):
+    """({invoice: failed attempts in this time}, {invoice: when FBR accepted it after this began})"""
+    failed, accepted = defaultdict(list), {}
+    for row in frappe.get_all(
+        "FBR Logs",
+        filters={"company": company, "status": ["in", ["Error", "Success"]], "submitted_at": [">=", start]},
+        fields=["document_type", "document_name", "status", "submitted_at", "validation_errors"],
+        order_by="submitted_at",
+    ):
+        key = (row.document_type, row.document_name)
+        if row.status == "Success":
+            accepted.setdefault(key, row.submitted_at)
+        elif row.submitted_at <= end:
+            failed[key].append(row)
+    return failed, accepted

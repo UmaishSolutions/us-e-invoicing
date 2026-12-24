@@ -26,9 +26,10 @@ add_to_apps_screen = [
     }
 ]
 
-# A plain file, so the app needs no build step. The version makes browsers fetch it anew.
+# Plain files, so the app needs no build step. The version makes browsers fetch them anew: Frappe adds
+# only the time of the last build to the address of the icons, and an update of the app needs no build.
 app_include_css = f"/assets/fbr_e_invoicing/css/fbr_desk.css?v={app_version}"
-app_include_icons = ["/assets/fbr_e_invoicing/icons/module-icons.svg"]
+app_include_icons = [f"/assets/fbr_e_invoicing/icons/module-icons.svg?v={app_version}"]
 
 # ============================================================
 # INSTALLATION
@@ -57,9 +58,13 @@ doc_events = {
             "fbr_e_invoicing.api.fbr_setup.follow_mode",
             "fbr_e_invoicing.api.fbr_signature.validate_certificate",
             "fbr_e_invoicing.api.fbr_signature.validate_signature_image",
+            "fbr_e_invoicing.api.fbr_withheld_sales_tax.set_accounts",
         ],
         # ERPNext creates the chart of accounts first.
-        "on_update": "fbr_e_invoicing.pakistan_tax_setup.on_company_update",
+        "on_update": [
+            "fbr_e_invoicing.pakistan_tax_setup.on_company_update",
+            "fbr_e_invoicing.api.fbr_deadlines.follow_settings",
+        ],
     },
     "Customer": {
         "validate": [
@@ -79,6 +84,7 @@ doc_events = {
         "validate": [
             "fbr_e_invoicing.api.fbr_purchase.check_supplier_invoice",
             "fbr_e_invoicing.api.fbr_withholding.warn_about_group",
+            "fbr_e_invoicing.api.fbr_withheld_sales_tax.tell_about_withholding",
         ],
         "before_update_after_submit": "fbr_e_invoicing.api.fbr_purchase.check_supplier_invoice",
     },
@@ -93,6 +99,8 @@ doc_events = {
         "onload": "fbr_e_invoicing.api.fbr_status.show_state",
         "before_insert": "fbr_e_invoicing.api.fbr_correction.reset_fbr_result",
         "before_validate": [
+            "fbr_e_invoicing.api.fbr_correction.keep_fbr_result",
+            "fbr_e_invoicing.api.fbr_validation.set_seller_province",
             "fbr_e_invoicing.api.fbr_validation.set_buyer_province",
             "fbr_e_invoicing.api.fbr_withholding.set_group",
             "fbr_e_invoicing.api.fbr_advance.apply_advances",
@@ -114,6 +122,7 @@ doc_events = {
             "fbr_e_invoicing.api.fbr_validation.follow_submit_to_fbr",
             "fbr_e_invoicing.api.fbr_rejection.protect_reported_rows",
         ],
+        "on_update_after_submit": "fbr_e_invoicing.api.fbr_submission.queue_when_ticked",
         "before_cancel": [
             "fbr_e_invoicing.api.fbr_correction.keep_fbr_result",
             "fbr_e_invoicing.api.fbr_correction.check_cancellation",
@@ -122,7 +131,11 @@ doc_events = {
     "POS Invoice": {
         "onload": "fbr_e_invoicing.api.fbr_status.show_state",
         "before_insert": "fbr_e_invoicing.api.fbr_correction.reset_fbr_result",
-        "before_validate": "fbr_e_invoicing.api.fbr_validation.set_buyer_province",
+        "before_validate": [
+            "fbr_e_invoicing.api.fbr_correction.keep_fbr_result",
+            "fbr_e_invoicing.api.fbr_validation.set_seller_province",
+            "fbr_e_invoicing.api.fbr_validation.set_buyer_province",
+        ],
         "validate": [
             "fbr_e_invoicing.api.fbr_validation.calculate_fbr_custom_taxes",
             "fbr_e_invoicing.api.fbr_validation.set_note_reason_for_pos",
@@ -138,6 +151,7 @@ doc_events = {
             "fbr_e_invoicing.api.fbr_validation.follow_submit_to_fbr",
             "fbr_e_invoicing.api.fbr_rejection.protect_reported_rows",
         ],
+        "on_update_after_submit": "fbr_e_invoicing.api.fbr_submission.queue_when_ticked",
         "before_cancel": [
             "fbr_e_invoicing.api.fbr_correction.keep_fbr_result",
             "fbr_e_invoicing.api.fbr_correction.check_cancellation",
@@ -156,6 +170,7 @@ extend_doctype_class = {
     for doctype in ("Quotation", "Sales Order", "Delivery Note", "Sales Invoice", "POS Invoice")
 }
 extend_doctype_class["Sales Invoice"].append("fbr_e_invoicing.api.fbr_discount.DiscountBeforeAdvances")
+extend_doctype_class["Purchase Invoice"] = ["fbr_e_invoicing.api.fbr_withheld_sales_tax.WithheldSalesTax"]
 extend_doctype_class["File"] = ["fbr_e_invoicing.api.permissions.ProtectedFile"]
 erpnext_taxable_base_resolvers = {
     "On Retail Price": "fbr_e_invoicing.api.fbr_retail_price.get_taxable_base",
@@ -171,6 +186,7 @@ doctype_js = {
     "Item": "public/js/item.js",
     "Payment Entry": "public/js/payment_entry.js",
     "POS Invoice": "public/js/pos_invoice.js",
+    "Purchase Invoice": "public/js/purchase_invoice.js",
     "Quotation": "public/js/quotation.js",
     "Sales Invoice": "public/js/sales_invoice.js",
     "Sales Order": "public/js/sales_order.js",
@@ -184,12 +200,21 @@ doctype_list_js = {
     "Supplier": "public/js/supplier_list.js",
 }
 
+# The Connections on their forms.
+override_doctype_dashboards = {
+    "Customer": "fbr_e_invoicing.api.fbr_connections.get_for_customer",
+    "POS Invoice": "fbr_e_invoicing.api.fbr_connections.get_for_pos_invoice",
+    "Sales Invoice": "fbr_e_invoicing.api.fbr_connections.get_for_sales_invoice",
+    "Supplier": "fbr_e_invoicing.api.fbr_connections.get_for_supplier",
+}
+
 jinja = {
     "methods": [
         "fbr_e_invoicing.api.fbr_print.fbr_qr_code",
         "fbr_e_invoicing.api.fbr_print.get_fbr_debit_note",
         "fbr_e_invoicing.api.fbr_print.get_fbr_letterhead",
         "fbr_e_invoicing.api.fbr_print.get_fbr_print_data",
+        "fbr_e_invoicing.api.fbr_print.get_fbr_sales_tax_certificate",
         "fbr_e_invoicing.api.fbr_print.get_pak_print_data",
     ],
 }
@@ -204,11 +229,15 @@ scheduler_events = {
     "cron": {
         "*/5 * * * *": ["fbr_e_invoicing.api.fbr_queue.process_due_items"],
         "*/15 * * * *": ["fbr_e_invoicing.api.fbr_incident.check_incidents"],
-        "0 8 * * *": ["fbr_e_invoicing.api.fbr_alerts.send_daily_summary"],
+        "0 8 * * *": [
+            "fbr_e_invoicing.api.fbr_alerts.send_daily_summary",
+            "fbr_e_invoicing.api.fbr_deadlines.remind",
+        ],
     },
     "daily_long": [
         "fbr_e_invoicing.api.fbr_closing.close_periods",
         "fbr_e_invoicing.api.fbr_taxpayer.check_due_taxpayers",
+        "fbr_e_invoicing.api.fbr_deadlines.create_all_deadlines",
     ],
     "weekly_long": ["fbr_e_invoicing.master_data.sync_weekly"],
     "monthly_long": ["fbr_e_invoicing.pakistan_tax_setup.extend_withholding_rates"],

@@ -101,6 +101,19 @@ frappe.ui.form.on("Company", {
 				account_type: ["not in", ["Payable", "Receivable"]],
 			},
 		}));
+		for (const field of [
+			"custom_fbr_sales_tax_withheld_account",
+			"custom_fbr_service_tax_withheld_account",
+		]) {
+			frm.set_query(field, () => ({
+				filters: {
+					company: frm.doc.name,
+					root_type: "Liability",
+					is_group: 0,
+					account_type: ["not in", ["Payable", "Receivable"]],
+				},
+			}));
+		}
 	},
 
 	refresh(frm) {

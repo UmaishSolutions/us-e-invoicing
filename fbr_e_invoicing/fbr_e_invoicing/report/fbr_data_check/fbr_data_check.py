@@ -43,12 +43,17 @@ def execute(filters=None):
     if not frappe.has_permission(doctype, "read"):
         return [], [], _("Your roles do not let you read {0}.").format(_(doctype))
     columns, rows = check(company, filters)
-    data = []
+    data, examined = [], 0
     for row, problems in rows:
+        examined += 1
         if problems:
             row.problems = " ".join(problems)
             data.append(row)
-    return columns, data, None if data else _("Nothing is missing here.")
+    if data:
+        return columns, data
+    if not examined:
+        return columns, data, _("There is nothing to check.")
+    return columns, data, _("Nothing is missing here.")
 
 
 def _get_doctype(check_for):

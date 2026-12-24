@@ -71,7 +71,8 @@ class TestDeskDesign(FBRTestCase):
             path = address.partition("?")[0].removeprefix("/assets/fbr_e_invoicing/")
             self.assertTrue((APP / "public" / path).is_file(), address)
         # Browsers keep the file for long: after an update they have to ask for another address.
-        self.assertTrue(hooks["app_include_css"][0].endswith(f"?v={__version__}"))
+        for address in [*hooks["app_include_css"], *hooks["app_include_icons"]]:
+            self.assertTrue(address.endswith(f"?v={__version__}"), address)
 
     def test_icons_of_the_app_are_drawn(self):
         symbols = set(re.findall(r'id="icon-([\w-]+)"', (APP / "public/icons/module-icons.svg").read_text()))

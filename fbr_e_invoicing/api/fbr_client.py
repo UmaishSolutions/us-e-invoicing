@@ -1,5 +1,6 @@
 """FBR's Digital Invoicing API: sending an invoice and understanding what came back."""
 
+import io
 from time import perf_counter
 
 import frappe
@@ -8,7 +9,13 @@ from frappe import _
 from frappe.utils import cint, cstr
 from urllib3.exceptions import NewConnectionError
 
-from fbr_e_invoicing.utils import get_configuration_error, get_endpoint, get_mode, get_token
+from fbr_e_invoicing.utils import (
+    get_configuration_error,
+    get_endpoint,
+    get_mode,
+    get_token,
+    is_production,
+)
 
 CONNECT_TIMEOUT, READ_TIMEOUT = 10, 30
 PROVINCES_URL = "https://gw.fbr.gov.pk/pdi/v1/provinces"
@@ -41,6 +48,23 @@ FAILURE_BY_HTTP_STATUS = {
 }
 
 
+class _WatchedBody(io.BytesIO):
+    """The body of a request, which knows whether any of it has left this server."""
+
+    was_read = False
+
+    def read(self, *args):
+        self.was_read = True
+        return super().read(*args)
+
+    def attach(self, request):
+        """`requests` calls this with what it is about to send."""
+        self.write(request.body)
+        self.seek(0)
+        request.body = self
+        return request
+
+
 def send(company, payload, validate_only=False, before_send=None, row_numbers=()):
     """Post an invoice to FBR with the endpoint and token of its Company.
 
@@ -48,26 +72,35 @@ def send(company, payload, validate_only=False, before_send=None, row_numbers=()
     right before the invoice leaves this server. `row_numbers` are those of the items on the
     invoice in ERPNext, which may have more rows than FBR gets.
 
-    Returns `failure_type`, `error`, `response` (FBR's answer) and `status_code`.
+    Returns `failure_type`, `error`, `response` (FBR's answer), `status_code` and `sandbox`: which
+    of FBR's systems was asked.
     """
+    # Somebody may change the Mode before the answer is there. It still belongs to this one.
+    sandbox = not is_production(company)
     if error := get_configuration_error(company):
-        return get_failure(CONFIG_ERROR, error)
+        return {**get_failure(CONFIG_ERROR, error), "sandbox": sandbox}
 
-    url = get_endpoint(company)
+    url, token = get_endpoint(company), get_token(company)
     if validate_only:
         url = url.replace("postinvoicedata", "validateinvoicedata")
     if before_send:
         before_send()
+    return {**_post(url, token, payload, validate_only, row_numbers), "sandbox": sandbox}
+
+
+def _post(url, token, payload, validate_only, row_numbers):
+    body = _WatchedBody()
     try:
         answer = requests.post(
             url,
             json=payload,
-            headers={"Authorization": f"Bearer {get_token(company)}"},
+            headers={"Authorization": f"Bearer {token}"},
             timeout=(CONNECT_TIMEOUT, READ_TIMEOUT),
+            auth=body.attach,
         )
     except requests.RequestException as error:
         reason, response = describe_connection_error(error), {"connectionError": cstr(error)[:500]}
-        if _never_arrived(error) or validate_only:
+        if validate_only or _never_arrived(error, body):
             message = _("FBR could not be reached: {0}").format(reason)
             return get_failure(NETWORK_ERROR, message, response)
         return _get_unconfirmed(reason, response)
@@ -162,13 +195,13 @@ def is_accepted(validation):
     )
 
 
-def _never_arrived(error):
+def _never_arrived(error, body):
     """True only if the connection itself failed, so that sending again cannot duplicate."""
-    if isinstance(
-        error,
-        (requests.exceptions.ConnectTimeout, requests.exceptions.SSLError, requests.exceptions.ProxyError),
-    ):
+    if isinstance(error, (requests.exceptions.ConnectTimeout, requests.exceptions.ProxyError)):
         return True
+    if isinstance(error, requests.exceptions.SSLError):
+        # It can fail while it is set up, but also while FBR's answer is on its way.
+        return not body.was_read
     reason = getattr(error.args[0], "reason", None) if error.args else None
     return isinstance(error, requests.ConnectionError) and isinstance(reason, NewConnectionError)
 
@@ -199,6 +232,18 @@ def describe_connection_error(error):
 def test_connection(company: str):
     """Whether FBR can be reached and accepts the token. No invoice is sent."""
     frappe.has_permission("Company", "write", doc=company, throw=True)
+    result = ask_whether_reachable(company)
+    if result["ok"]:
+        from fbr_e_invoicing.api.fbr_queue import resume, start_worker
+
+        # What waits because of a connection problem does not have to wait any longer.
+        resume(company)
+        start_worker(company)
+    return result
+
+
+def ask_whether_reachable(company):
+    """{ok, message}: whether FBR answers and accepts the token."""
     if error := get_configuration_error(company):
         return {"ok": False, "message": error}
     started = perf_counter()
@@ -216,12 +261,6 @@ def test_connection(company: str):
         return {"ok": False, "message": message}
     if answer.status_code != 200:
         return {"ok": False, "message": _("FBR answered with HTTP {0}.").format(answer.status_code)}
-
-    from fbr_e_invoicing.api.fbr_queue import resume, start_worker
-
-    # What waits because of a connection problem does not have to wait any longer.
-    resume(company)
-    start_worker(company)
     return {
         "ok": True,
         "message": _("FBR accepts the {0} token. It answered in {1} seconds.").format(

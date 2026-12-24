@@ -34,6 +34,13 @@ frappe.query_reports["FBR Sales Tax Report"] = {
 			options: "Province",
 		},
 		{
+			fieldname: "sales_tax_on",
+			label: __("Sales Tax On"),
+			fieldtype: "Select",
+			// Goods are declared to FBR, services to the provinces.
+			options: "\nGoods\nServices",
+		},
+		{
 			fieldname: "customer",
 			label: __("Customer"),
 			fieldtype: "Link",

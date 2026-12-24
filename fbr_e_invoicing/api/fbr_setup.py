@@ -28,6 +28,7 @@ def follow_mode(doc, method=None):
     """`validate` of Company: what changes when it goes live, and when it goes back to testing."""
     if not cint(doc.get("custom_fbr_enabled")):
         return
+    _check_report_addresses(doc)
     if doc.get("custom_fbr_mode") == PRODUCTION and not doc.get("custom_fbr_reporting_since"):
         doc.custom_fbr_reporting_since = nowdate()
     if doc.is_new() or not doc.has_value_changed("custom_fbr_mode"):
@@ -45,7 +46,28 @@ def follow_mode(doc, method=None):
             "{0} invoices were still waiting to be sent. They were taken out of the queue: they were "
             "meant for the other system. The FBR Dashboard shows those that FBR should have."
         ).format(waiting)
+    if is_live and not _has_token(doc):
+        message += "<br><br>" + _(
+            "The Production Token is still missing. Until it is entered, sales wait in the FBR Queue."
+        )
     frappe.msgprint(message, title=_("FBR"), indicator="green" if is_live else "orange")
+
+
+def _has_token(doc):
+    token = doc.get_password("custom_fbr_production_token", raise_exception=False)
+    return bool(token or frappe.conf.get("PRAL_AUTHORIZATION_TOKEN"))
+
+
+def _check_report_addresses(doc):
+    """A report that nobody gets would have to be noticed within 24 hours."""
+    if (
+        doc.get("custom_fbr_failure_reports") == "Automatic"
+        and doc.has_value_changed("custom_fbr_failure_reports")
+        and not (doc.get("custom_fbr_board_email") or doc.get("custom_fbr_commissioner_email"))
+    ):
+        frappe.throw(
+            _("For automatic Failure Reports, enter the email address of FBR or of the Commissioner.")
+        )
 
 
 def _empty_queue(company, status):

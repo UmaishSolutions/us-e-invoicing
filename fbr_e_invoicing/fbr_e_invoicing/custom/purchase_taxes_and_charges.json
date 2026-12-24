@@ -1,0 +1,19 @@
+{
+ "doctype": "Purchase Taxes and Charges",
+ "sync_on_migrate": 1,
+ "custom_fields": [
+  {
+   "name": "Purchase Taxes and Charges-custom_fbr_withheld_row",
+   "dt": "Purchase Taxes and Charges",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_fbr_withheld_row",
+   "fieldtype": "Check",
+   "label": "Sales Tax Withheld by This App",
+   "insert_after": "description",
+   "hidden": 1,
+   "print_hide": 1,
+   "read_only": 1
+  }
+ ],
+ "property_setters": []
+}

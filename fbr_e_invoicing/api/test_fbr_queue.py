@@ -60,6 +60,16 @@ class TestFBRQueue(FBRTestCase):
         fbr_submission.queue_on_submit(doc)
         self.assertTrue(self.queue_item(doc))
 
+    def test_ticked_after_the_invoice_was_submitted(self):
+        self.set_company(custom_fbr_sales_invoice_posting="Automatic")
+        doc = self.invoice(submit=True, custom_submit_to_fbr=0)
+        doc.custom_submit_to_fbr = 1
+        doc.save()
+        self.assertTrue(self.queue_item(doc))
+        doc.custom_submit_to_fbr = 0
+        doc.save()
+        self.assertFalse(self.queue_item(doc))
+
     def test_a_problem_with_the_queue_does_not_stop_the_sale(self):
         self.set_company(custom_fbr_sales_invoice_posting="Automatic")
         with patch("fbr_e_invoicing.api.fbr_queue.queue_invoice", side_effect=Exception("boom")):
@@ -298,6 +308,46 @@ class TestFBRQueue(FBRTestCase):
         self.process(doc, fbr_answer(), confirmed=True)
         self.assertEqual(doc.custom_fbr_status, "Valid")
 
+    def test_encryption_that_fails_before_and_after_sending(self):
+        """Only as long as nothing has left this server, FBR cannot have the invoice."""
+
+        def fail(is_sent):
+            def post(url, auth, json, **_options):
+                request = auth(frappe._dict(body=frappe.as_json(json).encode()))
+                if is_sent:
+                    self.assertIn(b"invoiceType", request.body.read())
+                raise requests.exceptions.SSLError("broken")
+
+            return post
+
+        for is_sent in (False, True):
+            doc = self.queued()
+            with patch("fbr_e_invoicing.api.fbr_client.requests.post", side_effect=fail(is_sent)):
+                fbr_queue.run_worker(self.company.name)
+            self.assertEqual(fbr_queue.is_unconfirmed(doc.doctype, doc.name), is_sent)
+            fbr_queue.resume(self.company.name)
+            frappe.db.delete("FBR Queue")
+
+    def test_entry_that_another_worker_has_taken_over(self):
+        doc = self.queued()
+        name = self.queue_item(doc).name
+        frappe.db.set_value("FBR Queue", name, "status", "Processing")
+        get_token = fbr_queue.submit_single_invoice
+
+        def slow(*args, **kwargs):
+            # Meanwhile it counts as lost, and is waiting again.
+            frappe.db.set_value("FBR Queue", name, "status", "Pending")
+            frappe.db.commit()  # nosemgrep
+            return get_token(*args, **kwargs)
+
+        with (
+            patch("fbr_e_invoicing.api.fbr_queue.submit_single_invoice", side_effect=slow),
+            self.fbr_says(fbr_answer()) as post,
+        ):
+            fbr_queue.process_item(name)
+        post.assert_not_called()
+        self.assertEqual(frappe.db.get_value("FBR Queue", name, "status"), "Pending")
+
     def test_error_after_acceptance_keeps_the_number(self):
         doc = self.invoice(submit=True)
         with patch("fbr_e_invoicing.api.fbr_queue._delete", side_effect=Exception("boom")):
@@ -404,6 +454,12 @@ class TestFBRQueue(FBRTestCase):
         closing.update({"name": "_FBR Closing", "company": self.company.name, "status": "Queued"})
         closing.modified = closing.creation = now_datetime()
         closing.db_insert()
+        # One that is not in this shift goes on.
+        self.assertEqual(fbr_queue._claim_next(self.company.name), self.queue_item(doc).name)
+        self.queue_item(doc).db_set("status", "Pending")
+        row = closing.append("pos_invoices", {"pos_invoice": doc.name})
+        row.parent = closing.name
+        row.db_insert()
         self.assertFalse(fbr_queue._claim_next(self.company.name))
         # Others go on, and so does the queue if the job that closes the shift is lost.
         other = self.queued()

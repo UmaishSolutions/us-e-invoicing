@@ -2,6 +2,7 @@ import json
 from unittest.mock import Mock, patch
 
 import frappe
+import requests
 from frappe.utils import (
     add_days,
     add_to_date,
@@ -288,6 +289,21 @@ class TestFBRFlow(FBRTestCase):
             self.assertEqual(schedules[0]["label"], "EIGHTH SCHEDULE Table 1")
             self.assertEqual(fbr_reference.get_sro_items(company, 8)[0]["label"], "50")
 
+    def test_lookups_pause_after_a_timeout(self):
+        company = self.company.name
+        url = "fbr_e_invoicing.api.fbr_reference.requests.get"
+        with patch(url, side_effect=requests.Timeout) as get:
+            for sale_type in ("Goods at Reduced Rate", "Exempt Goods"):
+                self.assertRaisesRegex(
+                    frappe.ValidationError, "unavailable", fbr_reference.get_rates, company, sale_type
+                )
+            get.assert_called_once()
+        address = "https://gw.fbr.gov.pk/{0}/v1/x"
+        self.assertTrue(fbr_reference._are_lookups_paused(address.format("pdi"), company))
+        # The other service, and the other Companies, go on.
+        self.assertFalse(fbr_reference._are_lookups_paused(address.format("dist"), company))
+        self.assertFalse(fbr_reference._are_lookups_paused(address.format("pdi"), "Other"))
+
     def test_tax_ids_follow_the_specification(self):
         payload = build_invoice_payload(self.invoice())
         payload["buyerNTNCNIC"] = "123456789"
@@ -329,6 +345,38 @@ class TestFBRFlow(FBRTestCase):
         finally:
             frappe.db.set_value("Company", self.company.name, "custom_fbr_enabled", 1)
 
+    def test_due_dates_follow_the_posting_date(self):
+        last_week = add_days(nowdate(), -7)
+        values = {"posting_date": last_week, "set_posting_time": 1, "submit": True}
+        doc = self.invoice(due_date=add_days(last_week, 2), **values)
+        # Nothing is due before the invoice.
+        self.assertEqual(getdate(doc.due_date), getdate(nowdate()))
+        doc = self.invoice(due_date=add_days(nowdate(), 5), **values)
+        self.assertEqual(getdate(doc.due_date), getdate(add_days(nowdate(), 5)))
+
+        term = frappe.get_doc(
+            doctype="Payment Term",
+            payment_term_name=f"_FBR {random_string(5)}",
+            invoice_portion=100,
+            due_date_based_on="Day(s) after invoice date",
+            credit_days=30,
+        ).insert()
+        template = frappe.get_doc(
+            doctype="Payment Terms Template",
+            template_name=term.name,
+            terms=[
+                {
+                    "payment_term": term.name,
+                    "invoice_portion": 100,
+                    "due_date_based_on": term.due_date_based_on,
+                    "credit_days": 30,
+                }
+            ],
+        ).insert()
+        doc = self.invoice(payment_terms_template=template.name, due_date=None, **values)
+        expected = getdate(add_days(nowdate(), 30))
+        self.assertEqual((getdate(doc.due_date), getdate(doc.payment_schedule[0].due_date)), (expected,) * 2)
+
     # ---------------------------------------------------------------- sending
 
     def test_accepted_invoice(self):
@@ -355,8 +403,12 @@ class TestFBRFlow(FBRTestCase):
         self.assertEqual(copy.custom_fbr_invoice_number, "7654321DI2")
 
         # Reported by the system that was used before.
-        imported = self.invoice(custom_fbr_invoice_number="7654321DI3", custom_fbr_status="Valid")
-        self.assertEqual(imported.custom_fbr_invoice_number, "7654321DI3")
+        number = self.fbr_number()
+        imported = self.invoice(custom_fbr_invoice_number=number, custom_fbr_status="Valid")
+        self.assertEqual(imported.custom_fbr_invoice_number, number)
+        # With a made-up number the sale would count as reported.
+        with self.assertRaisesRegex(frappe.ValidationError, "not an FBR Invoice Number"):
+            self.invoice(custom_fbr_invoice_number="7654321DI3", custom_fbr_status="Valid")
 
     def test_upgrade_removes_copied_numbers(self):
         self.go_live()

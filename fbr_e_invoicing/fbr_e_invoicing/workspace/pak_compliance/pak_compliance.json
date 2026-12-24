@@ -77,9 +77,19 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Tax Return",
-   "link_count": 4,
+   "link_count": 5,
    "onboard": 0,
    "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Tax Deadline",
+   "link_count": 0,
+   "link_to": "Tax Deadline",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
   },
   {
    "hidden": 0,
@@ -306,7 +316,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-24 18:00:00.000000",
+ "modified": "2026-12-25 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "FBR E-Invoicing",
  "name": "Pak Compliance",

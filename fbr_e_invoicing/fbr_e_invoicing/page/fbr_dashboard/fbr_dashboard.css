@@ -5,6 +5,7 @@
 	grid-template-columns: minmax(0, 1fr);
 	padding: calc(var(--spacing) * 5) calc(var(--spacing) * 4) calc(var(--spacing) * 12);
 }
+.fbr-dashboard[aria-busy="true"] [data-part="cards"],
 .fbr-dashboard[aria-busy="true"] .fbr-columns {
 	opacity: 0.6;
 	transition: opacity 150ms ease-in-out;
@@ -107,6 +108,12 @@
 }
 .fbr-chart {
 	min-height: 240px;
+}
+.fbr-dashboard .fbr-checklist + .fbr-note {
+	margin-top: calc(var(--spacing) * 3);
+}
+.fbr-dashboard section > p:last-child {
+	margin-bottom: 0;
 }
 .fbr-dashboard summary {
 	cursor: pointer;

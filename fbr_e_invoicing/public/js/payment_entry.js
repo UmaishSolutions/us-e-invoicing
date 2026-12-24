@@ -163,6 +163,8 @@ Object.assign(fbr_e_invoicing, {
 						cost_center: row.cost_center || doc.cost_center || accounts.cost_center,
 					});
 				}
+				// ERPNext may have calculated the amount from the invoices. It must not do so again.
+				frm.amount_from_references = null;
 				// Not with set_value: ERPNext would divide the lower amount among the invoices again.
 				Object.assign(doc, {
 					paid_amount: received,

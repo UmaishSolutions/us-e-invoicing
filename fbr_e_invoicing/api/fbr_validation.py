@@ -3,7 +3,17 @@
 import frappe
 from frappe import _
 from frappe.model import child_table_fields, default_fields
-from frappe.utils import add_days, cint, flt, fmt_money, getdate, now_datetime, nowdate
+from frappe.utils import (
+    add_days,
+    add_months,
+    cint,
+    flt,
+    fmt_money,
+    get_last_day,
+    getdate,
+    now_datetime,
+    nowdate,
+)
 
 from fbr_e_invoicing.api.build_fbr_payload import (
     build_invoice_payload,
@@ -39,6 +49,7 @@ from fbr_e_invoicing.api.fbr_tax import (
     has_sales_tax_row,
 )
 from fbr_e_invoicing.api.fbr_taxpayer import INACTIVE, NOT_REGISTERED, STATUS_FIELD
+from fbr_e_invoicing.fbr_e_invoicing.doctype.fbr_outlet.fbr_outlet import get_outlet
 from fbr_e_invoicing.utils import get_company_field, get_configuration_error, is_fbr_enabled
 
 # Section 3(1A) of the Sales Tax Act, in percent
@@ -106,10 +117,41 @@ def force_today_posting_date(doc, method=None):
     """Force posting_date/time to 'today' when submitting an invoice meant for FBR."""
     if not is_fbr_applicable(doc) or is_reported(doc):
         return
+    before = getdate(doc.posting_date)
     doc.set_posting_time = 1
     doc.posting_date = nowdate()
     if hasattr(doc, "posting_time"):
         doc.posting_time = now_datetime().time()
+    if before != getdate(doc.posting_date):
+        _move_due_dates(doc)
+
+
+def _move_due_dates(doc):
+    """ERPNext has set them already, for the date before. Those of payment terms count from the date
+    of the invoice. One that somebody has entered stays, but nothing is due before the invoice."""
+    today = getdate(doc.posting_date)
+    for row in doc.get("payment_schedule") or []:
+        days = cint(row.credit_days)
+        by_terms = {
+            "Day(s) after invoice date": add_days(today, days),
+            "Day(s) after the end of the invoice month": add_days(get_last_day(today), days),
+            "Month(s) after the end of the invoice month": get_last_day(
+                add_months(today, cint(row.credit_months))
+            ),
+        }.get(row.due_date_based_on)
+        row.due_date = max(getdate(by_terms or row.due_date), today)
+    dates = [getdate(row.due_date) for row in doc.get("payment_schedule") or []]
+    if dates or doc.get("due_date"):
+        doc.due_date = max([today, *(dates or [getdate(doc.due_date)])])
+
+
+def set_seller_province(doc, method=None):
+    """`before_validate`: an outlet may be in another province than the head office."""
+    outlet = get_outlet(doc)
+    if not outlet or not outlet.province or doc.docstatus:
+        return
+    if doc.get("custom_province") in (None, "", get_company_field(doc.company, "custom_province")):
+        doc.custom_province = outlet.province
 
 
 def set_buyer_province(doc, method=None):
@@ -318,7 +360,8 @@ def _list_rows(rows):
 
 def _get_missing(doc):
     errors, paid_rows = [], _get_paid_rows(doc)
-    if error := get_configuration_error(doc.company):
+    # A cashier can do nothing about it. The sale waits in the queue until the token is there.
+    if (error := get_configuration_error(doc.company)) and not is_till_sale(doc):
         errors.append(error)
     if not frappe.db.get_value("Company", doc.company, "tax_id"):
         errors.append(_("Enter the Tax ID of Company {0}: its NTN or CNIC.").format(doc.company))
