@@ -94,6 +94,11 @@ Object.assign(fbr_e_invoicing, {
 				show: state.wanted && doc.docstatus < 2 && !state.not_reportable_reason,
 				run: () => fbr_e_invoicing.show_payload(doctype, docname),
 			},
+			further_tax: {
+				label: __("Add Further Tax"),
+				show: state.further_tax_missing && !doc.is_return && Boolean(frm.perm[0]?.write),
+				run: () => fbr_e_invoicing.add_further_tax(frm),
+			},
 			record_number: {
 				label: __("Record FBR Invoice Number"),
 				show:
@@ -115,6 +120,22 @@ Object.assign(fbr_e_invoicing, {
 				run: () => fbr_e_invoicing.record_correction(doctype, docname, reload),
 			},
 		};
+	},
+
+	async add_further_tax(frm) {
+		const row = await fbr_e_invoicing.call("fbr_validation.get_further_tax_row", {
+			company: frm.doc.company,
+		});
+		frm.add_child("taxes", row);
+		frm.refresh_field("taxes");
+		// The server calculates the invoice again when it is saved.
+		await frm.save();
+		frappe.show_alert({
+			message: __("{0} is charged on all items. Look at the taxes before you submit.", [
+				row.description,
+			]),
+			indicator: "blue",
+		});
 	},
 
 	add_buttons(frm) {
@@ -169,6 +190,7 @@ Object.assign(fbr_e_invoicing, {
 				? __("It is sent to FBR as soon as it is submitted.")
 				: __("Submit it and then use Post to FBR."),
 			warnings: state.warnings,
+			actions: ["further_tax"],
 		};
 	},
 

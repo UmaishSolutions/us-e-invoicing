@@ -36,7 +36,7 @@ The app is called `Pak Compliance` on the desk. Its technical name, used for ins
 - shows on the dashboard what is still open before you file
 - reports the sales tax by item, and the input tax with what could keep FBR from accepting it
 - compares sales and purchases with the list from FBR's portal
-- asks FBR every week whether customers and suppliers are active taxpayers
+- asks FBR every week by CNIC, NTN and STN whether customers and suppliers are active for sales tax, and concludes who is a filer
 
 **Records FBR asks for**
 - daily, weekly and monthly closings of all sales
@@ -128,6 +128,7 @@ If you pull the code yourself, run `bench --site <site-name> migrate` and `bench
 - [SRO 1666(I)/2026](https://download1.fbr.gov.pk/SROs/202693089244653SRO1666dated29-09-2026.pdf), 29 September 2026
 - [SRO 2063(I)/2026](https://download1.fbr.gov.pk/SROs/202611512115850979SRO2063dated5-11-2026.pdf), 5 November 2026, on advance receipt invoices
 - [STGO 01 of 2026](https://download1.fbr.gov.pk/Docs/2026331133557466STGO01of2026.pdf), 30 March 2026, on cancelling and editing
+- [Checking the Active Taxpayer status by SMS](https://www.fbr.gov.pk/categ/check-active-taxpayer-status/51147/30859/71169)
 - [Withholding tax rate card for tax year 2027](https://download1.fbr.gov.pk/Docs/202681113864992WithholdingTaxRatesCard2027.pdf)
 - PRAL's Digital Invoicing User Manual v1.6, April 2026
 

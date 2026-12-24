@@ -3,15 +3,35 @@
  "sync_on_migrate": 1,
  "custom_fields": [
   {
+   "name": "Supplier-custom_cnic",
+   "dt": "Supplier",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_cnic",
+   "fieldtype": "Data",
+   "label": "CNIC",
+   "insert_after": "tax_id",
+   "description": "Computerized National Identity Card number, for example 35202-1234567-1. FBR may know a sole proprietor only by it."
+  },
+  {
+   "name": "Supplier-custom_stn",
+   "dt": "Supplier",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_stn",
+   "fieldtype": "Data",
+   "label": "STN",
+   "insert_after": "custom_cnic",
+   "description": "Sales Tax Registration Number (STRN). Printed on purchase orders and debit notes."
+  },
+  {
    "name": "Supplier-custom_fbr_taxpayer_status",
    "dt": "Supplier",
    "module": "FBR E-Invoicing",
    "fieldname": "custom_fbr_taxpayer_status",
    "fieldtype": "Select",
-   "label": "Taxpayer Status at FBR",
+   "label": "Sales Tax Status",
    "options": "\nActive\nInactive\nNot Registered",
-   "insert_after": "tax_category",
-   "description": "Whether FBR's Active Taxpayers List has the supplier. Input tax from others is at risk.",
+   "insert_after": "tax_withholding_group",
+   "description": "Whether FBR's Active Taxpayers List (Sales Tax) has the supplier. The input tax on purchases from others is at risk.",
    "read_only": 1,
    "no_copy": 1,
    "in_standard_filter": 1
@@ -27,6 +47,32 @@
    "read_only": 1,
    "no_copy": 1,
    "depends_on": "custom_fbr_checked_on"
+  },
+  {
+   "name": "Supplier-custom_fbr_filer_status",
+   "dt": "Supplier",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_fbr_filer_status",
+   "fieldtype": "Select",
+   "label": "Filer Status (Income Tax)",
+   "options": "\nFiler\nLikely Non-Filer\nNon-Filer",
+   "insert_after": "custom_fbr_checked_on",
+   "description": "Concluded from the Sales Tax Status: who is active there has also filed the income tax return. If you ask FBR by SMS to 9966, enter the answer here. It stays until you clear the field.",
+   "no_copy": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "name": "Supplier-custom_fbr_filer_date",
+   "dt": "Supplier",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_fbr_filer_date",
+   "fieldtype": "Date",
+   "label": "Filer Status Entered On",
+   "insert_after": "custom_fbr_filer_status",
+   "description": "Only for answers by SMS. Blank: the app has concluded it.",
+   "read_only": 0,
+   "no_copy": 1,
+   "depends_on": "custom_fbr_filer_status"
   }
  ],
  "property_setters": []

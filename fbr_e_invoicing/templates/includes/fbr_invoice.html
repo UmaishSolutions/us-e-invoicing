@@ -37,7 +37,7 @@
 {#- An address that is only the province stands for a missing one. -#}
 {%- if inv.buyerAddress != inv.buyerProvince %}{% set _x = buyer.append((_("Address"), inv.buyerAddress)) %}{% endif -%}
 {%- set _x = buyer.append((_("Province"), inv.buyerProvince)) -%}
-{%- set _x = buyer.append((_("NTN / CNIC"), inv.buyerNTNCNIC or "-")) -%}
+{%- set _x = buyer.append((data.buyer_tax_id_label, inv.buyerNTNCNIC or "-")) -%}
 {%- if data.buyer_stn %}{% set _x = buyer.append((_("STRN"), data.buyer_stn)) %}{% endif -%}
 {%- set _x = buyer.append((_("Registration"), _(inv.buyerRegistrationType))) -%}
 {%- set facts = [

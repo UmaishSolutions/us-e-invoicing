@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.12.0 (December 2026)
+
+Who is a filer, and who is active for sales tax: the app now asks FBR by CNIC, NTN and STN, and says what to do about it.
+
+### After upgrading
+
+1. **`NIC` is now called `CNIC`** on the Customer. Only the label has changed. The field is still `nic`, so your own prints, reports and integrations keep working. In files for `Data Import`, rename the column.
+2. **Enter the CNICs of sole proprietors**, for suppliers in the new field on the Tax tab. FBR may know them only by it.
+3. `Filer Status` fills up within a week, if a Company is in `Production` mode. To have it at once, open the report `FBR Taxpayer Status`, tick the rows and click `Check Selected with FBR`.
+
+### New
+
+- `Filer Status (Income Tax)` on customers and suppliers, concluded from FBR's answers about sales tax. FBR's interface does not answer about income tax itself, so read [what the statuses prove](docs/user-guide.md#active-taxpayers-and-filers).
+- FBR is asked as soon as a new CNIC, NTN or STN is saved, no longer only at night
+- `Check Taxpayer Status` asks FBR about the NTN, the CNIC and the STN, shows each answer and says what to do
+- `FBR Taxpayer Status`: a report on all customers or suppliers, with what to do about each
+- `CNIC` and `STN` on the Supplier. They are used for checks, purchases, prints and `FBR Comparison`.
+- `Add Further Tax` on drafts, if it is usually due and missing
+- `Filer Status` in the `FBR Input Tax Report`
+- If a status changes, the history of the customer or supplier says when
+
+### Changed
+
+- `Taxpayer Status at FBR` is now called `Sales Tax Status`. It counts every number of a customer or supplier, not only the first one.
+- `FBR Registration` of a customer follows FBR's answer about the number that invoices carry.
+- A CNIC is written as `35202-1234567-1` by itself, and the app tells you if digits are missing.
+- Prints say `CNIC` or `NTN`, whichever it is, instead of `NTN / CNIC`.
+- Suppliers in other countries are no longer checked with FBR.
+- If FBR's server refuses a question about a taxpayer, the app asks it again in the way that FBR's documentation describes.
+
 ## 1.11.0 (December 2026)
 
 Print formats for every document between you and your customers and suppliers, and important corrections for tills that sell at the same time.

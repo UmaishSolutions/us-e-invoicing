@@ -16,7 +16,7 @@ from frappe.utils.caching import redis_cache
 
 from fbr_e_invoicing.api.build_fbr_payload import get_address
 from fbr_e_invoicing.api.fbr_print import get_details_qr_code
-from fbr_e_invoicing.api.fbr_reference import normalise_tax_id
+from fbr_e_invoicing.api.fbr_reference import get_tax_id_label, normalise_tax_id
 from fbr_e_invoicing.api.permissions import SIGNATURE_FIELD
 
 # Sharp at the size it is printed in, and small enough to be part of the page.
@@ -50,9 +50,11 @@ def get_letterhead(doc, details, seller=None):
         colors=get_colors(company.get("custom_fbr_print_color")),
     )
     head.update(seller or {})
+    # A sole proprietor is registered with the CNIC.
+    head.ntn_label = get_tax_id_label(head.ntn)
     title, *rows = details
     head.details = _get_text(
-        [("", head.name), (_("NTN"), head.ntn), (_("STRN"), head.strn), ("", title), *rows]
+        [("", head.name), (head.ntn_label, head.ntn), (_("STRN"), head.strn), ("", title), *rows]
     )
     head.qr_code = get_details_qr_code(head.details)
     return head

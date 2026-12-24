@@ -22,7 +22,20 @@
    "fieldtype": "Data",
    "label": "NTN",
    "insert_after": "custom_compliance_details",
-   "description": "National Tax Number of a registered buyer, for example 1234567-8. Used if the Tax ID is blank.",
+   "description": "National Tax Number, for example 1234567-8. Used if the Tax ID is blank.",
+   "hidden": 0,
+   "in_list_view": 1,
+   "reqd": 0
+  },
+  {
+   "name": "Customer-nic",
+   "dt": "Customer",
+   "module": "FBR E-Invoicing",
+   "fieldname": "nic",
+   "fieldtype": "Data",
+   "label": "CNIC",
+   "insert_after": "ntn",
+   "description": "Computerized National Identity Card number, for example 35202-1234567-1. Invoices carry it if there is no Tax ID or NTN. FBR may know a sole proprietor only by it.",
    "hidden": 0,
    "in_list_view": 1,
    "reqd": 0
@@ -34,7 +47,7 @@
    "fieldname": "stn",
    "fieldtype": "Data",
    "label": "STN",
-   "insert_after": "ntn",
+   "insert_after": "nic",
    "description": "Sales Tax Registration Number (STRN). Printed on invoices, not sent to FBR.",
    "hidden": 0,
    "reqd": 0
@@ -48,7 +61,7 @@
    "label": "FBR Registration",
    "options": "\nRegistered\nUnregistered",
    "insert_after": "stn",
-   "description": "Used when FBR cannot be asked. Blank: registered if there is a Tax ID or NTN."
+   "description": "Whether the customer is registered for sales tax. FBR's last answer, and used when FBR cannot be asked. Blank: registered if there is a Tax ID or NTN."
   },
   {
    "name": "Customer-column_break_bslfo",
@@ -61,28 +74,15 @@
    "reqd": 0
   },
   {
-   "name": "Customer-nic",
-   "dt": "Customer",
-   "module": "FBR E-Invoicing",
-   "fieldname": "nic",
-   "fieldtype": "Data",
-   "label": "NIC",
-   "insert_after": "column_break_bslfo",
-   "description": "Identity card number (CNIC) of a buyer who is not registered. The Sales Tax Act (section 23) only asks for it when a manufacturer or importer supplies a distributor.",
-   "hidden": 0,
-   "in_list_view": 1,
-   "reqd": 0
-  },
-  {
    "name": "Customer-custom_fbr_taxpayer_status",
    "dt": "Customer",
    "module": "FBR E-Invoicing",
    "fieldname": "custom_fbr_taxpayer_status",
    "fieldtype": "Select",
-   "label": "Taxpayer Status at FBR",
+   "label": "Sales Tax Status",
    "options": "\nActive\nInactive\nNot Registered",
-   "insert_after": "nic",
-   "description": "Whether FBR's Active Taxpayers List has the customer. Further tax is usually due if not.",
+   "insert_after": "column_break_bslfo",
+   "description": "Whether FBR's Active Taxpayers List (Sales Tax) has the customer. Further tax is usually due if not.",
    "read_only": 1,
    "no_copy": 1,
    "in_standard_filter": 1
@@ -98,6 +98,32 @@
    "read_only": 1,
    "no_copy": 1,
    "depends_on": "custom_fbr_checked_on"
+  },
+  {
+   "name": "Customer-custom_fbr_filer_status",
+   "dt": "Customer",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_fbr_filer_status",
+   "fieldtype": "Select",
+   "label": "Filer Status (Income Tax)",
+   "options": "\nFiler\nLikely Non-Filer\nNon-Filer",
+   "insert_after": "custom_fbr_checked_on",
+   "description": "Concluded from the Sales Tax Status: who is active there has also filed the income tax return. If you ask FBR by SMS to 9966, enter the answer here. It stays until you clear the field.",
+   "no_copy": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "name": "Customer-custom_fbr_filer_date",
+   "dt": "Customer",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_fbr_filer_date",
+   "fieldtype": "Date",
+   "label": "Filer Status Entered On",
+   "insert_after": "custom_fbr_filer_status",
+   "description": "Only for answers by SMS. Blank: the app has concluded it.",
+   "read_only": 0,
+   "no_copy": 1,
+   "depends_on": "custom_fbr_filer_status"
   },
   {
    "name": "Customer-custom_province",

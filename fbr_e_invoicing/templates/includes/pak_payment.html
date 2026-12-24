@@ -3,7 +3,7 @@
 {%- from "fbr_e_invoicing/templates/includes/fbr_print_parts.html" import card, letterhead, page_foot, signatures, style, title -%}
 {%- set data = get_pak_print_data(doc) -%}
 {%- set party = [] -%}
-{%- if data.party.ntn %}{% set _x = party.append((_("NTN / CNIC"), data.party.ntn)) %}{% endif -%}
+{%- if data.party.ntn %}{% set _x = party.append((data.party.label, data.party.ntn)) %}{% endif -%}
 {%- if data.party.strn %}{% set _x = party.append((_("STRN"), data.party.strn)) %}{% endif -%}
 <meta name="pdfkit-disable-smart-shrinking" content="">
 {{ style(data.letterhead.colors) }}

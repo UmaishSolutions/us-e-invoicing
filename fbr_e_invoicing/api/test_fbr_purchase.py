@@ -1,9 +1,6 @@
-from unittest.mock import patch
-
 import frappe
 from frappe.utils import add_days, add_months, nowdate
 
-from fbr_e_invoicing.api import fbr_taxpayer
 from fbr_e_invoicing.api.fbr_purchase import (
     MATCH_FIELD,
     MATCHES,
@@ -14,10 +11,16 @@ from fbr_e_invoicing.api.fbr_purchase import (
     get_seller,
     read_invoice_number,
 )
-from fbr_e_invoicing.api.fbr_taxpayer import ACTIVE, CHECKED_FIELD, INACTIVE, NOT_REGISTERED, STATUS_FIELD
-from fbr_e_invoicing.api.fbr_test_case import FBRTestCase, LiveTestCase
+from fbr_e_invoicing.api.fbr_taxpayer import (
+    ACTIVE,
+    FILER_FIELD,
+    INACTIVE,
+    NON_FILER,
+    NOT_REGISTERED,
+    STATUS_FIELD,
+)
+from fbr_e_invoicing.api.fbr_test_case import FBRTestCase
 from fbr_e_invoicing.fbr_e_invoicing.report.fbr_input_tax_report.fbr_input_tax_report import execute
-from fbr_e_invoicing.utils import SETTINGS
 
 SELLER = "2345678"
 
@@ -66,12 +69,15 @@ class TestPurchases(FBRTestCase):
 
     def test_number_of_somebody_else(self):
         number = self.fbr_number(SELLER)
-        self.assertEqual(get_number_problems(number, f"{SELLER}-9", "1234567-8"), [])
-        # A person can be registered with a CNIC and be known here by an NTN.
-        self.assertEqual(get_number_problems(self.fbr_number("3520112345671"), SELLER, "1234567-8"), [])
-        self.assertIn(SELLER, get_number_problems(number, "8765432", "1234567-8")[0])
-        self.assertIn("own Company", get_number_problems(number, None, SELLER)[0])
-        self.assertIn("PINV-1", get_number_problems(number, None, None, ["PINV-1"])[0])
+        self.assertEqual(get_number_problems(number, [f"{SELLER}-9", None], "1234567-8"), [])
+        self.assertIn(SELLER, get_number_problems(number, ["8765432", None], "1234567-8")[0])
+        self.assertIn("own Company", get_number_problems(number, [], SELLER)[0])
+        self.assertIn("PINV-1", get_number_problems(number, [], None, ["PINV-1"])[0])
+        # A person can be registered with a CNIC and be known here by an NTN, until the CNIC is entered.
+        number = self.fbr_number("3520112345671")
+        self.assertEqual(get_number_problems(number, [SELLER, None], "1234567-8"), [])
+        self.assertEqual(get_number_problems(number, [SELLER, "35201-1234567-1"], "1234567-8"), [])
+        self.assertTrue(get_number_problems(number, [SELLER, "35201-7654321-1"], "1234567-8"))
 
     def test_hints_never_stop_a_purchase(self):
         doc = self.purchase(self.supplier, submit=False)
@@ -179,110 +185,14 @@ class TestPurchases(FBRTestCase):
         rows = execute({**filters, "only_to_check": 1})[1]
         self.assertEqual([row.name for row in rows], [bad.name])
         self.assertIn("missing", rows[0].what_to_check)
+        # A person without an NTN.
+        frappe.db.set_value(
+            "Supplier",
+            self.supplier,
+            {"tax_id": "", "custom_cnic": "35201-1234567-1", FILER_FIELD: NON_FILER},
+        )
+        rows = execute(filters)[1]
+        self.assertEqual({(row.tax_id, row.filer_status) for row in rows}, {("3520112345671", NON_FILER)})
         self.assertEqual(execute({"company": self.company.name})[1], [])
         with self.set_user(self.user("Employee")):
             self.assertRaises(frappe.PermissionError, execute, filters)
-
-
-class TestTaxpayers(LiveTestCase):
-    def setUp(self):
-        super().setUp()
-        self.supplier = self._party("Supplier", "_FBR Supplier", tax_id=SELLER)
-
-    def fbr_knows(self, on_list=None, registered=None):
-        for name, value in (
-            ("get_active_taxpayer_status", on_list),
-            ("get_live_registration_type", registered),
-        ):
-            options = {"side_effect": value} if callable(value) else {"return_value": value}
-            patcher = patch(f"fbr_e_invoicing.api.fbr_taxpayer.{name}", **options)
-            patcher.start()
-            self.addCleanup(patcher.stop)
-
-    def get_status(self, doctype, name):
-        return frappe.db.get_value(doctype, name, STATUS_FIELD)
-
-    def test_what_fbr_says(self):
-        for on_list, registered, status in (
-            ("Active", None, ACTIVE),
-            ("In-Active", "Registered", INACTIVE),
-            ("In-Active", "Unregistered", NOT_REGISTERED),
-            (None, "Unregistered", NOT_REGISTERED),
-            (None, "Registered", None),
-            (None, None, None),
-        ):
-            self.fbr_knows(on_list, registered)
-            self.assertEqual(fbr_taxpayer.ask_fbr(SELLER, self.company.name), status)
-
-    def test_check_from_the_list(self):
-        self.fbr_knows("In-Active", "Registered")
-        other = self._party("Supplier", "_FBR No Number")
-        result = fbr_taxpayer.check_taxpayers("Supplier", [self.supplier, other])
-        self.assertEqual(result, {"statuses": {self.supplier: INACTIVE, other: ""}})
-        self.assertEqual(self.get_status("Supplier", self.supplier), INACTIVE)
-        self.assertTrue(frappe.db.get_value("Supplier", self.supplier, CHECKED_FIELD))
-        # Another number, another answer. The same one written differently is none.
-        doc = frappe.get_doc("Supplier", self.supplier)
-        doc.tax_id = f"{SELLER}-1"
-        doc.save()
-        self.assertEqual(doc.get(STATUS_FIELD), INACTIVE)
-        doc.tax_id = "8765432"
-        doc.save()
-        self.assertFalse(doc.get(STATUS_FIELD) or doc.get(CHECKED_FIELD))
-
-        with patch("frappe.enqueue") as enqueue, patch.object(fbr_taxpayer, "MAX_AT_ONCE", 1):
-            self.assertEqual(fbr_taxpayer.check_taxpayers("Supplier", [self.supplier, other]), {"queued": 2})
-        self.assertTrue(enqueue.called)
-        self.assertRaises(frappe.ValidationError, fbr_taxpayer.check_taxpayers, "User", ["Guest"])
-        with self.set_user(self.user("Employee")):
-            self.assertRaises(
-                frappe.PermissionError, fbr_taxpayer.check_taxpayers, "Supplier", [self.supplier]
-            )
-
-    def test_nightly_check(self):
-        asked = []
-
-        def answer(tax_id, company):
-            asked.append(tax_id)
-            return "Active"
-
-        self.fbr_knows(answer)
-        frappe.db.set_value("Customer", {"name": ["!=", self.customer]}, "disabled", 1)
-        frappe.db.set_value("Supplier", {"name": ["!=", self.supplier]}, "disabled", 1)
-        frappe.db.set_single_value(SETTINGS, "check_taxpayers", 0)
-        fbr_taxpayer.check_due_taxpayers()
-        self.assertEqual(asked, [])
-        frappe.db.set_single_value(SETTINGS, "check_taxpayers", 1)
-        for _night in range(2):
-            fbr_taxpayer.check_due_taxpayers()
-            self.assertEqual(asked, ["7654321", SELLER])
-        frappe.db.set_value("Customer", self.customer, CHECKED_FIELD, add_days(nowdate(), -8))
-        fbr_taxpayer.check_due_taxpayers()
-        self.assertEqual(asked, ["7654321", SELLER, "7654321"])
-        self.assertEqual(self.get_status("Customer", self.customer), ACTIVE)
-
-    def test_numbers_that_cannot_be_checked(self):
-        """They come first every night, so they must not use up what can be asked in a day."""
-        asked = []
-        self.fbr_knows(lambda tax_id, company: asked.append(tax_id) or "Active")
-        for doctype, name in (("Customer", self.customer), ("Supplier", self.supplier)):
-            frappe.db.set_value(doctype, {"name": ["!=", name]}, "disabled", 1)
-        frappe.db.set_single_value(SETTINGS, "check_taxpayers", 1)
-        for number in range(3):
-            self._party("Customer", f"_FBR Buyer {number}", tax_id="12")
-        with patch.object(fbr_taxpayer, "MAX_PER_DAY", 1):
-            fbr_taxpayer.check_due_taxpayers()
-        self.assertEqual(asked, ["7654321", SELLER])
-
-    def test_no_answer_from_fbr(self):
-        self.fbr_knows()
-        names = [
-            self._party("Supplier", f"_FBR Supplier {number}", tax_id=str(number))
-            for number in range(3000001, 3000006)
-        ]
-        statuses = fbr_taxpayer.check_parties("Supplier", names, self.company.name)
-        self.assertEqual(list(statuses.values()), [None] * fbr_taxpayer.MAX_WITHOUT_ANSWER)
-        # What was known before stays.
-        frappe.db.set_value("Supplier", self.supplier, STATUS_FIELD, ACTIVE)
-        fbr_taxpayer.check_party("Supplier", self.supplier, self.company.name)
-        self.assertEqual(self.get_status("Supplier", self.supplier), ACTIVE)

@@ -50,7 +50,8 @@ def get_columns():
         get_report_column(_("Supplier Invoice No"), "bill_no", 160),
         get_report_column(_("Supplier Invoice Date"), "bill_date", 170, fieldtype="Date"),
         get_report_column(_("NTN / CNIC"), "tax_id", 130),
-        get_report_column(_("Taxpayer Status"), "taxpayer_status", 140),
+        get_report_column(_("Sales Tax Status"), "taxpayer_status", 140),
+        get_report_column(_("Filer Status"), "filer_status", 140),
     ]
 
 

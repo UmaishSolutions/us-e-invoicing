@@ -89,10 +89,15 @@ def normalise_tax_id(value):
     return re.sub(r"[^0-9A-Z]", "", text)
 
 
+def get_tax_id_label(number):
+    """What it is called on prints. A person without an NTN is registered with the CNIC."""
+    return _("CNIC") if re.fullmatch(r"\d{13}", normalise_tax_id(number)) else _("NTN")
+
+
 def get_buyer_identity(customer):
     """(number, registration) of a Customer, as long as FBR has not been asked.
 
-    Tax ID and NTN stand for a registered buyer, the NIC for one who is not.
+    Tax ID and NTN stand for a registered buyer, the CNIC for one who is not.
     """
     ntn = normalise_tax_id(customer.tax_id or customer.ntn)
     registration = customer.custom_fbr_registration_type or ("Registered" if ntn else "Unregistered")
@@ -147,35 +152,46 @@ def _get_token(company):
     return get_token(company)
 
 
-def _ask_about_taxpayer(url, request, answer_key, answers, cache_key, company):
-    """One cached question about a taxpayer. Returns None when FBR cannot tell."""
+def _ask_about_taxpayer(url, request, answer_key, answers, cache_key, company, fresh=False):
+    """One cached question about a taxpayer. Returns None when FBR cannot tell.
+
+    `fresh` asks again whatever the cache says, and raises an error if FBR cannot be reached.
+    """
     token = _get_token(company)
     if not token:
         return None
 
-    cached = frappe.cache.get_value(cache_key)
+    cached = None if fresh else frappe.cache.get_value(cache_key)
     if cached is not None:
         return cached or None
 
-    result = None
+    result = failure = None
+    options = {"json": request, "headers": _headers(token), "timeout": LOOKUP_TIMEOUT}
     try:
-        response = requests.post(url, json=request, headers=_headers(token), timeout=LOOKUP_TIMEOUT)
+        response = requests.post(url, **options)
+        if response.status_code == 405:
+            # What FBR's documentation says, although it always sends the question as JSON.
+            response = requests.get(url, **options)
         data = response.json() if response.status_code == 200 else {}
         if isinstance(data, dict):
             values = {cstr(k).upper(): cstr(v) for k, v in data.items()}
             result = answers.get(values.get(answer_key, "").strip().casefold())
-    except (requests.exceptions.RequestException, ValueError):
-        result = None
+    except ValueError:
+        pass
+    except requests.exceptions.RequestException as error:
+        failure = error
 
     frappe.cache.set_value(
         cache_key,
         result or "",
         expires_in_sec=REGISTRATION_CACHE_SECONDS if result else FAILED_LOOKUP_CACHE_SECONDS,
     )
+    if failure and fresh:
+        raise failure
     return result
 
 
-def get_live_registration_type(tax_id, company):
+def get_live_registration_type(tax_id, company, fresh=False):
     """Ask FBR whether a buyer is registered. Returns None when it cannot tell."""
     if not tax_id:
         return None
@@ -186,10 +202,11 @@ def get_live_registration_type(tax_id, company):
         {"registered": "Registered", "unregistered": "Unregistered"},
         f"fbr_registration_type::{tax_id}",
         company,
+        fresh,
     )
 
 
-def get_active_taxpayer_status(tax_id, company, date=None):
+def get_active_taxpayer_status(tax_id, company, date=None, fresh=False):
     """ "Active" or "Inactive" on FBR's Active Taxpayers List, None when it cannot tell."""
     if not tax_id:
         return None
@@ -201,6 +218,7 @@ def get_active_taxpayer_status(tax_id, company, date=None):
         {"active": "Active", "in-active": "Inactive", "inactive": "Inactive"},
         f"fbr_active_taxpayer::{tax_id}::{date}",
         company,
+        fresh,
     )
 
 

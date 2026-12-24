@@ -85,7 +85,7 @@
 
 {%- macro tax_numbers(head) -%}
 <div class="fbr-numbers">
-    <span>{{ _("NTN") }}: <b>{{ (head.ntn or "-") | e }}</b></span>
+    <span>{{ head.ntn_label }}: <b>{{ (head.ntn or "-") | e }}</b></span>
     {% if head.strn %}<span>{{ _("STRN") }}: <b>{{ head.strn | e }}</b></span>{% endif %}
 </div>
 {%- endmacro -%}

@@ -87,7 +87,11 @@ def get_draft_state(doc):
     """What FBR would reject, so that nobody has to submit an invoice to find out."""
     from fbr_e_invoicing.api.build_fbr_payload import get_not_reportable_reason
     from fbr_e_invoicing.api.fbr_submission import is_reported_automatically
-    from fbr_e_invoicing.api.fbr_validation import get_messages, is_fbr_applicable
+    from fbr_e_invoicing.api.fbr_validation import (
+        get_messages,
+        is_fbr_applicable,
+        is_further_tax_missing,
+    )
 
     state = {
         "draft": True,
@@ -103,6 +107,7 @@ def get_draft_state(doc):
         return state
     if is_fbr_applicable(doc):
         state["errors"], state["warnings"] = get_messages(doc)
+        state["further_tax_missing"] = not state["errors"] and is_further_tax_missing(doc)
     else:
         state["not_reportable_reason"] = get_not_reportable_reason(doc)
     return state

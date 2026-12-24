@@ -47,7 +47,7 @@ class TestDebitNote(NoteTestCase):
         self.assertEqual((data.value, data.tax, data.other, data.total), (200, 36, 0, 236))
         self.assertEqual((data["items"][0].qty, data["items"][0].rate, data["items"][0].tax), (2, 18, 36))
         self.assertEqual((data.original.number, data.original.fbr_number), ("CE-2291", number))
-        self.assertEqual((data.supplier_ntn, data.credit_note.number), ("3456789", "CN-118"))
+        self.assertEqual((data.supplier_numbers.ntn, data.credit_note.number), ("3456789", "CN-118"))
         page = frappe.get_print(note.doctype, note.name, "FBR Debit Note", no_letterhead=1)
         for text in ("DEBIT NOTE", "CE-2291", number, "CN-118", REASON, "Signature and Seal", "0101.2100"):
             self.assertIn(text, page)

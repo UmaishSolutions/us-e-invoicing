@@ -22,6 +22,7 @@ For the people who write invoices and file returns. Setup, taxes, permissions an
 
 **Items, customers and records**
 - [Preparing items and customers](#preparing-items-and-customers)
+- [Active taxpayers and filers](#active-taxpayers-and-filers)
 - [What is reported](#what-is-reported)
 - [3rd Schedule goods](#3rd-schedule-goods)
 - [Free items](#free-items)
@@ -68,6 +69,7 @@ The `FBR` menu also has:
 | `Check FBR Data` | Checks the invoice on your own server. Nothing is sent. |
 | `Validate with FBR` | Asks FBR whether it would accept the invoice, without recording it. It also warns if a registered buyer is not on the Active Taxpayers List. |
 | `Show FBR Payload` | Shows exactly what FBR gets. |
+| `Add Further Tax` | On drafts for buyers who are not registered or not active, if there is no further tax yet. Adds it to the taxes and saves the invoice. It is charged on all items, so check them. |
 
 ## POS Invoices
 
@@ -253,12 +255,53 @@ The report `FBR Data Check` lists the items, customers and tax templates whose i
 | --- | --- |
 | `Province` | Always. |
 | `Tax ID` or `NTN`, and an address | For registered buyers. |
-| `NIC` | For buyers who are not registered, if you have it. The Sales Tax Act (section 23) asks for it when a manufacturer or importer supplies a distributor. |
+| `CNIC` | For buyers who are not registered, if you have it, and for sole proprietors: FBR may [know them](#active-taxpayers-and-filers) only by it. The Sales Tax Act (section 23) asks for it when a manufacturer or importer supplies a distributor. |
+| `STN` | The Sales Tax Registration Number (STRN), if there is one. It is printed, but not sent to FBR. |
 | `FBR Registration` | Only for special cases. The app asks FBR whether a buyer is registered, and uses this field when FBR does not answer. |
 
-`Taxpayer Status at FBR` shows whether a customer or supplier is on FBR's Active Taxpayers List. The app asks about each of them every week. To ask right away, use `Actions > Check Taxpayer Status at FBR` on the form or in the list. If a customer is not on the list, further tax is usually due, and `Check FBR Data` on the invoice says so.
-
 **Units:** if FBR has another name for a unit, enter it in `FBR UOM` on the UOM.
+
+## Active taxpayers and filers
+
+FBR has two Active Taxpayers Lists (ATL), one for sales tax and one for income tax. The app asks FBR about sales tax and concludes from the answer who is a filer:
+
+| FBR's answer | `Sales Tax Status` | `Filer Status (Income Tax)` |
+| --- | --- | --- |
+| Registered and active | `Active` | `Filer`. By law, only those who have filed their income tax return are active for sales tax (section 2(1A) of the Sales Tax Act). |
+| Registered, not active | `Inactive` | `Likely Non-Filer`. The reason can also be missing sales tax returns, a missing withholding statement or a suspended registration. |
+| Not registered | `Not Registered` | Blank: not known. Many who file their income tax return need not register for sales tax. |
+
+**Why it matters**
+
+- **Sales tax:** further tax is usually due on sales to customers who are not active. The input tax on purchases from such suppliers is at risk.
+- **Income tax:** withholding tax on payments to non-filers is usually twice as high. If you collect advance tax (sections 236G and 236H), non-filers pay more.
+
+**If the filer status is `Likely Non-Filer` or blank, ask FBR by SMS** before you withhold more. Send this to 9966:
+
+| For | Text |
+| --- | --- |
+| A person or sole proprietor | `ATL`, a space and the CNIC without dashes |
+| A company or partnership (AOP) | `ATL`, a space and the NTN with its 7 digits |
+| Taxpayers of Azad Jammu and Kashmir | `AJKATL` instead of `ATL`. They have a list of their own. |
+
+Then enter the answer as `Filer Status (Income Tax)`. The app adds the date of today as `Filer Status Entered On`. What you enter stays, whatever FBR answers about sales tax. After 90 days, the app reminds you to ask again. If the answer is the same, just change the date. To hand it back to the app, clear the field.
+
+If you must prove why you withheld less, keep FBR's SMS. A conclusion of the app is no proof.
+
+**Enter all numbers you know.** FBR may know a sole proprietor by the CNIC although you have the NTN. On customers, the fields are under `Compliance Details`, on suppliers on the Tax tab. The app writes a CNIC as `35202-1234567-1` by itself and tells you if digits are missing.
+
+**To check somebody now**, use `Actions > Check Taxpayer Status` on the form. FBR is asked about the NTN, the CNIC and the STN, and you see each answer:
+
+![The answers about a made-up customer: FBR knows the CNIC, but not the NTN that invoices are sent with](images/taxpayer-status.png)
+
+- Next to `Income Tax`, you see whether the status was concluded or entered by hand.
+- `FBR Registration` of a customer becomes what FBR says about the number that invoices carry. If FBR knows the customer by another number, the app tells you which one to enter as `Tax ID`.
+- FBR does not say whether it can be asked with an STN. So a `yes` counts, and a `no` for the STN alone is shown in gray and changes nothing.
+- For many at once, tick them in the list, or in the report `FBR Taxpayer Status`.
+
+Without your doing anything, the app asks FBR when you save a new number, and about everybody once a week. This needs a Company in `Production` mode. If a status changes, the history of the customer or supplier says when.
+
+**`FBR Taxpayer Status`** lists all customers or suppliers. Tick `Only to Check` to see those with something to do.
 
 ## What is reported
 
@@ -354,6 +397,7 @@ A receipt also shows income tax that the customer has withheld, if you enter it 
 | `FBR Sales Tax Report` | Sales and taxes by item, for the monthly return. Filter by province to get the sales tax on services of each provincial authority. |
 | `FBR Input Tax Report` | Purchases with the taxes on them, and what could keep FBR from accepting the [input tax](#purchases-and-input-tax). |
 | `FBR Data Check` | Items, customers and tax templates that need attention. |
+| `FBR Taxpayer Status` | Customers or suppliers with their numbers, whether they are [active taxpayers and filers](#active-taxpayers-and-filers), and what to do about it. |
 
 ## Closings
 

@@ -12,7 +12,7 @@ from frappe.utils import cint, cstr
 
 def _hints():
     company = _("Check the Tax ID of the Company.")
-    buyer = _("Check the Tax ID, NTN or NIC of the customer: 7 digits for an NTN, 13 for a CNIC.")
+    buyer = _("Check the Tax ID, NTN or CNIC of the customer: 7 digits for an NTN, 13 for a CNIC.")
     hs_code = _(
         "Correct the HS Code on the Tax tab of the item, then use FBR > Correct Rejected Invoices "
         "there. To correct only this invoice, change it in the row."

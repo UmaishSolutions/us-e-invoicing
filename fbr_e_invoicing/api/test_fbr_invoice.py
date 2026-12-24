@@ -12,10 +12,12 @@ from fbr_e_invoicing.api.fbr_print_formats import get_tills_without_qr_code
 from fbr_e_invoicing.api.fbr_rejection import correct_rejected_invoices
 from fbr_e_invoicing.api.fbr_retail_price import is_offered
 from fbr_e_invoicing.api.fbr_setup import has_print_formats
-from fbr_e_invoicing.api.fbr_status import get_fbr_status
+from fbr_e_invoicing.api.fbr_status import get_draft_state, get_fbr_status
+from fbr_e_invoicing.api.fbr_taxpayer import ACTIVE, INACTIVE, NOT_REGISTERED, STATUS_FIELD
 from fbr_e_invoicing.api.fbr_test_case import FBRTestCase, fbr_answer
 from fbr_e_invoicing.api.fbr_validation import (
     BY_PROVINCE,
+    get_further_tax_row,
     get_province_taxes,
     validate_before_submit,
     validate_fbr_document,
@@ -201,6 +203,25 @@ class TestFreeGoods(FBRTestCase):
 
 
 class TestTaxesOnInvoices(FBRTestCase):
+    def test_add_further_tax(self):
+        """What the button on a draft does."""
+        customer = self._party("Customer", f"_FBR Walk-in {random_string(5)}")
+        doc = self.invoice(customer=customer, items=[{"item_code": self.item, "qty": 1, "rate": 100}])
+        self.assertTrue(get_draft_state(doc)["further_tax_missing"])
+        row = get_further_tax_row(self.company.name)
+        self.assertEqual((row["account_head"], row["rate"]), (self.account("Further Tax 4%"), 4))
+        doc.append("taxes", row)
+        doc.save()
+        self.assertFalse(get_draft_state(doc)["further_tax_missing"])
+        self.assertEqual(build_invoice_payload(doc)["items"][0]["furtherTax"], 4)
+        # A registered customer owes it when FBR does not have the customer on its list.
+        doc = self.invoice(items=[{"item_code": self.item, "qty": 1, "rate": 100}])
+        for status, missing in ((None, False), (ACTIVE, False), (INACTIVE, True), (NOT_REGISTERED, True)):
+            frappe.db.set_value("Customer", self.customer, STATUS_FIELD, status)
+            self.assertEqual(get_draft_state(doc)["further_tax_missing"], missing)
+        frappe.db.set_value("Account", self.account("Further Tax 4%"), "disabled", 1)
+        self.assertRaises(frappe.ValidationError, get_further_tax_row, self.company.name)
+
     def item_with_template(self, title, sale_type="Goods at Reduced Rate", **values):
         return self._item(
             f"_FBR {title} {random_string(5)}",

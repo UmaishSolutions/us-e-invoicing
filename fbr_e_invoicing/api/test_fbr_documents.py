@@ -9,6 +9,7 @@ from fbr_e_invoicing.api.fbr_documents import (
     as_lines,
     get_document_data,
     get_payment_data,
+    get_tax_numbers,
 )
 from fbr_e_invoicing.api.fbr_print import get_fbr_print_data
 from fbr_e_invoicing.api.fbr_print_formats import PRINT_FORMATS
@@ -177,7 +178,7 @@ class TestDocuments(DocumentTestCase):
         rows = dict(
             get_document_data(self.document("Sales Order", shipping_address_name=shipping.name)).party.rows
         )
-        self.assertEqual((rows["NTN / CNIC"], rows["STRN"]), ("7654321", "0300765432101"))
+        self.assertEqual((rows["NTN"], rows["STRN"]), ("7654321", "0300765432101"))
         self.assertIn("1 Main Road", rows["Address"])
         self.assertEqual(rows["Deliver To"][0], "Warehouse 7 & Co")
         # The driver only needs to know where to go.
@@ -186,11 +187,21 @@ class TestDocuments(DocumentTestCase):
         self.assertNotIn("Address", rows)
         self.assertIn("Deliver To", rows)
 
+    def test_label_of_the_tax_number(self):
+        customer = frappe.get_doc("Customer", self.customer)
+        customer.db_set({"tax_id": "", "ntn": "", "nic": "35202-1234567-1"})
+        numbers = get_tax_numbers("Customer", self.customer)
+        self.assertEqual((numbers.label, numbers.ntn, numbers.strn), ("CNIC", "35202-1234567-1", ""))
+        supplier = self._party("Supplier", "_FBR Supplier", tax_id="2345678-9", custom_stn="0300234567801")
+        numbers = get_tax_numbers("Supplier", supplier)
+        self.assertEqual((numbers.label, numbers.ntn, numbers.strn), ("NTN", "2345678-9", "0300234567801"))
+        self.assertEqual(get_tax_numbers("Lead", "Somebody").ntn, "")
+
     def test_lead_has_no_tax_numbers(self):
         lead = frappe.get_doc(doctype="Lead", first_name="Somebody", company_name="_FBR Lead").insert()
         doc = self.document("Quotation", quotation_to="Lead", party_name=lead.name)
         rows = dict(get_document_data(doc).party.rows)
-        self.assertNotIn("NTN / CNIC", rows)
+        self.assertFalse({"NTN", "CNIC", "STRN"} & set(rows))
         self.assertIn(doc.customer_name, self.render(doc))
 
     def test_name_and_description_of_an_item(self):

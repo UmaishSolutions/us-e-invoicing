@@ -409,8 +409,13 @@ class _Purchases(_Comparison):
             ):
                 rows.setdefault(row.name, row)
         self.suppliers = defaultdict(list)
-        for row in frappe.get_all("Supplier", filters={"tax_id": ["is", "set"]}, fields=["name", "tax_id"]):
-            self.suppliers[normalise_tax_id(row.tax_id)].append(row.name)
+        for row in frappe.get_all(
+            "Supplier",
+            or_filters={"tax_id": ["is", "set"], "custom_cnic": ["is", "set"]},
+            fields=["name", "tax_id", "custom_cnic"],
+        ):
+            for tax_id in {normalise_tax_id(row.tax_id), normalise_tax_id(row.custom_cnic)} - {""}:
+                self.suppliers[tax_id].append(row.name)
         with_tax_id = {name for names in self.suppliers.values() for name in names}
         for row in rows.values():
             row.update(

@@ -23,6 +23,7 @@ from fbr_e_invoicing.api.fbr_documents import (
 from fbr_e_invoicing.api.fbr_encryption import UnreadableRecordError, decrypt_text
 from fbr_e_invoicing.api.fbr_letterhead import get_letterhead, get_signature_image
 from fbr_e_invoicing.api.fbr_notes import get_changes
+from fbr_e_invoicing.api.fbr_reference import get_tax_id_label
 from fbr_e_invoicing.api.fbr_tax import FED, classify_tax_account, get_item_taxes
 from fbr_e_invoicing.api.fbr_validation import is_fbr_applicable
 from fbr_e_invoicing.utils import is_fbr_enabled
@@ -85,6 +86,7 @@ def get_print_data(doc):
         time=_get_time(doc),
         tax_period=getdate(invoice["invoiceDate"]).strftime("%b-%Y"),
         software_registration_no=company.get("custom_fbr_software_registration_no") or "",
+        buyer_tax_id_label=get_tax_id_label(invoice["buyerNTNCNIC"]),
         buyer_stn=frappe.db.get_value("Customer", doc.customer, "stn") or "",
         fed_details=_get_fed_details(doc),
         item_names={

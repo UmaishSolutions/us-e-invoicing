@@ -17,7 +17,7 @@ from fbr_e_invoicing.api.build_fbr_payload import (
     get_status_without_value,
     is_adjustment_note,
 )
-from fbr_e_invoicing.api.fbr_precheck import check_payload
+from fbr_e_invoicing.api.fbr_precheck import check_payload, lacks_further_tax
 from fbr_e_invoicing.api.fbr_reference import normalise_province
 from fbr_e_invoicing.api.fbr_retail_price import FIELD as RETAIL_PRICE_FIELD
 from fbr_e_invoicing.api.fbr_retail_price import get_row_price
@@ -29,7 +29,9 @@ from fbr_e_invoicing.api.fbr_status import (
 )
 from fbr_e_invoicing.api.fbr_tax import (
     FED,
+    FURTHER_TAX,
     SALES_TAX,
+    classify_tax_account,
     get_charged_taxes,
     get_item_taxes,
     get_template_rates,
@@ -38,6 +40,8 @@ from fbr_e_invoicing.api.fbr_tax import (
 from fbr_e_invoicing.api.fbr_taxpayer import INACTIVE, NOT_REGISTERED, STATUS_FIELD
 from fbr_e_invoicing.utils import get_company_field, get_configuration_error, is_fbr_enabled
 
+# Section 3(1A) of the Sales Tax Act, in percent
+FURTHER_TAX_RATE = 4
 # Rule 22(4) of the Sales Tax Rules, DI API error 0034
 NOTE_WINDOW_DAYS = 180
 # A choice of the field Sales Taxes on Invoices on the Company.
@@ -164,6 +168,42 @@ def get_province_taxes(company: str, province: str):
     if not is_taxed_by_province(company):
         return {}
     return {"tax_category": province, "taxes_and_charges": get_province_template(company, province)}
+
+
+@frappe.whitelist()
+def get_further_tax_row(company: str):
+    """For the button Add Further Tax: a row for the taxes table of an invoice."""
+    frappe.has_permission("Company", "read", doc=company, throw=True)
+    accounts = frappe.get_all(
+        "Account",
+        filters={"company": company, "root_type": "Liability", "is_group": 0, "disabled": 0},
+        fields=["name", "account_name", "tax_rate"],
+        order_by="lft",
+    )
+    account = next((row for row in accounts if classify_tax_account(row.name) == FURTHER_TAX), None)
+    if not account:
+        frappe.throw(
+            _(
+                "{0} has no account for Further Tax. Use Create Missing Accounts and Templates on "
+                "FBR E-Invoicing Setup, or choose Further Tax as the FBR Tax Type of an account."
+            ).format(company)
+        )
+    return {
+        "charge_type": "On Net Total",
+        "account_head": account.name,
+        "description": account.account_name,
+        "rate": flt(account.tax_rate) or FURTHER_TAX_RATE,
+    }
+
+
+def is_further_tax_missing(doc):
+    """Whether further tax is usually due on this invoice, and none of it is charged."""
+    payload, rows = build_invoice_payload(doc), _get_paid_rows(doc)
+    if is_till_sale(doc) or any(item["furtherTax"] for item in payload["items"]):
+        return False
+    if payload["buyerRegistrationType"] == "Registered":
+        return bool(_get_taxpayer_warning(doc, payload))
+    return any(lacks_further_tax(item, row) for item, row in zip(payload["items"], rows, strict=True))
 
 
 def calculate_fbr_custom_taxes(doc, method=None):

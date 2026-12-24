@@ -69,7 +69,7 @@
         {% if data.note.reason %}<br>{{ _("Reason") }}: {{ _(data.note.reason) | e }}{% endif %}
         {% endif %}
         <br>{{ _("Buyer") }}: {{ inv.buyerBusinessName | e }} ({{ _(inv.buyerRegistrationType) }})
-        {% if inv.buyerNTNCNIC %}<br>{{ _("NTN / CNIC") }}: {{ inv.buyerNTNCNIC | e }}{% endif %}
+        {% if inv.buyerNTNCNIC %}<br>{{ data.buyer_tax_id_label }}: {{ inv.buyerNTNCNIC | e }}{% endif %}
         {#- An address that is only the province stands for a missing one. #}
         <br>{{ _("Address") }}: {% if inv.buyerAddress != inv.buyerProvince %}{{ inv.buyerAddress | e }}, {% endif %}{{ inv.buyerProvince | e }}
     </div>

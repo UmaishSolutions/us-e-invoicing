@@ -131,7 +131,7 @@ def get_debit_note_data(doc):
         notice=notice,
         supplier=supplier,
         supplier_address=as_lines(doc.get("address_display")),
-        supplier_ntn=get_tax_numbers("Supplier", doc.supplier).ntn,
+        supplier_numbers=get_tax_numbers("Supplier", doc.supplier),
         original=original
         and frappe._dict(
             number=original_no,

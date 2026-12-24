@@ -13,11 +13,17 @@ from frappe.utils import cint, cstr, flt, format_date, getdate, money_in_words, 
 
 from fbr_e_invoicing.api.build_fbr_payload import get_item_description
 from fbr_e_invoicing.api.fbr_letterhead import get_letterhead, get_signature_image
+from fbr_e_invoicing.api.fbr_reference import get_tax_id_label
 from fbr_e_invoicing.utils import get_company_field
 
 # Terms and conditions that fit into half the width of a page, next to the totals.
 MAX_LINES_BESIDE, MAX_LENGTH_BESIDE = 8, 400
 SALES = ("Quotation", "Sales Order", "Delivery Note")
+# The first that is filled in is printed. The last one is the STRN.
+PARTY_NUMBERS = {
+    "Customer": ("tax_id", "ntn", "nic", "stn"),
+    "Supplier": ("tax_id", "custom_cnic", "custom_stn"),
+}
 
 
 def get_document_data(doc):
@@ -103,7 +109,7 @@ def _get_party(doc):
     rows = [
         (_("Address"), address),
         (_("Deliver To"), deliver_to if deliver_to != address else []),
-        (_("NTN / CNIC"), numbers.ntn),
+        (numbers.label, numbers.ntn),
         (_("STRN"), numbers.strn),
         (
             _("Contact"),
@@ -132,11 +138,12 @@ def as_lines(html):
 
 def get_tax_numbers(doctype, name):
     """NTN or CNIC, and STRN, of a Customer or Supplier. Leads have none."""
-    values = frappe._dict()
-    if doctype in ("Customer", "Supplier") and name:
-        fields = ["tax_id"] + (["ntn", "nic", "stn"] if doctype == "Customer" else [])
-        values = frappe.db.get_value(doctype, name, fields, as_dict=True) or values
-    return frappe._dict(ntn=cstr(values.tax_id or values.ntn or values.nic), strn=cstr(values.stn))
+    values = []
+    if name and doctype in PARTY_NUMBERS:
+        values = frappe.db.get_value(doctype, name, PARTY_NUMBERS[doctype]) or []
+    *tax_ids, strn = values or [""]
+    ntn = next((cstr(tax_id) for tax_id in tax_ids if tax_id), "")
+    return frappe._dict(label=get_tax_id_label(ntn), ntn=ntn, strn=cstr(strn))
 
 
 def _get_facts(doc):

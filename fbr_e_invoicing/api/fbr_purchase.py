@@ -98,7 +98,7 @@ def check_supplier_invoice(doc, method=None):
     )
     problems = get_number_problems(
         doc.get(NUMBER_FIELD),
-        frappe.db.get_value("Supplier", doc.supplier, "tax_id"),
+        frappe.db.get_value("Supplier", doc.supplier, ["tax_id", "custom_cnic"]) or (),
         frappe.db.get_value("Company", doc.company, "tax_id"),
         duplicates,
     )
@@ -108,16 +108,19 @@ def check_supplier_invoice(doc, method=None):
         )
 
 
-def get_number_problems(number, supplier_tax_id, company_tax_id, duplicates=()):
+def get_number_problems(number, supplier_tax_ids, company_tax_id, duplicates=()):
+    """`supplier_tax_ids`: the Tax ID and the CNIC of the supplier, as far as they are known."""
     problems = []
-    seller, supplier = get_seller(number), normalise_tax_id(supplier_tax_id)
+    seller = get_seller(number)
+    # Somebody may be registered with a CNIC and only be known here by an NTN. That proves nothing.
+    known = [normalise_tax_id(tax_id) for tax_id in supplier_tax_ids]
+    known = [tax_id for tax_id in known if len(tax_id) == len(seller)]
     if seller and seller == normalise_tax_id(company_tax_id):
         problems.append(_("The FBR Invoice Number is one of your own Company."))
-    # Somebody may be registered with a CNIC and be known here by an NTN.
-    elif seller and supplier and len(seller) == len(supplier) and seller != supplier:
+    elif seller and known and seller not in known:
         problems.append(
             _("The FBR Invoice Number belongs to the NTN or CNIC {0}, but the supplier has {1}.").format(
-                seller, supplier
+                seller, known[0]
             )
         )
     if duplicates:
@@ -202,8 +205,9 @@ def get_purchases(company, from_date, to_date, supplier=None):
         row.update(dict.fromkeys(TAX_FIELDS.values(), 0.0))
         row.update(taxes.get(row.name) or {})
         found = suppliers.get(row.supplier) or frappe._dict()
-        row.tax_id = normalise_tax_id(found.tax_id)
+        row.tax_id = normalise_tax_id(found.tax_id or found.custom_cnic)
         row.taxpayer_status = found.custom_fbr_taxpayer_status
+        row.filer_status = found.custom_fbr_filer_status
         row.input_tax = flt(row.sales_tax + row.service_tax, 2)
         row.fbr_invoice_number = row[NUMBER_FIELD]
         row.problems = []
@@ -211,7 +215,9 @@ def get_purchases(company, from_date, to_date, supplier=None):
             others = [name for name in numbers[row.fbr_invoice_number] if name != row.name]
             row.problems = [
                 *_get_invoice_problems(row, imported=found.country not in (None, "", "Pakistan")),
-                *get_number_problems(row.fbr_invoice_number, row.tax_id, company_tax_id, others),
+                *get_number_problems(
+                    row.fbr_invoice_number, [found.tax_id, found.custom_cnic], company_tax_id, others
+                ),
                 *_get_payment_problems(row, bought[_get_period_key(row)], row.name in in_cash),
             ]
     return rows
@@ -228,7 +234,14 @@ def _get_suppliers(names):
         for row in frappe.get_all(
             "Supplier",
             filters={"name": ["in", list(names)]},
-            fields=["name", "tax_id", "country", "custom_fbr_taxpayer_status"],
+            fields=[
+                "name",
+                "tax_id",
+                "custom_cnic",
+                "country",
+                "custom_fbr_taxpayer_status",
+                "custom_fbr_filer_status",
+            ],
         )
     }
 
@@ -289,7 +302,7 @@ def _get_invoice_problems(row, imported):
         # The tax on imports is paid at the customs, with a goods declaration in place of an invoice.
         return problems
     if not row.tax_id:
-        problems.append(_("The supplier has no Tax ID."))
+        problems.append(_("The supplier has no NTN or CNIC."))
     elif len(row.tax_id) not in BUYER_TAX_ID_LENGTHS:
         problems.append(_("The Tax ID of the supplier is not an NTN or CNIC."))
     if not cstr(row.bill_no).strip():
@@ -302,7 +315,7 @@ def _get_invoice_problems(row, imported):
     if not row.fbr_invoice_number:
         problems.append(_("The supplier's FBR Invoice Number is missing."))
     if row.taxpayer_status == INACTIVE:
-        problems.append(_("The supplier is not on the Active Taxpayers List."))
+        problems.append(_("The supplier is not on the Active Taxpayers List for sales tax."))
     elif row.taxpayer_status == NOT_REGISTERED:
         problems.append(_("The supplier is not registered for sales tax."))
     if row[MATCH_FIELD] == NOT_IN_LIST:

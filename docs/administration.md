@@ -8,7 +8,7 @@ For those who set up the app and keep it running. The first setup is in the [REA
 - [How invoices are sent](#how-invoices-are-sent)
 - [Notifications](#notifications)
 - [Invoices by email](#invoices-by-email)
-- [Active taxpayers](#active-taxpayers)
+- [Active taxpayers and filers](#active-taxpayers-and-filers)
 - [Permissions](#permissions)
 - [Printing](#printing)
 
@@ -146,11 +146,18 @@ Tick `Email Invoices to Customers` on the FBR tab of the Company. From then on, 
 
 Sales at a till and invoices in `Sandbox Testing` are never emailed. You need an outgoing `Email Account`. The dashboard says so if there is none.
 
-## Active taxpayers
+## Active taxpayers and filers
 
-Every night, the app asks FBR about up to 500 customers and 500 suppliers whose status is unknown or older than a week. It shows the answer as `Taxpayer Status at FBR` on them, warns about it on invoices and uses it in the `FBR Input Tax Report`. It never adds or removes a tax by itself.
+The app asks FBR whether customers and suppliers are registered and active for sales tax:
 
-This needs a Company in `Production` mode. FBR gets nothing but the NTN or CNIC and the date. To stop it, untick `Check Customers and Suppliers with FBR` on `FBR E-Invoicing Setup`.
+- every night, for up to 500 customers and 500 suppliers whose status is unknown or older than a week
+- when somebody saves a customer or supplier with a new NTN, CNIC or STN
+
+This starts once a Company is in `Production` mode. To stop it, untick `Check Customers and Suppliers with FBR` on `FBR E-Invoicing Setup`. The button `Check Taxpayer Status` works in any case, if a Company has a token.
+
+The app uses `Get_Reg_Type` and `statl` of FBR's interface for digital invoicing. FBR gets nothing but the number and the date.
+
+FBR has no interface for the income tax list of filers. So the app concludes `Filer Status (Income Tax)` from the answers about sales tax. [What that proves](user-guide.md#active-taxpayers-and-filers) is in the user guide. The app never adds or removes a tax by itself.
 
 ## Permissions
 
@@ -242,7 +249,7 @@ To change one of the app's formats, duplicate it and edit the copy, because an u
 | Other services | 14% | 14% |
 | Contracts | 7.5% | 8% |
 
-They are doubled if the seller is not on the Active Taxpayers List.
+They are doubled if the seller is not on the Active Taxpayers List. The report `FBR Taxpayer Status` shows [which suppliers are filers, as far as FBR's interface tells](user-guide.md#active-taxpayers-and-filers).
 
 ## Digital signatures
 
@@ -285,7 +292,7 @@ Create an `FBR Outlet` for each shop or counter. Its `To Do` shows what is missi
 | Follow up on failures and their reports | every 15 minutes |
 | Daily summary | 8:00 |
 | Closings of the days, weeks and months that ended | every night |
-| Ask FBR about [customers and suppliers](#active-taxpayers) | every night |
+| Ask FBR about [customers and suppliers](#active-taxpayers-and-filers) | every night |
 | Update HS Codes and units from FBR | every week |
 | Withholding rates for a new tax year | every month |
 

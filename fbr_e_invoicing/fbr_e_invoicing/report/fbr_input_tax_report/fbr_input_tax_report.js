@@ -40,8 +40,8 @@ frappe.query_reports["FBR Input Tax Report"] = {
 	],
 	formatter(value, row, column, data, default_formatter) {
 		const formatted = default_formatter(value, row, column, data);
-		if (column.fieldname !== "taxpayer_status" || !data?.taxpayer_status) return formatted;
-		const color = data.taxpayer_status === "Active" ? "green" : "red";
+		if (!["taxpayer_status", "filer_status"].includes(column.fieldname) || !value) return formatted;
+		const color = { Active: "green", Filer: "green", "Likely Non-Filer": "orange" }[value] || "red";
 		return `<span class="indicator-pill ${color}">${formatted}</span>`;
 	},
 	onload(report) {

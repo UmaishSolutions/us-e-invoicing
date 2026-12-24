@@ -50,8 +50,8 @@ doc_events = {
         # ERPNext creates the chart of accounts first.
         "on_update": "fbr_e_invoicing.pakistan_tax_setup.on_company_update",
     },
-    "Customer": {"validate": "fbr_e_invoicing.api.fbr_taxpayer.forget_status"},
-    "Supplier": {"validate": "fbr_e_invoicing.api.fbr_taxpayer.forget_status"},
+    "Customer": {"validate": "fbr_e_invoicing.api.fbr_taxpayer.on_party_validate"},
+    "Supplier": {"validate": "fbr_e_invoicing.api.fbr_taxpayer.on_party_validate"},
     "Purchase Invoice": {
         "validate": "fbr_e_invoicing.api.fbr_purchase.check_supplier_invoice",
         "before_update_after_submit": "fbr_e_invoicing.api.fbr_purchase.check_supplier_invoice",

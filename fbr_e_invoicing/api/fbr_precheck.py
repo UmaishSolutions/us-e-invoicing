@@ -58,16 +58,13 @@ def check_payload(payload, rows=(), at_till=False, exchange_rate=1):
     item_errors, item_warnings = defaultdict(list), defaultdict(list)
     for position, item in enumerate(items):
         row = rows[position] if rows else None
-        owes_further_tax = not (
-            registered
-            or at_till
-            or (row and get_scenario_id(row.custom_sale_type) in END_CONSUMER_SCENARIO_IDS)
-        )
-        for messages, found in zip(
-            (item_errors, item_warnings), _check_item(item, owes_further_tax, tolerance), strict=True
-        ):
+        number = row.idx if row else position + 1
+        item_messages = _check_item(item, tolerance)
+        for messages, found in zip((item_errors, item_warnings), item_messages, strict=True):
             for message in found:
-                messages[message].append(row.idx if row else position + 1)
+                messages[message].append(number)
+        if not (registered or at_till) and lacks_further_tax(item, row):
+            item_warnings[_("Further Tax is usually charged to unregistered buyers")].append(number)
     return errors + _name_rows(item_errors), warnings + _name_rows(item_warnings)
 
 
@@ -81,7 +78,16 @@ def _name_rows(messages):
     ]
 
 
-def _check_item(item, owes_further_tax, tolerance):
+def lacks_further_tax(item, row=None):
+    """Whether an item for an unregistered buyer has no further tax, though it is usually due."""
+    return (
+        "standard rate" in cstr(item.get("saleType")).casefold()
+        and not flt(item.get("furtherTax"))
+        and not (row and get_scenario_id(row.custom_sale_type) in END_CONSUMER_SCENARIO_IDS)
+    )
+
+
+def _check_item(item, tolerance):
     errors, warnings = [], []
     value = flt(item.get("valueSalesExcludingST"))
     sale_type = cstr(item.get("saleType")).casefold()
@@ -154,6 +160,4 @@ def _check_item(item, owes_further_tax, tolerance):
         item.get("sroScheduleNo") and item.get("sroItemSerialNo")
     ):
         warnings.append(_("Reduced rate and exempt goods usually need the SRO details on the Item"))
-    if owes_further_tax and "standard rate" in sale_type and not flt(item.get("furtherTax")):
-        warnings.append(_("Further Tax is usually charged to unregistered buyers"))
     return errors, warnings

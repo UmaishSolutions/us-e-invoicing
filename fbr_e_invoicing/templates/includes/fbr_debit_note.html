@@ -5,7 +5,8 @@
 {%- set data = get_fbr_debit_note(doc) -%}
 {%- set supplier = [] -%}
 {%- if data.supplier_address %}{% set _x = supplier.append((_("Address"), data.supplier_address)) %}{% endif -%}
-{%- set _x = supplier.append((_("NTN"), data.supplier_ntn or "-")) -%}
+{%- set _x = supplier.append((data.supplier_numbers.label, data.supplier_numbers.ntn or "-")) -%}
+{%- if data.supplier_numbers.strn %}{% set _x = supplier.append((_("STRN"), data.supplier_numbers.strn)) %}{% endif -%}
 {%- set facts = [(_("Debit Note No"), doc.name), (_("Date"), frappe.format(doc.posting_date, "Date"))] -%}
 {%- if data.original -%}
     {%- set _x = facts.append((_("Original Invoice"), data.original.number ~ ", " ~ frappe.format(data.original.date, "Date"))) -%}
