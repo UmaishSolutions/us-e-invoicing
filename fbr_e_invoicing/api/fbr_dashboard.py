@@ -10,14 +10,17 @@ from frappe import _
 from frappe.email.doctype.email_account.email_account import EmailAccount
 from frappe.utils import (
     add_days,
+    add_to_date,
     cint,
     create_batch,
     cstr,
     flt,
+    fmt_money,
     formatdate,
     get_first_day,
     get_last_day,
     getdate,
+    now_datetime,
     nowdate,
 )
 from frappe.utils.scheduler import is_scheduler_inactive
@@ -28,7 +31,7 @@ from fbr_e_invoicing.api.build_fbr_payload import (
     get_not_reportable_reason,
 )
 from fbr_e_invoicing.api.fbr_client import UNCONFIRMED as NO_ANSWER
-from fbr_e_invoicing.api.fbr_closing import get_amounts
+from fbr_e_invoicing.api.fbr_closing import DAY, get_amounts, get_due_closings
 from fbr_e_invoicing.api.fbr_correction import (
     CANCELLED_ONLY_HERE,
     get_correction_allowance,
@@ -57,6 +60,7 @@ from fbr_e_invoicing.utils import (
     get_enabled_companies,
     get_mode,
     get_setting,
+    is_copy,
     is_fbr_enabled,
     is_production,
     resolve_company,
@@ -70,12 +74,14 @@ UNCONFIRMED, REJECTED, FAILED, NOT_REPORTED, WAITING = STATES = (
     "not_reported",
     "waiting",
 )
+RETURN = "FBR Sales Tax Return"
 MAX_OPEN = 5000
 MAX_LISTED = 100
 BATCH_SIZE = 1000
 # Today and the 30 days before it: a number of columns at which the labels of the chart fit.
 TREND_DAYS = 31
 CERTIFICATE_NOTICE_DAYS = 30
+WORKER_NOTICE_MINUTES = 60
 
 
 # ============================================================
@@ -262,7 +268,7 @@ def _get_late_notices(company, invoices):
             "route": [
                 "query-report",
                 "FBR Invoice Status",
-                {"company": company, "from_date": cstr(first), "to_date": nowdate()},
+                {"company": company, "from_date": cstr(first), "to_date": nowdate(), "only_missing": 1},
             ],
         }
     ]
@@ -361,7 +367,10 @@ def get_notices(company):
 
     form = ("Form", "Company", company)
     if error := get_configuration_error(company):
-        add("red", error, *form)
+        may_confirm = False
+        if is_copy() and frappe.has_permission(SETTINGS, "read"):
+            may_confirm = True
+        add("red", error, *(("Form", SETTINGS) if may_confirm else form))
     if is_scheduler_inactive(verbose=False):
         may_open = frappe.has_permission("System Settings", "read")
         add(
@@ -375,6 +384,18 @@ def get_notices(company):
             _("Sending is paused and tried again in a few minutes. {0}").format(pause),
             "List",
             "FBR Queue",
+            {"company": company},
+        )
+    elif not get_configuration_error(company) and (since := _get_neglected(company)):
+        add(
+            "red",
+            _(
+                "Invoices have been due since {0}, but nothing sends them. The background workers of this site "
+                "may have stopped."
+            ).format(frappe.format(since, "Datetime")),
+            "List",
+            "FBR Queue",
+            {"company": company},
         )
 
     for doctype in SUPPORTED_DOCTYPES if is_production(company) else ():
@@ -412,6 +433,18 @@ def get_notices(company):
     elif valid_until and getdate(valid_until) <= getdate(add_days(nowdate(), CERTIFICATE_NOTICE_DAYS)):
         add("orange", _("The signing certificate expires on {0}.").format(formatdate(valid_until)), *form)
 
+    if is_production(company) and frappe.has_permission("FBR Closing", "read"):
+        if open_day := _get_day_left_open(company):
+            add(
+                "orange",
+                _(
+                    "The days since {0} are not closed. If that does not happen tonight either, look into the "
+                    "Error Log."
+                ).format(formatdate(open_day)),
+                "List",
+                "FBR Closing",
+            )
+
     if get_setting("master_data_status") == "Failed":
         message = get_setting("master_data_message")
         add("orange", _("FBR's lists could not be fetched: {0}").format(message), "Form", SETTINGS)
@@ -436,15 +469,84 @@ def get_notices(company):
     return notices
 
 
-def get_return_checks(company):
-    """What to look at before the sales tax return of last month is filed: {from_date, checks}.
+def _get_day_left_open(company):
+    """The first day that should have been closed the night before the last one, or earlier."""
+    if not frappe.db.exists("FBR Closing", {"company": company, "docstatus": 1}):
+        return None
+    days = [date for period_type, date in get_due_closings(company) if period_type == DAY]
+    return days[0] if days and days[0] < getdate(add_days(nowdate(), -1)) else None
 
-    `checks`: [{text, state, route}], the state is "done", "open" or "missing".
-    """
+
+def _get_neglected(company):
+    """Since when an invoice is due that no worker has taken. Every 5 minutes there should be one."""
+    since = frappe.db.get_value(
+        "FBR Queue",
+        {
+            "company": company,
+            "status": "Pending",
+            "next_retry_at": ["<", add_to_date(now_datetime(), minutes=-WORKER_NOTICE_MINUTES)],
+        },
+        "next_retry_at",
+        order_by="next_retry_at asc",
+    )
+    # One that has much to do is no problem.
+    is_busy = since and frappe.db.exists(
+        "FBR Logs",
+        {
+            "company": company,
+            "submitted_at": [">", add_to_date(now_datetime(), minutes=-WORKER_NOTICE_MINUTES)],
+        },
+    )
+    return None if is_busy else since
+
+
+def get_return_checks(company):
+    """What to look at before the sales tax return of last month is filed: {from_date, checks, withheld}"""
     from_date = get_first_day(add_days(get_first_day(nowdate()), -1))
     to_date = get_last_day(from_date)
+    purchases = None
+    if frappe.has_permission("Purchase Invoice", "read"):
+        purchases = get_purchases(company, from_date, to_date)
+    checks = get_month_checks(company, from_date, to_date, purchases)
+    if check := _get_return_check(company, from_date):
+        checks.append(check)
+    withheld = flt(sum(row.sales_tax_withheld for row in purchases or []), 2)
+    return {"from_date": cstr(from_date), "checks": checks, "withheld": withheld}
+
+
+def _get_return_check(company, from_date):
+    if not frappe.has_permission(RETURN, "read"):
+        return None
+    doc = frappe.db.get_value(
+        RETURN,
+        {"company": company, "from_date": from_date, "docstatus": ["<", 2]},
+        ["name", "docstatus", "filed_on", "balance_payable", "currency"],
+        as_dict=True,
+    )
+    if not doc:
+        new = {"company": company, "from_date": cstr(from_date)}
+        return {
+            "text": _("Return not calculated yet"),
+            "state": "missing",
+            "route": ["Form", RETURN, "new", new],
+        }
+    route = ["Form", RETURN, doc.name]
+    if doc.filed_on:
+        return {
+            "text": _("Return filed on {0}").format(formatdate(doc.filed_on)),
+            "state": "done",
+            "route": route,
+        }
+    amount = fmt_money(max(doc.balance_payable, 0), currency=doc.currency)
+    text = _("Return not filed yet, {0} to pay") if doc.docstatus else _("Return is a draft, {0} to pay")
+    return {"text": text.format(amount), "state": "open", "route": route}
+
+
+def get_month_checks(company, from_date, to_date, purchases):
+    """What to look at before a month is declared: [{text, state, route}]. `state` is "done", "open" or
+    "missing". `purchases`: from `get_purchases`, or None if they do not concern the user."""
     period = {"company": company, "from_date": cstr(from_date), "to_date": cstr(to_date)}
-    checks, to_pay = [], 0.0
+    checks = []
 
     def add(text, state, *route):
         checks.append({"text": text, "state": state, "route": list(route)})
@@ -454,7 +556,7 @@ def get_return_checks(company):
         add(
             _("Sales that FBR does not have: {0}").format(count) if count else _("FBR has all sales"),
             "open" if count else "done",
-            *("query-report", "FBR Invoice Status", period),
+            *("query-report", "FBR Invoice Status", {**period, "only_missing": cint(count > 0)}),
         )
     if frappe.has_permission("FBR Closing", "read"):
         closing = frappe.db.get_value(
@@ -496,9 +598,7 @@ def get_return_checks(company):
                 add(text, "open", "Form", "FBR Comparison", comparison.name)
             else:
                 add(matches, "done", "Form", "FBR Comparison", comparison.name)
-    if frappe.has_permission("Purchase Invoice", "read"):
-        purchases = get_purchases(company, from_date, to_date)
-        to_pay = flt(sum(row.sales_tax_withheld for row in purchases), 2)
+    if purchases is not None:
         count = sum(bool(row.problems) for row in purchases)
         add(
             _("Purchases to check: {0}").format(count) if count else _("Nothing to check on purchases"),
@@ -514,7 +614,7 @@ def get_return_checks(company):
                 "open",
                 *("Form", "Company", company),
             )
-    return {"from_date": cstr(from_date), "checks": checks, "withheld": to_pay}
+    return checks
 
 
 def _get_comparison(company, kind, from_date, to_date):

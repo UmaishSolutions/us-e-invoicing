@@ -33,7 +33,11 @@ from fbr_e_invoicing.api.fbr_status import (
 )
 from fbr_e_invoicing.api.fbr_tax import classify_tax_account
 from fbr_e_invoicing.api.fbr_test_case import STANDARD, FBRTestCase, fbr_answer
-from fbr_e_invoicing.api.fbr_validation import get_messages, validate_fbr_document
+from fbr_e_invoicing.api.fbr_validation import (
+    force_today_posting_date,
+    get_messages,
+    validate_fbr_document,
+)
 from fbr_e_invoicing.master_data import start_sync
 from fbr_e_invoicing.pakistan_tax_setup import create_missing
 from fbr_e_invoicing.patches.v1_8.clear_copied_results import execute as clear_copied_results
@@ -376,6 +380,31 @@ class TestFBRFlow(FBRTestCase):
         doc = self.invoice(payment_terms_template=template.name, due_date=None, **values)
         expected = getdate(add_days(nowdate(), 30))
         self.assertEqual((getdate(doc.due_date), getdate(doc.payment_schedule[0].due_date)), (expected,) * 2)
+
+        # So does the last day for a discount.
+        draft = self.invoice(payment_terms_template=template.name, due_date=None)
+        draft.posting_date = last_week
+        draft.payment_schedule[0].update(
+            {
+                "discount": 2,
+                "discount_date": add_days(last_week, 10),
+                "discount_validity_based_on": "Day(s) after invoice date",
+                "discount_validity": 10,
+            }
+        )
+        force_today_posting_date(draft)
+        self.assertEqual(getdate(draft.payment_schedule[0].discount_date), getdate(add_days(nowdate(), 10)))
+
+    def test_exchange_rate_of_another_day(self):
+        doc = self.invoice()
+        doc.update({"currency": "USD", "conversion_rate": 280, "posting_date": add_days(nowdate(), -7)})
+        frappe.clear_messages()
+        force_today_posting_date(doc)
+        self.assertIn("exchange rate 280", json.dumps(frappe.get_message_log()))
+        frappe.clear_messages()
+        # It is dated today now.
+        force_today_posting_date(doc)
+        self.assertEqual(frappe.get_message_log(), [])
 
     # ---------------------------------------------------------------- sending
 
@@ -914,6 +943,10 @@ class TestFBRFlow(FBRTestCase):
         summary = {card["label"]: card["value"] for card in report[4]}
         self.assertEqual(summary["Waiting over 24 Hours"], 1)
         by_name = {row.name: row for row in rows}
+        accepted = self.invoice(submit=True)
+        self.process(accepted, fbr_answer())
+        missing = execute({**filters, "from_date": add_days(nowdate(), -2), "only_missing": 1})[1]
+        self.assertEqual({row.name for row in missing}, {rejected.name, waiting.name})
         self.assertEqual(by_name[rejected.name].message, "Bad HS Code")
         self.assertEqual(by_name[waiting.name].fbr_status, "Not Posted")
         self.assertGreater(by_name[waiting.name].hours_waiting, 24)

@@ -77,7 +77,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Tax Return",
-   "link_count": 5,
+   "link_count": 6,
    "onboard": 0,
    "type": "Card Break"
   },
@@ -87,6 +87,16 @@
    "label": "Tax Deadline",
    "link_count": 0,
    "link_to": "Tax Deadline",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "FBR Sales Tax Return",
+   "link_count": 0,
+   "link_to": "FBR Sales Tax Return",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -316,7 +326,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-25 10:00:00.000000",
+ "modified": "2026-12-26 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "FBR E-Invoicing",
  "name": "Pak Compliance",

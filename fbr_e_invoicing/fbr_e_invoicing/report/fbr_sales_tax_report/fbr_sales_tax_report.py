@@ -7,13 +7,13 @@ Amounts are in company currency. Returns are negative, and what an advance recei
 covered is only listed there.
 """
 
-from collections import defaultdict
-
 import frappe
 from frappe import _
 from frappe.utils import cint, cstr, flt
 
+from fbr_e_invoicing.api.build_fbr_payload import get_note_type, get_rate_details
 from fbr_e_invoicing.api.fbr_advance import get_advance_share
+from fbr_e_invoicing.api.fbr_annex import ANNEX_C, get_annex_c, get_annex_columns
 from fbr_e_invoicing.api.fbr_reference import get_buyer_identity, normalise_province
 from fbr_e_invoicing.api.fbr_retail_price import get_retail_value, get_row_price
 from fbr_e_invoicing.api.fbr_status import (
@@ -35,7 +35,7 @@ from fbr_e_invoicing.api.fbr_tax import (
     get_item_taxes,
     get_template_rates,
 )
-from fbr_e_invoicing.utils import get_report_column, is_fbr_enabled
+from fbr_e_invoicing.utils import get_children, get_report_column, is_fbr_enabled
 
 TAX_COLUMNS = {
     "sales_tax": SALES_TAX,
@@ -52,11 +52,14 @@ BATCH_SIZE = 500
 
 def execute(filters=None):
     filters = frappe._dict(filters or {})
+    is_annex = filters.layout == ANNEX_C
+    columns = get_annex_columns(ANNEX_C) if is_annex else get_columns()
     if not (filters.company and filters.from_date and filters.to_date):
-        return get_columns(), []
+        return columns, []
     frappe.has_permission("Company", "read", doc=filters.company, throw=True)
     data = get_data(filters)
-    return get_columns(), data, None, None, get_summary(data)
+    summary = get_summary(data)
+    return columns, get_annex_c(filters.company, data) if is_annex else data, None, None, summary
 
 
 def get_columns():
@@ -96,12 +99,13 @@ def get_columns():
     ]
 
 
-def get_data(filters):
+def get_data(filters, ignore_permissions=False):
+    """`ignore_permissions`: for sums of the whole Company, such as those of a tax return."""
     rows = []
     for doctype in SUPPORTED_DOCTYPES:
-        if not frappe.has_permission(doctype, "read"):
+        if not (ignore_permissions or frappe.has_permission(doctype, "read")):
             continue
-        invoices = _get_invoices(doctype, filters)
+        invoices = _get_invoices(doctype, filters, ignore_permissions)
         for start in range(0, len(invoices), BATCH_SIZE):
             rows.extend(_get_rows(doctype, invoices[start : start + BATCH_SIZE]))
     if province := normalise_province(filters.province):
@@ -113,7 +117,7 @@ def get_data(filters):
     return sorted(rows, key=lambda row: (row.posting_date, row.name))
 
 
-def _get_invoices(doctype, filters):
+def _get_invoices(doctype, filters, ignore_permissions):
     conditions = {
         "company": filters.company,
         "docstatus": DOCSTATUS.get(filters.report_status, 1),
@@ -134,24 +138,53 @@ def _get_invoices(doctype, filters):
             "posting_date",
             "customer",
             "customer_name",
+            "customer_address",
+            "shipping_address_name",
+            "currency",
             "tax_category",
             "conversion_rate",
             "is_return",
             "is_debit_note" if doctype == "Sales Invoice" else "docstatus",
             "custom_submit_to_fbr",
+            "custom_province",
             "custom_fbr_buyer_province",
             "custom_fbr_status",
             "custom_fbr_invoice_number",
             "custom_fbr_sandbox",
         ],
         order_by="posting_date asc, name asc",
+        ignore_permissions=ignore_permissions,
     )
+
+
+def _get_countries(invoices):
+    addresses = {
+        address
+        for invoice in invoices
+        for address in (invoice.shipping_address_name, invoice.customer_address)
+    }
+    rows = frappe.get_all(
+        "Address", filters={"name": ["in", list(addresses - {None, ""})]}, fields=["name", "country"]
+    )
+    return {row.name: row.country for row in rows}
+
+
+def _is_abroad(invoice, countries):
+    """Where the goods go to. If no address says it, another currency does."""
+    for address in (invoice.shipping_address_name, invoice.customer_address):
+        if country := countries.get(address):
+            return country != "Pakistan"
+    return invoice.currency != frappe.get_cached_value("Company", invoice.company, "default_currency")
+
+
+def _get_kind(invoice):
+    return get_note_type(invoice) or ("Credit Note" if cint(invoice.is_return) else "Sale Invoice")
 
 
 def _get_rows(doctype, invoices):
     names = [invoice.name for invoice in invoices]
     children = {
-        fieldname: _get_children(doctype, fieldname, names)
+        fieldname: get_children(doctype, fieldname, names, CHILD_FIELDS[fieldname])
         for fieldname in ("items", "taxes", "item_wise_tax_details")
     }
     customers = {
@@ -162,6 +195,7 @@ def _get_rows(doctype, invoices):
             fields=["name", "tax_id", "ntn", "nic", "custom_fbr_registration_type", "custom_province"],
         )
     }
+    countries = _get_countries(invoices)
     enabled = bool(invoices) and is_fbr_enabled(invoices[0].company)
 
     for invoice in invoices:
@@ -180,8 +214,16 @@ def _get_rows(doctype, invoices):
             is_service = SERVICE_TAX in taxes["amounts"]
             tax = SERVICE_TAX if is_service else SALES_TAX
             sign = -1 if value < 0 or (not value and cint(invoice.is_return)) else 1
+            details = get_rate_details(item)
             row = frappe._dict(
                 doctype=doctype,
+                kind=_get_kind(invoice),
+                seller_province=normalise_province(invoice.custom_province),
+                item_code=item.item_code,
+                is_fixed_asset=cint(item.is_fixed_asset),
+                rate_text=details["custom_fbr_rate"],
+                sro_schedule_no=details["custom_fbr_sro_schedule_no"],
+                sro_item_serial_no=details["custom_fbr_sro_item_serial_no"],
                 name=invoice.name,
                 company=invoice.company,
                 posting_date=invoice.posting_date,
@@ -198,11 +240,13 @@ def _get_rows(doctype, invoices):
                 qty=flt(item.qty) * left,
                 uom=item.uom,
                 sales_tax_on=SERVICES if is_service else GOODS,
+                abroad=_is_abroad(invoice, countries),
                 rate=taxes["rates"].get(tax)
                 or get_template_rates(item.item_tax_template, classify_output_tax)[tax],
                 value=flt(flt(item.base_net_amount) * left, 2),
                 retail_value=flt(get_retail_value(item, get_row_price(item)) * left, 2),
                 fbr_status=get_fbr_status(invoice) if enabled else "",
+                sandbox=cint(get_invoice_number(invoice) and invoice.custom_fbr_sandbox),
                 fbr_invoice_number=get_invoice_number(invoice),
             )
             row.update({field: sign * taxes["amounts"][bucket] for field, bucket in TAX_COLUMNS.items()})
@@ -214,7 +258,6 @@ def _get_rows(doctype, invoices):
 
 CHILD_FIELDS = {
     "items": (
-        "name",
         "item_code",
         "item_name",
         "qty",
@@ -230,9 +273,12 @@ CHILD_FIELDS = {
         "custom_fbr_advance_item",
         "custom_fbr_advance_qty",
         "custom_fbr_advance_value",
+        "custom_fbr_rate",
+        "custom_fbr_sro_schedule_no",
+        "custom_fbr_sro_item_serial_no",
+        "is_fixed_asset",
     ),
     "taxes": (
-        "name",
         "charge_type",
         "account_head",
         "rate",
@@ -243,24 +289,6 @@ CHILD_FIELDS = {
     ),
     "item_wise_tax_details": ("item_row", "tax_row", "rate", "amount"),
 }
-
-
-def _get_children(doctype, fieldname, names):
-    """{invoice: rows} of a child table."""
-    children = defaultdict(list)
-    table = frappe.get_meta(doctype).get_field(fieldname)
-    if not table:
-        return children
-    meta = frappe.get_meta(table.options)
-    fields = [field for field in CHILD_FIELDS[fieldname] if field == "name" or meta.has_field(field)]
-    for row in frappe.get_all(
-        table.options,
-        filters={"parent": ["in", names], "parenttype": doctype, "parentfield": fieldname},
-        fields=["parent", *fields],
-        order_by="parent asc, idx asc",
-    ):
-        children[row.parent].append(row)
-    return children
 
 
 def get_summary(data):

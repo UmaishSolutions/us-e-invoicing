@@ -116,6 +116,32 @@ frappe.ui.form.on("Company", {
 		}
 	},
 
+	// Tests end here, and that cannot be taken back.
+	async before_save(frm) {
+		const { custom_fbr_enabled, custom_fbr_mode, name } = frm.doc;
+		if (frm.is_new() || !custom_fbr_enabled || custom_fbr_mode !== "Production") return;
+		const { message: before } = await frappe.db.get_value("Company", name, [
+			"custom_fbr_enabled",
+			"custom_fbr_mode",
+		]);
+		if (cint(before.custom_fbr_enabled) && before.custom_fbr_mode === "Production") return;
+		frappe.validated = await new Promise((resolve) => {
+			frappe.confirm(
+				fbr_e_invoicing.stack(
+					fbr_e_invoicing.bold(__("Report the invoices of {0} to FBR from now on?", [name])),
+					fbr_e_invoicing.escape(
+						__(
+							"Every invoice you submit becomes a tax invoice at FBR, and FBR limits what can be corrected later. What was accepted in the sandbox does not count."
+						)
+					)
+				),
+				() => resolve(true),
+				() => resolve(false),
+				__("Go Live")
+			);
+		});
+	},
+
 	refresh(frm) {
 		fbr_e_invoicing.show_company_panel(frm);
 		if (frm.is_new() || !frm.doc.custom_fbr_enabled) return;

@@ -16,10 +16,11 @@ from fbr_e_invoicing.api.fbr_retail_price import is_offered
 from fbr_e_invoicing.api.fbr_setup import has_print_formats
 from fbr_e_invoicing.api.fbr_status import get_draft_state, get_fbr_status
 from fbr_e_invoicing.api.fbr_taxpayer import ACTIVE, INACTIVE, NOT_REGISTERED, STATUS_FIELD
-from fbr_e_invoicing.api.fbr_test_case import FBRTestCase, fbr_answer
+from fbr_e_invoicing.api.fbr_test_case import STANDARD, FBRTestCase, fbr_answer
 from fbr_e_invoicing.api.fbr_validation import (
     BY_PROVINCE,
     get_further_tax_row,
+    get_messages,
     get_province_taxes,
     validate_before_submit,
     validate_fbr_document,
@@ -299,6 +300,44 @@ class TestTaxesOnInvoices(FBRTestCase):
             doc.save()
             result = validate_fbr_document(doc.doctype, doc.name)
             self.assertTrue(result["valid"], result["errors"])
+
+    def test_tax_that_is_not_charged(self):
+        """ERPNext does not add the taxes of the templates to invoices of every origin."""
+        doc = self.invoice()
+        doc.set("taxes", [])
+        frappe.db.set_single_value("Accounts Settings", "add_taxes_from_item_tax_template", 0)
+        doc.save()
+        self.assertFalse(doc.taxes)
+        errors = " ".join(validate_fbr_document(doc.doctype, doc.name)["errors"])
+        self.assertIn("Sales tax is not charged in row 1", errors)
+        # A till can do nothing about it, and the sale must go on.
+        doc.is_created_using_pos = 1
+        errors, warnings = get_messages(doc)
+        self.assertEqual(errors, [])
+        self.assertIn("Sales tax is not charged", " ".join(warnings))
+
+    def test_rate_and_sro_of_a_single_row(self):
+        """The same goods are sold at a reduced rate to some buyers only."""
+        reduced = self._item(
+            f"_FBR Reduced {random_string(5)}",
+            "Goods at Reduced Rate",
+            custom_fbr_rate="5%",
+            custom_fbr_sro_schedule_no="EIGHTH SCHEDULE Table 1",
+            custom_fbr_sro_item_serial_no="70",
+        )
+
+        def details(**values):
+            item_code = values.pop("item_code", reduced)
+            row = {"item_code": item_code, "qty": 1, "rate": 100, "item_tax_template": self.template()}
+            item = build_invoice_payload(self.invoice(items=[{**row, **values}]))["items"][0]
+            return item["rate"], item["sroScheduleNo"], item["sroItemSerialNo"]
+
+        self.assertEqual(details(), ("5%", "EIGHTH SCHEDULE Table 1", "70"))
+        own = {"custom_fbr_sro_schedule_no": "SRO 297(I)/2023", "custom_fbr_sro_item_serial_no": "12"}
+        self.assertEqual(details(**own), ("18%", "SRO 297(I)/2023", "12"))
+        self.assertEqual(details(item_code=self.item, **own), ("18%", "SRO 297(I)/2023", "12"))
+        # At the standard rate there is no SRO.
+        self.assertEqual(details(custom_sale_type=STANDARD), ("18%", "", ""))
 
     def test_what_is_missing_is_named(self):
         self.set_company(custom_province="")

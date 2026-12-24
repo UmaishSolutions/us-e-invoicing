@@ -15,6 +15,7 @@ from fbr_e_invoicing.utils import (
     get_company_field,
     get_enabled_companies,
     get_mode,
+    get_setting,
     get_token,
     is_fbr_enabled,
     is_production,
@@ -35,6 +36,7 @@ def follow_mode(doc, method=None):
         return
     is_live = doc.custom_fbr_mode == PRODUCTION
     if is_live:
+        remember_site()
         message = _("From now on the invoices of {0} are reported to FBR for real.").format(doc.name)
     else:
         message = _(
@@ -70,12 +72,73 @@ def _check_report_addresses(doc):
         )
 
 
-def _empty_queue(company, status):
-    """An invoice is sent to the system that is chosen by then. A test must not become a sale."""
-    names = frappe.get_all("FBR Queue", filters={"company": company, "status": status}, pluck="name")
+def remember_site():
+    """Where invoices are reported from. A copy of the database on another site must not do it as well."""
+    if not get_setting("live_site"):
+        frappe.db.set_single_value(SETTINGS, "live_site", frappe.local.site)
+
+
+@frappe.whitelist(methods=["POST"])
+def note_restored_database():
+    """This database was restored from a backup, and from now on this site reports the invoices.
+
+    What was waiting when the backup was made may have reached FBR since. So a person has to look it up.
+    """
+    from fbr_e_invoicing.api.fbr_client import UNCONFIRMED
+    from fbr_e_invoicing.api.fbr_queue import FAILED
+
+    frappe.only_for("System Manager")
+    frappe.db.set_single_value(SETTINGS, "live_site", frappe.local.site)
+    companies = [name for name in get_enabled_companies() if is_production(name)]
+    names = frappe.get_all(
+        "FBR Queue",
+        filters={"company": ["in", companies], "failure_type": ["!=", UNCONFIRMED]},
+        pluck="name",
+    )
     for name in names:
-        frappe.delete_doc("FBR Queue", name, force=True, ignore_permissions=True)
+        frappe.db.set_value(
+            "FBR Queue",
+            name,
+            {
+                "status": FAILED,
+                "failure_type": UNCONFIRMED,
+                "next_retry_at": None,
+                "error_message": _(
+                    "The database was restored from a backup. FBR may have this invoice since: look it up "
+                    "in IRIS."
+                ),
+            },
+        )
     return len(names)
+
+
+def _empty_queue(company, status):
+    """An invoice is sent to the system that is chosen by then. A test must not become a sale. What FBR may
+    have for real stays, until somebody has looked it up."""
+    from fbr_e_invoicing.api.fbr_client import UNCONFIRMED
+    from fbr_e_invoicing.api.fbr_queue import delete_item
+
+    rows = frappe.get_all(
+        "FBR Queue",
+        filters={"company": company, "status": status},
+        fields=["name", "document_type", "document_name", "failure_type"],
+    )
+    names = [row.name for row in rows if row.failure_type != UNCONFIRMED or _was_test(row)]
+    for name in names:
+        delete_item(name)
+    return len(names)
+
+
+def _was_test(item):
+    """Whether the last attempt to send this invoice went to FBR's test system."""
+    return bool(
+        frappe.db.get_value(
+            "FBR Logs",
+            {"document_type": item.document_type, "document_name": item.document_name},
+            "sandbox",
+            order_by="submitted_at desc",
+        )
+    )
 
 
 def get_setup_steps(company):
@@ -181,6 +244,13 @@ def get_setup_steps(company):
             "custom_fbr_mode",
         ),
     ]
+    if "System Manager" not in frappe.get_roles():
+        # Its buttons change the whole site.
+        ask = _("Ask a System Manager to do it.")
+        steps = [
+            (title, f"{text} {ask}" if route[-1] == SETTINGS else text, done, route, field)
+            for title, text, done, route, field in steps
+        ]
     return [
         {"title": cstr(title).strip(), "help": text, "done": bool(done), "route": route, "field": field}
         for title, text, done, route, field in steps

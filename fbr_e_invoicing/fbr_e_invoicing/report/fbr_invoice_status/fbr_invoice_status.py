@@ -60,6 +60,8 @@ def get_data(filters):
         rows.extend(_get_advances(filters))
     if filters.fbr_status:
         rows = [row for row in rows if row.fbr_status == filters.fbr_status]
+    if cint(filters.only_missing):
+        rows = [row for row in rows if row.can_post or row.fbr_status == NO_ADVANCE_INVOICE]
     return sorted(rows, key=lambda row: (row.posting_date, row.name), reverse=True)
 
 
@@ -112,6 +114,7 @@ def _get_invoices(doctype, filters):
             customer=row.customer,
             base_grand_total=row.base_grand_total,
             fbr_status=status,
+            sandbox=cint(number and row.custom_fbr_sandbox),
             fbr_invoice_number=number,
             hours_waiting=flt(time_diff_in_hours(now_datetime(), issued_on), 1) if waits else None,
             can_post=waits,

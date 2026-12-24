@@ -74,6 +74,27 @@ class TestDeskDesign(FBRTestCase):
         for address in [*hooks["app_include_css"], *hooks["app_include_icons"]]:
             self.assertTrue(address.endswith(f"?v={__version__}"), address)
 
+    def test_help_links_lead_to_a_heading_of_the_guides(self):
+        """`documentation` of a DocType: Frappe shows it as Help on the form and in the list."""
+        folder = APP.parent / "docs"
+        if not folder.is_dir():
+            self.skipTest("Installed without its guides")
+        anchors = {}
+        for guide in folder.glob("*.md"):
+            headings = re.findall(r"^#+ (.+)$", guide.read_text(), re.MULTILINE)
+            # As GitHub names them.
+            slugs = {
+                re.sub(r"[^\w\- ]", "", heading).strip().lower().replace(" ", "-") for heading in headings
+            }
+            anchors[guide.name] = {"", *slugs}
+        for path in APP.glob("fbr_e_invoicing/doctype/*/*.json"):
+            doctype = frappe.get_file_json(str(path))
+            link = doctype.get("documentation") or ""
+            if doctype.get("istable") or doctype["name"] == "Province":
+                continue
+            guide, _hash, anchor = link.partition("/blob/develop/docs/")[2].partition("#")
+            self.assertIn(anchor, anchors.get(guide, ()), doctype["name"])
+
     def test_icons_of_the_app_are_drawn(self):
         symbols = set(re.findall(r'id="icon-([\w-]+)"', (APP / "public/icons/module-icons.svg").read_text()))
         dock = frappe.get_file_json(str(APP / "dock/fbr_e_invoicing/fbr_e_invoicing.json"))

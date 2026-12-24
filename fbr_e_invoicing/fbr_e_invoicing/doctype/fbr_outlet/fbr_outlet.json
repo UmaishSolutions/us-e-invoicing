@@ -1,7 +1,11 @@
 {
  "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:outlet_name",
  "creation": "2026-12-23 18:00:00.000000",
+ "default_print_format": "FBR Signboard",
  "doctype": "DocType",
+ "documentation": "https://github.com/UmaishSolutions/us-e-invoicing/blob/develop/docs/administration.md#outlets-signboard-and-camera",
  "engine": "InnoDB",
  "field_order": [
   "outlet_name",
@@ -164,10 +168,11 @@
    "link_fieldname": "outlet"
   }
  ],
- "modified": "2026-12-25 10:00:00.000000",
+ "modified": "2026-12-26 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "FBR E-Invoicing",
  "name": "FBR Outlet",
+ "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [
   {
@@ -204,14 +209,10 @@
    "share": 1
   }
  ],
+ "search_fields": "company,pos_profile",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
- "autoname": "field:outlet_name",
- "naming_rule": "By fieldname",
- "allow_rename": 1,
- "track_changes": 1,
- "default_print_format": "FBR Signboard",
  "title_field": "outlet_name",
- "search_fields": "company,pos_profile"
+ "track_changes": 1
 }

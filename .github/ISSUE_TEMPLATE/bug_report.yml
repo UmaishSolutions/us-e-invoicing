@@ -17,7 +17,7 @@ body:
     id: message
     attributes:
       label: Message
-      description: The error, or what FBR answered. It is in `Messages from FBR` on the invoice, in `FBR Logs` or in `Error Log`.
+      description: The error, or what FBR answered. It is on the FBR tab of the invoice, in `FBR Logs` or in `Error Log`.
       render: text
   - type: dropdown
     id: mode

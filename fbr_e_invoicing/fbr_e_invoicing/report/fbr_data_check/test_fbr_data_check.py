@@ -152,6 +152,62 @@ class TestFBRDataCheck(FBRTestCase):
         # What the app itself creates is in order.
         self.assertEqual(set(problems), {double, odd.name})
 
+    def test_purchase_taxes_that_nobody_would_claim(self):
+        account = frappe.get_doc(
+            doctype="Account",
+            company=self.company.name,
+            account_name="_FBR Input VAT",
+            parent_account=self.account("Duties and Taxes"),
+            account_type="Chargeable",
+        ).insert()
+        template = frappe.get_doc(
+            doctype="Purchase Taxes and Charges Template",
+            title=f"_FBR {random_string(6)}",
+            company=self.company.name,
+            taxes=[
+                {
+                    "category": "Total",
+                    "add_deduct_tax": "Add",
+                    "charge_type": "On Net Total",
+                    "account_head": account.name,
+                    "description": "VAT",
+                    "rate": 18,
+                }
+            ],
+        ).insert()
+        self.assertIn(account.name, self.problems("Tax Templates")[template.name])
+        account.custom_fbr_tax_type = "Sales Tax"
+        account.save()
+        self.assertEqual(self.problems("Tax Templates"), {})
+
+    def test_tills_without_sales_tax(self):
+        mode = frappe.get_doc(doctype="Mode of Payment", mode_of_payment=f"_FBR {random_string(5)}")
+        mode.append("accounts", {"company": self.company.name, "default_account": self.account("Cash")})
+        mode.insert()
+        company = {"company": self.company.name}
+        profile = frappe.get_doc(
+            doctype="POS Profile",
+            name=f"_FBR {random_string(5)}",
+            currency="PKR",
+            warehouse=frappe.db.get_value("Warehouse", {**company, "is_group": 0}),
+            write_off_account=self.account("Write Off"),
+            write_off_cost_center=frappe.db.get_value("Cost Center", {**company, "is_group": 0}),
+            payments=[{"mode_of_payment": mode.name, "default": 1}],
+            **company,
+        ).insert()
+        settings, field = "Accounts Settings", "add_taxes_from_item_tax_template"
+        frappe.db.set_single_value(settings, field, 1)
+        self.assertEqual(self.problems("Tax Templates"), {})
+        frappe.db.set_single_value(settings, field, 0)
+        self.assertIn("at this till", self.problems("Tax Templates")[profile.name])
+        template = next(
+            name
+            for name in frappe.get_all("Sales Taxes and Charges Template", company, pluck="name")
+            if "Punjab" in name or "PUNJAB" in name
+        )
+        profile.db_set("taxes_and_charges", template)
+        self.assertEqual(self.problems("Tax Templates"), {})
+
     def test_former_rates_of_the_provinces(self):
         """What the app created before the provinces changed them."""
         account = frappe.get_doc(

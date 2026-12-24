@@ -9,11 +9,13 @@ import frappe
 from frappe import _
 from frappe.utils import cstr
 
+from fbr_e_invoicing.api.build_fbr_payload import RATE_FIELDS
 from fbr_e_invoicing.api.fbr_errors import as_text, get_messages
 from fbr_e_invoicing.api.fbr_queue import check_not_at_fbr, post_many
 from fbr_e_invoicing.api.fbr_status import INVALID, SUPPORTED_DOCTYPES, is_reported
 
 ROW_FIELDS = ("custom_hs_code", "custom_sale_type")
+REPORTED_FIELDS = (*ROW_FIELDS, *RATE_FIELDS)
 # More than this in one go would take longer than a user waits.
 MAX_AT_ONCE = 100
 
@@ -24,12 +26,14 @@ def protect_reported_rows(doc, method=None):
     if not before or _get_row_data(before) == _get_row_data(doc):
         return
     if is_reported(doc):
-        frappe.throw(_("FBR already has this invoice, so its HS Codes and Sale Types cannot be changed."))
+        frappe.throw(
+            _("FBR already has this invoice, so its HS Codes, Sale Types, rates and SROs cannot be changed.")
+        )
     check_not_at_fbr(doc)
 
 
 def _get_row_data(doc):
-    return {row.name: [cstr(row.get(fieldname)) for fieldname in ROW_FIELDS] for row in doc.items}
+    return {row.name: [cstr(row.get(fieldname)) for fieldname in REPORTED_FIELDS] for row in doc.items}
 
 
 @frappe.whitelist()

@@ -40,6 +40,7 @@ The app is called `Pak Compliance` on the desk, and has its own place there next
 
 **The monthly sales tax return**
 - shows on the dashboard what is still open before you file
+- calculates the return in the rows of form STR-7, with Annex-A and Annex-C, and drafts the Journal Entry for it
 - reports the sales tax by item, and the input tax with what could keep FBR from accepting it
 - compares sales and purchases with the list from FBR's portal
 - asks FBR every week by CNIC, NTN and STN whether customers and suppliers are active for sales tax, and concludes who is a filer
@@ -52,6 +53,7 @@ The app is called `Pak Compliance` on the desk, and has its own place there next
 - daily, weekly and monthly closings of all sales
 - a log of failures with the 24-hour report to FBR
 - encrypted storage of what was sent, digital signatures, and a list of outlets with their signboard
+- a copy of your site, made for a test, never reports to FBR
 
 ## Compatibility
 
@@ -124,7 +126,9 @@ If you pull the code yourself, run `bench --site <site-name> migrate` and `bench
 ## Not Covered
 
 - **Cancelling or editing invoices at FBR.** This is only possible in FBR's portal. The app records what was done there.
-- **Filing the sales tax return and the withholding statement.** The app prepares them. You file them in IRIS.
+- **Filing the sales tax return and the withholding statement.** The app prepares them. You file them on FBR's portal.
+- **The sales tax returns of the provinces.** `FBR Sales Tax Report` has the figures for them. The return in the app is the one to FBR.
+- **Annexes B, C1, D and others of the sales tax return.** Enter what they add to the return as an adjustment.
 - **Sales tax on toll manufacturing that you withhold.** Enter it as a deduction of your own in the taxes table.
 - **Withholding tax on salaries, imports and payments abroad.** The rates of other sections can be entered in categories of your own.
 - **Downloading FBR's list of invoices.** FBR has no interface for it. Download the file from the portal and attach it to an `FBR Comparison`.
@@ -136,10 +140,12 @@ If you pull the code yourself, run `bench --site <site-name> migrate` and `bench
 ## Rules This App Follows
 
 - [Technical Documentation for DI API v1.12](https://download1.fbr.gov.pk/Docs/20257301172130815TechnicalDocumentationforDIAPIV1.12.pdf), 24 July 2025
-- [Sales Tax Act 1990](https://download1.fbr.gov.pk/Docs/20267171373418951SalesTaxAct1990updatedupto30.06.2026.pdf), mainly sections 3, 7, 23, 24, 33 and 73 and the Eleventh Schedule, updated to 30 June 2026
+- [Sales Tax Act 1990](https://download1.fbr.gov.pk/Docs/20267171373418951SalesTaxAct1990updatedupto30.06.2026.pdf), mainly sections 2(14), 3, 7, 8, 8B, 23, 24, 33 and 73 and the Eleventh Schedule, updated to 30 June 2026
 - [Sales Tax Rules 2006](https://download1.fbr.gov.pk/Docs/202691810951482SalesTaxRules.pdf), Chapters II, III, XIV and XIV-D
 - [SRO 1666(I)/2026](https://download1.fbr.gov.pk/SROs/202693089244653SRO1666dated29-09-2026.pdf), 29 September 2026
 - [SRO 2063(I)/2026](https://download1.fbr.gov.pk/SROs/202611512115850979SRO2063dated5-11-2026.pdf), 5 November 2026, on advance receipt invoices
+- [SRO 2271(I)/2026](https://download1.fbr.gov.pk/SROs/2026112315111835527SRO2271.pdf), 23 November 2026, on the new form of the sales tax return with its Annex-A and Annex-C
+- SRO 1190(I)/2019, on the limit of input tax, as amended by [SRO 1290(I)/2019](https://download1.fbr.gov.pk/SROs/2019103018102116645SRO1290OF2019DATED30.10.2019.pdf)
 - [STGO 01 of 2026](https://download1.fbr.gov.pk/Docs/2026331133557466STGO01of2026.pdf), 30 March 2026, on cancelling and editing
 - [Checking the Active Taxpayer status by SMS](https://www.fbr.gov.pk/categ/check-active-taxpayer-status/51147/30859/71169)
 - [Income Tax Ordinance 2001](https://download1.fbr.gov.pk/Docs/2026724177725705IncomeTaxOrdinanace2001.pdf), sections 118, 147, 153, 155, 164, 165, 233, 236G and 236H, updated to 30 June 2026

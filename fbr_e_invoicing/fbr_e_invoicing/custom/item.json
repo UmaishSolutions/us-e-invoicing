@@ -24,7 +24,8 @@
    "insert_after": "custom_fbr_section",
    "description": "Every item on an invoice reported to FBR needs its HS Code and Sale Type.",
    "hidden": 0,
-   "reqd": 0
+   "reqd": 0,
+   "allow_in_quick_entry": 1
   },
   {
    "name": "Item-custom_sale_type",
@@ -36,7 +37,8 @@
    "options": "FBR Sale Type",
    "insert_after": "custom_hs_code",
    "hidden": 0,
-   "reqd": 0
+   "reqd": 0,
+   "allow_in_quick_entry": 1
   },
   {
    "name": "Item-custom_fbr_retail_price",

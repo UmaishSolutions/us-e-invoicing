@@ -1,5 +1,5 @@
 // The FBR part of the forms of Sales Invoices and POS Invoices.
-// {% include "fbr_e_invoicing/public/js/fbr_actions.js" %}
+// {% include "fbr_e_invoicing/public/js/fbr_rate.js" %}
 
 Object.assign(fbr_e_invoicing, {
 	invoice_events: {
@@ -95,6 +95,25 @@ Object.assign(fbr_e_invoicing, {
 				label: __("Show FBR Payload"),
 				show: state.wanted && doc.docstatus < 2 && !state.not_reportable_reason,
 				run: () => fbr_e_invoicing.show_payload(doctype, docname),
+			},
+			rate: {
+				label: __("Rate and SRO"),
+				show:
+					open &&
+					Boolean(frm.perm[0]?.write) &&
+					(doc.items || []).some((row) => row.custom_sale_type),
+				run: () => {
+					const rows = doc.items.filter((row) => row.custom_sale_type);
+					fbr_e_invoicing.choose_rate({
+						company: doc.company,
+						targets: rows.map((row) => ({
+							label: `${row.idx}: ${row.item_name || row.item_code}, ${row.custom_sale_type}`,
+							sale_type: row.custom_sale_type,
+						})),
+						apply: (index, values) =>
+							frappe.model.set_value(rows[index].doctype, rows[index].name, values),
+					});
+				},
 			},
 			further_tax: {
 				label: __("Add Further Tax"),

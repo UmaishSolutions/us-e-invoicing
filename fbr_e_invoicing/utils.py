@@ -1,5 +1,7 @@
 """FBR settings of a Company and of the site."""
 
+from collections import defaultdict
+
 import frappe
 from frappe import _
 from frappe.utils import cint, cstr
@@ -55,8 +57,15 @@ def is_production(company=None):
 
 
 def is_live(company):
-    """Reports real invoices. Nothing that happens in the sandbox concerns FBR."""
-    return is_fbr_enabled(company) and is_production(company)
+    """Reports real invoices. Nothing that happens in the sandbox, or on a copy, concerns FBR."""
+    return is_fbr_enabled(company) and is_production(company) and not is_copy()
+
+
+def is_copy():
+    """Whether this database was made on another site. A backup that is restored for a test has the
+    invoices, the token and the queue of the real one."""
+    live_site = cstr(get_setting("live_site"))
+    return bool(live_site) and live_site != frappe.local.site
 
 
 def get_token(company=None):
@@ -96,7 +105,16 @@ def get_configuration_error(company):
         return _("On the FBR tab of Company {0}, choose the Mode.").format(company)
     if not get_token(company):
         return _("On the FBR tab of Company {0}, enter the {1} token.").format(company, _(get_mode(company)))
+    if is_production(company) and is_copy():
+        return get_copy_message()
     return get_endpoint_mode_error(company)
+
+
+def get_copy_message():
+    return _(
+        "This is a copy of the site {0}, so nothing is reported to FBR. For tests, choose Sandbox Testing as "
+        "the Mode of the Company. If this site replaces the other one, confirm it on {1}."
+    ).format(get_setting("live_site"), _(SETTINGS))
 
 
 def get_enabled_companies():
@@ -130,6 +148,23 @@ def describe_user(user=None):
     user = user or frappe.session.user
     full_name, email = frappe.db.get_value("User", user, ["full_name", "email"]) or (None, None)
     return f"{full_name} ({email})" if full_name and email else full_name or email or user
+
+
+def get_children(doctype, fieldname, names, fields):
+    """{document: rows} of a child table, with those of the fields that this version of ERPNext has."""
+    children = defaultdict(list)
+    table = frappe.get_meta(doctype).get_field(fieldname)
+    if not (table and names):
+        return children
+    meta = frappe.get_meta(table.options)
+    for row in frappe.get_all(
+        table.options,
+        filters={"parent": ["in", names], "parenttype": doctype, "parentfield": fieldname},
+        fields=["name", "parent", *(field for field in fields if meta.has_field(field))],
+        order_by="parent asc, idx asc",
+    ):
+        children[row.parent].append(row)
+    return children
 
 
 def get_report_column(label, fieldname, width, fieldtype="Data", options=None, **values):

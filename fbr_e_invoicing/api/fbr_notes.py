@@ -23,6 +23,7 @@ from fbr_e_invoicing.api.fbr_purchase import NUMBER_FIELD
 from fbr_e_invoicing.api.fbr_tax import (
     NOT_REPORTED,
     SALES_TAX_WITHHELD,
+    get_account,
     get_bucket_by_name,
     iter_tax_details,
 )
@@ -184,11 +185,6 @@ def _get_sales_taxes(doc):
 
 
 def _is_sales_tax(account):
-    row = (
-        frappe.get_cached_value(
-            "Account", account, ["account_name", "account_type", "custom_fbr_tax_type"], as_dict=True
-        )
-        or frappe._dict()
-    )
-    bucket = row.custom_fbr_tax_type or get_bucket_by_name(row.account_name or account, row.account_type)
+    row = get_account(account)
+    bucket = row.custom_fbr_tax_type or get_bucket_by_name(row.account_name, row.account_type)
     return bucket not in (NOT_REPORTED, SALES_TAX_WITHHELD)

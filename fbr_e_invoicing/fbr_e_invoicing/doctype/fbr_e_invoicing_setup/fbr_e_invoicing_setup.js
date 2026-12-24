@@ -9,12 +9,32 @@ frappe.ui.form.on("FBR E-Invoicing Setup", {
 			Running: [__("HS Codes and units are being fetched from FBR."), "blue"],
 			Failed: [__("HS Codes and units could not be fetched from FBR."), "red"],
 		}[frm.doc.master_data_status] || ["", ""];
-		if (message) frm.dashboard.set_headline(message, color);
+		const { copy_message } = frm.doc.__onload || {};
+		if (copy_message) frm.dashboard.set_headline(copy_message, "red");
+		else if (message) frm.dashboard.set_headline(message, color);
 		// These change the whole site, so the server asks for the same role.
 		frm.toggle_display(
 			["fetch_master_data", "choose_print_formats"],
 			frappe.user.has_role("System Manager")
 		);
+		if (!frappe.user.has_role("System Manager")) return;
+		const label = __("Database Was Restored");
+		if (copy_message) frm.add_custom_button(label, () => frm.events.note_restored_database(frm));
+		else frm.page.add_menu_item(label, () => frm.events.note_restored_database(frm));
+	},
+
+	note_restored_database(frm) {
+		const text = __(
+			"Was this database restored from a backup, and does this site report your invoices from now on? Then the invoices that were waiting in the backup are not sent again: FBR may have them since. The FBR Dashboard lists them under Look Up in IRIS."
+		);
+		frappe.confirm(text, async () => {
+			const count = await fbr_e_invoicing.call("fbr_setup.note_restored_database", {}, " ");
+			frappe.show_alert({
+				message: __("Invoices to look up in IRIS: {0}", [count]),
+				indicator: "blue",
+			});
+			frm.reload_doc();
+		});
 	},
 
 	// The answer arrives in the background and refreshes this form.

@@ -364,11 +364,11 @@ class TestPurchases(ComparisonTestCase):
             self.assertEqual(getdate(tax_return["from_date"]), getdate(start))
             return [check["state"] for check in tax_return["checks"]]
 
-        self.assertEqual(get_states(), ["done", "missing", "missing", "missing", "done"])
+        self.assertEqual(get_states(), ["done", "missing", "missing", "missing", "done", "missing"])
         supplier = self._party("Supplier", "_FBR Supplier", tax_id=SELLER)
         self.purchase(supplier, posting_date=start)
         self.invoice(submit=True).db_set("posting_date", start)
         period = {"from_date": start, "to_date": get_last_day(start)}
         self.compare((self.fbr_number(), 5, "Valid"), **period)
         self.compare((self.fbr_number(SELLER), 5, "Cancelled"), kind="Purchases", **period)
-        self.assertEqual(get_states(), ["open", "missing", "open", "done", "open"])
+        self.assertEqual(get_states(), ["open", "missing", "open", "done", "open", "missing"])

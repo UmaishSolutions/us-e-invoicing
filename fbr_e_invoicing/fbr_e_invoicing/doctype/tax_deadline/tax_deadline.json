@@ -5,6 +5,7 @@
  "creation": "2026-12-25 10:00:00.000000",
  "description": "What is due at FBR or a province, and by when",
  "doctype": "DocType",
+ "documentation": "https://github.com/UmaishSolutions/us-e-invoicing/blob/develop/docs/user-guide.md#tax-deadlines",
  "engine": "InnoDB",
  "field_order": [
   "title",
@@ -174,7 +175,7 @@
  "index_web_pages_for_search": 0,
  "is_calendar_and_gantt": 1,
  "links": [],
- "modified": "2026-12-25 10:00:00.000000",
+ "modified": "2026-12-26 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "FBR E-Invoicing",
  "name": "Tax Deadline",

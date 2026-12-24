@@ -6,9 +6,12 @@ from fbr_e_invoicing.api.fbr_purchase import (
     MATCHES,
     NOT_IN_LIST,
     NUMBER_FIELD,
+    get_input_taxes,
     get_number_problems,
+    get_purchased_items,
     get_purchases,
     get_seller,
+    is_unknown_input_tax,
     read_invoice_number,
 )
 from fbr_e_invoicing.api.fbr_taxpayer import (
@@ -129,6 +132,41 @@ class TestPurchases(FBRTestCase):
         self.new_account("Sales Tax not Claimed", "Expense")
         row = self.get_row(self.purchase(self.supplier, taxes=(("Sales Tax not Claimed", 18),)))
         self.assertEqual((row.input_tax, row.problems), (0, []))
+
+    def test_tax_that_belongs_to_the_value_of_goods(self):
+        """`Valuation and Total`: ERPNext adds the tax on stock to its value, and nobody claims it."""
+        stock = self._item("_FBR Stock", None, is_stock_item=1)
+        doc = self.purchase(
+            self.supplier,
+            items=[
+                {"item_code": self.item, "qty": 1, "rate": 1000},
+                {
+                    "item_code": stock,
+                    "qty": 1,
+                    "rate": 500,
+                    "warehouse": frappe.db.get_value(
+                        "Warehouse", {"company": self.company.name, "is_group": 0}
+                    ),
+                },
+            ],
+            submit=False,
+        )
+        doc.taxes[0].category = "Valuation and Total"
+        doc.save()
+        self.assertEqual(get_input_taxes([doc.name])[doc.name]["sales_tax"], 180)
+        items = get_purchased_items([doc.name])[doc.name]
+        self.assertEqual([(row.sales_tax, row.rate) for row in items], [(180, 18), (0, 0)])
+
+    def test_accounts_that_nobody_has_named(self):
+        for name, root_type, account_type, unknown in (
+            ("Input VAT on Goods", "Asset", "Chargeable", True),
+            ("Input VAT on Goods 2", "Asset", "Tax", False),
+            ("Advance Income Tax", "Asset", "Chargeable", False),
+            ("Customs Duty", "Asset", "Chargeable", False),
+            ("Freight", "Expense", "Chargeable", False),
+        ):
+            account = self.new_account(name, root_type, account_type=account_type)
+            self.assertEqual(is_unknown_input_tax(account), unknown, name)
 
     def test_what_keeps_fbr_from_accepting_the_tax(self):
         number = self.fbr_number(SELLER)

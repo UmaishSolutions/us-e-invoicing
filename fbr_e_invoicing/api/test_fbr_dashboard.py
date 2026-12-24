@@ -7,16 +7,24 @@ import frappe
 import requests
 from frappe.desk.doctype.dashboard_chart.dashboard_chart import has_permission as may_see_chart
 from frappe.desk.notifications import get_open_count
-from frappe.utils import add_days, getdate, nowdate, random_string
+from frappe.utils import add_days, add_to_date, getdate, now_datetime, nowdate, random_string
 
 from fbr_e_invoicing.api import fbr_alerts, fbr_client, fbr_dashboard, fbr_queue
-from fbr_e_invoicing.api.fbr_setup import get_reporting_start, get_setup_guide, get_setup_steps
+from fbr_e_invoicing.api.fbr_client import UNCONFIRMED
+from fbr_e_invoicing.api.fbr_closing import make_closing
+from fbr_e_invoicing.api.fbr_setup import (
+    get_reporting_start,
+    get_setup_guide,
+    get_setup_steps,
+    note_restored_database,
+)
 from fbr_e_invoicing.api.fbr_test_case import FBRTestCase, LiveTestCase, fbr_answer
 from fbr_e_invoicing.api.permissions import check_app_permission
 from fbr_e_invoicing.fbr_e_invoicing.dashboard_chart_source.fbr_invoice_status import (
     fbr_invoice_status as chart,
 )
-from fbr_e_invoicing.utils import SETTINGS
+from fbr_e_invoicing.patches.v1_17.remember_live_site import execute as remember_live_site
+from fbr_e_invoicing.utils import SETTINGS, get_configuration_error, is_copy, is_live
 
 OFFLINE = requests.exceptions.ConnectTimeout("no route to FBR")
 BROKEN = fbr_answer(http_status=500, body={"message": "Oops"})
@@ -177,6 +185,34 @@ class TestDashboard(LiveTestCase):
         self.set_company(custom_fbr_mode="")
         self.assertIn("choose the Mode", notices())
 
+    def test_nothing_takes_invoices_out_of_the_queue(self):
+        def texts():
+            return " ".join(row["text"] for row in fbr_dashboard.get_notices(self.company.name))
+
+        doc = self.invoice(submit=True)
+        fbr_queue.queue_invoice(doc.doctype, doc.name)
+        self.assertNotIn("background workers", texts())
+        self.queue_item(doc).db_set("next_retry_at", add_to_date(now_datetime(), hours=-3))
+        self.assertIn("background workers", texts())
+        # One that is busy with others is no problem.
+        self.process(self.invoice(submit=True), fbr_answer())
+        self.assertNotIn("background workers", texts())
+
+    def test_nights_without_a_closing(self):
+        def texts():
+            return " ".join(row["text"] for row in fbr_dashboard.get_notices(self.company.name))
+
+        self.assertNotIn("not closed", texts())
+        make_closing(self.company.name, "Day", add_days(nowdate(), -2))
+        # Yesterday is closed tonight, or tomorrow if that fails.
+        self.assertNotIn("not closed", texts())
+        frappe.db.set_value(
+            "FBR Closing", {"company": self.company.name}, "from_date", add_days(nowdate(), -3)
+        )
+        self.assertIn("not closed", texts())
+        with self.set_user(self.user("Sales User")):
+            self.assertNotIn("not closed", texts())
+
     def test_nobody_sees_more_than_in_the_lists(self):
         self.one_of_each()
         user = self.user("Accounts User")
@@ -321,8 +357,15 @@ class TestDailySummary(LiveTestCase):
         self.sendmail.assert_called_once()
         call = self.sendmail.call_args.kwargs
         self.assertEqual(call["recipients"], ["staff@example.com"])
-        for text in ("1 rejected", doc.name, "Bad HS Code", "/desk/fbr-dashboard"):
+        for text in ("1 rejected", doc.name, "Bad HS Code", "/desk/fbr-dashboard", "<th", "Reason"):
             self.assertIn(text, call["message"])
+        self.assertNotIn("more.", call["message"])
+        # A long list is cut off, and says so.
+        self.process(self.invoice(submit=True), fbr_answer("Invalid"))
+        self.sendmail.reset_mock()
+        with patch.object(fbr_alerts, "MAX_IN_SUMMARY", 1):
+            fbr_alerts.send_daily_summary()
+        self.assertIn("And 1 more.", self.sendmail.call_args.kwargs["message"])
 
         # Without addresses on the Company it goes to the accounts managers who may see it.
         self.set_company(custom_fbr_alert_emails="")
@@ -347,6 +390,63 @@ class TestDailySummary(LiveTestCase):
         self.set_company(custom_fbr_mode="Sandbox Testing")
         fbr_alerts.send_daily_summary()
         self.sendmail.assert_not_called()
+
+
+class TestCopies(LiveTestCase):
+    """The database of a live site is restored elsewhere, for a test or on a new server."""
+
+    def test_site_is_remembered_when_a_company_goes_live(self):
+        frappe.db.set_single_value(SETTINGS, "live_site", "")
+        remember_live_site()
+        self.assertEqual(frappe.db.get_single_value(SETTINGS, "live_site"), frappe.local.site)
+        self.assertFalse(is_copy())
+        self.set_company(custom_fbr_mode="Sandbox Testing")
+        frappe.db.set_single_value(SETTINGS, "live_site", "")
+        remember_live_site()
+        self.assertFalse(frappe.db.get_single_value(SETTINGS, "live_site"))
+        self.go_live()
+        self.assertEqual(frappe.db.get_single_value(SETTINGS, "live_site"), frappe.local.site)
+
+    def test_a_copy_reports_nothing(self):
+        doc = self.invoice(submit=True)
+        fbr_queue.queue_invoice(doc.doctype, doc.name)
+        frappe.db.set_single_value(SETTINGS, "live_site", "erp.example.com")
+        self.assertTrue(is_copy())
+        self.assertFalse(is_live(self.company.name))
+        self.assertIn("copy of the site erp.example.com", get_configuration_error(self.company.name))
+        with self.fbr_says(fbr_answer()) as post:
+            fbr_queue.run_worker(self.company.name)
+        post.assert_not_called()
+        self.assertEqual(self.queue_item(doc).status, "Pending")
+        settings = frappe.get_doc(SETTINGS)
+        settings.run_method("onload")
+        self.assertIn("erp.example.com", settings.get_onload("copy_message"))
+        # Tests are possible there.
+        self.set_company(custom_fbr_mode="Sandbox Testing", custom_fbr_sandbox_token="sandbox-token")
+        self.assertFalse(get_configuration_error(self.company.name))
+
+    def test_the_copy_replaces_the_other_site(self):
+        doc = self.invoice(submit=True)
+        fbr_queue.queue_invoice(doc.doctype, doc.name)
+        frappe.db.set_single_value(SETTINGS, "live_site", "erp.example.com")
+        with self.set_user(self.user("Accounts Manager")):
+            self.assertRaises(frappe.PermissionError, note_restored_database)
+        self.assertEqual(note_restored_database(), 1)
+        self.assertFalse(is_copy())
+        # The other site may have sent it after the backup.
+        item = self.queue_item(doc)
+        self.assertEqual((item.status, item.failure_type), ("Failed", UNCONFIRMED))
+        self.assertEqual(note_restored_database(), 0)
+
+    def test_what_fbr_may_have_stays_in_the_queue(self):
+        real, test = self.invoice(submit=True), self.invoice(submit=True)
+        self.process(real, requests.ReadTimeout("slow"))
+        self.process(test, requests.ReadTimeout("slow"))
+        frappe.db.set_value("FBR Logs", {"document_name": test.name}, "sandbox", 1)
+        self.set_company(custom_fbr_mode="Sandbox Testing")
+        self.go_live()
+        self.assertTrue(self.queue_item(real))
+        self.assertFalse(self.queue_item(test))
 
 
 class TestSetup(FBRTestCase):
@@ -396,6 +496,15 @@ class TestSetup(FBRTestCase):
         self.go_live()
         self.assertEqual(getdate(get_reporting_start(self.company.name)), getdate(nowdate()))
         self.assertIn("for real", json.dumps(frappe.get_message_log()))
+
+    def test_buttons_of_the_whole_site_are_for_system_managers(self):
+        def get_help():
+            steps = get_setup_steps(self.company.name)
+            return " ".join(step["help"] for step in steps if step["route"][-1] == SETTINGS)
+
+        self.assertNotIn("Ask a System Manager", get_help())
+        with self.set_user(self.user("Accounts Manager")):
+            self.assertIn("Ask a System Manager", get_help())
 
     def test_connection_test(self):
         url = "fbr_e_invoicing.api.fbr_client.requests.get"

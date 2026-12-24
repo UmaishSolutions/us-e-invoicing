@@ -4,6 +4,7 @@
  "autoname": "prompt",
  "creation": "2025-09-11 18:30:14.328900",
  "doctype": "DocType",
+ "documentation": "https://github.com/UmaishSolutions/us-e-invoicing/blob/develop/docs/user-guide.md#preparing-items-and-customers",
  "engine": "InnoDB",
  "field_order": [
   "scenario_id"
@@ -19,7 +20,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-23 18:00:00.000000",
+ "modified": "2026-12-26 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "FBR E-Invoicing",
  "name": "FBR Sale Type",

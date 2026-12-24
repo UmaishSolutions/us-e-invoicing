@@ -8,6 +8,7 @@ from frappe.utils import (
     cint,
     cstr,
     escape_html,
+    formatdate,
     get_url,
     get_url_to_form,
     now_datetime,
@@ -20,6 +21,7 @@ from fbr_e_invoicing.utils import get_company_field, get_setting, is_live
 STAFF_ROLE = "Accounts Manager"
 # A whole batch can fail for the same reason. The daily summary has the rest.
 MAX_PER_HOUR = 10
+MAX_IN_SUMMARY = 20
 
 
 def notify(users, subject, message, doctype, name):
@@ -142,9 +144,10 @@ def _send_summary(company):
     if not lines:
         return
     details = f'<a href="{get_url("/desk/fbr-dashboard")}">{_("Open the FBR Dashboard")}</a>'
-    if rows := "".join(_get_table_row(row) for row in get_attention_list(company, limit=20)):
-        table = f"<table border='1' cellpadding='4' style='border-collapse: collapse'>{rows}</table>"
-        details = f"{table}<br>{details}"
+    if rows := get_attention_list(company, limit=MAX_IN_SUMMARY):
+        more = sum(counts.values()) - len(rows)
+        note = f"<p>{_('And {0} more.').format(more)}</p>" if more > 0 else ""
+        details = f"{_get_table(rows)}{note}<br>{details}"
     tell_staff(
         company,
         _("FBR: invoices of {0} need attention").format(company),
@@ -155,7 +158,19 @@ def _send_summary(company):
     )
 
 
-def _get_table_row(invoice):
-    link = f"<a href='{get_url_to_form(invoice.doctype, invoice.name)}'>{escape_html(invoice.name)}</a>"
-    cells = (link, escape_html(invoice.customer_name or ""), escape_html(invoice.message or ""))
-    return f"<tr>{''.join(f'<td>{cell}</td>' for cell in cells)}</tr>"
+def _get_table(invoices):
+    headings = (_("Invoice"), _("Date"), _("Customer"), _("Reason"))
+    rows = [
+        (
+            f'<a href="{get_url_to_form(row.doctype, row.name)}">{escape_html(row.name)}</a>',
+            formatdate(row.posting_date),
+            escape_html(cstr(row.customer_name)),
+            escape_html(cstr(row.message)),
+        )
+        for row in invoices
+    ]
+    # Email programs know no style sheets.
+    cell = 'align="left" valign="top" style="border-bottom: 1px solid #d1d5db; padding: 6px 12px 6px 0"'
+    head = "".join(f"<th {cell}>{escape_html(heading)}</th>" for heading in headings)
+    body = "".join(f"<tr>{''.join(f'<td {cell}>{value}</td>' for value in row)}</tr>" for row in rows)
+    return f'<table cellspacing="0" style="border-collapse: collapse"><tr>{head}</tr>{body}</table>'

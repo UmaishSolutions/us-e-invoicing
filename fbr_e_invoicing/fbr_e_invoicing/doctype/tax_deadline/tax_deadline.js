@@ -39,6 +39,18 @@ const ABOUT_DEADLINES = {
 	],
 };
 
+const FBR_RETURN = "FBR Sales Tax Return";
+
+async function open_return({ company, from_date }) {
+	const { message } = await frappe.db.get_value(
+		FBR_RETURN,
+		{ company, from_date, docstatus: ["<", 2] },
+		"name"
+	);
+	if (message?.name) frappe.set_route("Form", FBR_RETURN, message.name);
+	else frappe.new_doc(FBR_RETURN, { company, from_date });
+}
+
 function mark_as_done(frm) {
 	const dialog = new frappe.ui.Dialog({
 		title: __("Mark as Done"),
@@ -85,6 +97,14 @@ frappe.ui.form.on("Tax Deadline", {
 				await frm.set_value({ status: "Open", done_on: "", reference_no: "", amount: 0 });
 				await frm.save();
 			});
+		}
+		if (
+			["Sales Tax Payment", "Sales Tax Return"].includes(frm.doc.obligation) &&
+			frm.doc.from_date &&
+			frm.doc.from_date <= frappe.datetime.get_today() &&
+			frappe.model.can_read(FBR_RETURN)
+		) {
+			frm.add_custom_button(__("Open the Return"), () => open_return(frm.doc));
 		}
 		if (report && frm.doc.from_date && frm.doc.to_date) {
 			frm.add_custom_button(__("Show the Figures"), () =>

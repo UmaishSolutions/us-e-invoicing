@@ -162,7 +162,10 @@ fbr_e_invoicing.Dashboard = class {
 	}
 
 	async post_selected() {
-		await fbr_e_invoicing.post_many(this.get_selected_invoices());
+		const rows = this.get_selected_invoices();
+		const names = rows.filter((row) => row.state === "unconfirmed").map((row) => row.name);
+		if (names.length && !(await fbr_e_invoicing.confirm_second_post(...names))) return;
+		await fbr_e_invoicing.post_many(rows, names.length > 0);
 		this.selected.clear();
 		this.show_rows();
 		this.refresh();
@@ -328,7 +331,7 @@ fbr_e_invoicing.Dashboard = class {
 				label: __("Waiting to Be Sent"),
 				value: waiting,
 				caption: __("Sent automatically"),
-				onclick: () => frappe.set_route("List", "FBR Queue"),
+				onclick: () => frappe.set_route("List", "FBR Queue", { company, status: "Pending" }),
 			},
 			{
 				label: __("Accepted This Month"),
@@ -367,9 +370,12 @@ fbr_e_invoicing.Dashboard = class {
 		return `${row.doctype}/${row.name}`;
 	}
 
-	// One that FBR may have already is only sent again from the invoice, after a warning.
+	// Those that FBR may have already are only sent again on their own, after a warning.
 	may_post(row) {
-		return row.state !== "unconfirmed" && frappe.model.can_submit(row.doctype);
+		return (
+			(row.state !== "unconfirmed" || this.state === "unconfirmed") &&
+			frappe.model.can_submit(row.doctype)
+		);
 	}
 
 	get_shown_invoices() {
@@ -452,6 +458,7 @@ fbr_e_invoicing.Dashboard = class {
 				company,
 				from_date: since,
 				fbr_status: fbr_e_invoicing.Dashboard.STATUSES[this.state] || "",
+				only_missing: 1,
 			};
 			$(`<div class="fbr-note"></div>`)
 				.text(`${__("The {0} most urgent of {1}.", [rows.length, total])} `)
@@ -488,9 +495,17 @@ fbr_e_invoicing.Dashboard = class {
 		const count = this.get_selected_invoices().length;
 		const $post = this.$body.find(".fbr-post").empty();
 		if (rows.length) {
+			const label =
+				this.state === "unconfirmed"
+					? count
+						? __("{0} Not in IRIS, Send Again", [count])
+						: __("Not in IRIS, Send Again")
+					: count
+					? __("Post {0} to FBR", [count])
+					: __("Post to FBR");
 			fbr_e_invoicing
 				.button({
-					label: count ? __("Post {0} to FBR", [count]) : __("Post to FBR"),
+					label,
 					onclick: () => this.post_selected(),
 					primary: true,
 					disabled: !count,

@@ -64,6 +64,7 @@ SALE_TYPES_AT_FBR = {
     "SN028": REDUCED_RATE_SALE_TYPE,
 }
 
+STANDARD_RATE_SCENARIO_IDS = {"SN001", "SN002", "SN026"}
 # FED in sales tax mode is reported as sales tax, not as FED payable.
 FED_IN_SALES_TAX_MODE_SCENARIO_IDS = {"SN017", "SN018"}
 
@@ -368,7 +369,7 @@ def _build_item(doc, row, paid_row, taxes, sales_tax_charged, allow_remote):
     if flt(row.qty) * sign <= 0 and not value_only:
         raise frappe.ValidationError(_("Invalid quantity for item {0}: {1}").format(row.item_code, row.qty))
 
-    item = _get_item_fbr_details(row.item_code)
+    special = get_rate_details(row)
     sale_type = cstr(row.custom_sale_type).strip()
     scenario_id = get_scenario_id(sale_type)
     payload_sale_type = map_sale_type_for_payload(sale_type, scenario_id)
@@ -390,7 +391,7 @@ def _build_item(doc, row, paid_row, taxes, sales_tax_charged, allow_remote):
     template_rate = sum(template_rates[bucket] for bucket in sales_tax_buckets)
 
     # FBR's wording of a rate that is not a plain percentage.
-    special_rate = cstr(item.custom_fbr_rate).strip()
+    special_rate = special["custom_fbr_rate"]
     if sales_tax_charged or FED in sales_tax_buckets:
         sales_tax = flt(sum(amounts.get(bucket, 0.0) for bucket in sales_tax_buckets), 2)
         # An "Actual" tax row carries no rate, the item's own template does.
@@ -423,11 +424,11 @@ def _build_item(doc, row, paid_row, taxes, sales_tax_charged, allow_remote):
         # FBR expects this to be empty, not zero, when it does not apply.
         "extraTax": extra_tax or "",
         "furtherTax": further_tax,
-        "sroScheduleNo": cstr(item.custom_fbr_sro_schedule_no).strip(),
+        "sroScheduleNo": special["custom_fbr_sro_schedule_no"],
         "fedPayable": fed,
         "discount": flt(_get_discount(doc, row, paid_row) * left, 2),
         "saleType": get_fbr_sale_type_name(payload_sale_type, doc.company, allow_remote),
-        "sroItemSerialNo": cstr(item.custom_fbr_sro_item_serial_no).strip(),
+        "sroItemSerialNo": special["custom_fbr_sro_item_serial_no"],
     }
 
 
@@ -465,19 +466,24 @@ def _as_advance_of_item(row):
     )
 
 
-def _get_item_fbr_details(item_code):
-    fields = [
-        fieldname
-        for fieldname in (
-            "custom_fbr_rate",
-            "custom_fbr_sro_schedule_no",
-            "custom_fbr_sro_item_serial_no",
-        )
-        if frappe.db.has_column("Item", fieldname)
-    ]
-    if not (item_code and fields):
-        return frappe._dict()
-    return frappe.db.get_value("Item", item_code, fields, as_dict=True) or frappe._dict()
+RATE_FIELDS = ("custom_fbr_rate", "custom_fbr_sro_schedule_no", "custom_fbr_sro_item_serial_no")
+
+
+def get_rate_details(row):
+    """{field: text}: the rate in FBR's own words, the SRO and its serial number. What the row has goes
+    before what the Item has: the same goods are sold at a reduced rate to some buyers only."""
+    details = {fieldname: cstr(row.get(fieldname)).strip() for fieldname in RATE_FIELDS}
+    if any(details.values()) or not row.item_code:
+        return details
+    item = frappe.get_cached_value("Item", row.item_code, [*RATE_FIELDS, "custom_sale_type"], as_dict=True)
+    if not item or (
+        # The SRO of an item that usually has another rate does not belong to a sale at the standard rate.
+        item.custom_sale_type
+        and get_scenario_id(row.custom_sale_type) in STANDARD_RATE_SCENARIO_IDS
+        and get_scenario_id(item.custom_sale_type) not in STANDARD_RATE_SCENARIO_IDS
+    ):
+        return details
+    return {fieldname: cstr(item[fieldname]).strip() for fieldname in RATE_FIELDS}
 
 
 def _get_uom_and_quantity(doc, row, allow_remote):
@@ -513,6 +519,12 @@ def _get_uom_and_quantity(doc, row, allow_remote):
 def format_rate(rate):
     rate = flt(rate, 4)
     return f"{int(rate) if rate.is_integer() else rate}%"
+
+
+def get_in_sales_tax_mode(sale_type, fed):
+    """The part of the excise duty that is collected as if it was sales tax: all of it for some sales,
+    section 7 of the Federal Excise Act, and nothing otherwise."""
+    return flt(fed) if fed and get_scenario_id(sale_type) in FED_IN_SALES_TAX_MODE_SCENARIO_IDS else 0.0
 
 
 def get_scenario_id(sale_type):

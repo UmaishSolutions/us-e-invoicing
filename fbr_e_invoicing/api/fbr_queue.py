@@ -78,15 +78,16 @@ def add_to_queue(doctype: str, docname: str):
 
 
 @frappe.whitelist(methods=["POST"])
-def post_invoices_to_fbr(doctype: str, docnames: list[str] | str):
+def post_invoices_to_fbr(doctype: str, docnames: list[str] | str, confirmed: bool = False):
     """Send several invoices now. Returns which ones were queued, and why others were not."""
-    return post_many([(doctype, docname) for docname in dict.fromkeys(frappe.parse_json(docnames))])
+    names = dict.fromkeys(frappe.parse_json(docnames))
+    return post_many([(doctype, docname) for docname in names], confirmed=bool(cint(confirmed)))
 
 
-def post_many(invoices, prepare=None):
+def post_many(invoices, prepare=None, confirmed=False):
     """`invoices`: [(doctype, name)]. `prepare` gets each one before it is queued.
 
-    One that FBR may have already is only sent again from the invoice, after a warning.
+    One that FBR may have already is only sent again if somebody has looked it up: `confirmed`.
     """
     result = {"queued": [], "skipped": []}
     for doctype, docname in invoices:
@@ -96,7 +97,8 @@ def post_many(invoices, prepare=None):
             check_submit_permission(doctype, docname)
             if prepare:
                 prepare(frappe.get_doc(doctype, docname, for_update=True))
-            state = queue_invoice(doctype, docname, send_again=not is_unconfirmed(doctype, docname))
+            send_again = confirmed or not is_unconfirmed(doctype, docname)
+            state = queue_invoice(doctype, docname, send_again=send_again)
             # The next one is read as it is by then: others may be sending invoices as well.
             frappe.db.commit()  # nosemgrep
         except (frappe.ValidationError, frappe.PermissionError, frappe.DoesNotExistError) as error:
@@ -205,21 +207,35 @@ def check_not_at_fbr(doc):
         frappe.throw(
             _(
                 "FBR may have recorded this invoice, but its answer was lost. Look it up in IRIS "
-                "first. If it is there, use FBR > Record FBR Invoice Number. If not, remove it "
-                "from the FBR Queue."
+                "first. If it is there, use FBR > Record FBR Invoice Number. If not, use Not in IRIS "
+                "on its entry in the FBR Queue."
             )
         )
     return item
 
 
+@frappe.whitelist(methods=["POST"])
+def note_not_at_fbr(doctype: str, docname: str):
+    """Somebody has looked up an invoice whose answer was lost, and FBR does not have it. Nothing is
+    sent: it can be corrected, cancelled or posted again."""
+    check_submit_permission(doctype, docname)
+    item = _get_queue_item(doctype, docname)
+    if not item or item.failure_type != UNCONFIRMED:
+        frappe.throw(_("This invoice does not wait for somebody to look it up in IRIS."))
+    delete_item(item.name)
+    comment = _("Looked up in IRIS: FBR does not have this invoice.")
+    frappe.get_doc(doctype, docname).add_comment("Info", comment)
+    announce(doctype, docname)
+
+
 def remove_from_queue(doc):
     """The invoice is cancelled, or no longer meant for FBR."""
     if item := check_not_at_fbr(doc):
-        _delete(item.name)
+        delete_item(item.name)
 
 
-def _delete(name):
-    # Every invoice passes through here, so do not keep a copy of each entry.
+def delete_item(name):
+    """Every invoice passes through here, so no copy of the entry is kept."""
     frappe.delete_doc(
         "FBR Queue",
         name,
@@ -419,7 +435,7 @@ def _record_outcome(item, result):
     failure_type = result["failure_type"]
     error = cstr(result.get("error"))
     if not failure_type or failure_type in REJECTED:
-        _delete(item.name)
+        delete_item(item.name)
         if failure_type:
             tell_submitter(item, _("FBR did not accept {0}").format(item.document_name), error)
         return
@@ -491,24 +507,34 @@ def recover_dead_items():
         is_running = any(is_job_enqueued(job_id) for job_id in _get_job_ids(row.company))
         if is_running and get_datetime(row.modified) > stuck_before:
             continue
-        item = frappe.get_doc("FBR Queue", row.name, for_update=True)
-        if item.status != PROCESSING or item.modified != row.modified:
-            continue
-        invoice = get_invoice(item.document_type, item.document_name)
-        if not invoice or invoice.docstatus != 1 or is_reported(invoice):
-            _delete(item.name)
-        elif item.sent_at and save_kept_answer(item.document_type, item.document_name, item.sent_at):
-            _delete(item.name)
-        elif item.sent_at:
-            _record_outcome(
-                item,
-                {
-                    "failure_type": UNCONFIRMED,
-                    "error": _(
-                        "The server stopped while this invoice was being sent. FBR may have "
-                        "recorded it: look it up in IRIS."
-                    ),
-                },
-            )
-        else:
-            frappe.db.set_value("FBR Queue", item.name, {"status": PENDING, "next_retry_at": now_datetime()})
+        try:
+            _recover(row)
+            # One that cannot be cleared up must not hold up the others, nor what is due.
+            frappe.db.commit()  # nosemgrep
+        except Exception:
+            frappe.db.rollback()
+            frappe.log_error(title=f"FBR Queue: {row.name}", message=frappe.get_traceback())
+
+
+def _recover(row):
+    item = frappe.get_doc("FBR Queue", row.name, for_update=True)
+    if item.status != PROCESSING or item.modified != row.modified:
+        return
+    invoice = get_invoice(item.document_type, item.document_name)
+    if not invoice or invoice.docstatus != 1 or is_reported(invoice):
+        delete_item(item.name)
+    elif item.sent_at and save_kept_answer(item.document_type, item.document_name, item.sent_at):
+        delete_item(item.name)
+    elif item.sent_at:
+        _record_outcome(
+            item,
+            {
+                "failure_type": UNCONFIRMED,
+                "error": _(
+                    "The server stopped while this invoice was being sent. FBR may have "
+                    "recorded it: look it up in IRIS."
+                ),
+            },
+        )
+    else:
+        frappe.db.set_value("FBR Queue", item.name, {"status": PENDING, "next_retry_at": now_datetime()})

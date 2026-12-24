@@ -10,7 +10,8 @@
    "fieldtype": "Data",
    "label": "CNIC",
    "insert_after": "tax_id",
-   "description": "Computerized National Identity Card number, for example 35202-1234567-1. FBR may know a sole proprietor only by it."
+   "description": "Computerized National Identity Card number, for example 35202-1234567-1. FBR may know a sole proprietor only by it.",
+   "allow_in_quick_entry": 1
   },
   {
    "name": "Supplier-custom_stn",

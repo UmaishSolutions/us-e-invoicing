@@ -29,12 +29,16 @@ frappe.ui.form.on("FBR Incident", {
 		};
 
 		if (frm.doc.status === "Open") {
-			const hours = moment(frm.doc.report_by).diff(frappe.datetime.system_datetime(), "minutes") / 60;
+			const minutes = moment(frm.doc.report_by).diff(frappe.datetime.system_datetime(), "minutes");
 			frm.dashboard.set_headline(
-				hours > 0
-					? __("Report this to FBR and the Commissioner within {0} hours.", [Math.floor(hours)])
+				minutes >= 120
+					? __("Report this to FBR and the Commissioner within {0} hours.", [
+							Math.floor(minutes / 60),
+					  ])
+					: minutes > 0
+					? __("Report this to FBR and the Commissioner within {0} minutes.", [minutes])
 					: __("The 24 hours to report this to FBR and the Commissioner are over. Report it now."),
-				hours > 6 ? "orange" : "red"
+				minutes > 360 ? "orange" : "red"
 			);
 			frm.add_custom_button(__("No Report Needed"), () =>
 				ask_and_run(

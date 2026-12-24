@@ -18,6 +18,7 @@ For those who set up the app and keep it running. The first setup is in the [REA
 **Records FBR asks for**
 - [Digital signatures](#digital-signatures)
 - [Encrypted records](#encrypted-records)
+- [Copies and backups](#copies-and-backups)
 - [Outlets, signboard and camera](#outlets-signboard-and-camera)
 
 **Keeping it running**
@@ -33,7 +34,7 @@ Each Company has its own settings and tokens. The top of the tab shows what it d
 | Setting | What it does |
 | --- | --- |
 | `Enable FBR Digital Invoicing` | Checks the invoices of this Company against FBR's rules and reports them. |
-| `Mode` | `Sandbox Testing` uses FBR's test system. What it accepts is not a tax invoice. `Production` is the real one. |
+| `Mode` | `Sandbox Testing` uses FBR's test system. What it accepts is not a tax invoice. `Production` is the real one, so the app asks once more before you go live. |
 | `Reporting to FBR Since` | Set on the day you go live. Older invoices do not appear as missing. |
 | `API Endpoint` | Leave it blank. The app then uses FBR's address for the selected mode. |
 | `Sandbox Token`, `Production Token` | The tokens from PRAL. They are stored encrypted. |
@@ -93,14 +94,19 @@ If a site was set up with an older rate, `FBR Data Check` with the type `Tax Tem
 - **From the Item Tax Templates**, for goods. Each item brings its own rate through its `Item Tax Template`.
 - **By Province of the Customer**, for services. The province of the customer becomes the `Tax Category` of the invoice, which selects the tax template of that province. POS Invoices keep the taxes of their `POS Profile`.
 
-Two mistakes lead to a wrong tax. `FBR Data Check` finds both:
+These mistakes lead to a wrong tax. `FBR Data Check` finds them with the type `Tax Templates`:
 
 - **Several sales taxes in one template.** ERPNext then charges all of them. Each rate needs its own template.
 - **A rate in the taxes table as well as in the Item Tax Template.** Items that have no template for that account are then taxed twice.
+- **A till at which nothing adds sales tax.** Its `POS Profile` needs a tax template with sales tax, or `Automatically Add Taxes from Item Tax Template` has to be ticked in the `Accounts Settings`. A cashier only gets a warning, because the sale has to go on.
 
 ### How taxes are reported
 
-`FBR Tax Type` on the `Account` decides what a tax is to FBR: `Sales Tax`, `Further Tax`, `Extra Tax`, `FED`, `Sales Tax Withheld` or `Not Reported`. If it is blank, the app decides by the name of the account.
+`FBR Tax Type` on the `Account` decides what a tax is to FBR: `Sales Tax`, `Sales Tax on Services`, `Further Tax`, `Extra Tax`, `FED`, `Sales Tax Withheld` or `Not Reported`. If it is blank, the app decides by the name of the account.
+
+`Sales Tax on Services` is the tax of a province, which has a return of its own. In Islamabad, FBR taxes services as well. Accounts with `Islamabad` or `ICT` in their name therefore count as `Sales Tax`.
+
+The type also decides what is input tax on purchases. If the name of an account does not tell, `FBR Data Check` points it out.
 
 ### Tax on the retail price
 
@@ -227,8 +233,9 @@ The app uses ERPNext's own roles. You can change them in the `Role Permissions M
 
 | Role | What it can do |
 | --- | --- |
-| `Accounts User` | Open the dashboard and the reports, compare with FBR's lists, read closings and the queue, record failures and send their report, mark tax deadlines as done. |
-| `Accounts Manager` | All of that. Also create closings, manage outlets and the queue, read `FBR Logs`, and create missing tax accounts and templates. |
+| `Accounts User` | Open the dashboard and the reports, compare with FBR's lists, prepare the sales tax return, read closings and the queue, record failures and send their report, mark tax deadlines as done. |
+| `Accounts Manager` | All of that. Also submit the sales tax return, create closings, manage outlets and the queue, read `FBR Logs`, and create missing tax accounts and templates. |
+| `Auditor` | Read the sales tax return, the withholding statement with its deposits and certificates, and the tax deadlines. |
 | `Sales Manager` | Manage the queue. |
 | `System Manager` | Everything, including the settings and `Fetch from FBR`. |
 
@@ -324,12 +331,24 @@ Rule 150R(4)(d) asks for invoices to be stored encrypted. `FBR Logs` keeps what 
 They are encrypted with the `encryption_key` in `sites/<site-name>/site_config.json`. **Without this key nobody can read them again.**
 
 - Keep a copy of the key in a safe place for as long as the records, which is six years.
-- If you move or restore a site, copy the key as well. The database backup does not contain it.
+- If you [move or restore](#copies-and-backups) a site, copy the key as well. The database backup does not contain it.
 - Do not store the key next to an unencrypted backup.
 
 This covers the records in `FBR Logs`. ERPNext still needs to read invoices, customers and error messages, so they are stored as usual. To protect them too, use an encrypted disk or MariaDB's data-at-rest encryption.
 
 Records from before the encryption was introduced are encrypted by `migrate`. Backups made earlier still contain them in plain text.
+
+## Copies and backups
+
+The app remembers which site reports real invoices. If you restore its backup on another site, that copy sends nothing to FBR, although it has the token and the queue of the original. The dashboard and `FBR E-Invoicing Setup` say so.
+
+**A copy for tests:** change the `Mode` of each Company to `Sandbox Testing`. Then you can send to FBR's test system.
+
+**A copy that replaces the original**, for example on a new server: open `FBR E-Invoicing Setup` and click `Database Was Restored`. From then on, this site reports the invoices. Turn the other one off before.
+
+**A backup restored on the same site:** click `Database Was Restored` in the menu of the same page, before you send anything. The invoices that were waiting when the backup was made may have reached FBR since. The app then no longer sends them by itself, and the dashboard lists them under `Look Up in IRIS`. Sales made after the backup are missing in ERPNext. Find them with an [FBR Comparison](user-guide.md#comparing-with-fbrs-list).
+
+If the name of the site changes, it counts as a copy as well.
 
 ## Outlets, signboard and camera
 
@@ -348,13 +367,13 @@ Choose the `POS Profile` that is used there. Its invoices then get the `Province
 | Send waiting invoices | every 5 minutes, and right after an invoice is posted |
 | Follow up on failures and their reports | every 15 minutes |
 | Daily summary, reminders of tax deadlines | 8:00 |
-| Closings of the days, weeks and months that ended | every night |
+| Closings of the days, weeks and months that ended | every night. If one fails, the dashboard says so. |
 | Tax deadlines of the next three months | every night |
 | Ask FBR about [customers and suppliers](#active-taxpayers-and-filers) | every night |
 | Update HS Codes and units from FBR | every week |
 | Withholding rates for a new tax year | every month |
 
-They need the scheduler and at least one worker for each of the queues `short` and `long`. `bench doctor` shows whether both are running. If the scheduler is off, the FBR Dashboard says so.
+They need the scheduler and at least one worker for each of the queues `short` and `long`. `bench doctor` shows whether both are running. If the scheduler is off, or no worker takes the invoices that are due, the FBR Dashboard says so.
 
 ## Connecting other apps
 
@@ -377,7 +396,7 @@ The function gets the invoice as `doc` and the name of the event as `method`. An
 | Problem | What to check |
 | --- | --- |
 | `Test Connection` or `Fetch from FBR` fails | Is there a token for the selected `Mode`? Has PRAL whitelisted the public IP address of this server? Tell PRAL before the address changes. |
-| Invoices stay in the queue | Read `What Happened` in the `FBR Queue`. If it is empty, run `bench doctor`: the scheduler or the workers may be off. |
+| Invoices stay in the queue | Read `What Happened` in the `FBR Queue`. If it is empty, run `bench doctor`: the scheduler or the workers may be off. On a [copy of a site](#copies-and-backups), nothing is sent. |
 | An `HS Code` cannot be found | Click `Fetch from FBR` on `FBR E-Invoicing Setup`. |
 | Tax is missing, doubled or at an old rate | Run `FBR Data Check` with the type `Tax Templates`. |
 | `FBR Logs` says that a record cannot be decrypted | The `encryption_key` in `site_config.json` is not the one it was stored with. Bring back the old one. |

@@ -34,6 +34,7 @@ frappe.query_reports["FBR Taxpayer Status"] = {
 	},
 
 	onload(report) {
+		if (!["Customer", "Supplier"].some((doctype) => frappe.model.can_write(doctype))) return;
 		report.page.add_inner_button(__("Check Selected with FBR"), async () => {
 			const names = fbr_e_invoicing.get_ticked_rows(report).map((row) => row.party);
 			if (!names.length) {

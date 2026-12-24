@@ -54,6 +54,13 @@ frappe.query_reports["FBR Sales Tax Report"] = {
 				"\nNot Posted\nValid\nInvalid\nError\nCancelled\nEdited\nReturn, Not Sent\nPaid in Advance\nNo Value\nNot for FBR",
 		},
 		{
+			fieldname: "layout",
+			label: __("Layout"),
+			fieldtype: "Select",
+			// The columns of the sales tax return, SRO 2271(I)/2026.
+			options: "\nAnnex-C",
+		},
+		{
 			fieldname: "report_status",
 			label: __("Invoices"),
 			fieldtype: "Select",
@@ -63,7 +70,7 @@ frappe.query_reports["FBR Sales Tax Report"] = {
 	],
 	formatter(value, row, column, data, default_formatter) {
 		return column.fieldname === "fbr_status" && value
-			? fbr_e_invoicing.status_badge(value)
+			? fbr_e_invoicing.status_badge(value, data?.sandbox)
 			: default_formatter(value, row, column, data);
 	},
 };

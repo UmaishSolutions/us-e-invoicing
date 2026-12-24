@@ -9,6 +9,7 @@ from frappe.utils import (
     cint,
     flt,
     fmt_money,
+    formatdate,
     get_last_day,
     getdate,
     now_datetime,
@@ -22,6 +23,7 @@ from fbr_e_invoicing.api.build_fbr_payload import (
     get_free_rows_left_out,
     get_not_reportable_reason,
     get_note_type,
+    get_rate_details,
     get_reported_rows,
     get_scenario_id,
     get_status_without_value,
@@ -124,22 +126,38 @@ def force_today_posting_date(doc, method=None):
         doc.posting_time = now_datetime().time()
     if before != getdate(doc.posting_date):
         _move_due_dates(doc)
+        currency = frappe.get_cached_value("Company", doc.company, "default_currency")
+        if doc.currency != currency and not is_till_sale(doc):
+            frappe.msgprint(
+                _(
+                    "The invoice is dated today, but the exchange rate {0} was entered for {1}. FBR gets the "
+                    "value in {2} at this rate."
+                ).format(flt(doc.conversion_rate), formatdate(before), currency),
+                title=_("Exchange Rate"),
+                indicator="orange",
+            )
 
 
 def _move_due_dates(doc):
     """ERPNext has set them already, for the date before. Those of payment terms count from the date
     of the invoice. One that somebody has entered stays, but nothing is due before the invoice."""
     today = getdate(doc.posting_date)
-    for row in doc.get("payment_schedule") or []:
-        days = cint(row.credit_days)
+
+    def move(date, based_on, days, months):
         by_terms = {
-            "Day(s) after invoice date": add_days(today, days),
-            "Day(s) after the end of the invoice month": add_days(get_last_day(today), days),
-            "Month(s) after the end of the invoice month": get_last_day(
-                add_months(today, cint(row.credit_months))
-            ),
-        }.get(row.due_date_based_on)
-        row.due_date = max(getdate(by_terms or row.due_date), today)
+            "Day(s) after invoice date": add_days(today, cint(days)),
+            "Day(s) after the end of the invoice month": add_days(get_last_day(today), cint(days)),
+            "Month(s) after the end of the invoice month": get_last_day(add_months(today, cint(months))),
+        }.get(based_on)
+        return max(getdate(by_terms or date), today)
+
+    for row in doc.get("payment_schedule") or []:
+        row.due_date = move(row.due_date, row.due_date_based_on, row.credit_days, row.credit_months)
+        if row.get("discount_date"):
+            validity = row.get("discount_validity")
+            row.discount_date = move(
+                row.discount_date, row.get("discount_validity_based_on"), validity, validity
+            )
     dates = [getdate(row.due_date) for row in doc.get("payment_schedule") or []]
     if dates or doc.get("due_date"):
         doc.due_date = max([today, *(dates or [getdate(doc.due_date)])])
@@ -304,6 +322,13 @@ def get_messages(doc):
     if warning := _get_withheld_warning(doc, payload):
         warnings.append(warning)
     errors.extend(_get_tax_template_mismatches(doc))
+    if rows := _get_rows_with_uncharged_tax(doc, payload):
+        (warnings if is_till_sale(doc) else errors).append(
+            _(
+                "Sales tax is not charged in {0}, but the Item Tax Template or the FBR Rate has one, and FBR "
+                "would be told about it. Add the sales tax to the taxes table, or choose another template."
+            ).format(_list_rows(rows))
+        )
     warnings.extend(_get_other_retail_prices(doc))
     if free_rows := get_free_rows_left_out(doc):
         warnings.append(
@@ -394,10 +419,23 @@ def _get_rows_without_tax(doc, rows):
             row.item_tax_template
             or {SALES_TAX, FED}.intersection(item_taxes[row.name]["rates"])
             or get_scenario_id(row.get("custom_sale_type")) in SCENARIOS_WITHOUT_TAX
-            or (row.item_code and frappe.get_cached_value("Item", row.item_code, "custom_fbr_rate"))
+            or get_rate_details(row)["custom_fbr_rate"]
         )
 
     return [row for row in rows if not has_rate(row)]
+
+
+def _get_rows_with_uncharged_tax(doc, payload):
+    """ERPNext does not always add the tax of the templates to the taxes table, for example not for
+    invoices of other programs. A return goes the way of its original."""
+    if cint(doc.get("is_return")) or has_sales_tax_row(doc):
+        return []
+    taxes = get_item_taxes(doc)
+    return [
+        row
+        for row, item in zip(_get_paid_rows(doc), payload["items"], strict=True)
+        if flt(item["salesTaxApplicable"]) and not taxes[row.name]["amounts"].get(FED)
+    ]
 
 
 def _get_note_messages(doc):

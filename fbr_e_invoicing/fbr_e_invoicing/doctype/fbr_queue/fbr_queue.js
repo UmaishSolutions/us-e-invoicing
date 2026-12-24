@@ -10,7 +10,7 @@ frappe.ui.form.on("FBR Queue", {
 		if (unconfirmed) {
 			frm.dashboard.set_headline(
 				__(
-					"FBR may have this invoice, but its answer was lost. Look it up in IRIS. If it is there, record its number. If not, send it again."
+					"FBR may have this invoice, but its answer was lost. Look it up in IRIS. If it is there, record its number. If not, send it again, or click Not in IRIS to correct or cancel it first."
 				),
 				"red"
 			);
@@ -23,6 +23,23 @@ frappe.ui.form.on("FBR Queue", {
 		frm.add_custom_button(__("Record FBR Invoice Number"), () =>
 			fbr_e_invoicing.record_number(document_type, document_name, open_invoice)
 		);
+		if (unconfirmed) {
+			frm.add_custom_button(__("Not in IRIS"), () =>
+				frappe.confirm(
+					__("Have you looked up {0} in IRIS, and FBR does not have it?", [
+						fbr_e_invoicing.bold(document_name),
+					]),
+					async () => {
+						await fbr_e_invoicing.call(
+							"fbr_queue.note_not_at_fbr",
+							{ doctype: document_type, docname: document_name },
+							" "
+						);
+						open_invoice();
+					}
+				)
+			);
+		}
 		frm.add_custom_button(unconfirmed ? __("Send Again") : __("Send Now"), async () => {
 			if (await fbr_e_invoicing.post(document_type, document_name)) open_invoice();
 		});

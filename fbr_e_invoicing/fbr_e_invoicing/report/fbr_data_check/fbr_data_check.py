@@ -1,14 +1,15 @@
 # Copyright (c) 2027, Umaish Solutions and contributors
 # For license information, please see license.txt
 
-"""Items, customers and tax templates whose invoices FBR would reject, and why."""
+"""Items, customers, tax templates and tills whose invoices FBR would reject, and why."""
 
 import re
 
 import frappe
 from frappe import _
-from frappe.utils import flt, formatdate
+from frappe.utils import cint, flt, formatdate
 
+from fbr_e_invoicing.api.fbr_purchase import classify_input_tax, is_unknown_input_tax
 from fbr_e_invoicing.api.fbr_reference import (
     BUYER_TAX_ID_LENGTHS,
     get_buyer_identity,
@@ -203,7 +204,12 @@ def _check_tax_templates(company, filters):
         get_report_column(_("Tax Category"), "tax_category", 160, "Link", "Tax Category"),
         get_report_column(_("Sales Tax"), "rate", 90, "Percent"),
     )
-    return columns, [*_check_sales_templates(company), *_check_item_templates(company)]
+    return columns, [
+        *_check_sales_templates(company),
+        *_check_item_templates(company),
+        *_check_purchase_templates(company),
+        *_check_tills(company),
+    ]
 
 
 def _describe_former_rate(row):
@@ -268,6 +274,72 @@ def _check_item_templates(company):
                 problems.append(_describe_former_rate(former))
         template.update(doctype="Item Tax Template", rate=sum(flt(row.tax_rate) for row in rows))
         yield template, problems
+
+
+def _check_purchase_templates(company):
+    doctype = "Purchase Taxes and Charges Template"
+    if not frappe.has_permission(doctype, "read"):
+        return
+    for template in frappe.get_list(
+        doctype, filters={"company": company, "disabled": 0}, fields=["name", "tax_category"], order_by="name"
+    ):
+        rows = frappe.get_all(
+            "Purchase Taxes and Charges",
+            filters={
+                "parent": template.name,
+                "parenttype": doctype,
+                "category": ["!=", "Valuation"],
+                "add_deduct_tax": ["!=", "Deduct"],
+            },
+            fields=["account_head", "rate"],
+            order_by="idx",
+        )
+        unknown = {row.account_head: None for row in rows if is_unknown_input_tax(row.account_head)}
+        problems = []
+        if unknown:
+            problems.append(
+                _(
+                    "Not in the FBR Input Tax Report: {0}. If it is sales tax that you claim, choose its FBR Tax "
+                    "Type on the Account."
+                ).format(", ".join(unknown))
+            )
+        template.update(
+            doctype=doctype,
+            rate=sum(flt(row.rate) for row in rows if classify_input_tax(row.account_head) == SALES_TAX),
+        )
+        yield template, problems
+
+
+def _check_tills(company):
+    """A cashier cannot add a tax. ERPNext does it with the templates of the items, unless that is off."""
+    if not frappe.has_permission("POS Profile", "read"):
+        return
+    adds_taxes = cint(frappe.db.get_single_value("Accounts Settings", "add_taxes_from_item_tax_template"))
+    for profile in frappe.get_list(
+        "POS Profile",
+        filters={"company": company, "disabled": 0},
+        fields=["name", "taxes_and_charges", "tax_category"],
+        order_by="name",
+    ):
+        rows = frappe.get_all(
+            "Sales Taxes and Charges",
+            filters={
+                "parent": profile.taxes_and_charges or "",
+                "parenttype": "Sales Taxes and Charges Template",
+            },
+            fields=["account_head", "rate"],
+        )
+        charged = [row for row in rows if classify_tax_account(row.account_head) == SALES_TAX]
+        problems = []
+        if not charged and not adds_taxes:
+            problems.append(
+                _(
+                    "Nothing adds sales tax at this till. If its goods are taxable, choose a Tax Template with "
+                    "sales tax, or tick Automatically Add Taxes from Item Tax Template in the Accounts Settings."
+                )
+            )
+        profile.update(doctype="POS Profile", rate=sum(flt(row.rate) for row in charged))
+        yield profile, problems
 
 
 def _is_output_tax(account):

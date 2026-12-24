@@ -21,38 +21,40 @@ EXTRA_TAX = "Extra Tax"
 FED = "FED"
 SALES_TAX_WITHHELD = "Sales Tax Withheld"
 NOT_REPORTED = "Not Reported"
-# Provincial tax. It is no part of the return to FBR.
+# Of a province, which has a return of its own.
 SERVICE_TAX = "Sales Tax on Services"
 ON_TOTAL_SO_FAR = "On Previous Row Total"
 
 
 def classify_tax_account(account):
-    """FBR bucket of an Account: explicit `custom_fbr_tax_type`, else by its name."""
-    if not account:
-        return NOT_REPORTED
-
-    row = (
-        frappe.get_cached_value(
-            "Account", account, ["account_name", "account_type", "custom_fbr_tax_type"], as_dict=True
-        )
-        or frappe._dict()
-    )
-    if row.get("custom_fbr_tax_type"):
-        return row.custom_fbr_tax_type
-
-    return get_bucket_by_name(row.get("account_name") or account, row.get("account_type"), on_sales=True)
+    """FBR bucket of an Account. FBR's interface has one field for the sales tax on goods and that on
+    services, so they are the same here."""
+    bucket = classify_output_tax(account)
+    return SALES_TAX if bucket == SERVICE_TAX else bucket
 
 
 def classify_output_tax(account):
-    """The same, but with the sales tax of the provinces apart from that of FBR."""
-    bucket = classify_tax_account(account)
-    if bucket == SALES_TAX and is_for_services(frappe.get_cached_value("Account", account, "account_name")):
-        return SERVICE_TAX
-    return bucket
+    """The same, but with the sales tax of the provinces apart from that of FBR. What was chosen as
+    `FBR Tax Type` counts, otherwise the name decides."""
+    row = get_account(account)
+    return row.custom_fbr_tax_type or get_bucket_by_name(row.account_name, row.account_type, on_sales=True)
 
 
-def is_for_services(account_name):
-    return "service" in cstr(account_name).casefold()
+def get_account(account):
+    """What the tax accounts are told apart by. The name is there in any case."""
+    fields = ["account_name", "account_type", "root_type", "custom_fbr_tax_type"]
+    row = (account and frappe.get_cached_value("Account", account, fields, as_dict=True)) or frappe._dict()
+    row.account_name = cstr(row.account_name or account)
+    return row
+
+
+def is_provincial(account_name):
+    """Services are taxed by the provinces, but in Islamabad by FBR: section 3 of the Islamabad Capital
+    Territory (Tax on Services) Ordinance, 2001."""
+    name = cstr(account_name).casefold()
+    if re.search(r"islamabad|capital territory|\bict\b", name):
+        return False
+    return "service" in name or bool(re.search(r"\b(srb|sst|pra|pst|kpra|bra)\b", name))
 
 
 def get_bucket_by_name(name, account_type, on_sales=False):
@@ -69,8 +71,12 @@ def get_bucket_by_name(name, account_type, on_sales=False):
         return SALES_TAX_WITHHELD
     if "withholding" in name or (on_sales and ("input" in name or "purchase" in name)):
         return NOT_REPORTED
-    if account_type == "Tax" or re.search(r"sales tax|\bgst\b", name):
-        return SALES_TAX
+    is_sales_tax = re.search(r"sales tax|\bgst\b", name)
+    # ERPNext wants the type Tax for whatever is in the taxes of a document, also at the customs.
+    if not is_sales_tax and re.search(r"\bduty\b|\bcess\b|\badvance tax\b", name):
+        return NOT_REPORTED
+    if is_sales_tax or account_type == "Tax":
+        return SERVICE_TAX if is_provincial(name) else SALES_TAX
     return NOT_REPORTED
 
 
@@ -222,7 +228,7 @@ def get_charged_taxes(doc):
 def get_template_rates(item_tax_template, classify=classify_tax_account):
     """{bucket: rate} of an Item Tax Template."""
     rates = defaultdict(float)
-    if item_tax_template and frappe.db.exists("Item Tax Template", item_tax_template):
+    if item_tax_template and frappe.db.exists("Item Tax Template", item_tax_template, cache=True):
         for row in frappe.get_cached_doc("Item Tax Template", item_tax_template).taxes:
             rates[classify(row.tax_type)] += flt(row.tax_rate)
     return rates

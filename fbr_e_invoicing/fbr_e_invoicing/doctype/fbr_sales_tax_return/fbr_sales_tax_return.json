@@ -1,0 +1,370 @@
+{
+ "actions": [],
+ "allow_import": 0,
+ "creation": "2026-12-26 14:00:00.000000",
+ "default_print_format": "FBR Sales Tax Return",
+ "doctype": "DocType",
+ "documentation": "https://github.com/UmaishSolutions/us-e-invoicing/blob/develop/docs/user-guide.md#the-sales-tax-return",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "from_date",
+  "to_date",
+  "column_break_period",
+  "balance_payable",
+  "credit_carried_forward",
+  "column_break_result",
+  "output_tax",
+  "admissible_credit",
+  "sales_tax_payable",
+  "currency",
+  "filing_section",
+  "filed_on",
+  "column_break_filing",
+  "paid_on",
+  "column_break_payment",
+  "cpr_no",
+  "check_section",
+  "check_html",
+  "to_check",
+  "lines_section",
+  "lines_html",
+  "lines",
+  "choices_section",
+  "credit_brought_forward",
+  "refund_claimed",
+  "already_paid",
+  "column_break_choices",
+  "claim_service_tax",
+  "no_input_tax_limit",
+  "input_tax_limit",
+  "payable_account",
+  "adjustments_section",
+  "adjustments",
+  "calculated_on",
+  "fingerprint",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "set_only_once": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "Month",
+   "reqd": 1,
+   "set_only_once": 1,
+   "in_list_view": 1,
+   "description": "Any day of the month will do."
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_period",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "balance_payable",
+   "fieldtype": "Currency",
+   "label": "To Pay",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1,
+   "bold": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "credit_carried_forward",
+   "fieldtype": "Currency",
+   "label": "Credit Carried Forward",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "column_break_result",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "output_tax",
+   "fieldtype": "Currency",
+   "label": "Output Tax",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "admissible_credit",
+   "fieldtype": "Currency",
+   "label": "Input Tax Set Off",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "sales_tax_payable",
+   "fieldtype": "Currency",
+   "label": "Sales Tax Payable",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "hidden": 1,
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "filing_section",
+   "fieldtype": "Section Break",
+   "label": "Filing",
+   "depends_on": "eval:doc.docstatus === 1"
+  },
+  {
+   "fieldname": "filed_on",
+   "fieldtype": "Date",
+   "label": "Filed On",
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_break_filing",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "paid_on",
+   "fieldtype": "Date",
+   "label": "Paid On",
+   "allow_on_submit": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "column_break_payment",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cpr_no",
+   "fieldtype": "Data",
+   "label": "CPR No",
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "length": 60
+  },
+  {
+   "fieldname": "check_section",
+   "fieldtype": "Section Break",
+   "label": "To Check",
+   "depends_on": "to_check"
+  },
+  {
+   "fieldname": "check_html",
+   "fieldtype": "HTML"
+  },
+  {
+   "fieldname": "to_check",
+   "fieldtype": "Long Text",
+   "label": "To Check",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "lines_section",
+   "fieldtype": "Section Break",
+   "label": "Rows of the Return"
+  },
+  {
+   "fieldname": "lines_html",
+   "fieldtype": "HTML"
+  },
+  {
+   "fieldname": "lines",
+   "fieldtype": "Table",
+   "label": "Rows",
+   "options": "FBR Sales Tax Return Line",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "choices_section",
+   "fieldtype": "Section Break",
+   "label": "What ERPNext Cannot Know"
+  },
+  {
+   "fieldname": "credit_brought_forward",
+   "fieldtype": "Currency",
+   "label": "Credit Brought Forward",
+   "options": "currency",
+   "non_negative": 1,
+   "description": "Row 6. From the return of the month before."
+  },
+  {
+   "fieldname": "refund_claimed",
+   "fieldtype": "Currency",
+   "label": "Refund Claimed",
+   "options": "currency",
+   "non_negative": 1,
+   "no_copy": 1,
+   "description": "Row 29"
+  },
+  {
+   "fieldname": "already_paid",
+   "fieldtype": "Currency",
+   "label": "Paid on the Previous Return",
+   "options": "currency",
+   "non_negative": 1,
+   "no_copy": 1,
+   "description": "Row 36. Only for a revised return."
+  },
+  {
+   "fieldname": "column_break_choices",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "claim_service_tax",
+   "fieldtype": "Check",
+   "label": "Claim Sales Tax on Services",
+   "description": "Provincial sales tax on services you bought. Section 2(14)(d) of the Sales Tax Act allows it, except for the services that FBR has excluded."
+  },
+  {
+   "fieldname": "no_input_tax_limit",
+   "fieldtype": "Check",
+   "label": "No Limit on Input Tax",
+   "description": "Row 24. For those whom SRO 1190(I)/2019 excludes from section 8B(1)."
+  },
+  {
+   "fieldname": "input_tax_limit",
+   "fieldtype": "Percent",
+   "label": "Limit on Input Tax",
+   "default": "90",
+   "depends_on": "eval:!doc.no_input_tax_limit",
+   "description": "How much of the output tax can be set off: 90%, or 95% for those in Table 2 of SRO 1190(I)/2019."
+  },
+  {
+   "fieldname": "payable_account",
+   "fieldtype": "Link",
+   "label": "Payable Account",
+   "options": "Account",
+   "allow_on_submit": 1,
+   "description": "For the Journal Entry: where you book what you owe to FBR."
+  },
+  {
+   "fieldname": "adjustments_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "adjustments",
+   "fieldtype": "Table",
+   "label": "Adjustments",
+   "options": "FBR Sales Tax Return Adjustment",
+   "description": "Added to what the invoices say. Enter a minus to take something off."
+  },
+  {
+   "fieldname": "calculated_on",
+   "fieldtype": "Datetime",
+   "label": "Calculated On",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "fingerprint",
+   "fieldtype": "Small Text",
+   "label": "Fingerprint of the Invoices",
+   "hidden": 1,
+   "read_only": 1,
+   "no_copy": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Revision Of",
+   "options": "FBR Sales Tax Return",
+   "read_only": 1,
+   "no_copy": 1,
+   "print_hide": 1,
+   "search_index": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-26 15:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "FBR E-Invoicing",
+ "name": "FBR Sales Tax Return",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "delete": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "delete": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1
+  },
+  {
+   "role": "Auditor",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1
+  }
+ ],
+ "sort_field": "from_date",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

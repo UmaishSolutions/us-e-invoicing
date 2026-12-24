@@ -9,6 +9,7 @@ What was withheld is in ERPNext's Tax Withholding Entries. The statement (sectio
 certificates (section 164, rule 42) are made from them.
 """
 
+from bisect import bisect_left, bisect_right
 from collections import defaultdict
 
 import frappe
@@ -108,6 +109,29 @@ def set_group_of_party(doc, method=None):
             title=_("Tax Withheld by the Customer"),
             indicator="orange",
         )
+
+
+def warn_about_type(doc, method=None):
+    """`validate` of Supplier. ERPNext takes every new supplier for a Company, and those pay less income
+    tax than people."""
+    fields = (TYPE_FIELDS[doc.doctype], CATEGORY_FIELD, *NUMBER_FIELDS[doc.doctype])
+    if is_person_as_company(doc.doctype, doc) and any(doc.has_value_changed(field) for field in fields):
+        frappe.msgprint(
+            _(
+                "{0} has a CNIC and no NTN, so this is probably a person. Then choose Individual as the "
+                "Supplier Type: more income tax is withheld from people than from companies."
+            ).format(frappe.bold(doc.supplier_name)),
+            title=_("Tax Withholding"),
+            indicator="orange",
+        )
+
+
+def is_person_as_company(doctype, party):
+    """A company is registered with an NTN. Only people have a CNIC."""
+    if party.get(TYPE_FIELDS[doctype]) != COMPANY:
+        return False
+    kinds = set(get_numbers(doctype, party).values())
+    return CNIC in kinds and NTN not in kinds
 
 
 def _is_asset(category):
@@ -311,8 +335,14 @@ class Deposits:
         if self.rows:
             entries = get_entries(company, self.from_date, self.to_date)
             self.left = {entry.name: flt(entry.withholding_amount, 2) for entry in entries}
+            # They come by date, so each deposit can go straight to its own.
+            sections = defaultdict(list)
+            for entry in entries:
+                sections[entry.section].append(entry)
             for row in self.rows:
-                self._pay(row, entries)
+                rows = sections[row.section]
+                start = bisect_left(rows, getdate(row.from_date), key=_get_date)
+                self._pay(row, rows[start : bisect_right(rows, getdate(row.to_date), key=_get_date)])
 
     def _load(self, from_date, to_date, without):
         """Those with a day in this period. What a deposit has paid also depends on the rest of its
@@ -372,6 +402,10 @@ class Deposits:
         return flt(flt(entry.withholding_amount) - sum(amount for _deposit, amount in self.get(entry)), 2)
 
 
+def _get_date(entry):
+    return getdate(entry.withholding_date)
+
+
 def is_about(deposit, entry):
     return (
         deposit.section == entry.section
@@ -408,6 +442,8 @@ def get_problems(entry, party, deposits):
         problems.append(_("Enter the section in the category {0}.").format(entry.category))
     if not party.get("tax_id"):
         problems.append(_("Enter the NTN or CNIC."))
+    if entry.party_type == "Supplier" and is_person_as_company("Supplier", party):
+        problems.append(_("A CNIC, but the Supplier Type is Company. Other rates apply to people."))
     if party.get("filer_status") == NON_FILER and not entry.lower_deduction_certificate:
         due_rate = get_rate(entry.category, get_group(entry.party_type, party), entry.withholding_date)
         if flt(entry.tax_rate) < due_rate:
@@ -436,7 +472,9 @@ def _get_deposit_problems(entry, deposits):
 
 
 def fill_certificate(doc):
-    """What was withheld from one supplier under one section, and with which challans it was deposited."""
+    """What was withheld from one supplier under one section, and with which challans it was deposited.
+
+    Who creates many of them has looked up the deposits already: `doc.flags.fbr_deposits`."""
     doc.currency = frappe.get_cached_value("Company", doc.company, "default_currency")
     entries = get_entries(doc.company, doc.from_date, doc.to_date, doc.section, doc.party_type, doc.party)
     doc.set("details", [])
@@ -458,7 +496,8 @@ def fill_certificate(doc):
     doc.taxable_amount = flt(sum(row.taxable_amount for row in entries), 2)
     doc.tax = flt(sum(row.withholding_amount for row in entries), 2)
 
-    deposits, amounts, known = Deposits(doc.company, doc.from_date, doc.to_date), defaultdict(float), {}
+    deposits = doc.flags.fbr_deposits or Deposits(doc.company, doc.from_date, doc.to_date)
+    amounts, known = defaultdict(float), {}
     for row in entries:
         for deposit, amount in deposits.get(row):
             known[deposit.name] = deposit
@@ -503,7 +542,7 @@ def get_open_certificates(company, from_date, to_date, section=None, party_type=
     for row in frappe.get_all(
         CERTIFICATE,
         filters=get_overlap(company, from_date, to_date),
-        fields=["name", "party_type", "party", "party_name", "section", "from_date", "to_date"],
+        fields=["name", "party_type", "party", "party_name", "section", "from_date", "to_date", "tax"],
         order_by="from_date",
     ):
         certificates[row.party_type, row.party, row.section].append(row)
@@ -539,18 +578,25 @@ def _get_gaps(from_date, to_date, certificates):
 
 
 def _get_uncertified(certificate, entries):
-    """Documents of its period that a certificate does not have."""
+    """Documents of its period that a certificate does not have, or all of them if they are other sums.
+
+    An advance is listed as the payment. Once ERPNext has settled it, its tax belongs to the invoice, and
+    the certificate is still right. So the sum decides whether something is missing.
+    """
+    entries = [row for row in entries if certificate.from_date <= row.withholding_date <= certificate.to_date]
+    if abs(sum(flt(row.withholding_amount) for row in entries) - flt(certificate.tax)) < 0.01:
+        return []
     listed = set(
         frappe.get_all(
             "FBR Withholding Certificate Detail", filters={"parent": certificate.name}, pluck="document"
         )
     )
-    found = (
-        row.taxable_name or row.withholding_name
-        for row in entries
-        if certificate.from_date <= row.withholding_date <= certificate.to_date
-    )
-    return list(dict.fromkeys(name for name in found if name not in listed))
+    documents = {
+        row.taxable_name or row.withholding_name: {row.taxable_name, row.withholding_name} for row in entries
+    }
+    new = [name for name, names in documents.items() if not listed & names]
+    # Or something was cancelled, or more was withheld on what is listed.
+    return new or list(documents) or ["-"]
 
 
 def may_see_party(doctype, name):
@@ -582,10 +628,11 @@ def create_certificates(
     frappe.has_permission(CERTIFICATE, "create", throw=True)
     frappe.has_permission("Company", "read", doc=company, throw=True)
     wanted, changed = get_open_certificates(company, from_date, to_date, section, party_type, party)
-    created = [
-        frappe.get_doc({"doctype": CERTIFICATE, "company": company, **values}).insert().name
-        for values in wanted[:MAX_CERTIFICATES]
-    ]
+    created, deposits = [], Deposits(company, from_date, to_date) if wanted else None
+    for values in wanted[:MAX_CERTIFICATES]:
+        doc = frappe.get_doc({"doctype": CERTIFICATE, "company": company, **values})
+        doc.flags.fbr_deposits = deposits
+        created.append(doc.insert().name)
     return {"created": created, "left": len(wanted) - len(created), "changed": changed}
 
 

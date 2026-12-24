@@ -242,6 +242,13 @@ class TestDeadlines(FBRTestCase):
             weeks = [(str(row.from_date), str(row.due_date), row.amount) for row in get_undeposited("X")]
             self.assertEqual(weeks, [("2026-12-07", "2026-12-20", 50), ("2026-12-21", "2027-01-03", 30)])
 
+            # What is older than a few weeks is one sum.
+            entries[:0] = [entry("d1", "2026-07-06", 10), entry("d2", "2026-09-01", 5)]
+            weeks = [(str(row.from_date), str(row.to_date), row.amount) for row in get_undeposited("X")]
+            self.assertEqual(weeks[0], ("2026-07-06", "2026-09-06", 15))
+            self.assertEqual(len(weeks), 3)
+            del entries[:2]
+
             self.track()
             rows = get_panel(self.company.name)["rows"]
             self.assertEqual([row.days for row in rows], [-4, 1, 7, 10, 22, 25])

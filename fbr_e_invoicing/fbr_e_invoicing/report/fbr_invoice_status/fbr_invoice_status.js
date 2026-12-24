@@ -34,6 +34,11 @@ frappe.query_reports["FBR Invoice Status"] = {
 				"\nNot Posted\nValid\nInvalid\nError\nCancelled\nEdited\nReturn, Not Sent\nPaid in Advance\nNo Value\nAdvance, No Invoice",
 		},
 		{
+			fieldname: "only_missing",
+			label: __("Only What FBR Does Not Have"),
+			fieldtype: "Check",
+		},
+		{
 			fieldname: "pos_profile",
 			label: __("POS Profile"),
 			fieldtype: "Link",
@@ -45,7 +50,7 @@ frappe.query_reports["FBR Invoice Status"] = {
 	],
 	formatter(value, row, column, data, default_formatter) {
 		return column.fieldname === "fbr_status" && value
-			? fbr_e_invoicing.status_badge(value)
+			? fbr_e_invoicing.status_badge(value, data?.sandbox)
 			: default_formatter(value, row, column, data);
 	},
 	...fbr_e_invoicing.report_with_ticks,

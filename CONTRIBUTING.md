@@ -32,6 +32,7 @@ In the folder `fbr_e_invoicing`:
 | `api/fbr_purchase.py`, `fbr_taxpayer.py` | input tax, and the status of customers and suppliers |
 | `api/fbr_withholding.py` | withholding tax: which rate, the statement, deposits and certificates |
 | `api/fbr_withheld_sales_tax.py`, `fbr_sales_tax_certificate.py` | sales tax that is withheld from suppliers, and its certificate |
+| `api/fbr_return.py`, `fbr_annex.py` | the sales tax return, form STR-7, with Annex-A and Annex-C |
 | `api/fbr_deadlines.py` | tax deadlines: when something is due, and reminding people of it |
 | `api/fbr_comparison.py`, `fbr_list.py` | the comparison with the list from FBR's portal |
 | `api/fbr_closing.py`, `fbr_alerts.py` | closings, and reports about failures |
@@ -55,7 +56,9 @@ Scripts that several forms share are pulled in with a line such as `// {% includ
 - **Screens are made of Frappe's own parts.** Take badges, buttons, tables and cards from `fbr_ui.js`. It uses the parts of the current desk, and older ones in the first releases of version 16, which lack them. Name colors and distances by their job, such as `var(--ink-gray-8)`, so that dark mode works. `test_desk_design.py` finds what is outdated.
 - **`Pak Compliance` is an app of its own.** Every new screen needs a place in one of its sidebars. List a document of ERPNext there only if the sidebar of its own module in ERPNext lists it, too. Otherwise Frappe opens it in this app, even for people who come from ERPNext. `test_desk_design.py` checks both. If you change a sidebar or the dock, change its `modified` as well, or `migrate` skips the file.
 - At most one button on a screen is highlighted. On an invoice that is ERPNext's own.
-- Texts that users read go through `_()` or `__()`. Say what to do, not only what is wrong.
+- Texts that users read go through `_()` or `__()`. Say what to do, not only what is wrong. The rows and columns of FBR's own forms stay in FBR's English words.
+- **Translations** use Frappe's own files. `locale/main.pot` lists all texts. `bench create-po-file --app fbr_e_invoicing ur` starts a translation, here into Urdu, and `bench compile-po-to-mo --app fbr_e_invoicing` shows it on the site.
+- The help link of a form is `documentation` in the JSON of its DocType. If you rename a heading of the guides, change the link too: `test_desk_design.py` checks it.
 - Changes that FBR asks for name the rule in a comment, for example `rule 150XC`.
 - Existing tax accounts, templates and rates belong to the user. The app never changes them by itself.
 - `CHANGELOG.md` is written for the people who upgrade.
@@ -73,5 +76,6 @@ GitHub runs the same checks, [Frappe's rules for Semgrep](https://github.com/fra
 ## Releases
 
 1. Set `__version__` in `fbr_e_invoicing/__init__.py` and describe the changes in `CHANGELOG.md`.
-2. When the tests on `develop` have passed, tag the commit: `git tag v1.11.0 && git push upstream v1.11.0`.
-3. GitHub publishes the release with the text from `CHANGELOG.md`.
+2. Write the list of texts for translators again: `bench generate-pot-file --app fbr_e_invoicing`
+3. When the tests on `develop` have passed, tag the commit: `git tag v1.11.0 && git push upstream v1.11.0`.
+4. GitHub publishes the release with the text from `CHANGELOG.md`.

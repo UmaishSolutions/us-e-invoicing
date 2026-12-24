@@ -19,6 +19,7 @@ For the people who write invoices and file returns. Setup, taxes, permissions an
 **Returns and deadlines**
 - [Tax deadlines](#tax-deadlines)
 - [Before the sales tax return](#before-the-sales-tax-return)
+- [The sales tax return](#the-sales-tax-return)
 - [Purchases and input tax](#purchases-and-input-tax)
 - [Comparing with FBR's list](#comparing-with-fbrs-list)
 
@@ -49,7 +50,7 @@ Its modules are on the left edge:
 | Module | What you find there |
 | --- | --- |
 | `FBR E-Invoicing` | the home page, the dashboard, invoices and the queue, customers and suppliers, what is missing in your data, and the records of what was sent |
-| `Tax Return` | tax deadlines, sales tax, input tax, the comparison with FBR's list, and closings |
+| `Tax Return` | tax deadlines, the sales tax return with its annexes, the comparison with FBR's list, and closings |
 | `Withholding Tax` | the quarterly statement, deposits and certificates |
 | `FBR Setup` | the settings, outlets, HS Codes and FBR's other lists |
 
@@ -77,6 +78,19 @@ The boxes above the list count the invoices that need attention, and show the sa
 
 If FBR does not accept an invoice you sent, ERPNext notifies you as well.
 
+In lists and in the report `FBR Invoice Status`, each invoice has an `FBR Status`:
+
+| `FBR Status` | What it means |
+| --- | --- |
+| `Valid` | FBR has accepted the invoice. |
+| `Valid (Test)` | Only FBR's test system has accepted it. It is not a tax invoice. |
+| `Invalid` | FBR refused it. On the dashboard, it is under `Rejected`. |
+| `Error` | It could not be sent, or the answer got lost. On the dashboard, it is under `Could Not Be Sent` or `Look Up in IRIS`. |
+| `Not Posted` | Nobody has posted it, or it still waits in the queue. |
+| `Return, Not Sent` | A return, and your Company [does not send returns](#returns-and-debit-notes). |
+| `Paid in Advance`, `No Value` | There is [nothing to report](#free-items). |
+| `Not for FBR` | `Submit to FBR` is not ticked, or it is an opening invoice. |
+
 `Connections` on an invoice leads to everything that was sent to FBR and answered, and to its place in the queue.
 
 ## Sales Invoices
@@ -92,13 +106,15 @@ In the list of Sales Invoices, tick several and use `Actions > Post to FBR` to s
 
 **Sales to another province**: `Buyer Province` on the FBR tab comes from the customer. Change it if this sale goes elsewhere.
 
-The `FBR` menu also has the following. If you have typed something, it saves the invoice first.
+**Goods at a reduced rate for some buyers only**: use `Rate and SRO` in the `FBR` menu of the invoice, as long as FBR does not have it. It looks up the rate and the SRO in FBR's lists and writes them into one row. They then count before those of the item.
+
+The `FBR` menu also has the following. If you have typed something, the first two save the invoice before they check it.
 
 | Menu | What it does |
 | --- | --- |
 | `Check FBR Data` | Checks the invoice on your own server. Nothing is sent. |
 | `Validate with FBR` | Asks FBR whether it would accept the invoice, without recording it. It also warns if a registered buyer is not on the Active Taxpayers List. |
-| `Show FBR Payload` | Shows exactly what FBR gets. |
+| `Show FBR Payload` | Shows exactly what FBR gets from the invoice as it was last saved. |
 | `Add Further Tax` | On drafts for buyers who are not registered or not active, if there is no further tax yet. Adds it to the taxes and saves the invoice. It is charged on all items, so check them. |
 
 ## POS Invoices
@@ -118,7 +134,7 @@ The FBR tab shows what FBR said and where to look. FBR has not recorded the invo
 | What is wrong | What to do |
 | --- | --- |
 | HS Code or Sale Type | Correct it on the Tax tab of the item. Then use `FBR > Correct Rejected Invoices` there: it lists the rejected invoices that still have the old value, corrects them and sends them again. To correct a single invoice, change the value in its row. |
-| FBR Rate or SRO | Correct the item, then use `Post to FBR` on the invoice. |
+| FBR Rate or SRO | Correct the item, then use `Post to FBR` on the invoice. If only this sale has another one, change it in the row of the invoice. |
 | Number, name, address or registration of the customer | Correct the customer, then use `Post to FBR` on the invoice. |
 | Retail price | The tax changes with it. Correct the price on the item, then cancel the invoice, amend it and correct the price in its row as well. |
 | Taxes, quantities or amounts | Cancel the invoice and amend it. |
@@ -135,7 +151,9 @@ If the connection breaks right after an invoice was sent, nobody knows whether F
 
 1. Look for the invoice in IRIS.
 2. If it is there, use `FBR > Record FBR Invoice Number` and enter the number FBR gave it. For many invoices at once, [compare with FBR's list](#comparing-with-fbrs-list).
-3. If it is not there, use `FBR > Post to FBR`, and confirm that you looked.
+3. If it is not there, use `FBR > Post to FBR`, and confirm that you looked. If you have looked up several, tick them on the dashboard under `Look Up in IRIS` and click `Not in IRIS, Send Again`.
+
+If FBR does not have the invoice and you want to correct or cancel it first, open its entry in the `FBR Queue` and click `Not in IRIS`. Nothing is sent then.
 
 ## Advance receipt invoices
 
@@ -218,7 +236,7 @@ The FBR Dashboard shows what comes next. The whole list is under `Tax Return` > 
 | Advance income tax of a quarter | companies and AOPs by 25 September, 25 December, 25 March and 15 June. Individuals by the 15th of these months (section 147). |
 | Income tax return | by 31 December for companies whose tax year ends from January to June, by 30 September for everybody else (section 118) |
 
-**When something is done**, open it and click `Mark as Done`. You can enter the number of the challan (CPR) or the acknowledgement and the amount, and attach the file. If it does not apply to you, click `Not Needed`. `Show the Figures` opens the report with the amounts.
+**When something is done**, open it and click `Mark as Done`. You can enter the number of the challan (CPR) or the acknowledgement and the amount. To keep the receipt, attach it to the entry. If it does not apply to you, click `Not Needed`. `Show the Figures` opens the report with the amounts, and `Open the Return` the [sales tax return](#the-sales-tax-return) of that month. Once you mark that return as filed and paid, its two entries here are done.
 
 **If FBR extends a date**, change the `Due Date`.
 
@@ -227,7 +245,7 @@ The FBR Dashboard shows what comes next. The whole list is under `Tax Return` > 
 The people in charge are reminded some days before, on the day itself, on the day after, and then every week until it is done.
 
 Good to know:
-- Withheld income tax has no entry in the list, because it depends on your payments. It appears on the dashboard and in the reminders as long as [no deposit](#tax-you-withhold) was entered for a week.
+- Withheld income tax has no entry in the list, because it depends on your payments. It appears on the dashboard and in the reminders as long as [no deposit](#tax-you-withhold) was entered for a week. Weeks more than a month ago are added up in one line.
 - **Provinces have dates of their own for some services.** Ask your tax adviser, and change the date.
 - Nothing is filed or paid by this. You do that in IRIS and at your bank.
 
@@ -244,9 +262,44 @@ The FBR Dashboard has a card `Sales Tax Return` for last month, which shows what
 | whether sales and purchases match FBR's own lists | [Comparing with FBR's list](#comparing-with-fbrs-list) |
 | whether something on a purchase could cost you its input tax | [Purchases and input tax](#purchases-and-input-tax) |
 
-It also shows the [sales tax you have withheld](#sales-tax-you-withhold) from suppliers, which you pay with this return.
+It also shows the [sales tax you have withheld](#sales-tax-you-withhold) from suppliers, which you pay with this return, and whether [the return itself](#the-sales-tax-return) has been calculated and filed.
 
 The card changes nothing at FBR and does not file the return.
+
+## The sales tax return
+
+An `FBR Sales Tax Return` works out the return of a month from your invoices. It has the rows of form STR-7 as FBR has replaced it in November 2026 (SRO 2271(I)/2026), so you see beforehand what you have to pay, and can compare it with what FBR's portal calculates. FBR takes the return only on its portal. The app does not file it.
+
+![The sales tax return of a made-up company](images/sales-tax-return.png)
+
+1. **Create it** under `Tax Return` > `FBR Sales Tax Return`. Choose the month and save.
+2. **Go through `To Check`.** It lists what is still open: invoices that FBR does not have, purchases that are missing in FBR's list, input tax that was left out, and tax that ERPNext cannot put into a row by itself.
+3. **Complete what ERPNext cannot know:**
+
+| Field | What to enter |
+| --- | --- |
+| `Credit Brought Forward` | Row 6. It comes from the return of the month before. Enter it yourself the first time. |
+| `Claim Sales Tax on Services` | Tick it if you claim the provincial sales tax on services you bought. The law allows it, except for services that FBR has excluded (section 2(14)(d) of the Sales Tax Act). |
+| `Limit on Input Tax` | How much of the output tax you can set off: usually 90% (section 8B). SRO 1190(I)/2019 has other limits, such as 95% for wholesalers of yarn. |
+| `No Limit on Input Tax` | Tick it if the same SRO excludes you from the limit, as it does with several sectors. |
+| `Refund Claimed` | Row 29 |
+| `Adjustments` | Everything else, by row. The amount is added to what the invoices say. Enter a minus to take something off. Examples: tax paid at the customs (row 3), input tax on exempt sales (row 7), arrears (row 23). |
+
+4. **Compare it with FBR's portal**, and submit it once the two agree. If invoices were added since you saved it, click `Calculate Again`.
+5. **File the return on the portal**, then click `Mark as Filed`. When it is paid, enter the date and the number of the challan (CPR). The [deadlines](#tax-deadlines) of this month are then done.
+6. **`Create Journal Entry`** makes a draft that moves the month's sales tax from your tax accounts to the `Payable Account`. Check it before you submit it. The payment to FBR is then booked against that account.
+
+**To revise a return**, cancel it and amend it. What was paid on the first one is taken off.
+
+**The annexes** are under `Show`. `Sales` opens the `FBR Sales Tax Report` with the `Layout` `Annex-C`, and `Purchases` the `FBR Input Tax Report` with `Annex-A`. They have FBR's columns in FBR's order, one line for each item. Export them to compare them with the portal, for example in Excel. What only the portal knows stays empty.
+
+Good to know:
+- FBR has not explained the new columns `Gross Value` and `Taxable Value`. The app takes the value without sales tax as the gross value, and the part of it on which sales tax is charged as the taxable value.
+- The tax on purchases from suppliers who are not registered is not claimed. If a [comparison](#comparing-with-fbrs-list) did not find a purchase in FBR's list, its tax is in row 7a, which takes it off again.
+- If there is more credit than you can set off, the rest is carried forward in row 30. On FBR's form, rows 8 and 25 leave it open what happens to a part of it. Compare this row with the portal.
+- Sales tax on services belongs to the return of the province. Only services in Islamabad are taxed by FBR.
+- Not calculated, because only some companies have them: the sectors with fixed values (CNG, steel, ship breaking, electricity to retailers), the petroleum levies and the POS service fee. Enter them as adjustments.
+- The app does not know which purchases the law excludes. Ask your tax adviser before you file the first one.
 
 ## Purchases and input tax
 
@@ -265,7 +318,8 @@ You can only claim the sales tax on a purchase if the supplier has reported the 
 | FBR's list does not have the invoice, or has another amount | [Comparison](#comparing-with-fbrs-list) |
 
 Good to know:
-- `Sales Tax on Services` is provincial. It has its own column, because it does not belong in FBR's return as input tax.
+- `Sales Tax on Services` is provincial and has its own column. You can claim it in FBR's return, except for the services that FBR has excluded (section 2(14)(d)). In the [return](#the-sales-tax-return), you decide that with `Claim Sales Tax on Services`.
+- Tax with the category `Valuation and Total` becomes part of the value of stock and assets, so it is not listed for them.
 - Tax that you book to an expense account counts as not claimed and is left out.
 - Imports have a goods declaration instead of an FBR Invoice Number, so none is asked for.
 - The report cannot know whether the law lets you claim the tax on a purchase at all. Section 8 lists what is excluded. Ask your tax adviser.
@@ -306,7 +360,7 @@ ERPNext calculates the income tax that you withhold from suppliers. The app adds
 
 | Field | Effect |
 | --- | --- |
-| `Supplier Type` | `Company` has the rate for companies, everything else that for individuals and AOPs. |
+| `Supplier Type` | `Company` has the rate for companies, everything else that for individuals and AOPs. ERPNext takes every new supplier for a `Company`. The app warns you if it has a CNIC and no NTN, because then it is probably a person. |
 | `Filer Status (Income Tax)` | `Non-Filer` has the higher rate. All others have the rate of filers. If the status is not known, the app says so: [ask FBR](#active-taxpayers-and-filers). |
 
 Goods are taxed once you have bought for Rs 75,000 from a supplier in the financial year, services from Rs 30,000 on. The tax is then due on the earlier invoices as well, and ERPNext adds it by itself.
@@ -369,7 +423,7 @@ Ask the customer for the certificate. You need it to claim the tax in your retur
 
 ## Preparing items and customers
 
-The report `FBR Data Check` lists the items, customers and tax templates whose invoices FBR would reject, and what is missing. Tick rows and use `Fill In for Selected` to complete many at once.
+The report `FBR Data Check` lists the items, customers and tax templates whose invoices FBR would reject, and what is missing. Tick rows and use `Fill In for Selected` to complete many at once. With the type `Tax Templates`, it also finds tills at which nothing adds sales tax, and taxes on purchases that the input tax report does not count.
 
 **New items get their data from the Item Group.** Enter `HS Code for New Items` and `Sale Type for New Items` there. A group without its own values uses those of the group above it. Items that exist already do not change: choose the `Item Group` as a filter in `FBR Data Check` and fill them in together.
 
@@ -382,7 +436,7 @@ The report `FBR Data Check` lists the items, customers and tax templates whose i
 | `SRO / Schedule No` and `SRO Item Serial No` | For reduced rate and exempt goods. |
 | `FBR Rate` | Only if the rate is not a plain percentage, such as `18% along with rupees 60 per kilogram`. |
 
-`FBR > Rate and SRO` on the item looks up the rate and the SRO in FBR's own lists.
+`FBR > Rate and SRO` on the item looks up the rate and the SRO in FBR's own lists. For a single sale, use it on the [invoice](#sales-invoices).
 
 **Customers:**
 
@@ -445,6 +499,7 @@ Amounts are reported in the currency of the Company.
 | On the invoice | How it is reported |
 | --- | --- |
 | Sales tax, further tax, extra tax | Under its own name. The `FBR Tax Type` of the tax account decides. If that is blank, the name of the account does. |
+| Sales tax on services | As sales tax, because FBR's interface has one field for both. |
 | Excise duty (FED) in sales tax mode | As sales tax. |
 | Other excise duty | As FED. |
 | Sales tax that the customer withholds | As withheld, if it is the whole sales tax. FBR accepts no part of it, so then it is told nothing. The print shows the amount. |
@@ -500,6 +555,7 @@ An administrator [chooses once](administration.md#printing) which formats are us
 | `FBR Debit Note` | [goods you send back](#goods-you-send-back-to-a-supplier) to a supplier |
 | `FBR Comparison Report` | a [comparison with FBR's list](#comparing-with-fbrs-list) |
 | `FBR Closing Report` | a [closing](#closings) |
+| `FBR Sales Tax Return` | the [sales tax return](#the-sales-tax-return) of a month, for approval and for your files |
 | `FBR Withholding Certificate` | a certificate of the [income tax you have withheld](#tax-you-withhold) |
 | `FBR Sales Tax Certificate` | a certificate of the [sales tax you have withheld](#sales-tax-you-withhold), from the Purchase Invoice |
 | `FBR Failure Report` | the [24-hour report](#failures-and-the-24-hour-report) |
@@ -533,16 +589,16 @@ A receipt also shows [tax that the customer has withheld](#tax-that-customers-wi
 
 | Report | What it shows |
 | --- | --- |
-| `FBR Invoice Status` | Every invoice with its status at FBR, its number, how long it has been waiting, and why. Tick invoices and click `Post Selected to FBR` to send them. Filter by `POS Profile` to see one till. |
-| `FBR Sales Tax Report` | Sales and taxes by item, for the monthly return. Choose `Goods` under `Sales Tax On` for the return to FBR. Choose `Services` and a province for the return to its authority. |
-| `FBR Input Tax Report` | Purchases with the taxes on them, and what could keep FBR from accepting the [input tax](#purchases-and-input-tax). |
+| `FBR Invoice Status` | Every invoice with its status at FBR, its number, how long it has been waiting, and why. Tick invoices and click `Post Selected to FBR` to send them. Filter by `POS Profile` to see one till, or tick `Only What FBR Does Not Have`. |
+| `FBR Sales Tax Report` | Sales and taxes by item, for the monthly return. Choose `Goods` under `Sales Tax On` for the return to FBR. Choose `Services` and a province for the return to its authority. The `Layout` `Annex-C` has the columns of [FBR's annex](#the-sales-tax-return). |
+| `FBR Input Tax Report` | Purchases with the taxes on them, and what could keep FBR from accepting the [input tax](#purchases-and-input-tax). The `Layout` `Annex-A` has the columns of [FBR's annex](#the-sales-tax-return). |
 | `FBR Withholding Statement` | Income tax you have [withheld](#tax-you-withhold), with the deposits, for the quarterly statement. |
-| `FBR Data Check` | Items, customers and tax templates that need attention. |
+| `FBR Data Check` | Items, customers, tax templates and tills that need attention. |
 | `FBR Taxpayer Status` | Customers or suppliers with their numbers, whether they are [active taxpayers and filers](#active-taxpayers-and-filers), and what to do about it. |
 
 ## Closings
 
-FBR wants the sales of every day, week and month closed (rule 150R(4)(f)). The app does this every night for the day before, and for the week or month that ended with it, once the Company is in `Production` mode. If the server was off, it catches up on up to 62 days. You can also create an `FBR Closing` yourself when a period is over.
+FBR wants the sales of every day, week and month closed (rule 150R(4)(f)). The app does this every night for the day before, and for the week or month that ended with it, once the Company is in `Production` mode. If the server was off, it catches up on up to 62 days. If a night fails, the dashboard says so. You can also create an `FBR Closing` yourself when a period is over.
 
 A closing shows the sales in ERPNext next to what FBR accepted. `To Check` lists:
 - invoices without an FBR Invoice Number, rejected invoices and drafts

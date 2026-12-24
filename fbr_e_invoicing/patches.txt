@@ -23,3 +23,5 @@ fbr_e_invoicing.patches.v1_8.merge_provincial_reports
 fbr_e_invoicing.patches.v1_8.mark_invoices_without_value
 fbr_e_invoicing.patches.v1_10.set_new_settings
 fbr_e_invoicing.patches.v1_15.become_an_app_of_its_own
+fbr_e_invoicing.patches.v1_17.remember_live_site
+fbr_e_invoicing.patches.v1_17.separate_tax_on_services

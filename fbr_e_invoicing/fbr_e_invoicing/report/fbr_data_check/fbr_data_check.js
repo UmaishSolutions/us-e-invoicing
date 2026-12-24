@@ -72,6 +72,12 @@ frappe.query_reports["FBR Data Check"] = {
 	],
 	...fbr_e_invoicing.report_with_ticks,
 	onload(report) {
+		if (
+			!Object.keys(FBR_BULK_FIELDS).some((name) =>
+				frappe.model.can_write(FBR_BULK_FIELDS[name].doctype)
+			)
+		)
+			return;
 		report.page.add_inner_button(__("Fill In for Selected"), () => fbr_fill_in(report));
 	},
 };
@@ -79,7 +85,7 @@ frappe.query_reports["FBR Data Check"] = {
 function fbr_fill_in(report) {
 	const target = FBR_BULK_FIELDS[report.get_filter_value("check_for")];
 	if (!target) {
-		frappe.msgprint(__("Open a tax template to change it."));
+		frappe.msgprint(__("These are changed one at a time. Open the one that you want to correct."));
 		return;
 	}
 	const names = fbr_e_invoicing.get_ticked_rows(report).map((row) => row.name);

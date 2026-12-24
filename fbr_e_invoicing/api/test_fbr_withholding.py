@@ -140,6 +140,26 @@ class TestRates(WithholdingTestCase):
         self.assertEqual({row.withholding_name for row in rows}, {second.name})
         self.assertEqual(sum(row.withholding_amount for row in rows), 4130)
 
+    def test_person_who_was_entered_as_a_company(self):
+        """ERPNext takes every new supplier for a Company."""
+        person = {"tax_id": "35201-1234567-1", "custom_cnic": None}
+        name = self.new_supplier(**person)
+        self.assertIn("probably a person", self.get_messages())
+        frappe.clear_messages()
+        doc = frappe.get_doc("Supplier", name)
+        doc.save()
+        self.assertEqual(self.get_messages(), "")
+        self.new_supplier(supplier_type="Individual", **person)
+        self.new_supplier()
+        self.assertNotIn("probably a person", self.get_messages())
+        self.buy(100000, name)
+        [entry] = withholding.get_entries(self.company.name, nowdate(), nowdate())
+        party = frappe._dict(frappe.get_doc("Supplier", name).as_dict())
+        self.assertTrue(withholding.is_person_as_company("Supplier", party))
+        rows = execute({"company": self.company.name, "from_date": nowdate(), "to_date": nowdate()})[1]
+        self.assertEqual([row.withholding_name for row in rows], [entry.withholding_name])
+        self.assertIn("Supplier Type is Company", rows[0].what_to_check)
+
     def test_category_of_the_item(self):
         self.addCleanup(frappe.clear_document_cache, "Item", self.item)
         frappe.db.set_value("Item", self.item, "purchase_tax_withholding_category", SERVICES)
@@ -430,6 +450,24 @@ class TestDepositsAndCertificates(WithholdingTestCase):
         doc.cancel()
         again = self.certificate().insert()
         self.assertEqual(again.signed_by, "Ayesha Example")
+
+    def test_certificate_that_is_still_right(self):
+        """An advance is listed as the payment. Once it is settled, its tax belongs to the invoice."""
+        first = self.buy(100000)
+        self.deposit(5900)
+        doc = self.certificate().insert()
+        doc.submit()
+        period = (self.company.name, nowdate(), nowdate())
+        self.assertEqual(withholding.get_open_certificates(*period), ([], []))
+        frappe.db.set_value(
+            "FBR Withholding Certificate Detail", {"parent": doc.name}, "document", "ACC-PAY-00001"
+        )
+        self.assertEqual(withholding.get_open_certificates(*period), ([], []))
+        # Another sum: something is missing.
+        second = self.buy(50000)
+        _wanted, changed = withholding.get_open_certificates(*period)
+        self.assertIn(second.name, frappe.as_json(changed))
+        self.assertIn(first.name, frappe.as_json(changed))
 
     def test_nothing_to_certify(self):
         self.assertRaisesRegex(frappe.ValidationError, "Nothing was withheld", self.certificate().insert)

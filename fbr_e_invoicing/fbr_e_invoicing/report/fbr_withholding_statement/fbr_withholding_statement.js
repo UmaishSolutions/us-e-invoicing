@@ -92,7 +92,7 @@ frappe.query_reports["FBR Withholding Statement"] = {
 				indicator: "orange",
 				message: fbr_e_invoicing.stack(
 					__(
-						"These documents were entered later. Click Update on a draft. Cancel and amend what has been submitted."
+						"What was withheld has changed since. Click Update on a draft. Cancel and amend what has been submitted."
 					),
 					fbr_e_invoicing.table(
 						certificates.map((row) => [
@@ -100,7 +100,7 @@ frappe.query_reports["FBR Withholding Statement"] = {
 							fbr_e_invoicing.escape(row.party_name),
 							fbr_e_invoicing.escape(row.documents.join(", ")),
 						]),
-						{ headings: [__("Certificate"), __("Name"), __("Missing Documents")] }
+						{ headings: [__("Certificate"), __("Name"), __("Documents to Look At")] }
 					)
 				),
 				wide: true,

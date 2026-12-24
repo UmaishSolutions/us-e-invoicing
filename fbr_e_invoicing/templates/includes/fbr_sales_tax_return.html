@@ -1,0 +1,66 @@
+{#- The rows of form STR-7, SRO 2271(I)/2026, that say something. FBR's portal has the return itself. -#}
+{%- from "fbr_e_invoicing/templates/includes/fbr_numbers.html" import amount -%}
+{%- from "fbr_e_invoicing/templates/includes/fbr_print_parts.html" import letterhead, page_foot, signatures, style -%}
+{%- set head = get_fbr_letterhead(doc) -%}
+{%- set totals = ["5", "8", "15", "17", "32", "35", "37"] -%}
+{{ style(head.colors) }}
+<style>
+    .fbr-return .fbr-box { font-size: 10px; }
+    .fbr-return .fbr-box .number { width: 6%; }
+    .fbr-return .fbr-box .right, .fbr-return .fbr-box .num { width: 15%; }
+    .fbr-return .to-check { white-space: pre-line; word-wrap: break-word; }
+</style>
+<div class="fbr-print fbr-return">
+    {{ letterhead(head) }}
+    <div class="fbr-title">{{ doc.get_heading() }}, {{ doc.get_period_text() }}</div>
+    {% if doc.docstatus != 1 %}<div class="fbr-notice">{{ _("Cancelled") if doc.docstatus == 2 else _("Draft") }}</div>{% endif %}
+    <table class="fbr-box">
+        <tr><td class="fbr-label">{{ _("Reference") }}</td><td>{{ doc.name | e }}</td></tr>
+        <tr><td class="fbr-label">{{ _("Calculated On") }}</td><td>{{ frappe.utils.format_datetime(doc.calculated_on) }}</td></tr>
+        {% if doc.filed_on %}<tr><td class="fbr-label">{{ _("Filed On") }}</td><td>{{ frappe.utils.format_date(doc.filed_on) }}</td></tr>{% endif %}
+        {% if doc.paid_on %}<tr><td class="fbr-label">{{ _("Paid On") }}</td><td>{{ frappe.utils.format_date(doc.paid_on) }}{% if doc.cpr_no %}, {{ _("CPR No") }} {{ doc.cpr_no | e }}{% endif %}</td></tr>{% endif %}
+    </table>
+
+    {% for section, lines in doc.lines | groupby("section") | sort(attribute="1.0.idx") %}
+    {#- What is paid has no value next to it. -#}
+    {%- set with_values = lines | selectattr("gross_value") | list -%}
+    <table class="fbr-box">
+        <thead><tr>
+            <th class="number">{{ _("Row") }}</th><th>{{ section | e }} ({{ doc.currency | e }})</th>
+            {% if with_values %}<th class="right">{{ _("Gross Value") }}</th><th class="right">{{ _("Taxable Value") }}</th>{% endif %}
+            <th class="right">{{ _("Sales Tax") }}</th>
+        </tr></thead>
+        <tbody>
+        {% for line in lines if line.row in totals or line.gross_value or line.taxable_value or line.sales_tax %}
+            <tr{% if line.row in totals %} class="strong"{% endif %}>
+                <td class="number">{{ line.row }}</td><td>{{ line.description | e }}</td>
+                {% if with_values %}
+                <td class="num">{% if line.gross_value %}{{ amount(line.gross_value) }}{% endif %}</td>
+                <td class="num">{% if line.taxable_value %}{{ amount(line.taxable_value) }}{% endif %}</td>
+                {% endif %}
+                <td class="num">{% if line.sales_tax or line.row in totals %}{{ amount(line.sales_tax) }}{% endif %}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% endfor %}
+
+    {% if doc.adjustments %}
+    <table class="fbr-box">
+        <thead><tr><th class="number">{{ _("Row") }}</th><th>{{ _("Adjustments") }}</th><th class="right">{{ _("Value Excl. Sales Tax") }}</th><th class="right">{{ _("Sales Tax") }}</th></tr></thead>
+        <tbody>
+        {% for line in doc.adjustments %}
+            <tr><td class="number">{{ line.row }}</td><td>{{ line.reason | e }}</td><td class="num">{{ amount(line.value) }}</td><td class="num">{{ amount(line.amount) }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
+    {% if doc.to_check %}
+    <p><b>{{ _("To Check") }}</b></p>
+    <p class="to-check">{{ doc.to_check | e }}</p>
+    {% endif %}
+    <p class="small">{{ _("Calculated in ERPNext with the rows of form STR-7. The return itself is filed on FBR's portal.") }}</p>
+    {{ signatures([_("Prepared By"), _("Approved By")]) }}
+</div>
+{{ page_foot(doc.name) }}

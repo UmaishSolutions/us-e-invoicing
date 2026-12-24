@@ -76,7 +76,7 @@ MONTHS = (
     "December",
 )
 DAYS_AHEAD = 92
-# What was withheld longer ago is the business of the report FBR Withholding Statement.
+# What was withheld longer ago is listed as one sum.
 WEEKS_BACK = 5
 MAX_SHOWN = 6
 
@@ -219,15 +219,27 @@ def follow_settings(doc, method=None):
         create_deadlines(doc)
 
 
+def mark_done(company, obligation, to_date, **values):
+    """What is entered elsewhere, such as on the return itself, need not be entered here again."""
+    filters = {"company": company, "obligation": obligation, "to_date": to_date, "status": OPEN}
+    if name := frappe.db.get_value(DEADLINE, filters):
+        doc = frappe.get_doc(DEADLINE, name)
+        doc.update({"status": DONE, **values})
+        doc.save(ignore_permissions=True)
+
+
 # ============================================================
 # WITHHELD INCOME TAX
 # ============================================================
 
 
 def get_undeposited(company):
-    """[{from_date, to_date, due_date, amount}]: the weeks whose withheld income tax was not deposited."""
+    """[{from_date, to_date, due_date, amount}]: the weeks whose withheld income tax was not deposited.
+    Older ones of the tax year are summed up. Until October, those of the last year are among them."""
     today = getdate()
-    from_date = getdate(add_days(today, -today.weekday() - 7 * WEEKS_BACK))
+    first_week = getdate(add_days(today, -today.weekday() - 7 * WEEKS_BACK))
+    before = getdate(add_days(today, -DAYS_AHEAD))
+    from_date = getdate(f"{before.year - (before.month < 7)}-07-01")
     entries = get_entries(company, from_date, today)
     if not entries:
         return []
@@ -235,7 +247,7 @@ def get_undeposited(company):
     weeks = defaultdict(float)
     for entry in entries:
         weeks[get_due_date(entry.withholding_date)] += deposits.get_open(entry)
-    return [
+    rows = [
         frappe._dict(
             from_date=getdate(add_days(due_date, -13)),
             to_date=getdate(add_days(due_date, -7)),
@@ -245,6 +257,11 @@ def get_undeposited(company):
         for due_date, amount in sorted(weeks.items())
         if amount >= Deposits.TOLERANCE
     ]
+    older = [row for row in rows if row.from_date < first_week]
+    if len(older) < 2:
+        return rows
+    total = frappe._dict(older[0], to_date=older[-1].to_date, amount=flt(sum(row.amount for row in older), 2))
+    return [total, *rows[len(older) :]]
 
 
 # ============================================================

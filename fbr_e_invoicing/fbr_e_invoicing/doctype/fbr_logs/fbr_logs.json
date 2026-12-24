@@ -4,6 +4,7 @@
  "autoname": "hash",
  "creation": "2025-08-28 15:39:08.472896",
  "doctype": "DocType",
+ "documentation": "https://github.com/UmaishSolutions/us-e-invoicing/blob/develop/docs/user-guide.md#when-fbr-rejects-an-invoice",
  "engine": "InnoDB",
  "field_order": [
   "document_section",
@@ -225,7 +226,7 @@
  "in_create": 1,
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-24 01:00:00.000000",
+ "modified": "2026-12-26 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "FBR E-Invoicing",
  "name": "FBR Logs",

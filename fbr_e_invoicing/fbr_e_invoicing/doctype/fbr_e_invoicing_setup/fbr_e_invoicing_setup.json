@@ -3,6 +3,7 @@
  "allow_rename": 0,
  "creation": "2025-06-25 17:27:12.135840",
  "doctype": "DocType",
+ "documentation": "https://github.com/UmaishSolutions/us-e-invoicing/blob/develop/docs/administration.md",
  "engine": "InnoDB",
  "field_order": [
   "master_data_section",
@@ -21,7 +22,8 @@
   "print_section",
   "choose_print_formats",
   "tax_setup_section",
-  "setup_tax_accounts_templates"
+  "setup_tax_accounts_templates",
+  "live_site"
  ],
  "fields": [
   {
@@ -127,12 +129,20 @@
    "fieldname": "setup_tax_accounts_templates",
    "fieldtype": "Button",
    "label": "Create Missing Accounts and Templates"
+  },
+  {
+   "fieldname": "live_site",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Site That Reports to FBR",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-24 12:00:00.000000",
+ "modified": "2026-12-26 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "FBR E-Invoicing",
  "name": "FBR E-Invoicing Setup",

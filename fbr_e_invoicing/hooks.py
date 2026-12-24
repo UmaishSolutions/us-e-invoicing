@@ -76,6 +76,7 @@ doc_events = {
         "validate": [
             "fbr_e_invoicing.api.fbr_taxpayer.on_party_validate",
             "fbr_e_invoicing.api.fbr_withholding.set_group_of_party",
+            "fbr_e_invoicing.api.fbr_withholding.warn_about_type",
         ]
     },
     "Item": {"before_validate": "fbr_e_invoicing.api.fbr_item.take_over_from_group"},

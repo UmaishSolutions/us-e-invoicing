@@ -3,6 +3,9 @@
 
 from frappe.model.document import Document
 
+from fbr_e_invoicing.utils import get_copy_message, is_copy
+
 
 class FBREInvoicingSetup(Document):
-    pass
+    def onload(self):
+        self.set_onload("copy_message", get_copy_message() if is_copy() else "")

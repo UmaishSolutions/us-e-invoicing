@@ -82,6 +82,14 @@ Object.assign(fbr_e_invoicing, {
 		);
 		const settled = flt(doc.paid_amount) + entered.income_tax + entered.sales_tax;
 
+		// The rate is one of the amount that is settled, so the tax follows both.
+		const apply_rate = () => {
+			const rate = flt(dialog.get_value("rate"));
+			if (rate > 0) {
+				const amount = Math.round((flt(dialog.get_value("settled")) * rate) / 100);
+				dialog.set_value("income_tax", amount);
+			}
+		};
 		const show_received = () => {
 			const values = dialog.get_values(true) || {};
 			const received = flt(values.settled) - flt(values.income_tax) - flt(values.sales_tax);
@@ -111,6 +119,10 @@ Object.assign(fbr_e_invoicing, {
 				amount_field("settled", __("Amount Settled, With the Tax"), settled, {
 					reqd: 1,
 					description: __("What the invoices are paid with altogether"),
+					change() {
+						apply_rate();
+						show_received();
+					},
 				}),
 				{ fieldtype: "Section Break", label: __("Income Tax") },
 				{
@@ -118,13 +130,7 @@ Object.assign(fbr_e_invoicing, {
 					fieldtype: "Percent",
 					label: __("Rate"),
 					description: __("Calculates the amount. Leave it blank to enter the amount."),
-					change() {
-						const rate = flt(dialog.get_value("rate"));
-						if (rate > 0) {
-							const amount = (flt(dialog.get_value("settled")) * rate) / 100;
-							dialog.set_value("income_tax", Math.round(amount));
-						}
-					},
+					change: apply_rate,
 				},
 				{ fieldtype: "Column Break" },
 				amount_field("income_tax", __("Amount Withheld"), entered.income_tax),

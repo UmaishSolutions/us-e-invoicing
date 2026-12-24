@@ -253,6 +253,41 @@ class TestWithheldSalesTax(FBRTestCase):
         print_data = frappe.get_attr("fbr_e_invoicing.api.fbr_notes.get_debit_note_data")(note)
         self.assertEqual((print_data.total, print_data.other), (1000, 0))
 
+    def test_return_of_what_somebody_has_chosen(self):
+        """5% of a service, because somebody knew better than the item."""
+        from erpnext.controllers.sales_and_purchase_return import make_return_doc
+
+        service = self._item("_FBR Consulting", None, custom_hs_code=None)
+        items = [{"item_code": service, "qty": 4, "rate": 1000}]
+        doc = self.purchase(self.supplier, taxes=(), items=items, **{CHOICE_FIELD: OF_VALUE})
+        self.assertEqual(self.get_withheld(doc), {ACCOUNT: 200})
+        note = make_return_doc("Purchase Invoice", doc.name)
+        note.items[0].qty = -1
+        note.submit()
+        self.assertEqual(self.get_withheld(note), {ACCOUNT: -50})
+
+    def test_deduction_by_hand_does_not_lower_the_income_tax(self):
+        self.set_company(**{COMPANY_FIELD: 0})
+        category = {"tax_withholding_category": "WHT 153(1)(a) Goods"}
+        supplier = self.new_supplier("_FBR Taxed", ACTIVE, **category)
+        by_hand = {
+            "category": "Total",
+            "add_deduct_tax": "Deduct",
+            "charge_type": "Actual",
+            "account_head": self.account(ACCOUNT),
+            "description": "Withheld",
+            "tax_amount": 3600,
+        }
+        amounts = []
+        for more in ([], [by_hand]):
+            doc = self.purchase(supplier, rate=100000, submit=False, apply_tds=1)
+            for row in more:
+                doc.append("taxes", row)
+            doc.save()
+            amounts.append(sum(row.tax_amount for row in doc.taxes if row.is_tax_withholding_account))
+        self.assertGreater(amounts[0], 0)
+        self.assertEqual(amounts[0], amounts[1])
+
     def test_what_is_pointed_out(self):
         def save(supplier, **values):
             frappe.clear_messages()

@@ -129,16 +129,25 @@ Object.assign(fbr_e_invoicing, {
 		return true;
 	},
 
-	confirm_second_post(docname) {
+	confirm_second_post(...docnames) {
 		return new Promise((resolve) => {
 			const dialog = frappe.warn(
-				__("FBR may already have this invoice"),
-				__(
-					"The answer to the last attempt for {0} was lost. Look the invoice up in IRIS first. If it is there, use Record FBR Invoice Number. Sent again, it would be reported twice.",
-					[fbr_e_invoicing.bold(docname)]
-				),
+				docnames.length === 1
+					? __("FBR may already have this invoice")
+					: __("FBR may already have these invoices"),
+				docnames.length === 1
+					? __(
+							"The answer to the last attempt for {0} was lost. Look the invoice up in IRIS first. If it is there, use Record FBR Invoice Number. Sent again, it would be reported twice.",
+							[fbr_e_invoicing.bold(docnames[0])]
+					  )
+					: __(
+							"The answers to the last attempts for {0} invoices were lost. Look up each of them in IRIS first. For those that are there, use Record FBR Invoice Number. Sent again, they would be reported twice.",
+							[docnames.length]
+					  ),
 				() => resolve(true),
-				__("It Is Not in IRIS, Send Again")
+				docnames.length === 1
+					? __("It Is Not in IRIS, Send Again")
+					: __("They Are Not in IRIS, Send Again")
 			);
 			dialog.on_hide = () => resolve(false);
 		});
@@ -161,8 +170,9 @@ Object.assign(fbr_e_invoicing, {
 		return indexes.map((index) => report.data[index]).filter(Boolean);
 	},
 
-	// Send several invoices now. `rows`: [{doctype, name}]
-	async post_many(rows) {
+	// Send several invoices now. `rows`: [{doctype, name}]. `confirmed`: somebody has looked them up in
+	// IRIS, and FBR does not have them.
+	async post_many(rows, confirmed = false) {
 		const queued = [];
 		const skipped = [];
 		try {
@@ -172,7 +182,7 @@ Object.assign(fbr_e_invoicing, {
 				for (let start = 0; start < docnames.length; start += 100) {
 					const result = await fbr_e_invoicing.call(
 						"fbr_queue.post_invoices_to_fbr",
-						{ doctype, docnames: docnames.slice(start, start + 100) },
+						{ doctype, docnames: docnames.slice(start, start + 100), confirmed },
 						__("Adding the invoices to the queue...")
 					);
 					queued.push(...result.queued);

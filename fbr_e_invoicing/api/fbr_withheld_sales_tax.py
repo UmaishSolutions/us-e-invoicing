@@ -83,7 +83,8 @@ class WithheldSalesTax:
     def calculate_taxes_and_totals(self):
         rows = [row for row in self.get("taxes") or [] if cint(row.get(ROW_FIELD))]
         if not rows and not is_used(self.company):
-            return super().calculate_taxes_and_totals()
+            super().calculate_taxes_and_totals()
+            return self._keep_out_of_income_tax()
 
         kept_back = sum(flt(row.tax_amount) for row in rows)
         for row in rows:
@@ -94,6 +95,7 @@ class WithheldSalesTax:
         amounts = get_amounts(self, rule)
         self.set(RULE_FIELD, rule if amounts else None)
         if not amounts:
+            self._keep_out_of_income_tax()
             return self._pay_in_full_again(to_pay - kept_back)
 
         for kind, amount in amounts.items():
@@ -109,12 +111,15 @@ class WithheldSalesTax:
             super().calculate_taxes_and_totals()
         finally:
             self.additional_discount_percentage = percentage
-        # The deduction lowers neither the base of income tax nor the taxes of the single rows.
-        self._item_wise_tax_details = [
-            row
-            for row in self.get("_item_wise_tax_details") or []
-            if not (row.get("tax") and cint(row.get("tax").get(ROW_FIELD)))
-        ]
+        self._keep_out_of_income_tax()
+
+    def _keep_out_of_income_tax(self):
+        """The deduction lowers neither the base of income tax nor the taxes of the single rows. That goes
+        for one that somebody has entered as well."""
+        details = self.get("_item_wise_tax_details") or []
+        kept = [row for row in details if not (row.get("tax") and _is_withheld(row.get("tax")))]
+        if len(kept) < len(details):
+            self._item_wise_tax_details = kept
 
     def _pay_in_full_again(self, *former_totals):
         """An invoice that is paid at once has to be paid without what is kept back."""
@@ -128,6 +133,12 @@ class WithheldSalesTax:
             self.paid_amount * flt(self.conversion_rate or 1), self.precision("base_paid_amount")
         )
         self._calculate_with_rows()
+
+
+def _is_withheld(tax):
+    return cint(tax.get(ROW_FIELD)) or (
+        tax.get("add_deduct_tax") == "Deduct" and _get_kind(tax.account_head) == "Sales Tax Withheld"
+    )
 
 
 def get_total(doc):
@@ -171,11 +182,17 @@ def get_rule(doc):
         return NOTHING
     if cint(doc.get("is_return")) and doc.get("return_against"):
         # What was kept back goes back in the same proportion.
-        original = frappe.db.get_value("Purchase Invoice", doc.return_against, RULE_FIELD)
-        return cstr(original) or NOTHING
+        return cstr(_get_original(doc, RULE_FIELD)) or NOTHING
     if not is_used(doc.company):
         return NOTHING
     return choice or (OF_VALUE if is_inactive(get_supplier(doc.supplier)) else NOTHING)
+
+
+def _get_original(doc, fieldname):
+    """From the invoice that this one is a return against."""
+    if not (cint(doc.get("is_return")) and doc.get("return_against")):
+        return None
+    return frappe.db.get_value("Purchase Invoice", doc.return_against, fieldname)
 
 
 def get_amounts(doc, rule):
@@ -183,8 +200,9 @@ def get_amounts(doc, rule):
     amounts = defaultdict(float)
     if rule == OF_VALUE:
         goods = [item for item in doc.items if is_taxable_good(item.item_code)]
-        # Somebody who chooses it knows better what the rows are about.
-        if not goods and doc.get(CHOICE_FIELD) == OF_VALUE:
+        # Somebody who chooses it knows better what the rows are about. A return has no choice of its own.
+        choice = doc.get(CHOICE_FIELD) or _get_original(doc, CHOICE_FIELD)
+        if not goods and choice == OF_VALUE:
             goods = doc.items
         amounts["Sales Tax"] = sum(flt(item.net_amount) for item in goods) * VALUE_RATE / 100
     elif rule in SHARES:
@@ -199,13 +217,10 @@ def get_amounts(doc, rule):
 
 def _get_kind(account):
     """The kind of a tax, also if it is booked as a cost."""
-    from fbr_e_invoicing.api.fbr_tax import SALES_TAX, SERVICE_TAX, get_bucket_by_name, is_for_services
+    from fbr_e_invoicing.api.fbr_tax import get_account, get_bucket_by_name
 
-    name, account_type, kind = frappe.get_cached_value(
-        "Account", account, ["account_name", "account_type", "custom_fbr_tax_type"]
-    )
-    kind = kind or get_bucket_by_name(name, account_type)
-    return SERVICE_TAX if kind == SALES_TAX and is_for_services(name) else kind
+    row = get_account(account)
+    return row.custom_fbr_tax_type or get_bucket_by_name(row.account_name, row.account_type)
 
 
 def get_supplier(name):

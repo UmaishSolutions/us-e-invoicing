@@ -1,5 +1,52 @@
 # Changelog
 
+## 1.17.0 (December 2026)
+
+The app now calculates your monthly sales tax return, in the form that FBR has introduced in November 2026. Copies of your site no longer report to FBR, and many corrections make taxes, purchases and withholding tax more exact.
+
+### After upgrading
+
+1. **Copies of your site.** The app now remembers which site reports real invoices, and a copy of it sends nothing. When you upgrade, a site with a Company in `Production` mode is taken for the real one. If you have a copy for tests that is still in this mode, change it to `Sandbox Testing`. [More about copies and backups](docs/administration.md#copies-and-backups)
+2. **Invoices that charge no sales tax.** If the item tax template of an item has a sales tax, but the taxes table of the invoice has none, the invoice is stopped now. Before, FBR was told about a tax that the customer was not charged. At a till, the sale goes on with a warning. Open `FBR Data Check` with the type `Tax Templates`: it names the POS Profiles at which nothing adds sales tax.
+3. **Sales tax of the provinces.** `FBR Tax Type` on the Account has a new choice, `Sales Tax on Services`. The app sets it on accounts that had `Sales Tax` and whose name says that they are for services. If you have others, choose it yourself. Sales tax on services in Islamabad now counts as tax of FBR, which it is.
+4. **Input tax on stock and assets.** Tax with the category `Valuation and Total` is no longer counted as input tax for them, because ERPNext adds it to their value. If you claim this tax, change the category to `Total` in your purchase tax templates.
+5. **Withheld income tax.** The dashboard and the reminders now also show weeks without a deposit that are more than a month old. `FBR Withholding Statement` points out suppliers who have only a CNIC but are entered as a `Company`: people have a higher rate.
+
+### New
+
+- `FBR Sales Tax Return`: the return of a month in the rows of form STR-7 (SRO 2271(I)/2026), with what is still open, the limit on input tax, credit carried forward, revised returns, a print for approval, and a draft of the Journal Entry. You still file it on FBR's portal. [How it works](docs/user-guide.md#the-sales-tax-return)
+- `Layout` in `FBR Sales Tax Report` and `FBR Input Tax Report`: the columns of FBR's Annex-C and Annex-A, to compare them with the portal
+- `FBR > Rate and SRO` on invoices: a rate and an SRO for a single row, if only some buyers get goods at a reduced rate
+- `Not in IRIS` in the `FBR Queue`, for an invoice whose answer was lost and that FBR does not have: you can then correct or cancel it. On the dashboard, several of them can be sent again together.
+- `Database Was Restored` on `FBR E-Invoicing Setup`: after a backup was restored, invoices that FBR may have since are not sent a second time
+- Dashboard: notices when no background worker takes the waiting invoices, when the days are no longer closed, and when the site is a copy
+- `FBR Data Check` finds tills without sales tax, and taxes on purchases that are missing in `FBR Input Tax Report`
+- `Only What FBR Does Not Have` in `FBR Invoice Status`
+- `Help` on the forms and lists of the app leads to the right part of the guides.
+- The app can be translated with Frappe's own tools: `locale/main.pot` lists all of its texts.
+
+### Changed
+
+- The app asks once more before a Company changes to `Production` mode.
+- If FBR refuses the token or the NTN of the seller, the invoices wait in the queue. Before, each of them was marked as rejected.
+- Invoices that only FBR's test system has accepted are shown as `Valid (Test)`.
+- An invoice that FBR may already have can no longer be deleted from the queue. When the `Mode` of the Company changes, it stays there too.
+- When you submit an invoice on a later day, the last day for an early payment discount moves as well, and the app reminds you of the exchange rate.
+- The SRO of an item is not sent if you sell it at the standard rate.
+- The new item, customer and supplier dialogs ask for the HS Code, the province and the numbers that FBR needs.
+- `Create Certificates` is much faster with many suppliers. It no longer reports a certificate as incomplete after an advance was settled with its invoice.
+- The daily email about open invoices has a table with headings, and says how many more there are.
+
+### Fixed
+
+- Customs duty, cess and advance tax whose account has the type `Tax` were taken for sales tax.
+- A return of a purchase on which you had chosen `5% of the Value` yourself did not give the sales tax back.
+- Sales tax that you withheld with a row of your own in the taxes table lowered the income tax to withhold.
+- `Tax Withheld by Customer`: the tax did not follow when you changed the amount.
+- If one invoice in the queue could not be cleared up after a restart, the others waited behind it.
+- If a ledger had the name of a group of accounts that the app needs, some tax accounts were not created, and nobody was told.
+- The user guide said that sales tax on services is never input tax at FBR. The law allows it, except for the services that FBR has excluded.
+
 ## 1.16.0 (December 2026)
 
 Two duties are new in the app: the sales tax that you withhold from suppliers, and the dates on which taxes and returns are due. Many corrections make sending, failure reports, withholding tax and the reports more reliable.

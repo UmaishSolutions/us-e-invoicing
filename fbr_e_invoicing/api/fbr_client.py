@@ -36,6 +36,10 @@ NOT_SENT = {CONFIG_ERROR, NETWORK_ERROR, SERVICE_UNAVAILABLE, UNAUTHORIZED}
 # The invoice itself was rejected, by FBR or by the checks before it is sent.
 REJECTED = {PAYLOAD_ERROR, BUSINESS_INVALID, HTTP_VALIDATION_ERROR}
 
+# What FBR has against the seller or the token, not against the invoice: error codes of the DI API, v1.12.
+# The next invoice would get the same answer.
+SELLER_ERRORS = {"0001", "0082", "0083", "0108", "0401"}
+
 FAILURE_BY_HTTP_STATUS = {
     400: HTTP_VALIDATION_ERROR,
     401: UNAUTHORIZED,
@@ -142,6 +146,8 @@ def _read_answer(answer, validate_only, row_numbers):
         return _get_unconfirmed(text[:300], response, code)
 
     if not is_accepted(validation):
+        if _is_about_seller(validation):
+            return get_failure(UNAUTHORIZED, "", response, code)
         for row in validation.get("invoiceStatuses") or []:
             position = cint(row.get("itemSNo")) if isinstance(row, dict) else 0
             if 0 < position <= len(row_numbers):
@@ -193,6 +199,11 @@ def is_accepted(validation):
         for row in validation.get("invoiceStatuses") or []
         if isinstance(row, dict)
     )
+
+
+def _is_about_seller(validation):
+    rows = [row for row in validation.get("invoiceStatuses") or [] if isinstance(row, dict)]
+    return any(cstr(row.get("errorCode")).strip().zfill(4) in SELLER_ERRORS for row in [validation, *rows])
 
 
 def _never_arrived(error, body):

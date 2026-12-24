@@ -34,6 +34,13 @@ frappe.query_reports["FBR Input Tax Report"] = {
 			options: "Supplier",
 		},
 		{
+			fieldname: "layout",
+			label: __("Layout"),
+			fieldtype: "Select",
+			// The columns of the sales tax return, SRO 2271(I)/2026.
+			options: "\nAnnex-A",
+		},
+		{
 			fieldname: "only_to_check",
 			label: __("Only Invoices to Check"),
 			fieldtype: "Check",

@@ -30,7 +30,7 @@ ERPNEXT_ACCOUNT = "GST"
 
 def on_company_update(doc, method=None):
     if _is_pakistani(doc.name) and _has_chart_of_accounts(doc.name) and not _is_set_up(doc.name):
-        create_tax_setup(doc.name)
+        _show_errors(create_tax_setup(doc.name))
 
 
 def set_up_new_companies():
@@ -142,10 +142,14 @@ def get_or_create_account(company, key):
     """One ledger of `tax_accounts.json`, for whoever has just decided to use it."""
     result = frappe._dict(company=company, created=defaultdict(int), errors=[])
     account = _get_finder(result)(key)
+    _show_errors(result)
+    return account
+
+
+def _show_errors(result):
     if result.errors:
         errors = "<br>".join(escape_html(error) for error in result.errors)
-        frappe.msgprint(errors, title=_("Account"), indicator="orange")
-    return account
+        frappe.msgprint(errors, title=_("Pakistan Tax Setup"), indicator="orange")
 
 
 def _create_accounts(result):
@@ -163,7 +167,7 @@ def _get_finder(result):
     """A function that finds or creates an account of `tax_accounts.json`."""
     company = result.company
     currency = frappe.get_cached_value("Company", company, "default_currency")
-    existing, roots = {}, {}
+    existing, roots, ledgers = {}, {}, {}
     for account in frappe.get_all(
         "Account",
         filters={"company": company},
@@ -173,6 +177,8 @@ def _get_finder(result):
         existing.setdefault((account.account_name, account.root_type, account.is_group), account.name)
         if not account.parent_account:
             roots.setdefault(account.root_type, account.name)
+        elif not account.is_group:
+            ledgers.setdefault((account.account_name, account.root_type), account.parent_account)
 
     rows = {row["key"]: row for row in _load("tax_accounts")}
 
@@ -181,6 +187,9 @@ def _get_finder(result):
         is_group = row.get("is_group", 0)
         found = (row["account_name"], row["root_type"], is_group)
         if found not in existing:
+            if is_group and found[:2] in ledgers:
+                # A name is only free once. What would be in the group goes next to that ledger.
+                return ledgers[found[:2]]
             if row["parent"]:
                 parent = get(row["parent"])
             elif row["root_type"] in roots:

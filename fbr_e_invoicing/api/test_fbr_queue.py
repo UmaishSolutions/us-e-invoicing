@@ -6,7 +6,7 @@ import requests
 from frappe.utils import add_days, add_to_date, get_datetime, now_datetime
 
 from fbr_e_invoicing.api import fbr_queue, fbr_submission
-from fbr_e_invoicing.api.fbr_client import UNCONFIRMED, describe_connection_error
+from fbr_e_invoicing.api.fbr_client import UNAUTHORIZED, UNCONFIRMED, describe_connection_error
 from fbr_e_invoicing.api.fbr_queue import _enqueue_worker as enqueue_worker
 from fbr_e_invoicing.api.fbr_status import get_state
 from fbr_e_invoicing.api.fbr_submission import record_fbr_invoice_number
@@ -350,7 +350,7 @@ class TestFBRQueue(FBRTestCase):
 
     def test_error_after_acceptance_keeps_the_number(self):
         doc = self.invoice(submit=True)
-        with patch("fbr_e_invoicing.api.fbr_queue._delete", side_effect=Exception("boom")):
+        with patch("fbr_e_invoicing.api.fbr_queue.delete_item", side_effect=Exception("boom")):
             self.process(doc, fbr_answer())
         self.assertEqual((doc.custom_fbr_status, doc.custom_fbr_invoice_number), ("Valid", "7654321DI1"))
         # The scheduler clears up the entry without sending the invoice again.
@@ -508,6 +508,63 @@ class TestFBRQueue(FBRTestCase):
         self.assertFalse(self.queue_item(accepted))
         self.assertEqual(self.queue_item(busy).status, "Pending")
 
+    def test_an_entry_that_cannot_be_cleared_up_does_not_hold_up_the_others(self):
+        first, second = self.queued(), self.queued()
+        for doc in (first, second):
+            self.queue_item(doc).db_set({"status": "Processing", "sent_at": now_datetime()})
+        # Replaced in _keep_to_one_transaction.
+        frappe.db.commit()  # nosemgrep
+        read = fbr_queue.get_invoice
+
+        def fail_once(doctype, name):
+            if name == first.name:
+                raise RuntimeError("broken")
+            return read(doctype, name)
+
+        with (
+            patch("fbr_e_invoicing.api.fbr_queue.is_job_enqueued", return_value=False),
+            patch("fbr_e_invoicing.api.fbr_queue.get_invoice", side_effect=fail_once),
+        ):
+            fbr_queue.recover_dead_items()
+        self.assertEqual(self.queue_item(first).status, "Processing")
+        self.assertEqual(self.queue_item(second).failure_type, UNCONFIRMED)
+
+    def test_looked_up_in_iris_and_not_there(self):
+        lost, other = self.invoice(submit=True), self.queued()
+        self.process(lost, SLOW)
+        with self.set_user(self.user()):
+            self.assertRaises(frappe.PermissionError, fbr_queue.note_not_at_fbr, lost.doctype, lost.name)
+        self.assertRaisesRegex(
+            frappe.ValidationError, "does not wait", fbr_queue.note_not_at_fbr, other.doctype, other.name
+        )
+        fbr_queue.note_not_at_fbr(lost.doctype, lost.name)
+        self.assertFalse(self.queue_item(lost))
+        filters = {"reference_name": lost.name, "comment_type": "Info"}
+        self.assertIn("Looked up in IRIS", frappe.db.get_value("Comment", filters, "content"))
+        # It can be cancelled now.
+        lost.reload()
+        lost.cancel()
+
+    def test_several_that_were_looked_up_in_iris(self):
+        lost = [self.invoice(submit=True) for _count in range(2)]
+        for doc in lost:
+            self.process(doc, SLOW)
+        names = [doc.name for doc in lost]
+        self.assertEqual(fbr_queue.post_invoices_to_fbr("Sales Invoice", names)["queued"], [])
+        result = fbr_queue.post_invoices_to_fbr("Sales Invoice", names, confirmed=True)
+        self.assertEqual(result["queued"], names)
+
+    def test_a_token_that_fbr_refuses_is_no_fault_of_the_invoice(self):
+        """FBR answers with HTTP 200 and the error code 0401: this token is not for this seller."""
+        body = {"validationResponse": {"statusCode": "01", "status": "Invalid", "errorCode": "0401"}}
+        doc, other = self.queued(), self.queued()
+        post = self.run_worker(fbr_answer(body=body))
+        self.assertEqual(post.call_count, 1)
+        item = self.queue_item(doc)
+        self.assertEqual((item.status, item.failure_type), ("Pending", UNAUTHORIZED))
+        self.assertTrue(self.queue_item(other))
+        self.assertFalse(frappe.db.get_value(doc.doctype, doc.name, "custom_fbr_status"))
+
     def test_upgrade_sends_only_what_fbr_cannot_have(self):
         waiting, lost = ("Pending", None), ("Failed", UNCONFIRMED)
         cases = {
@@ -650,6 +707,10 @@ class TestFBRQueue(FBRTestCase):
         item.db_set("status", "Pending")
         item.delete()
         self.assertFalse(self.queue_item(doc))
+        # Nor if FBR may have the invoice: nobody would be warned before it is sent a second time.
+        lost = self.invoice(submit=True)
+        self.process(lost, SLOW)
+        self.assertRaisesRegex(frappe.ValidationError, "Not in IRIS", self.queue_item(lost).delete)
 
     def test_only_those_who_may_submit_can_post(self):
         doc = self.queued()

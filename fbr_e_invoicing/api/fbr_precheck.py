@@ -168,5 +168,7 @@ def _check_item(item, tolerance):
     if ("reduced rate" in sale_type or "exempt" in sale_type) and not (
         item.get("sroScheduleNo") and item.get("sroItemSerialNo")
     ):
-        warnings.append(_("Reduced rate and exempt goods usually need the SRO details on the Item"))
+        warnings.append(
+            _("Reduced rate and exempt goods usually need the SRO details, on the Item or in the row")
+        )
     return errors, warnings

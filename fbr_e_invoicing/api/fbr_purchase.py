@@ -36,12 +36,13 @@ from fbr_e_invoicing.api.fbr_tax import (
     SALES_TAX,
     SALES_TAX_WITHHELD,
     SERVICE_TAX,
+    get_account,
     get_bucket_by_name,
-    is_for_services,
+    iter_tax_details,
 )
 from fbr_e_invoicing.api.fbr_taxpayer import INACTIVE, NOT_REGISTERED, PARTY_FIELDS
 from fbr_e_invoicing.api.fbr_withheld_sales_tax import get_missing, get_withheld, is_inactive, is_used
-from fbr_e_invoicing.utils import is_fbr_enabled
+from fbr_e_invoicing.utils import get_children, is_fbr_enabled
 
 NUMBER_FIELD = "custom_fbr_invoice_number"
 MATCH_FIELD = "custom_fbr_match"
@@ -63,6 +64,31 @@ TAX_FIELDS = {
     FURTHER_TAX: "further_tax",
     EXTRA_TAX: "extra_tax",
     FED: "fed",
+}
+# The category of a tax that the supplier is paid, but that belongs to the value of the goods.
+VALUED = "Valuation and Total"
+CHILD_FIELDS = {
+    "items": (
+        "item_code",
+        "item_name",
+        "description",
+        "qty",
+        "uom",
+        "base_net_amount",
+        "item_tax_rate",
+        "is_fixed_asset",
+    ),
+    "taxes": (
+        "category",
+        "add_deduct_tax",
+        "charge_type",
+        "account_head",
+        "rate",
+        "base_tax_amount",
+        "base_tax_amount_after_discount_amount",
+        "dont_recompute_tax",
+    ),
+    "item_wise_tax_details": ("item_row", "tax_row", "rate", "amount"),
 }
 # Section 7(1): in the return of the same tax period or of one of the six after it.
 CLAIM_PERIODS = 6
@@ -147,30 +173,26 @@ def get_number_problems(number, supplier_tax_ids, company_tax_id, duplicates=())
 
 def classify_input_tax(account):
     """What a tax on a purchase is, or None if it cannot be claimed or is no sales tax."""
-    row = (
-        frappe.get_cached_value(
-            "Account",
-            account,
-            ["account_name", "account_type", "root_type", "custom_fbr_tax_type"],
-            as_dict=True,
-        )
-        or frappe._dict()
-    )
-    name = cstr(row.account_name or account)
+    row = get_account(account)
     bucket = row.custom_fbr_tax_type
     # Tax that is booked as a cost is not claimed.
     if not bucket and row.root_type != "Expense":
-        bucket = get_bucket_by_name(name, row.account_type)
-    if bucket in (None, "", NOT_REPORTED, SALES_TAX_WITHHELD):
-        return None
-    if bucket == SALES_TAX and is_for_services(name):
-        return SERVICE_TAX
-    return bucket
+        bucket = get_bucket_by_name(row.account_name, row.account_type)
+    return None if bucket in (None, "", NOT_REPORTED, SALES_TAX_WITHHELD) else bucket
 
 
-def get_purchases(company, from_date, to_date, supplier=None):
+def is_unknown_input_tax(account):
+    """Whether an account is left out only because nothing says that it is a tax."""
+    row = get_account(account)
+    if row.custom_fbr_tax_type or row.root_type == "Expense" or classify_input_tax(account):
+        return False
+    return get_bucket_by_name(row.account_name, "Tax") not in (NOT_REPORTED, SALES_TAX_WITHHELD)
+
+
+def get_purchases(company, from_date, to_date, supplier=None, ignore_permissions=False):
     """The submitted Purchase Invoices of a period with their taxes, and in `problems` what stands
-    in the way of claiming them. As the current user, in company currency."""
+    in the way of claiming them. In company currency, and those that the current user may read.
+    `ignore_permissions`: for sums of the whole Company, such as those of a tax return."""
     filters = {
         "company": company,
         "docstatus": 1,
@@ -200,6 +222,7 @@ def get_purchases(company, from_date, to_date, supplier=None):
             MATCH_FIELD,
         ],
         order_by="posting_date asc, name asc",
+        ignore_permissions=ignore_permissions,
     )
     suppliers = _get_suppliers({row.supplier for row in rows})
     taxes, in_cash, last_payments, withheld, missing = {}, set(), {}, {}, {}
@@ -224,6 +247,7 @@ def get_purchases(company, from_date, to_date, supplier=None):
         row.tax_id = normalise_tax_id(found.tax_id or found.custom_cnic)
         row.taxpayer_status = found.custom_fbr_taxpayer_status
         row.filer_status = found.custom_fbr_filer_status
+        row.imported = found.country not in (None, "", "Pakistan")
         row.input_tax = flt(row.sales_tax + row.service_tax, 2)
         # Paid to FBR with the return, or to a province.
         kept_back = withheld.get(row.name) or {}
@@ -235,7 +259,7 @@ def get_purchases(company, from_date, to_date, supplier=None):
         if row.input_tax and not cint(row.is_return):
             others = [name for name in numbers[row.fbr_invoice_number] if name != row.name]
             row.problems = [
-                *_get_invoice_problems(row, imported=found.country not in (None, "", "Pakistan")),
+                *_get_invoice_problems(row),
                 *get_number_problems(
                     row.fbr_invoice_number, [found.tax_id, found.custom_cnic], company_tax_id, others
                 ),
@@ -302,20 +326,61 @@ def _get_same_numbers(numbers):
 
 
 def get_input_taxes(names):
-    """{invoice: {field: amount}}. What is only added to the value of goods, or deducted, is no
-    input tax."""
+    """{invoice: {field: amount}}. What is added to the value of goods, or deducted, is no input tax."""
     tax = frappe.qb.DocType("Purchase Taxes and Charges")
-    taxes = defaultdict(lambda: defaultdict(float))
-    for name, account, amount in (
+    taxes, in_valuation = defaultdict(lambda: defaultdict(float)), set()
+    for name, account, category, amount in (
         frappe.qb.from_(tax)
-        .select(tax.parent, tax.account_head, Sum(tax.base_tax_amount_after_discount_amount))
+        .select(tax.parent, tax.account_head, tax.category, Sum(tax.base_tax_amount_after_discount_amount))
         .where((tax.parenttype == "Purchase Invoice") & tax.parent.isin(names))
         .where((tax.category != "Valuation") & (tax.add_deduct_tax != "Deduct"))
-        .groupby(tax.parent, tax.account_head)
+        .groupby(tax.parent, tax.account_head, tax.category)
     ).run():
         if fieldname := TAX_FIELDS.get(classify_input_tax(account)):
             taxes[name][fieldname] = flt(taxes[name][fieldname] + flt(amount), 2)
+            if category == VALUED:
+                in_valuation.add(name)
+    if in_valuation:
+        for name, rows in get_purchased_items(list(in_valuation)).items():
+            taxes[name] = {field: flt(sum(row[field] for row in rows), 2) for field in TAX_FIELDS.values()}
     return taxes
+
+
+def get_purchased_items(names):
+    """{invoice: rows} of these Purchase Invoices, each with the input tax on it, in company currency."""
+    children = {
+        fieldname: get_children("Purchase Invoice", fieldname, names, CHILD_FIELDS[fieldname])
+        for fieldname in CHILD_FIELDS
+    }
+    result = {}
+    for name in names:
+        doc = frappe._dict({fieldname: rows[name] for fieldname, rows in children.items()})
+        items = {item.name: item for item in doc["items"]}
+        accounts = {}
+        for tax in doc.taxes:
+            if tax.category != "Valuation" and tax.add_deduct_tax != "Deduct":
+                accounts[tax.name] = (TAX_FIELDS.get(classify_input_tax(tax.account_head)), tax.category)
+        for item in items.values():
+            item.update(dict.fromkeys(TAX_FIELDS.values(), 0.0), rate=0.0)
+        for item_name, tax_name, rate, amount in iter_tax_details(doc):
+            fieldname, category = accounts.get(tax_name) or (None, None)
+            item = items[item_name]
+            # ERPNext takes this back from the tax account and adds it to the value of the goods.
+            if not fieldname or (category == VALUED and _is_valued(item)):
+                continue
+            item[fieldname] += flt(amount)
+            if TAX_FIELDS[SALES_TAX] == fieldname:
+                item.rate += flt(rate)
+        for item in items.values():
+            item.update({field: flt(item[field], 2) for field in TAX_FIELDS.values()})
+        result[name] = doc["items"]
+    return result
+
+
+def _is_valued(item):
+    return cint(item.is_fixed_asset) or cint(
+        item.item_code and frappe.get_cached_value("Item", item.item_code, "is_stock_item")
+    )
 
 
 def _get_paid_in_cash(names):
@@ -374,9 +439,9 @@ def _get_last_payments(names):
     )
 
 
-def _get_invoice_problems(row, imported):
+def _get_invoice_problems(row):
     problems = []
-    if imported:
+    if row.imported:
         # The tax on imports is paid at the customs, with a goods declaration in place of an invoice.
         return problems
     if not row.tax_id:

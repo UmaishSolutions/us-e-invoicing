@@ -5,8 +5,16 @@ from frappe.tests import IntegrationTestCase
 from frappe.utils import getdate, random_string
 
 from fbr_e_invoicing import pakistan_tax_setup as setup
-from fbr_e_invoicing.api.fbr_tax import SALES_TAX, classify_tax_account
+from fbr_e_invoicing.api.fbr_tax import (
+    NOT_REPORTED,
+    SALES_TAX,
+    SERVICE_TAX,
+    classify_output_tax,
+    classify_tax_account,
+    get_bucket_by_name,
+)
 from fbr_e_invoicing.master_data import create_fixed_lists
+from fbr_e_invoicing.patches.v1_17.separate_tax_on_services import execute as separate_tax_on_services
 
 CREATED = ("Account", "Item Tax Template", setup.SALES_TEMPLATE, setup.PURCHASE_TEMPLATE)
 
@@ -151,6 +159,58 @@ class TestPakistanTaxSetup(IntegrationTestCase):
         self.assertRaisesRegex(
             frappe.ValidationError, "not a Company in Pakistan", setup.create_missing, company
         )
+
+    def test_kinds_of_sales_tax(self):
+        """Services are taxed by the provinces, in Islamabad by FBR."""
+        for name, account_type, bucket in (
+            ("GST 18%", "Tax", SALES_TAX),
+            ("Sales Tax on Services Punjab", "Tax", SERVICE_TAX),
+            ("SRB 15%", "Tax", SERVICE_TAX),
+            ("PST on Services", "", NOT_REPORTED),
+            ("Islamabad Capital Territory Sales Service Tax", "Tax", SALES_TAX),
+            ("ICT Sales Tax on Services", "Tax", SALES_TAX),
+            ("Customs Duty", "Tax", NOT_REPORTED),
+            ("Export Development Cess", "Tax", NOT_REPORTED),
+            ("Advance Tax 148", "Tax", NOT_REPORTED),
+            ("Sales Tax on Customs Duty", "Tax", SALES_TAX),
+        ):
+            self.assertEqual(get_bucket_by_name(name, account_type), bucket, name)
+
+    def test_upgrade_keeps_the_tax_of_the_provinces_apart(self):
+        company = self.new_company()
+
+        def new_account(name):
+            parent = {"company": company, "account_name": "Duties and Taxes"}
+            return frappe.get_doc(
+                doctype="Account",
+                company=company,
+                account_name=name,
+                parent_account=frappe.db.get_value("Account", parent),
+                account_type="Tax",
+                custom_fbr_tax_type=SALES_TAX,
+            ).insert()
+
+        province, goods = new_account("Sales Tax on Services of Punjab"), new_account("GST on Goods")
+        separate_tax_on_services()
+        frappe.clear_document_cache("Account", province.name)
+        self.assertEqual(classify_output_tax(province.name), SERVICE_TAX)
+        # FBR's interface has one field for both.
+        self.assertEqual(classify_tax_account(province.name), SALES_TAX)
+        self.assertEqual(classify_output_tax(goods.name), SALES_TAX)
+
+    def test_ledger_with_the_name_of_a_group(self):
+        """An account that somebody has made stays, and the others go beside it."""
+        company = self.new_company()
+        rows = {row["key"]: row for row in setup._load("tax_accounts")}
+        group = next(row for row in rows.values() if row.get("is_group") and row["parent"])
+        ledger = next(row for row in rows.values() if row["parent"] == group["key"])
+        filters = {"company": company, "account_name": group["account_name"], "root_type": group["root_type"]}
+        name, parent = frappe.db.get_value("Account", filters, ["name", "parent_account"])
+        for account in frappe.get_all("Account", {"parent_account": name}, pluck="name"):
+            frappe.db.delete("Account", {"name": account})
+        frappe.db.set_value("Account", name, "is_group", 0)
+        account = setup.get_or_create_account(company, ledger["key"])
+        self.assertEqual(frappe.db.get_value("Account", account, "parent_account"), parent)
 
     def test_one_failure_does_not_stop_the_rest(self):
         company = self.new_company()
