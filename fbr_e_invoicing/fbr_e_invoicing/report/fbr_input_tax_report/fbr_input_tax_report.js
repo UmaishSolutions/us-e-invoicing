@@ -1,5 +1,6 @@
 // Copyright (c) 2027, Umaish Solutions and contributors
 // For license information, please see license.txt
+// {% include "fbr_e_invoicing/public/js/fbr_party.js" %}
 
 frappe.query_reports["FBR Input Tax Report"] = {
 	filters: [
@@ -39,10 +40,9 @@ frappe.query_reports["FBR Input Tax Report"] = {
 		},
 	],
 	formatter(value, row, column, data, default_formatter) {
-		const formatted = default_formatter(value, row, column, data);
-		if (!["taxpayer_status", "filer_status"].includes(column.fieldname) || !value) return formatted;
-		const color = { Active: "green", Filer: "green", "Likely Non-Filer": "orange" }[value] || "red";
-		return `<span class="indicator-pill ${color}">${formatted}</span>`;
+		if (column.fieldname === "taxpayer_status") return fbr_e_invoicing.sales_tax_badge(value);
+		if (column.fieldname === "filer_status") return fbr_e_invoicing.filer_badge(value);
+		return default_formatter(value, row, column, data);
 	},
 	onload(report) {
 		report.page.add_inner_button(__("Compare with FBR's List"), () =>

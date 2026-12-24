@@ -1,5 +1,6 @@
 // Copyright (c) 2027, Umaish Solutions and contributors
 // For license information, please see license.txt
+// {% include "fbr_e_invoicing/public/js/fbr_party.js" %}
 
 // The last quarter that is over: the one that the next statement is about.
 const fbr_quarter_start = moment().startOf("quarter").subtract(1, "quarter");
@@ -73,12 +74,8 @@ frappe.query_reports["FBR Withholding Statement"] = {
 	formatter(value, row, column, data, default_formatter) {
 		// The total line has no rate, but Frappe shows it as 0%.
 		if (column.fieldname === "tax_rate" && !value) return "";
-		const formatted = default_formatter(value, row, column, data);
-		if (column.fieldname === "filer_status" && value) {
-			const color = { Filer: "green", "Likely Non-Filer": "orange" }[value] || "red";
-			return `<span class="indicator-pill ${color}">${formatted}</span>`;
-		}
-		return formatted;
+		if (column.fieldname === "filer_status") return fbr_e_invoicing.filer_badge(value);
+		return default_formatter(value, row, column, data);
 	},
 	onload(report) {
 		const get_period = () => {

@@ -1,6 +1,5 @@
 [
  {
-  "color": "#E24C4C",
   "docstatus": 0,
   "doctype": "Number Card",
   "document_type": "Sales Invoice",
@@ -9,14 +8,13 @@
   "is_standard": 0,
   "label": "Invoices That Need Attention",
   "method": "fbr_e_invoicing.api.fbr_dashboard.get_attention_card",
-  "modified": "2026-12-23 20:00:00.000000",
+  "modified": "2026-12-24 18:00:00.000000",
   "module": "FBR E-Invoicing",
   "name": "FBR Needs Attention",
   "show_percentage_stats": 0,
   "type": "Custom"
  },
  {
-  "color": "#EC864B",
   "docstatus": 0,
   "doctype": "Number Card",
   "document_type": "Sales Invoice",
@@ -25,14 +23,13 @@
   "is_standard": 0,
   "label": "Invoices Waiting for FBR",
   "method": "fbr_e_invoicing.api.fbr_dashboard.get_waiting_card",
-  "modified": "2026-12-23 20:00:00.000000",
+  "modified": "2026-12-24 18:00:00.000000",
   "module": "FBR E-Invoicing",
   "name": "FBR Waiting",
   "show_percentage_stats": 0,
   "type": "Custom"
  },
  {
-  "color": "#29CD42",
   "docstatus": 0,
   "doctype": "Number Card",
   "document_type": "Sales Invoice",
@@ -41,7 +38,7 @@
   "is_standard": 0,
   "label": "Accepted by FBR This Month",
   "method": "fbr_e_invoicing.api.fbr_dashboard.get_accepted_card",
-  "modified": "2026-12-23 20:00:00.000000",
+  "modified": "2026-12-24 18:00:00.000000",
   "module": "FBR E-Invoicing",
   "name": "FBR Accepted This Month",
   "show_percentage_stats": 0,

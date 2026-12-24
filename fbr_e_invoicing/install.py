@@ -42,5 +42,13 @@ def before_uninstall():
     ):
         for name in frappe.get_all(doctype, filters=filters, pluck="name"):
             frappe.delete_doc(doctype, name, force=True, ignore_permissions=True)
+    # The place of the app on the desk: the first in newer versions, the others in the first
+    # releases of version 16. There, Frappe removes them as well, but does not commit that.
+    for doctype in ("Dock", "Desktop Icon", "Workspace Sidebar"):
+        if not frappe.db.table_exists(doctype):
+            continue
+        for name in frappe.get_all(doctype, filters={"app": "fbr_e_invoicing"}, pluck="name"):
+            # In developer mode, `on_trash` would delete the files of the app, too.
+            frappe.delete_doc(doctype, name, force=True, ignore_permissions=True, ignore_on_trash=True)
     withdraw_charge_type()
     withdraw_print_formats()

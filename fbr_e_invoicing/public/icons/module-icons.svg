@@ -1,0 +1,13 @@
+<!-- The icon of the app, a receipt with a check mark, in the two styles that Frappe draws icons of modules in:
+     "soft" for the dock, "duotone" for the head of the sidebar. The classes and variables are Frappe's. -->
+<svg id="fbr-e-invoicing-symbols" aria-hidden="true" style="display: none;" class="icon" xmlns="http://www.w3.org/2000/svg">
+	<symbol id="icon-pak-compliance-soft" viewBox="0 0 24 24" class="soft-icon">
+		<path d="M5.5 2.5h13a1 1 0 0 1 1 1v18L17 20l-2.5 1.5L12 20l-2.5 1.5L7 20l-2.5 1.5v-18a1 1 0 0 1 1-1z" class="soft-body"/>
+		<path d="M8.5 6.5h7" class="soft-accent-line"/>
+		<path d="m8.75 12.5 2.25 2.25 4.25-4.5"/>
+	</symbol>
+	<symbol id="icon-pak-compliance-duotone" viewBox="0 0 24 24" stroke="none">
+		<path d="M6 2h12a2 2 0 0 1 2 2v18l-3-1.8-2.5 1.8-2.5-1.8L9.5 22 7 20.2 4 22V4a2 2 0 0 1 2-2z" style="fill: var(--duotone-light, var(--ink-gray-3))"/>
+		<path d="m8 11.5 3 3 5.25-5.75" style="fill: none; stroke: var(--duotone-dark, var(--ink-gray-6)); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round"/>
+	</symbol>
+</svg>

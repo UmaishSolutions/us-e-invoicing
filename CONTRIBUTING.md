@@ -37,6 +37,8 @@ In the folder `fbr_e_invoicing`:
 | `api/fbr_letterhead.py`, `fbr_print_formats.py` | the top of every print with its color and signature, and choosing the print formats |
 | `templates/`, `fbr_e_invoicing/print_format/` | how it is printed |
 | `public/js/` | the additions to ERPNext's forms and lists |
+| `public/js/fbr_ui.js`, `public/css/fbr_desk.css` | how all of them look: badges, buttons, tables, cards |
+| `dock/`, `public/icons/` | the app's place on the left edge of the desk, and its icon |
 | `patches/` | what `migrate` changes on existing sites |
 
 Scripts that several forms share are pulled in with a line such as `// {% include "fbr_e_invoicing/public/js/fbr_actions.js" %}`. It stands in a comment so that linters can read the file. That is why the first line of the included file has to be a comment too.
@@ -47,6 +49,8 @@ Scripts that several forms share are pulled in with a line such as `// {% includ
 - **Never swallow a `frappe.QueryDeadlockError` during a request.** The database has then undone everything since the last commit, also what ERPNext did. If the request goes on, the user is told that an invoice was submitted although it was not.
 - Prints have to work with wkhtmltopdf on version 16 and with Chrome and PlutoPrint on version 17. So use tables for columns, not flex or grid.
 - One Company's trouble does not stop the others, and nothing about FBR stops a cashier.
+- **Screens are made of Frappe's own parts.** Take badges, buttons, tables and cards from `fbr_ui.js`. It uses the parts of the current desk, and older ones in the first releases of version 16, which lack them. Name colors and distances by their job, such as `var(--ink-gray-8)`, so that dark mode works. `test_desk_design.py` finds what is outdated.
+- At most one button on a screen is highlighted. On an invoice that is ERPNext's own.
 - Texts that users read go through `_()` or `__()`. Say what to do, not only what is wrong.
 - Changes that FBR asks for name the rule in a comment, for example `rule 150XC`.
 - Existing tax accounts, templates and rates belong to the user. The app never changes them by itself.

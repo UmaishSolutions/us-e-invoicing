@@ -1,3 +1,5 @@
+from fbr_e_invoicing import __version__ as app_version
+
 app_name = "fbr_e_invoicing"
 app_title = "Pak Compliance"
 app_publisher = "Umaish Solutions"
@@ -18,6 +20,10 @@ add_to_apps_screen = [
         "has_permission": "fbr_e_invoicing.api.permissions.check_app_permission",
     }
 ]
+
+# A plain file, so the app needs no build step. The version makes browsers fetch it anew.
+app_include_css = f"/assets/fbr_e_invoicing/css/fbr_desk.css?v={app_version}"
+app_include_icons = ["/assets/fbr_e_invoicing/icons/module-icons.svg"]
 
 # ============================================================
 # INSTALLATION

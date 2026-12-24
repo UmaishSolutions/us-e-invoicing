@@ -37,8 +37,23 @@ fbr_e_invoicing.Dashboard = class {
 		this.selected = new Set();
 		this.on_list_update = (data) => this.refresh_later(data);
 
-		this.$body = $(`<div class="fbr-dashboard"><p class="text-muted">${__("Loading...")}</p></div>`);
-		this.$body.appendTo(page.main);
+		this.$body = $(`<div class="fbr-dashboard">
+			<section class="fbr-message hide"></section>
+			<div class="fbr-stack" data-part="notices"></div>
+			<div data-part="cards"></div>
+			<div class="fbr-columns">
+				<div>
+					<section data-part="invoices"></section>
+					<section data-part="trend"></section>
+				</div>
+				<div class="fbr-side">
+					<section data-part="steps"></section>
+					<section data-part="scenarios"></section>
+					<section data-part="tax_return"></section>
+					<section data-part="closing"></section>
+				</div>
+			</div>
+		</div>`).appendTo(page.main);
 		this.company_field = page.add_field({
 			fieldname: "company",
 			label: __("Company"),
@@ -52,7 +67,7 @@ fbr_e_invoicing.Dashboard = class {
 				this.refresh();
 			},
 		});
-		page.set_secondary_action(__("Refresh"), () => this.refresh());
+		page.set_secondary_action(__("Refresh"), () => this.refresh(), "refresh-cw");
 		for (const doctype of ["FBR Queue", "FBR Logs", "FBR Incident", "FBR Closing", "FBR Comparison"]) {
 			if (frappe.model.can_read(doctype)) {
 				page.add_menu_item(__(doctype), () => frappe.set_route("List", doctype));
@@ -88,53 +103,57 @@ fbr_e_invoicing.Dashboard = class {
 
 	async refresh() {
 		const request = (this.request = (this.request || 0) + 1);
-		this.$body.css("opacity", this.data ? 0.6 : 1);
+		if (!this.data) this.show_loading();
+		this.$body.attr("aria-busy", true);
+		let data;
 		try {
-			const data = await fbr_e_invoicing.call("fbr_dashboard.get_dashboard", { company: this.company });
-			if (request !== this.request) return;
-			this.data = data;
-			this.keep_place(() => this.render());
-			// The lists give up their subscription when an update arrives while they are hidden.
-			for (const doctype of fbr_e_invoicing.Dashboard.DOCTYPES) {
-				frappe.realtime.emit("doctype_subscribe", doctype);
-			}
+			data = await fbr_e_invoicing.call("fbr_dashboard.get_dashboard", { company: this.company });
 		} catch {
-			if (!this.data) this.$body.html(`<p class="text-muted">${__("Could not be loaded.")}</p>`);
-		} finally {
-			if (request === this.request) this.$body.css("opacity", 1);
+			// The message is on the screen already. What was loaded before stays.
 		}
+		if (request !== this.request) return;
+		this.$body.attr("aria-busy", false);
+		if (!data) {
+			if (!this.data) this.show_error();
+			return;
+		}
+		// The lists give up their subscription when an update arrives while they are hidden.
+		for (const doctype of fbr_e_invoicing.Dashboard.DOCTYPES) {
+			frappe.realtime.emit("doctype_subscribe", doctype);
+		}
+		if (JSON.stringify(data) === JSON.stringify(this.data)) return;
+		this.data = data;
+		this.keep_place(() => this.render());
+	}
+
+	show_error() {
+		this.show_message({
+			icon: "triangle-alert",
+			title: __("Could not be loaded."),
+			action: { label: __("Try Again"), onclick: () => this.refresh() },
+		});
 	}
 
 	// ------------------------------------------------------------ events
 
 	bind_events() {
-		this.$body.on("click", "[data-route]", (event) => {
-			event.preventDefault();
-			frappe.set_route(...$(event.currentTarget).data("route"));
-		});
-		this.$body.on("click", "[data-state]", (event) => {
-			this.state = event.currentTarget.dataset.state;
-			this.keep_place(() => this.render_invoices());
-		});
 		this.$body.on("change", "[data-invoice]", (event) => {
 			const { dataset, checked } = event.currentTarget;
 			this.selected[checked ? "add" : "delete"](dataset.invoice);
-			this.render_selection();
+			this.show_selection();
 		});
 		this.$body.on("change", ".fbr-select-all", (event) => {
 			for (const row of this.get_shown_invoices().filter((row) => this.may_post(row))) {
 				this.selected[event.currentTarget.checked ? "add" : "delete"](this.get_key(row));
 			}
-			this.keep_place(() => this.render_invoices());
+			this.keep_place(() => this.show_rows());
 		});
-		this.$body.on("click", ".fbr-post", () => this.post_selected());
-		this.$body.on("mouseenter", ".fbr-day", (event) => this.show_tooltip(event.currentTarget));
-		this.$body.on("mouseleave", ".fbr-plot", () => this.$body.find(".fbr-tooltip").prop("hidden", true));
 	}
 
 	async post_selected() {
 		await fbr_e_invoicing.post_many(this.get_selected_invoices());
 		this.selected.clear();
+		this.show_rows();
 		this.refresh();
 	}
 
@@ -143,22 +162,56 @@ fbr_e_invoicing.Dashboard = class {
 	// Drawing again would take the focus away from somebody who works with the keyboard, and
 	// close what is open.
 	keep_place(draw) {
-		const $focus = $(document.activeElement).filter((_, element) => $.contains(this.$body[0], element));
-		const { state, invoice } = $focus.get(0)?.dataset || {};
+		// Not ":focus", which finds nothing while another window is in front.
+		const $focus = this.$body.find(document.activeElement);
+		const place = $focus.attr("data-place");
+		const in_filter = Boolean($focus.closest(".fbr-filter").length);
 		const is_open = this.$body.find("details").prop("open");
 		draw();
 		this.$body.find("details").prop("open", Boolean(is_open));
-		if (!$focus.length) return;
-		const $same = this.$body
-			.find("[data-state], [data-invoice], .fbr-select-all, .fbr-post")
-			.filter((_, element) => {
-				if (state !== undefined) return element.dataset.state === state;
-				if (invoice !== undefined) return element.dataset.invoice === invoice;
-				return [".fbr-select-all", ".fbr-post"].some(
-					(name) => $focus.is(name) && $(element).is(name)
-				);
-			});
-		$same.first().trigger("focus");
+		if (place) this.$body.find(`[data-place="${CSS.escape(place)}"]`).trigger("focus");
+		if (in_filter) {
+			this.$body.find(".fbr-filter").find("[aria-checked=true], [aria-pressed=true]").trigger("focus");
+		}
+	}
+
+	// One block of the page. Without content it is not there.
+	show_part(name, { title, action, content } = {}) {
+		const $part = this.$body.find(`[data-part="${name}"]`);
+		$part.children(".fbr-chart").detach();
+		$part.empty().toggleClass("hide", !content);
+		if (!content) return;
+		if (title) {
+			const $head = $(`<div class="fbr-part-head"><h2></h2></div>`).appendTo($part);
+			$head.children().text(title);
+			if (action) $head.append(action);
+		}
+		$part.append(content);
+	}
+
+	// Instead of everything else.
+	show_message(message) {
+		const $message = this.$body.children(".fbr-message").empty();
+		this.$body.children().toggleClass("hide", Boolean(message));
+		$message.toggleClass("hide", !message);
+		if (message) $message.append(fbr_e_invoicing.empty_state(message));
+	}
+
+	async show_loading() {
+		this.show_message(null);
+		const labels = [
+			__("Need Attention"),
+			__("Waiting to Be Sent"),
+			__("Accepted This Month"),
+			__("Taxes This Month"),
+		];
+		this.show_part("invoices", {
+			content: frappe.ui.skeleton
+				? frappe.ui.skeleton({ width: "100%", height: "240px" })
+				: `<div class="fbr-note">${__("Loading...")}</div>`,
+		});
+		for (const name of ["trend", "steps", "scenarios", "tax_return", "closing"]) this.show_part(name);
+		await this.show_cards(labels.map((label) => ({ label, loading: true })));
 	}
 
 	render() {
@@ -167,23 +220,20 @@ fbr_e_invoicing.Dashboard = class {
 		this.show_companies();
 		this.show_mode();
 		if (!data.company) {
-			this.$body.html(this.get_empty(__("There is no Company yet.")));
+			this.show_message({ icon: "building-2", title: __("There is no Company yet.") });
 			return;
 		}
-		const main = data.may_read_invoices
-			? `<section class="fbr-card fbr-invoices"></section>${this.get_trend()}`
-			: this.get_empty(__("Your roles do not let you read invoices."));
-		const side = [this.get_steps(), this.get_scenarios(), this.get_return(), this.get_closing()].join("");
-		this.$body.html(`
-			${this.get_notices()}
-			${data.may_read_invoices ? this.get_tiles() : ""}
-			<div class="fbr-columns">
-				<div class="fbr-main">${main}</div>
-				${side ? `<div class="fbr-side">${side}</div>` : ""}
-			</div>
-		`);
-		fbr_e_invoicing.show_steps(this.$body.find(".fbr-steps"), data.steps, data.production);
-		if (data.may_read_invoices) this.render_invoices();
+		this.show_message(null);
+		this.show_notices();
+		this.show_cards(data.may_read_invoices ? this.get_cards() : []);
+		this.show_invoices();
+		this.show_trend();
+		this.show_steps();
+		this.show_scenarios();
+		this.show_return();
+		this.show_closing();
+		const $side = this.$body.find(".fbr-side");
+		$side.toggleClass("hide", !$side.children(":not(.hide)").length);
 	}
 
 	show_companies() {
@@ -206,23 +256,7 @@ fbr_e_invoicing.Dashboard = class {
 			: this.page.set_indicator(__("Testing"), "orange");
 	}
 
-	get_empty(text) {
-		return `<section class="fbr-card fbr-empty">${fbr_e_invoicing.escape(text)}</section>`;
-	}
-
-	get_route(...route) {
-		return `href="#" data-route="${fbr_e_invoicing.escape(JSON.stringify(route))}"`;
-	}
-
-	money(value) {
-		return fbr_e_invoicing.escape(format_currency(value, this.data.currency, 0));
-	}
-
-	date(value) {
-		return fbr_e_invoicing.escape(frappe.datetime.str_to_user(value));
-	}
-
-	get_notices() {
+	show_notices() {
 		const { enabled, production, company } = this.data;
 		const notices = [...this.data.notices];
 		if (!enabled) {
@@ -232,75 +266,85 @@ fbr_e_invoicing.Dashboard = class {
 			const text = __("These are tests. What FBR's test system accepts is not a tax invoice.");
 			notices.unshift({ color: "orange", text, route: ["Form", "Company", company] });
 		}
-		return notices
-			.map(
-				({ color, text, route }) => `<div class="fbr-notice" role="status">
-					<i class="fbr-dot" style="background: var(--${color}-500)"></i>
-					<span>${fbr_e_invoicing.escape(strip_html(text))}</span>
-					${route.length ? `<a ${this.get_route(...route)}>${__("Open")}</a>` : ""}
-				</div>`
-			)
-			.join("");
+		// Screen readers read them out each time they are drawn.
+		const shown = JSON.stringify(notices);
+		if (shown === this.shown_notices) return;
+		this.shown_notices = shown;
+		this.show_part("notices", {
+			content:
+				notices.length &&
+				notices.map(({ color, text, route }) =>
+					fbr_e_invoicing.alert({ color, text: strip_html(text), route: route.length && route })
+				),
+		});
 	}
 
-	// ------------------------------------------------------------ tiles
+	money(value) {
+		return format_currency(value, this.data.currency, 0);
+	}
 
-	get_tiles() {
+	date(value) {
+		return frappe.datetime.str_to_user(value);
+	}
+
+	// ------------------------------------------------------------ cards
+
+	async show_cards(cards) {
+		const drawing = (this.drawing = {});
+		const $cards = cards.length && (await fbr_e_invoicing.stat_cards(cards));
+		if (drawing === this.drawing) this.show_part("cards", { content: $cards });
+	}
+
+	get_cards() {
 		const { company, counts, month, allowance, since, sees_all_invoices } = this.data;
-		const urgent = Object.entries(counts).reduce(
-			(total, [state, count]) => (state === "waiting" ? total : total + count),
-			0
-		);
+		const { waiting, ...open } = counts;
+		const urgent = Object.values(open).reduce((total, count) => total + count, 0);
 		const period = { company, from_date: month.from_date, to_date: frappe.datetime.get_today() };
-		const tiles = [
+		const cards = [
 			{
 				label: __("Need Attention"),
 				value: urgent,
-				note:
+				icon: urgent ? "triangle-alert" : "circle-check",
+				caption:
 					urgent || !sees_all_invoices
 						? __("Since {0}", [this.date(since)])
 						: __("Nothing to do since {0}", [this.date(since)]),
-				urgent: urgent > 0,
 			},
 			{
 				label: __("Waiting to Be Sent"),
-				value: counts.waiting,
-				note: __("Sent automatically"),
-				route: ["List", "FBR Queue"],
+				value: waiting,
+				caption: __("Sent automatically"),
+				onclick: () => frappe.set_route("List", "FBR Queue"),
 			},
 			{
 				label: __("Accepted This Month"),
 				value: month.invoices,
-				note: __("Sales of {0}", [this.money(month.value)]),
-				route: ["query-report", "FBR Invoice Status", { ...period, fbr_status: "Valid" }],
+				caption: __("Sales of {0}", [this.money(month.value)]),
+				onclick: () =>
+					frappe.set_route("query-report", "FBR Invoice Status", {
+						...period,
+						fbr_status: "Valid",
+					}),
 			},
 			{
 				label: __("Taxes This Month"),
 				value: this.money(month.tax),
-				note: __("On accepted invoices"),
-				route: ["query-report", "FBR Sales Tax Report", { ...period, fbr_status: "Valid" }],
+				caption: __("On accepted invoices"),
+				onclick: () =>
+					frappe.set_route("query-report", "FBR Sales Tax Report", {
+						...period,
+						fbr_status: "Valid",
+					}),
 			},
 		];
 		if (allowance) {
-			tiles.push({
+			cards.push({
 				label: __("Left to Correct This Month"),
 				value: this.money(allowance.left),
-				note: __("Of {0}, 10% of last month's sales", [this.money(allowance.limit)]),
+				caption: __("Of {0}, 10% of last month's sales", [this.money(allowance.limit)]),
 			});
 		}
-		return `<div class="fbr-tiles">${tiles.map((tile) => this.get_tile(tile)).join("")}</div>`;
-	}
-
-	get_tile({ label, value, note, route, urgent }) {
-		const content = `
-			<div class="fbr-tile-label">${
-				urgent ? `<i class="fbr-dot" style="background: var(--red-500)"></i> ` : ""
-			}${label}</div>
-			<div class="fbr-tile-value">${value}</div>
-			<div class="fbr-tile-note">${note}</div>`;
-		return route
-			? `<a class="fbr-card fbr-tile" ${this.get_route(...route)}>${content}</a>`
-			: `<div class="fbr-card fbr-tile">${content}</div>`;
+		return cards;
 	}
 
 	// ------------------------------------------------------------ invoices
@@ -327,91 +371,118 @@ fbr_e_invoicing.Dashboard = class {
 		);
 	}
 
-	render_invoices() {
-		const { counts } = this.data;
+	show_invoices() {
+		const { counts, may_read_invoices, sees_all_invoices } = this.data;
+		const title = __("Invoices FBR Does Not Have");
 		const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
 		if (this.state && !counts[this.state]) this.state = "";
-		const $card = this.$body.find(".fbr-invoices");
-		if (!total) {
-			$card.html(`<h2>${__("Invoices FBR Does Not Have")}</h2>
-				<p class="fbr-empty">${
-					this.data.sees_all_invoices
-						? __("None. FBR has every invoice it should have.")
-						: __("None that you may read.")
-				}</p>`);
+		if (!may_read_invoices || !total) {
+			const nothing = !may_read_invoices
+				? { icon: "lock", title: __("Your roles do not let you read invoices.") }
+				: sees_all_invoices
+				? { icon: "circle-check", title: __("None. FBR has every invoice it should have.") }
+				: { icon: "inbox", title: __("None that you may read.") };
+			this.show_part("invoices", { title, content: fbr_e_invoicing.empty_state(nothing) });
 			return;
 		}
+		const states = Object.entries(fbr_e_invoicing.Dashboard.STATES).filter(([state]) => counts[state]);
+		const $filter = fbr_e_invoicing.choices({
+			label: title,
+			options: [
+				{ label: __("All"), value: "", count: total },
+				...states.map(([value, [label]]) => ({ label, value, count: counts[value] })),
+			],
+			value: this.state,
+			on_change: (state) => {
+				this.state = state;
+				this.show_rows();
+			},
+		});
+		this.show_part("invoices", {
+			title,
+			action: `<div class="fbr-post"></div>`,
+			content: [
+				$(`<div class="fbr-filter"></div>`).append($filter),
+				`<div class="fbr-invoices"></div>`,
+			],
+		});
+		this.show_rows();
+	}
+
+	show_rows() {
+		const { counts, company, since } = this.data;
 		const rows = this.get_shown_invoices();
-		const chip = (state, label, count) =>
-			`<button type="button" class="btn btn-xs ${
-				state === this.state ? "btn-primary" : "btn-default"
-			}" data-state="${state}" aria-pressed="${state === this.state}">${label} ${count}</button>`;
-		const chips = Object.entries(fbr_e_invoicing.Dashboard.STATES)
-			.filter(([state]) => counts[state])
-			.map(([state, [label]]) => chip(state, label, counts[state]));
-		const shown = this.state ? counts[this.state] : total;
 		const may_post = rows.some((row) => this.may_post(row));
-		$card.html(`
-			<div class="fbr-card-head">
-				<h2>${__("Invoices FBR Does Not Have")}</h2>
-				<button type="button" class="btn btn-primary btn-sm fbr-post" ${may_post ? "" : "hidden"}></button>
-			</div>
-			<div class="fbr-chips">${chip("", __("All"), total)}${chips.join("")}</div>
-			<div class="fbr-table">
-				<table class="table">
-					<thead><tr>
-						<th>${may_post ? `<input type="checkbox" class="fbr-select-all" aria-label="${__("Select All")}">` : ""}</th>
-						<th>${__("Invoice")}</th>
-						<th>${__("Customer")}</th>
-						<th class="text-right">${__("Amount")}</th>
-						<th>${__("FBR")}</th>
-					</tr></thead>
-					<tbody>${rows.map((row) => this.get_row(row)).join("")}</tbody>
-				</table>
-			</div>
-			${
-				rows.length < shown
-					? `<p class="text-muted small mt-2">${__("The {0} most urgent of {1}.", [
-							rows.length,
-							shown,
-					  ])}
-						<a ${this.get_route("query-report", "FBR Invoice Status", {
-							company: this.data.company,
-							from_date: this.data.since,
-							fbr_status: fbr_e_invoicing.Dashboard.STATUSES[this.state] || "",
-						})}>${__("Show All")}</a></p>`
-					: ""
-			}`);
-		this.render_selection();
+		const select_all = `<input type="checkbox" class="fbr-select-all" data-place="all"
+			aria-label="${__("Select All")}">`;
+		const $rows = this.$body.find(".fbr-invoices").html(
+			fbr_e_invoicing.table(
+				rows.map((row) => this.get_row(row)),
+				{
+					headings: [
+						may_post ? select_all : "",
+						__("Invoice"),
+						__("Customer"),
+						__("Amount"),
+						__("FBR"),
+					],
+					numbers: [3],
+				}
+			)
+		);
+		const total = this.state
+			? counts[this.state]
+			: Object.values(counts).reduce((sum, count) => sum + count, 0);
+		if (rows.length < total) {
+			const report = {
+				company,
+				from_date: since,
+				fbr_status: fbr_e_invoicing.Dashboard.STATUSES[this.state] || "",
+			};
+			$(`<div class="fbr-note"></div>`)
+				.text(`${__("The {0} most urgent of {1}.", [rows.length, total])} `)
+				.append(
+					fbr_e_invoicing.link_to(["query-report", "FBR Invoice Status", report], __("Show All"))
+				)
+				.appendTo($rows);
+		}
+		this.show_selection();
 	}
 
 	get_row(row) {
 		const [label, color] = fbr_e_invoicing.Dashboard.STATES[row.state];
 		const key = this.get_key(row);
-		const checkbox = this.may_post(row)
-			? `<input type="checkbox" data-invoice="${fbr_e_invoicing.escape(key)}"
-				${this.selected.has(key) ? "checked" : ""}
-				aria-label="${fbr_e_invoicing.escape(__("Select {0}", [row.name]))}">`
-			: "";
+		const place = fbr_e_invoicing.escape(key);
 		const amount = format_currency(row.base_grand_total, this.data.currency);
-		return `<tr>
-			<td>${checkbox}</td>
-			<td>${fbr_e_invoicing.link(row.doctype, row.name)}
-				<div class="text-muted small">${this.date(row.posting_date)}</div></td>
-			<td>${fbr_e_invoicing.escape(row.customer_name)}</td>
-			<td class="text-right fbr-number">${fbr_e_invoicing.escape(amount)}</td>
-			<td>${fbr_e_invoicing.pill(label, color)}
-				<div class="small mt-1">${fbr_e_invoicing.as_html(strip_html(cstr(row.message)))}</div></td>
-		</tr>`;
+		return [
+			this.may_post(row)
+				? `<input type="checkbox" data-invoice="${place}" data-place="${place}"
+					${this.selected.has(key) ? "checked" : ""}
+					aria-label="${fbr_e_invoicing.escape(__("Select {0}", [row.name]))}">`
+				: "",
+			`${fbr_e_invoicing.link(row.doctype, row.name)}
+			<div class="fbr-note">${this.date(row.posting_date)}</div>`,
+			fbr_e_invoicing.escape(row.customer_name),
+			fbr_e_invoicing.escape(amount),
+			`${fbr_e_invoicing.badge(label, color)}
+			<div>${fbr_e_invoicing.as_html(strip_html(cstr(row.message)))}</div>`,
+		];
 	}
 
-	render_selection() {
+	show_selection() {
 		const rows = this.get_shown_invoices().filter((row) => this.may_post(row));
 		const count = this.get_selected_invoices().length;
-		this.$body
-			.find(".fbr-post")
-			.prop("disabled", !count)
-			.text(count ? __("Post {0} to FBR", [count]) : __("Post to FBR"));
+		const $post = this.$body.find(".fbr-post").empty();
+		if (rows.length) {
+			fbr_e_invoicing
+				.button({
+					label: count ? __("Post {0} to FBR", [count]) : __("Post to FBR"),
+					onclick: () => this.post_selected(),
+					primary: true,
+					disabled: !count,
+				})
+				.appendTo($post);
+		}
 		this.$body
 			.find(".fbr-select-all")
 			.prop({ checked: count && count === rows.length, indeterminate: count && count < rows.length });
@@ -419,143 +490,110 @@ fbr_e_invoicing.Dashboard = class {
 
 	// ------------------------------------------------------------ chart
 
-	get_trend() {
+	show_trend() {
+		if (!this.data.may_read_invoices) return this.show_part("trend");
 		const { dates, accepted, missing } = this.data.trend;
-		const totals = dates.map((date, day) => accepted[day] + missing[day]);
-		const highest = Math.max(...totals);
-		const title = `<h2>${__("The Last {0} Days", [dates.length])}</h2>`;
-		if (!highest) {
-			return `<section class="fbr-card">${title}<p class="fbr-empty">${__(
-				"No invoices."
-			)}</p></section>`;
-		}
-		const ticks = this.get_ticks(highest);
-		const top = ticks[ticks.length - 1];
-		const height = (count) => `style="height: ${(100 * count) / top}%"`;
-		const columns = dates.map(
-			(date, day) => `<div class="fbr-day" data-day="${day}">
-				${missing[day] ? `<i class="fbr-missing" ${height(missing[day])}></i>` : ""}
-				${accepted[day] ? `<i class="fbr-accepted" ${height(accepted[day])}></i>` : ""}
-			</div>`
-		);
-		// Every fifth day, counted back from today.
-		const labels = dates.map((date, day) =>
-			(dates.length - 1 - day) % 5 ? "" : `<span>${moment(date).format("D MMM")}</span>`
-		);
 		const sum = (counts) => counts.reduce((total, count) => total + count, 0);
-		const summary = __("{0} invoices accepted by FBR, {1} not at FBR", [sum(accepted), sum(missing)]);
-		const period = { company: this.data.company, from_date: dates[0], to_date: dates[dates.length - 1] };
-		return `<section class="fbr-card">
-			<div class="fbr-card-head">
-				${title}
-				<a class="small" ${this.get_route("query-report", "FBR Invoice Status", period)}>${__("Open Report")}</a>
-			</div>
-			<div class="fbr-legend small">
-				<span><i class="fbr-accepted"></i>${__("Accepted")}</span>
-				<span><i class="fbr-missing"></i>${__("Not at FBR")}</span>
-			</div>
-			<div class="fbr-chart" role="img" aria-label="${fbr_e_invoicing.escape(summary)}">
-				<div class="fbr-axis">
-					${ticks.map((tick) => `<span style="bottom: ${(100 * tick) / top}%">${tick}</span>`).join("")}
-				</div>
-				<div class="fbr-plot">
-					${ticks.map((tick) => `<b style="bottom: ${(100 * tick) / top}%"></b>`).join("")}
-					${columns.join("")}
-					<div class="fbr-tooltip" hidden></div>
-				</div>
-				<div class="fbr-days">${labels.map((label) => `<div>${label}</div>`).join("")}</div>
-			</div>
-		</section>`;
-	}
-
-	// 0 and up to four round numbers, the last one above the highest column.
-	get_ticks(highest) {
-		const power = 10 ** Math.floor(Math.log10(highest / 4 || 1));
-		const step = Math.max(
-			1,
-			[1, 2, 5, 10].map((n) => n * power).find((n) => n * 4 >= highest)
+		const title = __("The Last {0} Days", [dates.length]);
+		if (!sum(accepted) && !sum(missing)) {
+			const nothing = { icon: "chart-column", title: __("No invoices.") };
+			this.show_part("trend", { title, content: fbr_e_invoicing.empty_state(nothing) });
+			return;
+		}
+		const data = {
+			labels: dates.map((date) => moment(date).format("D MMM")),
+			datasets: [
+				{ name: __("Accepted"), values: accepted },
+				{ name: __("Not at FBR"), values: missing },
+			],
+		};
+		this.$chart = this.$chart || $(`<div class="fbr-chart" role="img"></div>`);
+		this.$chart.attr(
+			"aria-label",
+			__("{0} invoices accepted by FBR, {1} not at FBR", [sum(accepted), sum(missing)])
 		);
-		const count = Math.ceil(highest / step);
-		return Array.from({ length: count + 1 }, (_, index) => index * step);
-	}
-
-	show_tooltip(column) {
-		const day = cint(column.dataset.day);
-		const { dates, accepted, missing } = this.data.trend;
-		const row = (name, count, label) =>
-			`<div><i class="${name}"></i><strong>${count}</strong> ${label}</div>`;
-		const $tooltip = this.$body.find(".fbr-tooltip").html(`
-			<div class="text-muted">${this.date(dates[day])}</div>
-			${row("fbr-missing", missing[day], __("Not at FBR"))}
-			${row("fbr-accepted", accepted[day], __("Accepted"))}`);
-		$tooltip.prop("hidden", false);
-		const middle = column.offsetLeft + column.offsetWidth / 2;
-		const half = $tooltip.outerWidth() / 2;
-		const width = column.parentElement.offsetWidth;
-		$tooltip.css("left", Math.min(Math.max(middle, half), width - half));
+		const period = { company: this.company, from_date: dates[0], to_date: dates[dates.length - 1] };
+		this.show_part("trend", {
+			title,
+			action: fbr_e_invoicing.button({
+				label: __("Open Report"),
+				route: ["query-report", "FBR Invoice Status", period],
+			}),
+			content: this.$chart,
+		});
+		if (this.chart) return this.chart.update(data);
+		this.chart = fbr_e_invoicing.chart(this.$chart[0], {
+			type: "bar",
+			data,
+			// Told apart by people who are color blind, on light and on dark.
+			colors: ["blue", "orange"],
+			height: 240,
+			barOptions: { stacked: 1 },
+			axisOptions: { xIsSeries: 1 },
+		});
 	}
 
 	// ------------------------------------------------------------ side
 
-	get_steps() {
-		if (this.data.steps.every((step) => step.done)) return "";
-		return `<section class="fbr-card">
-			<h2>${this.data.production ? __("Still to Do") : __("Set Up FBR Digital Invoicing")}</h2>
-			<div class="fbr-steps"></div>
-		</section>`;
+	show_steps() {
+		const { steps, production } = this.data;
+		if (steps.every((step) => step.done)) return this.show_part("steps");
+		const $steps = $(`<div class="fbr-stack"></div>`);
+		this.show_part("steps", {
+			title: production ? __("Still to Do") : __("Set Up FBR Digital Invoicing"),
+			content: $steps,
+		});
+		fbr_e_invoicing.show_steps($steps, steps, production);
 	}
 
-	get_scenarios() {
+	show_scenarios() {
 		const { scenarios, enabled } = this.data;
-		if (!enabled || !scenarios.length) return "";
+		if (!enabled || !scenarios.length) return this.show_part("scenarios");
 		const accepted = scenarios.filter((row) => row.accepted).length;
-		const rows = scenarios.map(
-			(row) => `<tr>
-				<td>${fbr_e_invoicing.escape(row.scenario)}</td>
-				<td>${fbr_e_invoicing.escape(row.sale_type)}</td>
-				<td>${row.accepted ? fbr_e_invoicing.pill(__("Accepted"), "green") : ""}</td>
-			</tr>`
-		);
-		return `<section class="fbr-card">
-			<h2>${__("FBR's Test Cases")}</h2>
-			<p class="text-muted small">${__(
+		const rows = scenarios.map((row) => [
+			fbr_e_invoicing.escape(row.scenario),
+			fbr_e_invoicing.escape(row.sale_type),
+			row.accepted ? fbr_e_invoicing.badge(__("Accepted"), "green") : "",
+		]);
+		this.show_part("scenarios", {
+			title: __("FBR's Test Cases"),
+			content: `<p class="fbr-note">${__(
 				"PRAL asks for some of them before it hands out the Production Token. IRIS shows which ones."
 			)}</p>
 			<details>
 				<summary>${__("{0} of {1} accepted", [accepted, scenarios.length])}</summary>
-				<div class="fbr-table"><table class="table small"><tbody>${rows.join("")}</tbody></table></div>
-			</details>
-		</section>`;
+				${fbr_e_invoicing.table(rows)}
+			</details>`,
+		});
 	}
 
 	// What to look at before the sales tax return of last month is filed.
-	get_return() {
+	show_return() {
 		const { tax_return } = this.data;
-		if (!tax_return?.checks.length) return "";
-		const states = {
-			done: [__("Done"), "green"],
-			open: [__("Check"), "orange"],
-			missing: [__("To Do"), "gray"],
-		};
-		const rows = tax_return.checks.map(({ text, state, route }) => {
-			const [label, color] = states[state];
-			return `<li>${fbr_e_invoicing.pill(label, color)}
-				<a ${this.get_route(...route)}>${fbr_e_invoicing.escape(text)}</a></li>`;
-		});
+		if (!tax_return?.checks.length) return this.show_part("tax_return");
+		const states = { done: "done", open: "check", missing: "open" };
 		const month = moment(tax_return.from_date).format("MMMM YYYY");
-		return `<section class="fbr-card">
-			<h2>${__("Sales Tax Return for {0}", [fbr_e_invoicing.escape(month)])}</h2>
-			<ul class="fbr-checks">${rows.join("")}</ul>
-		</section>`;
+		this.show_part("tax_return", {
+			title: __("Sales Tax Return for {0}", [month]),
+			content: fbr_e_invoicing.checklist(
+				tax_return.checks.map(({ text, state, route }) => ({
+					title: text,
+					state: states[state],
+					route,
+				}))
+			),
+		});
 	}
 
-	get_closing() {
+	show_closing() {
 		const { closing } = this.data;
-		if (!closing) return "";
-		return `<section class="fbr-card">
-			<h2>${__("Last Daily Closing")}</h2>
-			<a ${this.get_route("Form", "FBR Closing", closing.name)}>${this.date(closing.from_date)}</a>
-			${fbr_e_invoicing.pill(__(closing.result), closing.result === "Balanced" ? "green" : "orange")}
-		</section>`;
+		if (!closing) return this.show_part("closing");
+		this.show_part("closing", {
+			title: __("Last Daily Closing"),
+			content: $(`<div class="fbr-buttons"></div>`).append(
+				fbr_e_invoicing.link_to(["Form", "FBR Closing", closing.name], this.date(closing.from_date)),
+				fbr_e_invoicing.badge(__(closing.result), closing.result === "Balanced" ? "green" : "orange")
+			),
+		});
 	}
 };

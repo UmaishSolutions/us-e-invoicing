@@ -5,12 +5,12 @@ Object.assign(fbr_e_invoicing, {
 	TAXPAYER_COLORS: { Active: "green", Inactive: "red", "Not Registered": "orange" },
 	FILER_COLORS: { Filer: "green", "Likely Non-Filer": "orange", "Non-Filer": "red" },
 
-	sales_tax_pill(status) {
-		return status ? fbr_e_invoicing.pill(__(status), fbr_e_invoicing.TAXPAYER_COLORS[status]) : "";
+	sales_tax_badge(status) {
+		return status ? fbr_e_invoicing.badge(__(status), fbr_e_invoicing.TAXPAYER_COLORS[status]) : "";
 	},
 
-	filer_pill(status) {
-		return status ? fbr_e_invoicing.pill(__(status), fbr_e_invoicing.FILER_COLORS[status]) : "";
+	filer_badge(status) {
+		return status ? fbr_e_invoicing.badge(__(status), fbr_e_invoicing.FILER_COLORS[status]) : "";
 	},
 
 	// Where the Filer Status comes from, or why there is none.
@@ -41,99 +41,85 @@ Object.assign(fbr_e_invoicing, {
 		}
 		const content = single
 			? fbr_e_invoicing.describe_party(answer.results[0])
-			: fbr_e_invoicing.list_parties(doctype, answer.results);
-		const text = notes.map((note) => `<div class="text-muted mt-2">${note}</div>`).join("");
+			: [fbr_e_invoicing.list_parties(doctype, answer.results)];
 		frappe.msgprint({
 			title: single ? cstr(answer.results[0].title) : __("Taxpayer Status"),
-			message: content + text,
+			message: fbr_e_invoicing.stack(
+				...content,
+				...notes.map((note) => `<div class="fbr-note">${note}</div>`)
+			),
 			wide: true,
 		});
 	},
 
-	// Everything that is known about one customer or supplier.
+	// Everything that is known about one customer or supplier, as blocks for `stack`.
 	describe_party(party) {
 		if (!party.has_number) {
-			return (
-				fbr_e_invoicing.advise(party.advice) ||
-				__("There is no Pakistani NTN or CNIC that FBR could be asked about.")
-			);
+			return party.advice.length
+				? fbr_e_invoicing.advise(party.advice)
+				: [__("There is no Pakistani NTN or CNIC that FBR could be asked about.")];
 		}
-		const unknown = `<span class="text-muted">${__("No answer")}</span>`;
+		const unknown = `<span class="fbr-note">${__("No answer")}</span>`;
 		const rows = party.answers.map((answer) => {
 			// FBR does not say whether it can be asked with an STN, so a "no" means nothing.
 			const unclear = answer.kind === "STN" && answer.registration !== "Registered";
 			const registration = answer.registration
-				? fbr_e_invoicing.pill(
+				? fbr_e_invoicing.badge(
 						__(answer.registration),
 						answer.registration === "Registered" ? "green" : unclear ? "gray" : "orange"
 				  )
 				: unknown;
 			const active = answer.sales_tax
 				? unclear
-					? fbr_e_invoicing.pill(__(answer.sales_tax), "gray")
-					: fbr_e_invoicing.sales_tax_pill(answer.sales_tax)
+					? fbr_e_invoicing.badge(__(answer.sales_tax))
+					: fbr_e_invoicing.sales_tax_badge(answer.sales_tax)
 				: unknown;
-			return `<tr>
-				<td>${__(answer.kind)} ${fbr_e_invoicing.escape(answer.number)}</td>
-				<td>${registration}</td>
-				<td>${active}</td>
-			</tr>`;
+			return [`${__(answer.kind)} ${fbr_e_invoicing.escape(answer.number)}`, registration, active];
 		});
-		const answers = rows.length
-			? `<table class="table table-bordered mt-3">
-				<thead><tr>
-					<th>${__("FBR Was Asked About")}</th>
-					<th>${__("Registered for Sales Tax")}</th>
-					<th>${__("Active Taxpayers List (Sales Tax)")}</th>
-				</tr></thead>
-				<tbody>${rows.join("")}</tbody>
-			</table>`
-			: "";
+		const headings = [
+			__("FBR Was Asked About"),
+			__("Registered for Sales Tax"),
+			__("Active Taxpayers List (Sales Tax)"),
+		];
 		const facts = [
-			[__("Sales Tax"), fbr_e_invoicing.sales_tax_pill(party.sales_tax), ""],
+			[__("Sales Tax"), fbr_e_invoicing.sales_tax_badge(party.sales_tax), ""],
 			[
 				__("Income Tax"),
-				fbr_e_invoicing.filer_pill(party.filer),
+				fbr_e_invoicing.filer_badge(party.filer),
 				fbr_e_invoicing.explain_filer_status(party),
 			],
 		].map(
 			([label, value, note]) =>
-				`<div class="mb-2"><span style="display: inline-block; min-width: 110px">${label}</span>${
-					value || `<span class="text-muted">${__("Not known")}</span>`
-				}${note && ` <span class="text-muted">(${note})</span>`}</div>`
+				`<dt>${label}</dt><dd>${value || __("Not known")}${
+					note && ` <span class="fbr-note">(${note})</span>`
+				}</dd>`
 		);
-		return facts.join("") + answers + fbr_e_invoicing.advise(party.advice);
+		return [
+			`<dl class="fbr-facts">${facts.join("")}</dl>`,
+			rows.length && fbr_e_invoicing.table(rows, { headings }),
+			...fbr_e_invoicing.advise(party.advice),
+		];
 	},
 
 	advise(sentences) {
-		if (!sentences.length) return "";
-		return `<div class="mt-3">${__("What to do:")}</div>${fbr_e_invoicing.list(sentences)}`;
+		return sentences.length ? [__("What to do:"), fbr_e_invoicing.list(sentences)] : [];
 	},
 
 	list_parties(doctype, parties) {
 		if (!parties.length) return "";
-		const rows = parties.map(
-			(party) => `<tr>
-				<td>${frappe.utils.get_form_link(
-					doctype,
-					party.name,
-					true,
-					fbr_e_invoicing.escape(party.title || party.name)
-				)}</td>
-				<td>${fbr_e_invoicing.sales_tax_pill(party.sales_tax)}</td>
-				<td>${fbr_e_invoicing.filer_pill(party.filer)}</td>
-				<td>${fbr_e_invoicing.escape(party.advice.join(" "))}</td>
-			</tr>`
-		);
-		return `<table class="table table-bordered">
-			<thead><tr>
-				<th>${__(doctype)}</th>
-				<th>${__("Sales Tax")}</th>
-				<th>${__("Income Tax")}</th>
-				<th>${__("What to Do")}</th>
-			</tr></thead>
-			<tbody>${rows.join("")}</tbody>
-		</table>`;
+		const rows = parties.map((party) => [
+			frappe.utils.get_form_link(
+				doctype,
+				party.name,
+				true,
+				fbr_e_invoicing.escape(party.title || party.name)
+			),
+			fbr_e_invoicing.sales_tax_badge(party.sales_tax),
+			fbr_e_invoicing.filer_badge(party.filer),
+			fbr_e_invoicing.escape(party.advice.join(" ")),
+		]);
+		const headings = [__(doctype), __("Sales Tax"), __("Income Tax"), __("What to Do")];
+		return fbr_e_invoicing.table(rows, { headings });
 	},
 
 	show_party_status(frm) {
@@ -202,8 +188,8 @@ Object.assign(fbr_e_invoicing, {
 		settings.has_fbr = true;
 		settings.formatters = {
 			...settings.formatters,
-			custom_fbr_taxpayer_status: (value) => fbr_e_invoicing.sales_tax_pill(value),
-			custom_fbr_filer_status: (value) => fbr_e_invoicing.filer_pill(value),
+			custom_fbr_taxpayer_status: (value) => fbr_e_invoicing.sales_tax_badge(value),
+			custom_fbr_filer_status: (value) => fbr_e_invoicing.filer_badge(value),
 		};
 		const onload = settings.onload;
 		settings.onload = function (listview) {

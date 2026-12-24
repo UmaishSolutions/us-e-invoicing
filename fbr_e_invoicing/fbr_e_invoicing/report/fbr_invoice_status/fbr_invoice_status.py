@@ -44,7 +44,7 @@ def get_columns():
         get_report_column(_("Date"), "posting_date", 110, fieldtype="Date"),
         get_report_column(_("Customer"), "customer", 180, fieldtype="Link", options="Customer"),
         get_report_column(_("Grand Total"), "base_grand_total", 120, fieldtype="Currency", options=currency),
-        get_report_column(_("FBR Status"), "fbr_status", 120),
+        get_report_column(_("FBR Status"), "fbr_status", 150),
         get_report_column(_("FBR Invoice Number"), "fbr_invoice_number", 220),
         get_report_column(_("Hours Waiting"), "hours_waiting", 110, fieldtype="Float", precision=1),
         get_report_column(_("Message"), "message", 350),
@@ -166,7 +166,8 @@ def get_summary(data, filters):
                 "value": allowance.left,
                 "datatype": "Currency",
                 "currency": allowance.currency,
-                "indicator": "Green" if allowance.left else "Red",
+                # Without sales last month there was nothing to use up.
+                "indicator": "Red" if allowance.limit and not allowance.left else "",
             }
         )
     return summary

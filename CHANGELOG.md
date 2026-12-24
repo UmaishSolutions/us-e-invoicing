@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.14.0 (December 2026)
+
+Every screen of the app now looks and works like the current desk of Frappe, in light and dark mode, on computers and phones.
+
+### New
+
+- `Pak Compliance` has its own icon on the left edge of the desk, below ERPNext's modules. In the first releases of version 16, it stays on the apps screen.
+- Dashboard: `Try Again`, if the figures could not be loaded.
+
+### Changed
+
+- The home page of `Pak Compliance` begins with the setup steps that are left, followed by the figures and the chart. The shortcuts are gone, because the sidebar and the lists below lead to the same places.
+- A status has the same shape and color wherever it appears: on forms, in lists, reports and dialogs.
+- The setup steps have a progress bar.
+- `Post to FBR` on the FBR tab is no longer highlighted, because ERPNext highlights the main button of the invoice itself.
+- The states above the dashboard's list can be changed with the arrow keys, on versions that support it.
+
+### Fixed
+
+- Links on the dashboard and in the setup steps can be opened in a new tab.
+- A figure of 0 is no longer red if there is nothing to do, for example `Left to Correct This Month` when nothing was sold last month.
+- Uninstalling the app in the first releases of version 16 left its icon on the apps screen.
+
 ## 1.13.0 (December 2026)
 
 Withholding tax from the invoice to the certificate, and many corrections in reports, prints and in what FBR gets.

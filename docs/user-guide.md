@@ -37,7 +37,9 @@ For the people who write invoices and file returns. Setup, taxes, permissions an
 
 ## The FBR Dashboard
 
-Open `FBR Dashboard` from the `Pak Compliance` workspace. It lists every invoice that FBR should have but does not, the most urgent first.
+`Pak Compliance` is on the left edge of the desk, below ERPNext's own modules: a receipt with a check mark. In the first releases of version 16, it is on the apps screen instead. Open it and choose `FBR Dashboard`.
+
+The dashboard lists every invoice that FBR should have but does not, the most urgent first.
 
 | State | What it means | What to do |
 | --- | --- | --- |
@@ -49,7 +51,7 @@ Open `FBR Dashboard` from the `Pak Compliance` workspace. It lists every invoice
 
 To send several invoices at once, tick them and click `Post to FBR`. Click a state to see only its invoices.
 
-The boxes above the list count the invoices that need attention, and show the sales and taxes FBR accepted this month. `Left to Correct This Month` is FBR's [limit for corrections](#correcting-an-invoice-fbr-has-accepted).
+The boxes above the list count the invoices that need attention, and show the sales and taxes FBR accepted this month. Click `Waiting to Be Sent`, `Accepted This Month` or `Taxes This Month` to see the invoices behind the figure. `Left to Correct This Month` is FBR's [limit for corrections](#correcting-an-invoice-fbr-has-accepted).
 
 If FBR does not accept an invoice you sent, ERPNext notifies you as well.
 

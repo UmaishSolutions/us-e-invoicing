@@ -323,48 +323,40 @@ Object.assign(fbr_e_invoicing, {
 		if (!$panel) return;
 		const view = fbr_e_invoicing.describe_state(frm);
 		const actions = fbr_e_invoicing.get_actions(frm);
-		const buttons = (view.actions || [])
-			.filter((name) => actions[name]?.show)
-			.map(
-				(name, index) =>
-					`<button type="button" class="btn btn-sm ${
-						index ? "btn-default" : "btn-primary"
-					} mr-2" data-fbr-action="${name}">${actions[name].label}</button>`
-			);
-		const text = view.text ? `<div class="mt-2">${fbr_e_invoicing.as_html(view.text)}</div>` : "";
-		const warnings = (view.warnings || []).length
-			? `<div class="mt-3">${__("Please check:")}</div>${fbr_e_invoicing.list(view.warnings)}`
-			: "";
-		$panel.html(`<div class="fbr-panel mb-4">
-			${fbr_e_invoicing.pill(view.title, view.color)}
-			${text}
-			${fbr_e_invoicing.get_message_list(view.messages)}
-			${view.list ? fbr_e_invoicing.list(view.list) : ""}
-			${warnings}
-			${buttons.length ? `<div class="mt-3">${buttons.join("")}</div>` : ""}
-			${fbr_e_invoicing.get_attempts(frm.doc.__onload?.fbr?.attempts)}
-		</div>`);
-		$panel.find("[data-fbr-action]").on("click", (event) => {
-			actions[event.currentTarget.dataset.fbrAction].run();
-		});
+		const buttons = (view.actions || []).map((name) => actions[name]).filter((action) => action?.show);
+		const $content = $(
+			fbr_e_invoicing.stack(
+				fbr_e_invoicing.badge(view.title, view.color),
+				fbr_e_invoicing.as_html(view.text),
+				fbr_e_invoicing.get_message_list(view.messages),
+				view.list && fbr_e_invoicing.list(view.list),
+				...fbr_e_invoicing.get_warnings(view.warnings),
+				buttons.length && `<div class="fbr-buttons"></div>`,
+				...fbr_e_invoicing.get_attempts(frm.doc.__onload?.fbr?.attempts)
+			)
+		).addClass("fbr-panel");
+		$content
+			.find(".fbr-buttons")
+			.append(buttons.map(({ label, run }) => fbr_e_invoicing.button({ label, onclick: run })));
+		$panel.empty().append($content);
 		if (view.urgent) fbr_e_invoicing.show_headline(frm, view);
 	},
 
 	get_attempts(attempts) {
-		if (!(attempts || []).length) return "";
+		if (!(attempts || []).length) return [];
 		const colors = { Success: "green", Invalid: "red", Error: "orange", Edited: "blue" };
 		const rows = attempts.map((attempt) => {
 			const time = frappe.datetime.str_to_user(attempt.submitted_at);
 			const href = frappe.utils.get_form_link("FBR Logs", attempt.name);
-			const sandbox = attempt.sandbox ? ` <span class="text-muted">${__("Sandbox")}</span>` : "";
-			return `<tr>
-				<td class="whitespace-nowrap"><a href="${href}">${fbr_e_invoicing.escape(time)}</a></td>
-				<td>${fbr_e_invoicing.pill(__(attempt.status), colors[attempt.status] || "gray")}${sandbox}</td>
-				<td>${fbr_e_invoicing.as_html(attempt.validation_errors)}</td>
-			</tr>`;
+			const sandbox = attempt.sandbox ? ` <span class="fbr-note">${__("Sandbox")}</span>` : "";
+			return [
+				`<a class="whitespace-nowrap" href="${href}">${fbr_e_invoicing.escape(time)}</a>`,
+				fbr_e_invoicing.badge(__(attempt.status), colors[attempt.status]) + sandbox,
+				fbr_e_invoicing.as_html(attempt.validation_errors),
+			];
 		});
-		return `<div class="mt-4 text-muted small">${__("Last Attempts")}</div>
-			<table class="table table-sm small mb-0"><tbody>${rows.join("")}</tbody></table>`;
+		const headings = [__("Last Attempts"), __("Result"), __("Message")];
+		return [fbr_e_invoicing.table(rows, { headings })];
 	},
 
 	// An invoice that FBR does not have says so at the top of the form.

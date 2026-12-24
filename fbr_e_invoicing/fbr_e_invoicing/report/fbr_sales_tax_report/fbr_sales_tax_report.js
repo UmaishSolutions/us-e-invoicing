@@ -1,5 +1,6 @@
 // Copyright (c) 2027, Umaish Solutions and contributors
 // For license information, please see license.txt
+// {% include "fbr_e_invoicing/public/js/fbr_actions.js" %}
 
 frappe.query_reports["FBR Sales Tax Report"] = {
 	filters: [
@@ -54,9 +55,8 @@ frappe.query_reports["FBR Sales Tax Report"] = {
 		},
 	],
 	formatter(value, row, column, data, default_formatter) {
-		const formatted = default_formatter(value, row, column, data);
-		if (column.fieldname !== "fbr_status" || !data || !data.fbr_status) return formatted;
-		const color = { Valid: "green", Invalid: "red", Error: "orange" }[data.fbr_status] || "gray";
-		return `<span class="indicator-pill ${color}">${formatted}</span>`;
+		return column.fieldname === "fbr_status" && value
+			? fbr_e_invoicing.status_badge(value)
+			: default_formatter(value, row, column, data);
 	},
 };

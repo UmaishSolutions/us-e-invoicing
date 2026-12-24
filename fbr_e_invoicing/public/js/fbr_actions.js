@@ -3,7 +3,7 @@
 // takes the first line of the included file along: that line has to stay a comment.
 //
 // Frappe joins the scripts of all apps for a form into one, so everything here is in one namespace.
-frappe.provide("fbr_e_invoicing");
+// {% include "fbr_e_invoicing/public/js/fbr_ui.js" %}
 
 Object.assign(fbr_e_invoicing, {
 	STATUS_COLORS: {
@@ -13,11 +13,7 @@ Object.assign(fbr_e_invoicing, {
 		Cancelled: "gray",
 		Edited: "blue",
 		"Paid in Advance": "blue",
-		"No Value": "gray",
-	},
-
-	escape(text) {
-		return frappe.utils.escape_html(cstr(text));
+		"Advance, No Invoice": "orange",
 	},
 
 	as_html(text) {
@@ -30,20 +26,23 @@ Object.assign(fbr_e_invoicing, {
 
 	list(messages) {
 		const rows = messages.map((text) => `<li>${fbr_e_invoicing.as_html(strip_html(text))}</li>`);
-		return `<ul class="mt-2">${rows.join("")}</ul>`;
+		return `<ul>${rows.join("")}</ul>`;
 	},
 
-	pill(label, color) {
-		return `<span class="indicator-pill no-indicator-dot whitespace-nowrap ${color}">${fbr_e_invoicing.escape(
-			label
-		)}</span>`;
+	// Blocks of HTML below each other. Empty ones are left out. A sentence may begin with a bold word,
+	// and stays one block.
+	stack(...blocks) {
+		const rows = blocks
+			.filter(Boolean)
+			.map((block) => (/^<(div|dl|p|span|ul)\b/.test(block) ? block : `<div>${block}</div>`));
+		return `<div class="fbr-stack">${rows.join("")}</div>`;
 	},
 
 	// The FBR Status of an invoice. What FBR's test system accepted is not a tax invoice.
-	status_pill(status, sandbox) {
+	status_badge(status, sandbox) {
 		if (!status) return "";
-		if (cint(sandbox)) return fbr_e_invoicing.pill(__("{0} (Test)", [__(status)]), "blue");
-		return fbr_e_invoicing.pill(__(status), fbr_e_invoicing.STATUS_COLORS[status] || "gray");
+		if (cint(sandbox)) return fbr_e_invoicing.badge(__("{0} (Test)", [__(status)]), "blue");
+		return fbr_e_invoicing.badge(__(status), fbr_e_invoicing.STATUS_COLORS[status]);
 	},
 
 	link(doctype, name) {
@@ -54,29 +53,20 @@ Object.assign(fbr_e_invoicing, {
 	// still testing, it helps to see what is done as well.
 	show_steps($parent, steps, production) {
 		const open = steps.filter((step) => !step.done);
-		steps = production || !open.length ? open : steps;
-		const $list = $(`<ol class="list-unstyled mb-0"></ol>`).appendTo($parent.empty());
-		for (const step of steps) {
-			const state = step.done
-				? fbr_e_invoicing.pill(__("Done"), "green")
-				: fbr_e_invoicing.pill(__("To Do"), "gray");
-			const help = step.done
-				? ""
-				: `<div class="text-muted small">${fbr_e_invoicing.escape(step.help)}</div>`;
-			$(`<li class="mb-3" style="display: flex; align-items: flex-start">
-				<div style="flex: 0 0 64px">${state}</div>
-				<div>
-					<a href="#" class="font-weight-bold">${fbr_e_invoicing.escape(step.title)}</a>
-					${help}
-				</div>
-			</li>`)
-				.appendTo($list)
-				.find("a")
-				.on("click", (event) => {
-					event.preventDefault();
-					fbr_e_invoicing.open_step(step);
-				});
-		}
+		$parent.empty().toggleClass("hide", !open.length);
+		if (!open.length) return;
+		if (!production) $parent.append(fbr_e_invoicing.progress(steps.length - open.length, steps.length));
+		$parent.append(
+			fbr_e_invoicing.checklist(
+				(production ? open : steps).map((step) => ({
+					state: step.done ? "done" : "open",
+					title: step.title,
+					help: step.done ? "" : step.help,
+					route: step.route,
+					onclick: () => fbr_e_invoicing.open_step(step),
+				}))
+			)
+		);
 	},
 
 	// Go to the field of a step, also when its form is open already.
@@ -203,16 +193,15 @@ Object.assign(fbr_e_invoicing, {
 			frappe.show_alert({ message, indicator: "blue" });
 		}
 		if (!skipped.length) return;
-		const reasons = skipped.map(
-			(row) => `<tr>
-				<td>${fbr_e_invoicing.link(row.doctype, row.name)}</td>
-				<td>${fbr_e_invoicing.escape(strip_html(row.reason))}</td>
-			</tr>`
-		);
 		frappe.msgprint({
 			title: __("{0} Not Sent", [skipped.length]),
 			indicator: "orange",
-			message: `<table class="table table-bordered"><tbody>${reasons.join("")}</tbody></table>`,
+			message: fbr_e_invoicing.table(
+				skipped.map((row) => [
+					fbr_e_invoicing.link(row.doctype, row.name),
+					fbr_e_invoicing.escape(strip_html(row.reason)),
+				])
+			),
 			wide: true,
 		});
 	},
@@ -249,20 +238,22 @@ Object.assign(fbr_e_invoicing, {
 
 	show_result(result, texts) {
 		const warnings = result.warnings || [];
-		let message = texts.good;
-		if (!result.valid) {
-			message =
-				texts.bad +
-				(fbr_e_invoicing.get_message_list(result.messages) || fbr_e_invoicing.list(result.errors));
-		}
-		if (warnings.length) {
-			message += `<div class="mt-3">${__("Please check:")}</div>${fbr_e_invoicing.list(warnings)}`;
-		}
+		const problems = result.valid
+			? ""
+			: fbr_e_invoicing.get_message_list(result.messages) || fbr_e_invoicing.list(result.errors);
 		frappe.msgprint({
 			title: texts.title,
 			indicator: !result.valid ? "red" : warnings.length ? "orange" : "green",
-			message,
+			message: fbr_e_invoicing.stack(
+				result.valid ? texts.good : texts.bad,
+				problems,
+				...fbr_e_invoicing.get_warnings(warnings)
+			),
 		});
+	},
+
+	get_warnings(warnings) {
+		return (warnings || []).length ? [__("Please check:"), fbr_e_invoicing.list(warnings)] : [];
 	},
 
 	// FBR's messages with a hint where to look. `messages` comes from `fbr_errors.get_messages`.
@@ -271,14 +262,14 @@ Object.assign(fbr_e_invoicing, {
 		const rows = messages.map((message) => {
 			const row = message.item ? `${__("Row {0}", [message.item])}: ` : "";
 			const code = message.code
-				? ` <span class="text-muted">(${fbr_e_invoicing.escape(message.code)})</span>`
+				? ` <span class="fbr-note">(${fbr_e_invoicing.escape(message.code)})</span>`
 				: "";
 			const hint = message.hint
-				? `<div class="text-muted small">${fbr_e_invoicing.escape(message.hint)}</div>`
+				? `<div class="fbr-note">${fbr_e_invoicing.escape(message.hint)}</div>`
 				: "";
-			return `<li class="mb-2">${row}${fbr_e_invoicing.escape(message.text)}${code}${hint}</li>`;
+			return `<li>${row}${fbr_e_invoicing.escape(message.text)}${code}${hint}</li>`;
 		});
-		return `<ul class="mt-2">${rows.join("")}</ul>`;
+		return `<ul>${rows.join("")}</ul>`;
 	},
 
 	async show_payload(doctype, docname) {
@@ -366,7 +357,7 @@ Object.assign(fbr_e_invoicing, {
 					fieldtype: "HTML",
 					options: `<p>${__(
 						"FBR has no interface for corrections. Cancel or edit the invoice in FBR's portal first, then record it here."
-					)}</p><p class="text-muted">${fbr_e_invoicing.escape(info.message)}</p>`,
+					)}</p><p class="fbr-note">${fbr_e_invoicing.escape(info.message)}</p>`,
 				},
 				{ fieldtype: "Section Break" },
 				{

@@ -6,7 +6,7 @@
    "label": "FBR Invoice Status"
   }
  ],
- "content": "[{\"id\":\"fbr_setup\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Setup Instructions\",\"col\":12}},{\"id\":\"fbr_shortcut_1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"FBR Dashboard\",\"col\":3}},{\"id\":\"fbr_shortcut_2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Sales Invoice\",\"col\":3}},{\"id\":\"fbr_shortcut_3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"POS Invoice\",\"col\":3}},{\"id\":\"fbr_shortcut_4\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"FBR Queue\",\"col\":3}},{\"id\":\"fbr_number_1\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Invoices That Need Attention\",\"col\":4}},{\"id\":\"fbr_number_2\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Invoices Waiting for FBR\",\"col\":4}},{\"id\":\"fbr_number_3\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Accepted by FBR This Month\",\"col\":4}},{\"id\":\"fbr_chart\",\"type\":\"chart\",\"data\":{\"chart_name\":\"FBR Invoice Status\",\"col\":12}},{\"id\":\"fbr_space\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"fbr_card_1\",\"type\":\"card\",\"data\":{\"card_name\":\"Invoices\",\"col\":4}},{\"id\":\"fbrTaxReturn\",\"type\":\"card\",\"data\":{\"card_name\":\"Tax Return\",\"col\":4}},{\"id\":\"fbrWithholding\",\"type\":\"card\",\"data\":{\"card_name\":\"Withholding Tax\",\"col\":4}},{\"id\":\"fbr_card_2\",\"type\":\"card\",\"data\":{\"card_name\":\"Reports and Records\",\"col\":4}},{\"id\":\"fbr_card_4\",\"type\":\"card\",\"data\":{\"card_name\":\"Setup\",\"col\":4}}]",
+ "content": "[{\"id\":\"fbr_setup\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Setup Instructions\",\"col\":12}},{\"id\":\"fbr_number_1\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Invoices That Need Attention\",\"col\":4}},{\"id\":\"fbr_number_2\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Invoices Waiting for FBR\",\"col\":4}},{\"id\":\"fbr_number_3\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Accepted by FBR This Month\",\"col\":4}},{\"id\":\"fbr_chart\",\"type\":\"chart\",\"data\":{\"chart_name\":\"FBR Invoice Status\",\"col\":12}},{\"id\":\"fbr_card_1\",\"type\":\"card\",\"data\":{\"card_name\":\"Invoices\",\"col\":4}},{\"id\":\"fbrTaxReturn\",\"type\":\"card\",\"data\":{\"card_name\":\"Tax Return\",\"col\":4}},{\"id\":\"fbrWithholding\",\"type\":\"card\",\"data\":{\"card_name\":\"Withholding Tax\",\"col\":4}},{\"id\":\"fbr_card_2\",\"type\":\"card\",\"data\":{\"card_name\":\"Reports and Records\",\"col\":4}},{\"id\":\"fbr_card_4\",\"type\":\"card\",\"data\":{\"card_name\":\"Setup\",\"col\":4}}]",
  "creation": "2026-02-10 12:37:03.113486",
  "custom_blocks": [
   {
@@ -306,7 +306,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-24 12:00:00.000000",
+ "modified": "2026-12-24 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "FBR E-Invoicing",
  "name": "Pak Compliance",
@@ -341,31 +341,7 @@
   }
  ],
  "sequence_id": 1.0,
- "shortcuts": [
-  {
-   "label": "FBR Dashboard",
-   "link_to": "fbr-dashboard",
-   "type": "Page"
-  },
-  {
-   "doc_view": "List",
-   "label": "Sales Invoice",
-   "link_to": "Sales Invoice",
-   "type": "DocType"
-  },
-  {
-   "doc_view": "List",
-   "label": "POS Invoice",
-   "link_to": "POS Invoice",
-   "type": "DocType"
-  },
-  {
-   "doc_view": "List",
-   "label": "FBR Queue",
-   "link_to": "FBR Queue",
-   "type": "DocType"
-  }
- ],
+ "shortcuts": [],
  "title": "Pak Compliance",
  "type": "Workspace"
 }

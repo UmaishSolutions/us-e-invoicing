@@ -35,13 +35,9 @@ frappe.query_reports["FBR Invoice Status"] = {
 		},
 	],
 	formatter(value, row, column, data, default_formatter) {
-		const formatted = default_formatter(value, row, column, data);
-		if (column.fieldname !== "fbr_status" || !data) return formatted;
-		const color =
-			{ Valid: "green", Invalid: "red", Error: "orange", "Advance, No Invoice": "orange" }[
-				data.fbr_status
-			] || "gray";
-		return `<span class="indicator-pill ${color}">${formatted}</span>`;
+		return column.fieldname === "fbr_status" && value
+			? fbr_e_invoicing.status_badge(value)
+			: default_formatter(value, row, column, data);
 	},
 	...fbr_e_invoicing.report_with_ticks,
 	onload(report) {

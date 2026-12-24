@@ -215,6 +215,8 @@ Some actions follow the rights on ERPNext's own documents:
 
 The dashboard and the reports only show invoices that the user may see in ERPNext's lists. An `FBR Comparison` looks at all invoices of the Company, because it would otherwise report invoices as missing that are only hidden.
 
+Everybody sees the icon of `Pak Compliance` on the left edge of the desk, as with ERPNext's own modules, but only the entries that their roles allow. To hide the icon from somebody, untick the module `FBR E-Invoicing` under `Allow Modules` on their User, or in their `Module Profile`.
+
 ## Printing
 
 ERPNext's own print formats show neither FBR's logo nor the QR code. Those of this app have everything rule 150R(13) asks for. The [User Guide](user-guide.md#printing) lists them.

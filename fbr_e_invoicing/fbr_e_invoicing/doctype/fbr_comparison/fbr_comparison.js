@@ -38,9 +38,9 @@ frappe.ui.form.on("FBR Comparison", {
 		});
 		const suggested = (frm.doc.differences || []).filter((row) => row.suggested);
 		if (suggested.length && frm.perm[0]?.write) {
-			frm.add_custom_button(__("Enter Numbers ({0})", [suggested.length]), () =>
-				fbr_e_invoicing.enter_suggested_numbers(frm, suggested)
-			).addClass("btn-primary");
+			const label = __("Enter Numbers ({0})", [suggested.length]);
+			frm.add_custom_button(label, () => fbr_e_invoicing.enter_suggested_numbers(frm, suggested));
+			frm.change_custom_button_type(label, null, "primary");
 		}
 	},
 });
@@ -75,51 +75,42 @@ Object.assign(fbr_e_invoicing, {
 	},
 
 	show_differences(frm) {
-		const { escape, link, pill, DIFFERENCE_COLORS } = fbr_e_invoicing;
+		const { escape, link, badge, DIFFERENCE_COLORS } = fbr_e_invoicing;
 		const money = (amount) => (amount ? format_currency(amount, frm.doc.currency) : "–");
 		const listed = frm.doc.differences || [];
 		const rows = listed.map((row) => {
 			const invoice = row.document_name ? link(row.document_type, row.document_name) : "";
 			const date = frappe.datetime.str_to_user(row.invoice_date);
 			const about = [escape(row.party), date && `<span class="whitespace-nowrap">${date}</span>`];
-			return `<tr>
-				<td>${pill(__(row.kind), DIFFERENCE_COLORS[row.kind])}</td>
-				<td style="min-width: 220px">
-					<div>${invoice}</div>
-					<div>${escape(row.number)}</div>
-					<div class="text-muted small">${about.filter(Boolean).join(" · ")}</div>
-				</td>
-				<td class="text-right whitespace-nowrap">${money(row.amount_at_fbr)}</td>
-				<td class="text-right whitespace-nowrap">${money(row.amount_here)}</td>
-				<td>${escape(row.what_to_do)}</td>
-			</tr>`;
+			return [
+				badge(__(row.kind), DIFFERENCE_COLORS[row.kind]),
+				`<div class="whitespace-nowrap">${invoice}</div>
+				<div class="whitespace-nowrap">${escape(row.number)}</div>
+				<div class="fbr-note">${about.filter(Boolean).join(" · ")}</div>`,
+				money(row.amount_at_fbr),
+				money(row.amount_here),
+				escape(row.what_to_do),
+			];
 		});
 		const headings = [__("Difference"), __("Invoice"), __("At FBR"), __("In ERPNext"), __("What to Do")];
-		const cells = headings.map(
-			(text, index) => `<th class="${[2, 3].includes(index) ? "text-right" : ""}">${text}</th>`
-		);
 		const more =
 			frm.doc.difference_count > listed.length
-				? `<p class="text-muted">${__(
+				? `<p class="fbr-note">${__(
 						"These are the first {0}. Correct them and compare again to see the others.",
 						[listed.length]
 				  )}</p>`
 				: "";
-		frm.get_field("differences_html").$wrapper.html(
-			`<div class="table-responsive"><table class="table table-bordered">
-				<thead><tr>${cells.join("")}</tr></thead>
-				<tbody>${rows.join("")}</tbody>
-			</table></div>${more}`
-		);
+		const table = rows.length && fbr_e_invoicing.table(rows, { headings, numbers: [2, 3] });
+		frm.get_field("differences_html").$wrapper.html(fbr_e_invoicing.stack(table, more));
 	},
 
 	enter_suggested_numbers(frm, rows) {
-		const list = rows.map(
-			(row) => `<tr>
-				<td>${fbr_e_invoicing.link(row.document_type, row.document_name)}</td>
-				<td>${fbr_e_invoicing.escape(row.party)}</td>
-				<td>${fbr_e_invoicing.escape(row.number)}</td>
-			</tr>`
+		const table = fbr_e_invoicing.table(
+			rows.map((row) => [
+				fbr_e_invoicing.link(row.document_type, row.document_name),
+				fbr_e_invoicing.escape(row.party),
+				fbr_e_invoicing.escape(row.number),
+			])
 		);
 		const text =
 			frm.doc.compare === "Purchases"
@@ -127,22 +118,19 @@ Object.assign(fbr_e_invoicing, {
 				: __(
 						"These invoices count as reported to FBR from now on, with the number from the list. Nothing is sent."
 				  );
-		frappe.confirm(
-			`<p>${text}</p><table class="table table-bordered small"><tbody>${list.join("")}</tbody></table>`,
-			async () => {
-				const r = await frm.call({ doc: frm.doc, method: "enter_suggested_numbers", freeze: true });
-				// The answer brings the document along.
-				frm.refresh();
-				const { entered, skipped } = r.message;
-				frappe.show_alert({ message: __("Numbers entered: {0}", [entered]), indicator: "green" });
-				if (skipped.length) {
-					frappe.msgprint({
-						title: __("Not Entered"),
-						indicator: "orange",
-						message: fbr_e_invoicing.list(skipped.map(([name, reason]) => `${name}: ${reason}`)),
-					});
-				}
+		frappe.confirm(fbr_e_invoicing.stack(text, table), async () => {
+			const r = await frm.call({ doc: frm.doc, method: "enter_suggested_numbers", freeze: true });
+			// The answer brings the document along.
+			frm.refresh();
+			const { entered, skipped } = r.message;
+			frappe.show_alert({ message: __("Numbers entered: {0}", [entered]), indicator: "green" });
+			if (skipped.length) {
+				frappe.msgprint({
+					title: __("Not Entered"),
+					indicator: "orange",
+					message: fbr_e_invoicing.list(skipped.map(([name, reason]) => `${name}: ${reason}`)),
+				});
 			}
-		);
+		});
 	},
 });

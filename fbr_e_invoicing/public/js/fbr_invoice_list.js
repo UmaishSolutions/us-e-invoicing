@@ -11,7 +11,8 @@ Object.assign(fbr_e_invoicing, {
 		settings.add_fields = [...(settings.add_fields || []), "custom_fbr_status", "custom_fbr_sandbox"];
 		settings.formatters = {
 			...settings.formatters,
-			custom_fbr_status: (value, df, doc) => fbr_e_invoicing.status_pill(value, doc.custom_fbr_sandbox),
+			custom_fbr_status: (value, df, doc) =>
+				fbr_e_invoicing.status_badge(value, doc.custom_fbr_sandbox),
 		};
 
 		const onload = settings.onload;

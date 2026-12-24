@@ -156,6 +156,9 @@ class TestUninstall(ClosingTestCase):
         self.assertIn("kept for six years", say.call_args.args[0])
         self.assertFalse(frappe.db.exists("Scheduled Job Type", jobs))
         self.assertFalse(frappe.db.exists("Custom HTML Block", "FBR Setup Instructions Block"))
+        for doctype in ("Dock", "Desktop Icon", "Workspace Sidebar"):
+            if frappe.db.table_exists(doctype):
+                self.assertFalse(frappe.db.exists(doctype, {"app": "fbr_e_invoicing"}), doctype)
 
 
 def blank_pdf(html):

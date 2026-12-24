@@ -1,0 +1,154 @@
+/* What the parts of this app need on top of Frappe's own styles: see public/js/fbr_ui.js.
+   Sizes and colors are Frappe's tokens, so light and dark mode both work. */
+
+/* The first releases of version 16 lack these tokens. Whatever Frappe says itself comes before
+   what is in a layer. */
+@layer fbr {
+	:root {
+		--font-weight-medium: 500;
+		--font-weight-regular: 400;
+		--font-weight-semibold: 600;
+		--ink-amber-6: var(--ink-amber-3);
+		--ink-green-7: var(--ink-green-3);
+		--radius-lg: 12px;
+		--radius-md: 10px;
+		--spacing: 0.25rem;
+		--surface-base: var(--card-bg);
+	}
+}
+
+.fbr-note {
+	color: var(--ink-gray-5);
+	font-size: var(--text-sm);
+}
+
+/* Several blocks below each other: a panel on a form, or the content of a message. */
+.fbr-stack {
+	display: grid;
+	gap: calc(var(--spacing) * 3);
+	/* Wide tables scroll in their own box. */
+	grid-template-columns: minmax(0, 1fr);
+	justify-items: start;
+}
+.fbr-stack > .fbr-table,
+.fbr-stack > .fbr-wide {
+	justify-self: stretch;
+}
+.fbr-stack ul {
+	margin: 0;
+	padding-inline-start: calc(var(--spacing) * 5);
+}
+.fbr-stack ul.fbr-checklist {
+	padding: 0;
+}
+.fbr-panel {
+	margin-bottom: calc(var(--spacing) * 5);
+}
+
+.fbr-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: calc(var(--spacing) * 2);
+}
+
+/* Name and value next to each other. */
+.fbr-facts {
+	align-items: baseline;
+	display: grid;
+	gap: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+	grid-template-columns: max-content 1fr;
+	margin: 0;
+}
+.fbr-facts dt {
+	color: var(--ink-gray-5);
+	font-weight: var(--font-weight-regular);
+}
+.fbr-facts dd {
+	margin: 0;
+}
+
+.fbr-table {
+	border: 1px solid var(--outline-gray-1);
+	border-radius: var(--radius-md);
+	overflow-x: auto;
+}
+.fbr-table table {
+	border-collapse: collapse;
+	color: var(--ink-gray-8);
+	font-size: var(--text-sm);
+	width: 100%;
+}
+.fbr-table th,
+.fbr-table td {
+	padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2.5);
+	text-align: start;
+	vertical-align: top;
+}
+.fbr-table th {
+	background: var(--surface-gray-2);
+	color: var(--ink-gray-5);
+	font-weight: var(--font-weight-regular);
+}
+.fbr-table tr + tr td,
+.fbr-table thead + tbody td {
+	border-top: 1px solid var(--outline-gray-1);
+}
+.fbr-table .fbr-number {
+	font-variant-numeric: tabular-nums;
+	text-align: end;
+	white-space: nowrap;
+}
+
+.fbr-checklist {
+	display: grid;
+	gap: calc(var(--spacing) * 3);
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.fbr-checklist li {
+	display: flex;
+	gap: calc(var(--spacing) * 2);
+}
+.fbr-checklist .icon {
+	--icon-stroke: var(--ink-gray-4);
+	flex: none;
+	margin: calc(var(--spacing) * 0.5) 0 0;
+}
+.fbr-checklist [data-state="done"] .icon {
+	--icon-stroke: var(--ink-green-7);
+}
+.fbr-checklist [data-state="check"] .icon {
+	--icon-stroke: var(--ink-amber-6);
+}
+.fbr-checklist a {
+	color: var(--ink-gray-8);
+	font-weight: var(--font-weight-medium);
+}
+.fbr-checklist [data-state="done"] a {
+	color: var(--ink-gray-5);
+	font-weight: var(--font-weight-regular);
+}
+
+/* Only for releases without Frappe's own cards. */
+.fbr-stat-cards {
+	display: grid;
+	gap: calc(var(--spacing) * 4);
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+.fbr-stat-card {
+	background: var(--surface-base);
+	border: 1px solid var(--outline-gray-1);
+	border-radius: var(--radius-lg);
+	color: var(--ink-gray-5);
+	display: grid;
+	font-size: var(--text-sm);
+	gap: calc(var(--spacing) * 1.5);
+	padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+	text-align: start;
+}
+.fbr-stat-card :nth-child(2) {
+	color: var(--ink-gray-8);
+	font-size: var(--text-xl);
+	font-weight: var(--font-weight-semibold);
+}

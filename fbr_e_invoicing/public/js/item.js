@@ -106,34 +106,28 @@ Object.assign(fbr_e_invoicing, {
 			});
 			return;
 		}
-		const rows = invoices.map(
-			(row) => `<tr>
-				<td>${fbr_e_invoicing.link(row.doctype, row.name)}
-					<div class="text-muted small">${frappe.datetime.str_to_user(row.posting_date)}</div></td>
-				<td>${fbr_e_invoicing.escape(row.customer_name)}</td>
-				<td>${fbr_e_invoicing.as_html(row.message)}</td>
-			</tr>`
+		const text = __(
+			"FBR rejected these invoices. In the rows of this item they get the HS Code {0} and the Sale Type {1}. Then they are sent again.",
+			[fbr_e_invoicing.bold(custom_hs_code), fbr_e_invoicing.bold(custom_sale_type)]
 		);
 		const more =
-			total > invoices.length
-				? `<p>${__("These are the {0} oldest of {1}. Do the same again for the others.", [
-						invoices.length,
-						total,
-				  ])}</p>`
-				: "";
+			total > invoices.length &&
+			__("These are the {0} oldest of {1}. Do the same again for the others.", [
+				invoices.length,
+				total,
+			]);
+		const table = fbr_e_invoicing.table(
+			invoices.map((row) => [
+				`${fbr_e_invoicing.link(row.doctype, row.name)}
+				<div class="fbr-note">${frappe.datetime.str_to_user(row.posting_date)}</div>`,
+				fbr_e_invoicing.escape(row.customer_name),
+				fbr_e_invoicing.as_html(row.message),
+			])
+		);
 		const dialog = new frappe.ui.Dialog({
 			title: __("Correct Rejected Invoices"),
 			size: "large",
-			fields: [
-				{
-					fieldtype: "HTML",
-					options: `<p>${__(
-						"FBR rejected these invoices. In the rows of this item they get the HS Code {0} and the Sale Type {1}. Then they are sent again.",
-						[fbr_e_invoicing.bold(custom_hs_code), fbr_e_invoicing.bold(custom_sale_type)]
-					)}</p>${more}
-					<table class="table table-bordered"><tbody>${rows.join("")}</tbody></table>`,
-				},
-			],
+			fields: [{ fieldtype: "HTML", options: fbr_e_invoicing.stack(text, more, table) }],
 			primary_action_label: __("Correct and Send Again"),
 			async primary_action() {
 				dialog.hide();

@@ -7,34 +7,34 @@ Object.assign(fbr_e_invoicing, {
 		if (!$panel) return;
 		const company = frm.doc.name;
 		if (frm.is_new()) {
-			$panel.html(`<p class="text-muted">${__("Save the Company first.")}</p>`);
+			$panel.html(`<p class="fbr-note">${__("Save the Company first.")}</p>`);
 			return;
 		}
 		const status = await fbr_e_invoicing.call("fbr_dashboard.get_company_status", { company });
 		if (frm.doc.name !== company) return;
 
 		const [label, color, text] = fbr_e_invoicing.describe_company(status);
-		const notices = status.notices.map((notice) => notice.text);
-		$panel.html(`<div class="mb-4">
-			${fbr_e_invoicing.pill(label, color)}
-			<div class="mt-2">${fbr_e_invoicing.escape(text)}</div>
-			${notices.length ? `<div class="mt-3">${__("Please check:")}</div>${fbr_e_invoicing.list(notices)}` : ""}
-			<div class="fbr-buttons mt-3"></div>
-			<div class="fbr-steps mt-4"></div>
-		</div>`);
-		if (status.enabled) {
-			const $buttons = $panel.find(".fbr-buttons");
-			const add = (name, action) =>
-				$(`<button type="button" class="btn btn-default btn-sm mr-2">${name}</button>`)
-					.appendTo($buttons)
-					.on("click", action);
-			if (status.may_open_dashboard) {
-				add(__("Open FBR Dashboard"), () => frappe.set_route("fbr-dashboard", { company }));
-			}
-			if (status.steps.length) {
-				add(__("Test Connection"), () => fbr_e_invoicing.test_connection(frm));
-			}
-		}
+		const buttons = [
+			status.may_open_dashboard && {
+				label: __("Open FBR Dashboard"),
+				route: ["fbr-dashboard", { company }],
+			},
+			status.steps.length && {
+				label: __("Test Connection"),
+				onclick: () => fbr_e_invoicing.test_connection(frm),
+			},
+		].filter(Boolean);
+		const $content = $(
+			fbr_e_invoicing.stack(
+				fbr_e_invoicing.badge(label, color),
+				fbr_e_invoicing.escape(text),
+				...fbr_e_invoicing.get_warnings(status.notices.map((notice) => notice.text)),
+				status.enabled && buttons.length && `<div class="fbr-buttons"></div>`,
+				`<div class="fbr-steps fbr-stack fbr-wide"></div>`
+			)
+		).addClass("fbr-panel");
+		$content.find(".fbr-buttons").append(buttons.map((button) => fbr_e_invoicing.button(button)));
+		$panel.empty().append($content);
 		fbr_e_invoicing.show_steps($panel.find(".fbr-steps"), status.steps, status.production);
 	},
 

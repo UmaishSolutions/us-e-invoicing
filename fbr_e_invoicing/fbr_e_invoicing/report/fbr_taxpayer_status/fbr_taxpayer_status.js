@@ -30,7 +30,7 @@ frappe.query_reports["FBR Taxpayer Status"] = {
 			filer: fbr_e_invoicing.FILER_COLORS,
 			registration: { Registered: "green", Unregistered: "orange" },
 		}[column.fieldname]?.[value];
-		return color ? fbr_e_invoicing.pill(__(value), color) : default_formatter(value, row, column, data);
+		return color ? fbr_e_invoicing.badge(__(value), color) : default_formatter(value, row, column, data);
 	},
 
 	onload(report) {
