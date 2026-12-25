@@ -66,11 +66,15 @@
 </style>
 {%- endmacro -%}
 
+{#- Every picture in a table says itself how wide it is. On the screen, Frappe makes the others as wide as
+    their cell, and a cell that is as wide as its picture then has no width at all. -#}
+{%- set own_width = "width:auto !important; height:auto !important;" -%}
+
 {#- `pictures`: the body of an email has none, because many mail programs do not show them. -#}
 {%- macro letterhead(head, pictures=true) -%}
 <table class="fbr-head">
     <tr>
-        {% if pictures and head.logo %}<td class="logo"><img src="{{ head.logo | e }}" alt=""></td>{% endif %}
+        {% if pictures and head.logo %}<td class="logo"><img src="{{ head.logo | e }}" alt="" style="{{ own_width }}"></td>{% endif %}
         <td>
             <div class="fbr-company">{{ head.name | e }}</div>
             {% if head.address %}<div>{{ head.address | e }}</div>{% endif %}
@@ -134,7 +138,7 @@
 {%- macro signatures(labels, image="", spare=none) -%}
 {%- set spare = 3 - labels | length if spare is none else spare -%}
 <table class="fbr-signatures">
-    <tr>{% for _label in range(spare) %}<td></td>{% endfor %}{% for _label in labels %}<td class="space">{% if loop.last and image %}<img src="{{ image | e }}" alt="">{% endif %}</td>{% endfor %}</tr>
+    <tr>{% for _label in range(spare) %}<td></td>{% endfor %}{% for _label in labels %}<td class="space">{% if loop.last and image %}<img src="{{ image | e }}" alt="" style="{{ own_width }}">{% endif %}</td>{% endfor %}</tr>
     <tr>{% for _label in range(spare) %}<td></td>{% endfor %}{% for label in labels %}<td width="{{ 33 if spare + labels | length > 2 else 66 }}%"><div class="line">{{ label | e }}</div></td>{% endfor %}</tr>
 </table>
 {%- endmacro -%}

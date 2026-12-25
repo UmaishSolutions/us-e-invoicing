@@ -88,7 +88,7 @@
                 <div>{{ _("Date") }}: {{ frappe.format(doc.issued_on, "Date") }}</div>
             </td>
             <td class="second">
-                <div style="height: 16mm">{{ _("Signature") }}:{% if head.signature %} <img src="{{ head.signature | e }}" alt="" style="max-width: 50mm !important; max-height: 15mm !important;">{% endif %}</div>
+                <div style="height: 16mm">{{ _("Signature") }}:{% if head.signature %} <img src="{{ head.signature | e }}" alt="" style="width:auto !important; height:auto !important; max-width:50mm !important; max-height:15mm !important;">{% endif %}</div>
                 <div>{{ _("Name") }}: {{ (doc.signed_by or "") | e }}</div>
                 <div>{{ _("Designation") }}: {{ (doc.designation or "") | e }}</div>
                 <div>{{ _("Seal") }}:</div>

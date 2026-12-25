@@ -145,7 +145,7 @@ def _get_picture(company, url, may_load):
             attached_to = (file.attached_to_doctype, file.attached_to_name)
             if not file.is_private or attached_to == ("Company", company.name):
                 try:
-                    return _embed_picture(file.name, file.content_hash)
+                    return _get_data_url(file.name, file.content_hash)
                 except Exception:
                     # A lost or damaged file. Better a print without a picture than no print.
                     return ""
@@ -153,17 +153,39 @@ def _get_picture(company, url, may_load):
 
 
 @redis_cache(ttl=24 * 60 * 60)
-def _embed_picture(file_name, content_hash):
+def _get_data_url(file_name, content_hash):
     """`content_hash` is only there for the cache: the same file can get another picture."""
     # Without this, early releases of version 16 try to read a PNG or JPEG as text, and often can.
     content = frappe.get_doc("File", file_name).get_content(encodings=[])
     if isinstance(content, str):
         content = content.encode()
     if content.lstrip(b"\xef\xbb\xbf \t\r\n").startswith(b"<"):
-        kind = "svg+xml"
+        kind, content = "svg+xml", _give_size(content)
     else:
         kind, content = _shrink(content)
     return f"data:image/{kind};base64,{base64.b64encode(content).decode()}"
+
+
+def _give_size(svg):
+    """Many programs save an SVG with its proportions only. A table at the top of a page then gives it no
+    width at all, so it gets one here. The style of the print limits it."""
+    root = re.search(rb"<svg(?=[\s>])[^>]*>", svg)
+    if not root:
+        return svg
+    attribute = rb"""\s(width|height|viewBox)\s*=\s*["']([^"']*)["']"""
+    values = {name: value.strip() for name, value in re.findall(attribute, root[0])}
+    if all(values.get(name) and not values[name].endswith(b"%") for name in (b"width", b"height")):
+        return svg
+    try:
+        width, height = [float(part) for part in re.split(rb"[\s,]+", values[b"viewBox"])[2:]]
+    except (KeyError, ValueError):
+        return svg
+    if width <= 0 or height <= 0:
+        return svg
+    scale = LOGO_PIXELS / max(width, height)
+    sized = re.sub(rb"""\s(?:width|height)\s*=\s*["'][^"']*["']""", b"", root[0])
+    size = f'<svg width="{width * scale:.2f}" height="{height * scale:.2f}"'.encode()
+    return svg.replace(root[0], sized.replace(b"<svg", size, 1), 1)
 
 
 def _shrink(content):

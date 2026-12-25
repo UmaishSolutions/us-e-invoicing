@@ -1,4 +1,7 @@
+import base64
+import re
 from io import BytesIO
+from pathlib import Path
 from unittest.mock import patch
 
 import frappe
@@ -13,6 +16,7 @@ from fbr_e_invoicing.api.fbr_test_case import FBRTestCase, fbr_answer
 
 NUMBER = "7000007DI1747119701593"
 FBR_LOGO = "DigitalInvoicingSystemLogo.png"
+OWN_WIDTH = r'style="(\{\{ own_width \}\}|width:\S+ !important)'
 
 
 class TestLetterhead(FBRTestCase):
@@ -66,6 +70,8 @@ class TestLetterhead(FBRTestCase):
             for text in (FBR_LOGO, "FBR QR Code", NUMBER, "SW-42"):
                 self.assertNotIn(text, top)
                 self.assertIn(text, bottom)
+            if print_format == "FBR Sales Invoice":
+                self.assertRegex(top, r'class="logo"><img [^>]*style="width:auto !important')
             # Below everything else.
             self.assertLess(bottom.index("Grand Total"), bottom.index(FBR_LOGO))
 
@@ -123,6 +129,38 @@ class TestLetterhead(FBRTestCase):
             self.assertTrue(self.head().logo.startswith("data:image/svg+xml;"))
         self.set_company(company_logo="https://example.com/logo.png")
         self.assertEqual(self.head().logo, "https://example.com/logo.png")
+
+    def test_svg_without_a_size(self):
+        """It has no width in a table, so the logo was missing on everything but receipts."""
+        for attributes, size in (
+            ('viewBox="0 0 300 100"', ("600.00", "200.00")),
+            ("viewBox='0,0,30,60' width='100%' height='100%'", ("300.00", "600.00")),
+            ('height="40" viewBox="0 0 24 24"', ("600.00", "600.00")),
+            ('width="90mm" height="30mm" viewBox="0 0 300 100"', ("90mm", "30mm")),
+            ('viewBox="0 0 0 0"', None),
+            ('viewBox="none"', None),
+            ("", None),
+        ):
+            root = f'<svg xmlns="http://www.w3.org/2000/svg" {attributes}>'
+            svg = f'<?xml version="1.0"?>{root}<path stroke-width="2"/></svg>'
+            self.set_company(company_logo=self.picture("SVG", svg.encode()).file_url)
+            logo = base64.b64decode(self.head().logo.split(",")[1]).decode()
+            sizes = dict(re.findall(r"""\s(width|height)=["']([^"']*)""", logo))
+            self.assertEqual(sizes, dict(zip(("width", "height"), size, strict=True)) if size else {})
+            self.assertTrue(logo.endswith('><path stroke-width="2"/></svg>'))
+
+    def test_pictures_in_tables_have_a_width(self):
+        """On the screen, Frappe makes every other one as wide as its cell. A cell that is as wide as its
+        picture, like that of the logo, then shows nothing."""
+        found = 0
+        for path in Path(frappe.get_app_path("fbr_e_invoicing", "templates", "includes")).glob("*.html"):
+            text = path.read_text()
+            for picture in re.finditer("<img [^>]*>", text):
+                before = text[: picture.start()]
+                if before.count("<table") > before.count("</table"):
+                    found += 1
+                    self.assertRegex(picture[0], OWN_WIDTH, path.name)
+        self.assertGreaterEqual(found, 4)
 
     def test_logo_that_cannot_be_used(self):
         """Not a reason to print nothing."""

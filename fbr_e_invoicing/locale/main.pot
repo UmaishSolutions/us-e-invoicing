@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Pak Compliance VERSION\n"
 "Report-Msgid-Bugs-To: UmaishSolutions@users.noreply.github.com\n"
-"POT-Creation-Date: 2026-12-24 15:46+0000\n"
-"PO-Revision-Date: 2026-12-24 15:46+0000\n"
+"POT-Creation-Date: 2026-12-24 20:18+0000\n"
+"PO-Revision-Date: 2026-12-24 20:18+0000\n"
 "Last-Translator: UmaishSolutions@users.noreply.github.com\n"
 "Language-Team: UmaishSolutions@users.noreply.github.com\n"
 "MIME-Version: 1.0\n"
@@ -1135,7 +1135,7 @@ msgid "Challan / Treasury No. / CPR No."
 msgstr ""
 
 #: fbr_e_invoicing/api/fbr_print_data.py:294
-#: fbr_e_invoicing/templates/includes/fbr_print_parts.html:146
+#: fbr_e_invoicing/templates/includes/fbr_print_parts.html:150
 msgid "Change"
 msgstr ""
 
@@ -1976,7 +1976,7 @@ msgstr ""
 msgid "Document"
 msgstr ""
 
-#: fbr_e_invoicing/templates/includes/fbr_print_parts.html:81
+#: fbr_e_invoicing/templates/includes/fbr_print_parts.html:85
 msgid "Document Details"
 msgstr ""
 
@@ -3600,7 +3600,7 @@ msgstr ""
 msgid "How much of the output tax can be set off: 90%, or 95% for those in Table 2 of SRO 1190(I)/2019."
 msgstr ""
 
-#: fbr_e_invoicing/templates/includes/fbr_print_parts.html:122
+#: fbr_e_invoicing/templates/includes/fbr_print_parts.html:126
 msgid "How to Pay"
 msgstr ""
 
@@ -5145,7 +5145,7 @@ msgstr ""
 msgid "Payment Entry"
 msgstr ""
 
-#: fbr_e_invoicing/templates/includes/fbr_print_parts.html:118
+#: fbr_e_invoicing/templates/includes/fbr_print_parts.html:122
 msgid "Payment Schedule"
 msgstr ""
 
@@ -5193,7 +5193,7 @@ msgstr ""
 msgid "Period"
 msgstr ""
 
-#: fbr_e_invoicing/templates/includes/fbr_print_parts.html:77
+#: fbr_e_invoicing/templates/includes/fbr_print_parts.html:81
 #: fbr_e_invoicing/templates/includes/fbr_receipt.html:53
 msgid "Phone"
 msgstr ""
@@ -6122,7 +6122,7 @@ msgstr ""
 #: fbr_e_invoicing/api/fbr_sales_tax_certificate.py:49
 #: fbr_e_invoicing/templates/includes/fbr_debit_note.html:9
 #: fbr_e_invoicing/templates/includes/fbr_invoice.html:41
-#: fbr_e_invoicing/templates/includes/fbr_print_parts.html:89
+#: fbr_e_invoicing/templates/includes/fbr_print_parts.html:93
 #: fbr_e_invoicing/templates/includes/pak_payment.html:7
 msgid "STRN"
 msgstr ""
@@ -6233,7 +6233,7 @@ msgstr ""
 #: fbr_e_invoicing/templates/includes/fbr_closing.html:7
 #: fbr_e_invoicing/templates/includes/fbr_debit_note.html:35
 #: fbr_e_invoicing/templates/includes/fbr_invoice.html:87
-#: fbr_e_invoicing/templates/includes/fbr_print_parts.html:146
+#: fbr_e_invoicing/templates/includes/fbr_print_parts.html:150
 #: fbr_e_invoicing/templates/includes/fbr_receipt.html:87
 #: fbr_e_invoicing/templates/includes/fbr_receipt.html:100
 #: fbr_e_invoicing/templates/includes/fbr_sales_tax_certificate.html:20
@@ -7180,7 +7180,7 @@ msgstr ""
 msgid "Template"
 msgstr ""
 
-#: fbr_e_invoicing/templates/includes/fbr_print_parts.html:129
+#: fbr_e_invoicing/templates/includes/fbr_print_parts.html:133
 msgid "Terms and Conditions"
 msgstr ""
 
@@ -8061,7 +8061,7 @@ msgstr ""
 #: fbr_e_invoicing/templates/includes/fbr_debit_note.html:34
 #: fbr_e_invoicing/templates/includes/fbr_invoice.html:85
 #: fbr_e_invoicing/templates/includes/fbr_invoice.html:173
-#: fbr_e_invoicing/templates/includes/fbr_print_parts.html:146
+#: fbr_e_invoicing/templates/includes/fbr_print_parts.html:150
 #: fbr_e_invoicing/templates/includes/fbr_receipt.html:86
 #: fbr_e_invoicing/templates/includes/fbr_receipt.html:99
 #: fbr_e_invoicing/templates/includes/fbr_sales_tax_certificate.html:20
@@ -8496,7 +8496,7 @@ msgstr ""
 msgid "no secure connection was possible"
 msgstr ""
 
-#: fbr_e_invoicing/templates/includes/fbr_print_parts.html:176
+#: fbr_e_invoicing/templates/includes/fbr_print_parts.html:180
 msgid "of"
 msgstr ""
 
@@ -8517,7 +8517,7 @@ msgstr ""
 msgid "on the value/amount of Rupees"
 msgstr ""
 
-#: fbr_e_invoicing/templates/includes/fbr_print_parts.html:176
+#: fbr_e_invoicing/templates/includes/fbr_print_parts.html:180
 msgid "page"
 msgstr ""
 

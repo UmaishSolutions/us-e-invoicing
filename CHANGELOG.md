@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.17.1 (December 2026)
+
+All prints now show the company logo, on the screen as well as on paper. You do not have to set up anything after this update.
+
+### Fixed
+
+- The logo was missing on the screen in all A4 print formats, for example `FBR Sales Invoice` and `Pak Quotation`. On paper and in PDFs it was there, and receipts always showed it.
+- A logo in SVG format was missing in the A4 print formats, also on paper and in PDFs, if the file does not say how large the picture is.
+- The scanned signature could have a wrong size on the screen.
+
 ## 1.17.0 (December 2026)
 
 The app now calculates your monthly sales tax return, in the form that FBR has introduced in November 2026. Copies of your site no longer report to FBR, and many corrections make taxes, purchases and withholding tax more exact.
