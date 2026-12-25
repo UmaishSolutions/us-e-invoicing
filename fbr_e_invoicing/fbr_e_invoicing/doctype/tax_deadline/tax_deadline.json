@@ -44,7 +44,7 @@
    "fieldname": "obligation",
    "fieldtype": "Select",
    "label": "What Is Due",
-   "options": "Sales Tax Payment\nSales Tax Return\nProvincial Sales Tax Payment\nProvincial Sales Tax Return\nWithholding Statement\nAdvance Income Tax\nIncome Tax Return\nOther",
+   "options": "Sales Data (Annexes C and I)\nSales Tax Payment\nSales Tax Return\nProvincial Sales Tax Payment\nProvincial Sales Tax Return\nWithholding Statement\nAdvance Income Tax\nIncome Tax Return\nOther",
    "reqd": 1,
    "in_standard_filter": 1
   },
@@ -175,7 +175,7 @@
  "index_web_pages_for_search": 0,
  "is_calendar_and_gantt": 1,
  "links": [],
- "modified": "2026-12-26 15:00:00.000000",
+ "modified": "2026-12-28 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "FBR E-Invoicing",
  "name": "Tax Deadline",

@@ -15,12 +15,15 @@ For the people who write invoices and file returns. Setup, taxes, permissions an
 - [Advance receipt invoices](#advance-receipt-invoices)
 - [Returns and debit notes](#returns-and-debit-notes)
 - [Correcting an invoice FBR has accepted](#correcting-an-invoice-fbr-has-accepted)
+- [Goods between your own premises](#goods-between-your-own-premises)
 
 **Returns and deadlines**
 - [Tax deadlines](#tax-deadlines)
 - [Before the sales tax return](#before-the-sales-tax-return)
 - [The sales tax return](#the-sales-tax-return)
+- [The annexes](#the-annexes)
 - [Purchases and input tax](#purchases-and-input-tax)
+- [Goods declarations](#goods-declarations)
 - [Comparing with FBR's list](#comparing-with-fbrs-list)
 
 **Withholding tax**
@@ -49,10 +52,10 @@ Its modules are on the left edge:
 
 | Module | What you find there |
 | --- | --- |
-| `FBR E-Invoicing` | the home page, the dashboard, invoices and the queue, customers and suppliers, what is missing in your data, and the records of what was sent |
-| `Tax Return` | tax deadlines, the sales tax return with its annexes, the comparison with FBR's list, and closings |
+| `FBR E-Invoicing` | the home page, the dashboard, invoices and the queue, customers and suppliers, goods on the road between your own premises, what is missing in your data, and the records of what was sent |
+| `Tax Return` | tax deadlines, the sales tax return with its annexes, goods declarations, the comparison with FBR's list, and closings |
 | `Withholding Tax` | the quarterly statement, deposits and certificates |
-| `FBR Setup` | the settings, outlets, HS Codes and FBR's other lists |
+| `FBR Setup` | the settings, outlets, licensed integrators, HS Codes and FBR's other lists |
 
 Invoices, customers and items are the same in both apps. If you open them from the sidebar of `Pak Compliance`, you stay there. POS Invoices are on its home page, and open in ERPNext.
 
@@ -102,7 +105,7 @@ In lists and in the report `FBR Invoice Status`, each invoice has an `FBR Status
 
 In the list of Sales Invoices, tick several and use `Actions > Post to FBR` to send them together.
 
-**Sales that do not go to FBR**, such as exports: untick `Submit to FBR` on the FBR tab. You can change this until FBR has the invoice, even after submitting. Opening invoices are never sent.
+**Sales that do not go to FBR**, such as exports: untick `Submit to FBR` on the FBR tab. You can change this until FBR has the invoice, even after submitting. Opening invoices are never sent. For exported goods, enter the [goods declaration](#goods-declarations).
 
 **Sales to another province**: `Buyer Province` on the FBR tab comes from the customer. Change it if this sale goes elsewhere.
 
@@ -117,9 +120,19 @@ The `FBR` menu also has the following. If you have typed something, the first tw
 | `Show FBR Payload` | Shows exactly what FBR gets from the invoice as it was last saved. |
 | `Add Further Tax` | On drafts for buyers who are not registered or not active, if there is no further tax yet. Adds it to the taxes and saves the invoice. It is charged on all items, so check them. |
 
+### Sending an invoice by WhatsApp
+
+On a submitted invoice, open the menu with the three dots and choose `Send by WhatsApp`. WhatsApp opens with a short text and a link to the print, addressed to the mobile number of the contact on the invoice or of the customer. You check it and send it from there.
+
+- **Whoever has the link can read this invoice** without logging in, as with a link in an email from ERPNext. It works for as many days as `Document Share Key Expiry` in the `System Settings` says.
+- Customers can only open it if your site can be reached from the internet.
+- Wait until FBR has accepted the invoice. Until then, the customer sees it without FBR's number.
+
 ## POS Invoices
 
 A POS Invoice goes to FBR when the sale is completed. There is nothing to click.
+
+If your tills have to collect FBR's fee of Rs 1, an administrator [adds it once](administration.md#pos-service-fee). It is then on every receipt.
 
 The receipt waits up to 10 seconds for FBR's answer, so that it can show the number and the QR code. If FBR takes longer or cannot be reached, the receipt says `ISSUED IN OFFLINE MODE` and the invoice is sent later.
 
@@ -219,6 +232,26 @@ FBR lets each item be edited once. An invoice that was edited can no longer be c
 
 **The monthly limit:** corrections may not exceed 10% of last month's sales. The dashboard, the dialog and `FBR Invoice Status` show how much is left. This is an estimate from the records in ERPNext, so it warns you but blocks nothing. FBR's portal decides. Corrections approved by the Commissioner do not count.
 
+## Goods between your own premises
+
+If you bring goods from your factory to your own warehouse, you sell nothing, so there is no digital invoice. Since September 2026, a Stock Transfer Note has to go with them (Sales Tax General Order 25 of 2026). At a check on the road or in an audit, goods with neither of the two count as a sale without an invoice.
+
+1. **Write the `Stock Entry`** with the type `Material Transfer` as usual. If the two warehouses have different addresses, the app reminds you of the note when you submit it.
+2. **Use `Create > Stock Transfer Note`** on it, before the goods leave. The goods, their cost and both addresses are filled in.
+3. **Enter the vehicle and the CNIC of the driver**, and submit the note.
+4. **Click `Print Note`.** One copy goes with the goods, and one stays at each end.
+5. **When the goods have arrived**, the warehouse opens the note, clicks `Acknowledge Receipt` and enters what it has got.
+
+![A Stock Transfer Note of a made-up company](images/stock-transfer-note.png)
+
+**Once a month**, compare the notes with your books, as the order asks for. The `FBR Stock Transfer Register` does this. `What to Do` shows goods that went without a note, notes without a Stock Entry, goods that were not acknowledged after 7 days, and differences. If goods left without a note in the last 7 days, the FBR Dashboard says so as well.
+
+Good to know:
+- **Several lorries for one Stock Entry** each need a note of their own. The next one starts with what is left.
+- **Addresses:** the app compares those of the warehouses. Enter them on the `Warehouse`, or on the group it is in. The register names warehouses that have none.
+- **If the other premises have an STRN of their own**, this is a sale: it needs a digital invoice with sales tax. The same goes for goods for another Company.
+- The notes have to be kept for six years, so they cannot be deleted before. Cancelled ones stay too, because the numbers must have no gaps.
+
 ## Tax Deadlines
 
 The app keeps a list of what is due, and reminds you in time. It is off at first. Somebody who may edit the Company turns it on with `Remind of Tax Deadlines` on its [FBR tab](administration.md#tax-deadlines).
@@ -229,14 +262,15 @@ The FBR Dashboard shows what comes next. The whole list is under `Tax Return` > 
 
 | What is due | When |
 | --- | --- |
-| Sales tax of a month | pay by the 15th, file by the 18th of the next month (rule 18 of the Sales Tax Rules) |
+| Sales of a month and its debit and credit notes (Annex-C and Annex-I) | submit by the 10th of the next month, before the return itself (rule 18(3) of the Sales Tax Rules). Your customers claim their input tax with this data. |
+| Sales tax of a month | pay by the 15th, file by the 18th of the next month (rule 18) |
 | Sales tax on services, for a province | usually the same days |
 | Withheld income tax | deposit within 7 days after the week ends on Sunday (rule 43 of the Income Tax Rules) |
 | Withholding statement of a quarter | by the 20th of the next month (section 165 of the Income Tax Ordinance) |
 | Advance income tax of a quarter | companies and AOPs by 25 September, 25 December, 25 March and 15 June. Individuals by the 15th of these months (section 147). |
 | Income tax return | by 31 December for companies whose tax year ends from January to June, by 30 September for everybody else (section 118) |
 
-**When something is done**, open it and click `Mark as Done`. You can enter the number of the challan (CPR) or the acknowledgement and the amount. To keep the receipt, attach it to the entry. If it does not apply to you, click `Not Needed`. `Show the Figures` opens the report with the amounts, and `Open the Return` the [sales tax return](#the-sales-tax-return) of that month. Once you mark that return as filed and paid, its two entries here are done.
+**When something is done**, open it and click `Mark as Done`. You can enter the number of the challan (CPR) or the acknowledgement and the amount. To keep the receipt, attach it to the entry. If it does not apply to you, click `Not Needed`. `Show the Figures` opens the report with the amounts, and `Open the Return` the [sales tax return](#the-sales-tax-return) of that month. Once you mark that return as filed and paid, its entries here are done.
 
 **If FBR extends a date**, change the `Due Date`.
 
@@ -261,6 +295,7 @@ The FBR Dashboard has a card `Sales Tax Return` for last month, which shows what
 | whether the month is closed, and balanced | [Closings](#closings) |
 | whether sales and purchases match FBR's own lists | [Comparing with FBR's list](#comparing-with-fbrs-list) |
 | whether something on a purchase could cost you its input tax | [Purchases and input tax](#purchases-and-input-tax) |
+| whether imports and exports of goods have their papers from the customs | [Goods declarations](#goods-declarations) |
 
 It also shows the [sales tax you have withheld](#sales-tax-you-withhold) from suppliers, which you pay with this return, and whether [the return itself](#the-sales-tax-return) has been calculated and filed.
 
@@ -283,23 +318,45 @@ An `FBR Sales Tax Return` works out the return of a month from your invoices. It
 | `Limit on Input Tax` | How much of the output tax you can set off: usually 90% (section 8B). SRO 1190(I)/2019 has other limits, such as 95% for wholesalers of yarn. |
 | `No Limit on Input Tax` | Tick it if the same SRO excludes you from the limit, as it does with several sectors. |
 | `Refund Claimed` | Row 29 |
-| `Adjustments` | Everything else, by row. The amount is added to what the invoices say. Enter a minus to take something off. Examples: tax paid at the customs (row 3), input tax on exempt sales (row 7), arrears (row 23). |
+| `Adjustments` | Everything else, by row. The amount is added to what the invoices say. Enter a minus to take something off. Examples: input tax on exempt sales (row 7), arrears (row 23). |
 
-4. **Compare it with FBR's portal**, and submit it once the two agree. If invoices were added since you saved it, click `Calculate Again`.
+4. **Compare it with FBR's portal**, and submit it once the two agree. If invoices or goods declarations were added since you saved it, click `Calculate Again`.
 5. **File the return on the portal**, then click `Mark as Filed`. When it is paid, enter the date and the number of the challan (CPR). The [deadlines](#tax-deadlines) of this month are then done.
 6. **`Create Journal Entry`** makes a draft that moves the month's sales tax from your tax accounts to the `Payable Account`. Check it before you submit it. The payment to FBR is then booked against that account.
 
 **To revise a return**, cancel it and amend it. What was paid on the first one is taken off.
 
-**The annexes** are under `Show`. `Sales` opens the `FBR Sales Tax Report` with the `Layout` `Annex-C`, and `Purchases` the `FBR Input Tax Report` with `Annex-A`. They have FBR's columns in FBR's order, one line for each item. Export them to compare them with the portal, for example in Excel. What only the portal knows stays empty.
+**The figures behind it** are under `Show`: `Sales`, `Purchases` and [`Annexes`](#the-annexes).
 
 Good to know:
 - FBR has not explained the new columns `Gross Value` and `Taxable Value`. The app takes the value without sales tax as the gross value, and the part of it on which sales tax is charged as the taxable value.
 - The tax on purchases from suppliers who are not registered is not claimed. If a [comparison](#comparing-with-fbrs-list) did not find a purchase in FBR's list, its tax is in row 7a, which takes it off again.
 - If there is more credit than you can set off, the rest is carried forward in row 30. On FBR's form, rows 8 and 25 leave it open what happens to a part of it. Compare this row with the portal.
 - Sales tax on services belongs to the return of the province. Only services in Islamabad are taxed by FBR.
-- Not calculated, because only some companies have them: the sectors with fixed values (CNG, steel, ship breaking, electricity to retailers), the petroleum levies and the POS service fee. Enter them as adjustments.
+- The sales tax on imports comes from your [goods declarations](#goods-declarations). Do not enter it as an adjustment as well.
+- The [POS service fee](administration.md#pos-service-fee) is in row 35a. It is not part of the balance in row 37: you pay it on its own, to the account that FBR's form names.
+- If you manufacture or import, and sell to distributors who are not registered and whose CNIC or NTN is not on the invoice, the input tax for these sales is not admissible (section 8(1)(m) of the Sales Tax Act). `To Check` tells you how much of your sales went to customers without a number. Ask your tax adviser whether this applies to you.
+- Not calculated, because only some companies have them: the sectors with fixed values (CNG, steel, ship breaking, electricity to retailers) and the petroleum levies. Enter them as adjustments.
 - The app does not know which purchases the law excludes. Ask your tax adviser before you file the first one.
+
+## The annexes
+
+A return is invalid if an annex that applies to you is not filled in (rule 18(1) of the Sales Tax Rules). The report `FBR Return Annexes` has eight of them, with FBR's columns in FBR's order. Export one, for example to Excel, and compare it with the portal or copy it from there.
+
+| Annex | What it lists | Good to know |
+| --- | --- | --- |
+| A | purchases in Pakistan | FBR fills it in from the invoices of your suppliers. |
+| B | imports | from your [goods declarations](#goods-declarations) |
+| C | sales in Pakistan | FBR fills it in from your digital invoices. Due by the 10th. |
+| C1 | payments that customers in Pakistan have made for their invoices | with the number of the cheque or transfer. The bank is that of the `Party Bank Account` on the Payment Entry. |
+| D | exports | from your goods declarations. Enter yourself what is admissible for a refund. |
+| H1 | goods you have bought and sold, by HS Code | for commercial importers, distributors and wholesalers (rule 14(1)) |
+| I | debit and credit notes, with the original and the revised amounts | Due by the 10th, like Annex-C. |
+| J | goods you have made and sold, by item | for manufacturers (rule 14(1)) |
+
+**H1 and J** come from the stock ledger. All values are what the goods have cost, not what you have sold them for, because FBR calculates the closing balance from the other columns. If the stock has changed in other ways too, for example by a `Stock Reconciliation`, this is in the last two columns. They are not on FBR's form, and FBR's closing balance is then not that of your books. An item is in Annex-J as soon as you have made it once.
+
+What only the portal knows stays empty.
 
 ## Purchases and input tax
 
@@ -321,8 +378,38 @@ Good to know:
 - `Sales Tax on Services` is provincial and has its own column. You can claim it in FBR's return, except for the services that FBR has excluded (section 2(14)(d)). In the [return](#the-sales-tax-return), you decide that with `Claim Sales Tax on Services`.
 - Tax with the category `Valuation and Total` becomes part of the value of stock and assets, so it is not listed for them.
 - Tax that you book to an expense account counts as not claimed and is left out.
-- Imports have a goods declaration instead of an FBR Invoice Number, so none is asked for.
+- Imports have a [goods declaration](#goods-declarations) instead of an FBR Invoice Number, so none is asked for.
 - The report cannot know whether the law lets you claim the tax on a purchase at all. Section 8 lists what is excluded. Ask your tax adviser.
+
+## Goods declarations
+
+The sales tax on imports is paid at the customs and not to the supplier. So it is on the goods declaration (GD), and not on the invoice. An `FBR Goods Declaration` is the copy of it for your books and your return.
+
+**Imports**
+
+1. Enter the Purchase Invoice of the supplier abroad **without sales tax** and submit it. The app sees by the `Country` of the Supplier that it is an import.
+2. On this invoice, use `Create > Goods Declaration`. Take the number, the dates and the amounts from the papers of the customs. The value that they have assessed counts, even if it is not the price on the invoice.
+3. Submit it, and use `Create > Journal Entry` for what was paid at the customs. Choose under `Paid From` your bank, or what you owe to your clearing agent. The next declaration takes over all accounts.
+4. Use `Create > Landed Cost Voucher` if the goods are in stock. It adds the customs duties, FED and other charges to their value.
+
+![The goods declaration of a made-up import: three items with duties and taxes](images/goods-declaration.png)
+
+**Exports:** on the Sales Invoice, use `Create > Goods Declaration`, and enter what was declared in rupees.
+
+What happens with them:
+
+| | In the return | In the annexes |
+| --- | --- | --- |
+| Imports | The sales tax and the value addition tax are input tax in row 3, or in row 4 if `Fixed Asset` is ticked for the goods. | Annex-B |
+| Exports | The sale is in row 11, even if the customer has no address abroad. Without a declaration, the address decides, or without one the currency. | Annex-D |
+
+Good to know:
+- `Posting Date` decides in which month the tax is claimed. If you leave it blank, it is the day on which you paid at the customs.
+- An invoice can have several declarations, and a declaration several invoices.
+- FBR does not refund value addition tax. If you claim a refund, the return tells you how much of your input tax it is.
+- The income tax paid at the customs (section 148) goes to an account of its own. You need it for your income tax return.
+- The [FBR Dashboard](#before-the-sales-tax-return) and the return show how many imports and exports of the month have no declaration yet. The return also names those that are not booked.
+- A declaration can only be cancelled after its Journal Entry.
 
 ## Comparing with FBR's list
 
@@ -504,7 +591,7 @@ Amounts are reported in the currency of the Company.
 | Other excise duty | As FED. |
 | Sales tax that the customer withholds | As withheld, if it is the whole sales tax. FBR accepts no part of it, so then it is told nothing. The print shows the amount. |
 | Sales tax charged on the value with FED | As it is on the invoice. Use `Validate with FBR` before you send the first one. |
-| Freight and other charges without sales tax | Not at all. The print lists them below FBR's figures. |
+| Freight, the POS service fee and other charges without sales tax | Not at all. The print lists them below FBR's figures. |
 | Discount on an item | Without sales tax, on that item. |
 | Discount on the whole invoice | Without sales tax, divided among the items. |
 
@@ -558,7 +645,9 @@ An administrator [chooses once](administration.md#printing) which formats are us
 | `FBR Sales Tax Return` | the [sales tax return](#the-sales-tax-return) of a month, for approval and for your files |
 | `FBR Withholding Certificate` | a certificate of the [income tax you have withheld](#tax-you-withhold) |
 | `FBR Sales Tax Certificate` | a certificate of the [sales tax you have withheld](#sales-tax-you-withhold), from the Purchase Invoice |
+| `FBR Stock Transfer Note` | [goods between your own premises](#goods-between-your-own-premises), with the particulars that FBR's order prescribes |
 | `FBR Failure Report` | the [24-hour report](#failures-and-the-24-hour-report) |
+| `FBR Software Declaration` | your [licensed integrator](administration.md#licensed-integrator): which software you use, and your signature that no sales are kept from FBR |
 | `FBR Signboard` | the sign that has to be displayed at each [outlet](administration.md#outlets-signboard-and-camera) |
 
 ![A sales invoice and a receipt of a made-up company](images/fbr-prints.png)
@@ -592,6 +681,8 @@ A receipt also shows [tax that the customer has withheld](#tax-that-customers-wi
 | `FBR Invoice Status` | Every invoice with its status at FBR, its number, how long it has been waiting, and why. Tick invoices and click `Post Selected to FBR` to send them. Filter by `POS Profile` to see one till, or tick `Only What FBR Does Not Have`. |
 | `FBR Sales Tax Report` | Sales and taxes by item, for the monthly return. Choose `Goods` under `Sales Tax On` for the return to FBR. Choose `Services` and a province for the return to its authority. The `Layout` `Annex-C` has the columns of [FBR's annex](#the-sales-tax-return). |
 | `FBR Input Tax Report` | Purchases with the taxes on them, and what could keep FBR from accepting the [input tax](#purchases-and-input-tax). The `Layout` `Annex-A` has the columns of [FBR's annex](#the-sales-tax-return). |
+| `FBR Return Annexes` | Eight [annexes](#the-annexes) of the sales tax return, with the columns of FBR's forms. |
+| `FBR Stock Transfer Register` | [Goods between your own premises](#goods-between-your-own-premises): what the notes say, what the books say, and what has arrived. |
 | `FBR Withholding Statement` | Income tax you have [withheld](#tax-you-withhold), with the deposits, for the quarterly statement. |
 | `FBR Data Check` | Items, customers, tax templates and tills that need attention. |
 | `FBR Taxpayer Status` | Customers or suppliers with their numbers, whether they are [active taxpayers and filers](#active-taxpayers-and-filers), and what to do about it. |

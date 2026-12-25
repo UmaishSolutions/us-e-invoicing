@@ -2,6 +2,7 @@
 gives them, in its order and with its names. One line per item, to compare with FBR's portal.
 
 What only the portal knows stays empty, such as the status of a line or of the supplier's return.
+The other annexes are in `fbr_more_annexes.py` and `fbr_stock_annexes.py`.
 """
 
 import frappe
@@ -101,15 +102,19 @@ COLUMNS = {
     ),
 }
 WIDTHS = {DATE: 110, NUMBER: 110, MONEY: 140, TEXT: 150}
+ROW_NUMBERS, WIDTH_OF_ROW_NUMBER = ("S. No.", "Sr."), 95
 
 
-def get_annex_columns(annex):
+def get_annex_columns(names):
+    """The columns of a report. `names`: what is in COLUMNS for the annex"""
     columns = []
-    for number, (label, fieldtype) in enumerate(COLUMNS[annex], 1):
+    for number, (label, fieldtype) in enumerate(names, 1):
         options = "Company:company:default_currency" if fieldtype == MONEY else None
         values = {"disable_total": 1} if fieldtype == NUMBER else {}
         # The names are long, and the number is how the SRO refers to a column.
         width = max(WIDTHS[fieldtype], 9 * len(label) + 40)
+        if label.startswith(ROW_NUMBERS):
+            width = WIDTH_OF_ROW_NUMBER
         columns.append(
             get_report_column(
                 f"{number}. {label}",
@@ -123,10 +128,10 @@ def get_annex_columns(annex):
     return columns
 
 
-def _get_line(annex, company, values):
+def get_line(names, company, values):
     """`values`: {name of the column: value}. Whatever is not in it stays empty."""
     line = {"company": company}
-    for number, (label, _fieldtype) in enumerate(COLUMNS[annex], 1):
+    for number, (label, _fieldtype) in enumerate(names, 1):
         line[f"column_{number}"] = values.get(label)
     return line
 
@@ -177,7 +182,7 @@ def get_annex_c(company, rows):
             "SRO No./Schedule No.": row.sro_schedule_no,
             "Item Sr. No.": row.sro_item_serial_no,
         }
-        lines.append(_get_line(ANNEX_C, company, values))
+        lines.append(get_line(COLUMNS[ANNEX_C], company, values))
     return lines
 
 
@@ -253,7 +258,7 @@ def get_annex_a(company, invoices, claims_service_tax=False):
                     "SRO No./Schedule No.": item.custom_fbr_sro_schedule_no,
                     "Item Sr. No.": item.custom_fbr_sro_item_serial_no,
                 }
-                lines.append(_get_line(ANNEX_A, company, values))
+                lines.append(get_line(COLUMNS[ANNEX_A], company, values))
     return lines
 
 

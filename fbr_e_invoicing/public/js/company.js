@@ -146,6 +146,11 @@ frappe.ui.form.on("Company", {
 		fbr_e_invoicing.show_company_panel(frm);
 		if (frm.is_new() || !frm.doc.custom_fbr_enabled) return;
 		frm.add_custom_button(
+			__("Software Declaration"),
+			() => fbr_e_invoicing.print_declaration(frm.doc.name),
+			__("FBR")
+		);
+		frm.add_custom_button(
 			__("Document Types at FBR"),
 			() => fbr_e_invoicing.show_document_types(frm.doc.name),
 			__("FBR")

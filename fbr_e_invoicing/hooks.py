@@ -158,6 +158,7 @@ doc_events = {
             "fbr_e_invoicing.api.fbr_correction.check_cancellation",
         ],
     },
+    "Stock Entry": {"on_submit": "fbr_e_invoicing.api.fbr_stock_transfer.remind_about_note"},
     "Transaction Deletion Record": {
         "before_submit": "fbr_e_invoicing.fbr_e_invoicing.doctype.fbr_logs.fbr_logs.protect_from_bulk_deletion",
     },
@@ -191,6 +192,8 @@ doctype_js = {
     "Quotation": "public/js/quotation.js",
     "Sales Invoice": "public/js/sales_invoice.js",
     "Sales Order": "public/js/sales_order.js",
+    "Sales Taxes and Charges Template": "public/js/sales_taxes_and_charges_template.js",
+    "Stock Entry": "public/js/stock_entry.js",
     "Supplier": "public/js/supplier.js",
 }
 
@@ -205,7 +208,9 @@ doctype_list_js = {
 override_doctype_dashboards = {
     "Customer": "fbr_e_invoicing.api.fbr_connections.get_for_customer",
     "POS Invoice": "fbr_e_invoicing.api.fbr_connections.get_for_pos_invoice",
+    "Purchase Invoice": "fbr_e_invoicing.api.fbr_connections.get_for_purchase_invoice",
     "Sales Invoice": "fbr_e_invoicing.api.fbr_connections.get_for_sales_invoice",
+    "Stock Entry": "fbr_e_invoicing.api.fbr_connections.get_for_stock_entry",
     "Supplier": "fbr_e_invoicing.api.fbr_connections.get_for_supplier",
 }
 
@@ -216,6 +221,8 @@ jinja = {
         "fbr_e_invoicing.api.fbr_print.get_fbr_letterhead",
         "fbr_e_invoicing.api.fbr_print.get_fbr_print_data",
         "fbr_e_invoicing.api.fbr_print.get_fbr_sales_tax_certificate",
+        "fbr_e_invoicing.api.fbr_print.get_fbr_software_declaration",
+        "fbr_e_invoicing.api.fbr_print.get_fbr_stock_transfer_note",
         "fbr_e_invoicing.api.fbr_print.get_pak_print_data",
     ],
 }

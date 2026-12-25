@@ -9,17 +9,18 @@ The app is called `Pak Compliance` on the desk, and has its own place there next
 ## What It Does
 
 **Reporting invoices**
-- sends Sales Invoices and POS Invoices to FBR's Digital Invoicing API, by hand or on submit
+- sends Sales Invoices and POS Invoices to FBR's Digital Invoicing API, by hand or on submit, directly or through a licensed integrator
 - checks each invoice before it is sent, and explains FBR's error codes in plain words
 - keeps invoices in a queue while FBR cannot be reached, and never sends one twice by itself
 - shows on the FBR Dashboard which invoices FBR does not have, and why
 - corrects rejected invoices from the item and sends them again
-- emails accepted invoices to customers as a PDF, if you want that
+- emails accepted invoices to customers as a PDF, if you want that, or opens WhatsApp with a link to the invoice
 
 **Special cases**
 - advance receipt invoices for payments received before the supply
 - returns and debit notes
 - invoices that were cancelled or edited in FBR's portal, with FBR's monthly limit
+- stock transfer notes for goods between your own premises, which need no invoice but a paper for the road
 
 **Taxes**
 - creates the tax accounts and tax templates that Pakistani companies need
@@ -40,7 +41,9 @@ The app is called `Pak Compliance` on the desk, and has its own place there next
 
 **The monthly sales tax return**
 - shows on the dashboard what is still open before you file
-- calculates the return in the rows of form STR-7, with Annex-A and Annex-C, and drafts the Journal Entry for it
+- calculates the return in the rows of form STR-7, and drafts the Journal Entry for it
+- prepares eight of its annexes: purchases, imports, sales, payments received, exports, stock, notes and production
+- keeps the goods declarations of imports and exports, and books what was paid at the customs
 - reports the sales tax by item, and the input tax with what could keep FBR from accepting it
 - compares sales and purchases with the list from FBR's portal
 - asks FBR every week by CNIC, NTN and STN whether customers and suppliers are active for sales tax, and concludes who is a filer
@@ -79,7 +82,12 @@ This adds the workspace, the provinces and FBR's sale types. Companies in Pakist
 
 ## Setting It Up
 
-You need a token from PRAL, FBR's IT company. Apply for it in IRIS under Digital Invoicing, and give the public IP address of your server: FBR only answers addresses that PRAL has whitelisted.
+You need a token, and get it through a licensed integrator. In IRIS under Digital Invoicing, choose PRAL, FBR's own IT company, or another one on [FBR's list](https://fbr.gov.pk/list-of-license-interprator/173967/173971).
+
+- **PRAL:** give it the public IP address of your server. FBR only answers addresses that PRAL has whitelisted.
+- **Another integrator:** it gives you the addresses of its own interface and a key. [Enter them first](docs/administration.md#licensed-integrator), then follow the steps below with this key as your token.
+
+Since December 2026, PRAL gives tokens [only to integrators](docs/administration.md#licensed-integrator). If you have one of your own, ask PRAL whether it stays valid.
 
 The FBR Dashboard and the workspace show the steps and tick off what is done.
 
@@ -95,7 +103,7 @@ The FBR Dashboard and the workspace show the steps and tick off what is done.
 8. Go back to `FBR E-Invoicing Setup`, click `Choose Print Formats` and then `Use Selected`. Invoices and receipts need FBR's logo and QR code. [More about printing](docs/administration.md#printing).
 9. Submit an invoice and use `FBR > Post to FBR`.
 
-PRAL asks for some of FBR's test cases before it hands out the token for production. IRIS shows which ones. The FBR Dashboard lists all 28 and marks those that were accepted.
+Some of FBR's test cases have to be accepted before there is a token for production. IRIS shows which ones. The FBR Dashboard lists all 28 and marks those that were accepted. `FBR > Software Declaration` on the Company prints them as evidence.
 
 **Then go live**
 
@@ -128,7 +136,8 @@ If you pull the code yourself, run `bench --site <site-name> migrate` and `bench
 - **Cancelling or editing invoices at FBR.** This is only possible in FBR's portal. The app records what was done there.
 - **Filing the sales tax return and the withholding statement.** The app prepares them. You file them on FBR's portal.
 - **The sales tax returns of the provinces.** `FBR Sales Tax Report` has the figures for them. The return in the app is the one to FBR.
-- **Annexes B, C1, D and others of the sales tax return.** Enter what they add to the return as an adjustment.
+- **Annexes E, F, G, H, K, L and P of the sales tax return**, about excise duty, credit carried forward, arrears, refund claims, steel, petroleum levies and services by province. Enter what they add to the return as an adjustment.
+- **Customs clearance itself.** The app takes over what the goods declaration says. It has no connection to WeBOC or Pakistan Single Window.
 - **Sales tax on toll manufacturing that you withhold.** Enter it as a deduction of your own in the taxes table.
 - **Withholding tax on salaries, imports and payments abroad.** The rates of other sections can be entered in categories of your own.
 - **Downloading FBR's list of invoices.** FBR has no interface for it. Download the file from the portal and attach it to an `FBR Comparison`.
@@ -146,7 +155,11 @@ If you pull the code yourself, run `bench --site <site-name> migrate` and `bench
 - [SRO 2063(I)/2026](https://download1.fbr.gov.pk/SROs/202611512115850979SRO2063dated5-11-2026.pdf), 5 November 2026, on advance receipt invoices
 - [SRO 2271(I)/2026](https://download1.fbr.gov.pk/SROs/2026112315111835527SRO2271.pdf), 23 November 2026, on the new form of the sales tax return with its Annex-A and Annex-C
 - SRO 1190(I)/2019, on the limit of input tax, as amended by [SRO 1290(I)/2019](https://download1.fbr.gov.pk/SROs/2019103018102116645SRO1290OF2019DATED30.10.2019.pdf)
+- SRO 757(I)/2016, SRO 55(I)/2025 and SRO 578(I)/2025, on the other annexes. Their forms are at the end of the Sales Tax Rules above.
+- SRO 1006(I)/2021, on the POS service fee of integrated retailers
 - [STGO 01 of 2026](https://download1.fbr.gov.pk/Docs/2026331133557466STGO01of2026.pdf), 30 March 2026, on cancelling and editing
+- [STGO 25 of 2026](https://download1.fbr.gov.pk/Docs/20269281593856844STGO25of2026.pdf), 28 September 2026, on goods between premises of the same taxpayer
+- [STGO 46 of 2026](https://download1.fbr.gov.pk/Docs/202612219124226709STGO46IRPolicy.pdf), 18 December 2026, on licensed integrators
 - [Checking the Active Taxpayer status by SMS](https://www.fbr.gov.pk/categ/check-active-taxpayer-status/51147/30859/71169)
 - [Income Tax Ordinance 2001](https://download1.fbr.gov.pk/Docs/2026724177725705IncomeTaxOrdinanace2001.pdf), sections 118, 147, 153, 155, 164, 165, 233, 236G and 236H, updated to 30 June 2026
 - [Income Tax Rules 2002](https://download1.fbr.gov.pk/Docs/20173171231746811IncomeTaxRules2002Amendedupto10.02.2017.pdf), rules 42 and 43. This is the newest edition we found on FBR's website, updated to 10 February 2017.

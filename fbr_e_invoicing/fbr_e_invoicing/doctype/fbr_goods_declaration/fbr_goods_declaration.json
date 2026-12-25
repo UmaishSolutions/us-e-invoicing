@@ -1,0 +1,413 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "autoname": "format:GD-{YYYY}-{#####}",
+ "creation": "2026-12-28 10:00:00.000000",
+ "description": "What the customs have cleared: imports for Annex-B, exports for Annex-D",
+ "doctype": "DocType",
+ "documentation": "https://github.com/UmaishSolutions/us-e-invoicing/blob/develop/docs/user-guide.md#goods-declarations",
+ "engine": "InnoDB",
+ "field_order": [
+  "direction",
+  "company",
+  "posting_date",
+  "column_break_gd",
+  "gd_no",
+  "gd_date",
+  "gd_type",
+  "column_break_customs",
+  "collectorate",
+  "cash_no",
+  "cash_date",
+  "consignment_no",
+  "consignment_date",
+  "invoices_section",
+  "invoices",
+  "goods_section",
+  "items",
+  "totals_section",
+  "total_value",
+  "total_short_shipped",
+  "total_duties",
+  "total_fed",
+  "column_break_taxes",
+  "total_sales_tax",
+  "total_additional_sales_tax",
+  "total_income_tax",
+  "column_break_paid",
+  "other_charges",
+  "total_paid",
+  "accounts_section",
+  "paid_from",
+  "sales_tax_account",
+  "additional_sales_tax_account",
+  "column_break_accounts",
+  "income_tax_account",
+  "duty_account",
+  "currency",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "direction",
+   "fieldtype": "Select",
+   "label": "Declaration For",
+   "options": "Import\nExport",
+   "default": "Import",
+   "reqd": 1,
+   "set_only_once": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "label": "Posting Date",
+   "in_list_view": 1,
+   "search_index": 1,
+   "no_copy": 1,
+   "description": "Decides the month of the sales tax return. If it is empty: when the customs were paid."
+  },
+  {
+   "fieldname": "column_break_gd",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "gd_no",
+   "fieldtype": "Data",
+   "label": "GD Number",
+   "reqd": 1,
+   "bold": 1,
+   "in_list_view": 1,
+   "in_global_search": 1,
+   "no_copy": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "gd_date",
+   "fieldtype": "Date",
+   "label": "GD Date",
+   "reqd": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "gd_type",
+   "fieldtype": "Data",
+   "label": "GD Type",
+   "description": "As on the declaration, for example HC for home consumption"
+  },
+  {
+   "fieldname": "column_break_customs",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "collectorate",
+   "fieldtype": "Data",
+   "label": "Collectorate",
+   "in_standard_filter": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cash_no",
+   "fieldtype": "Data",
+   "label": "Cash Number",
+   "no_copy": 1,
+   "depends_on": "eval:doc.direction === \"Import\""
+  },
+  {
+   "fieldname": "cash_date",
+   "fieldtype": "Date",
+   "label": "Cash Date",
+   "no_copy": 1,
+   "depends_on": "eval:doc.direction === \"Import\"",
+   "description": "When duties and taxes were paid"
+  },
+  {
+   "fieldname": "consignment_no",
+   "fieldtype": "Data",
+   "label": "MR / Consignment Shipping No",
+   "no_copy": 1,
+   "depends_on": "eval:doc.direction === \"Export\""
+  },
+  {
+   "fieldname": "consignment_date",
+   "fieldtype": "Date",
+   "label": "MR / Consignment Shipping Date",
+   "no_copy": 1,
+   "depends_on": "eval:doc.direction === \"Export\""
+  },
+  {
+   "fieldname": "invoices_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "invoices",
+   "fieldtype": "Table",
+   "label": "Invoices",
+   "options": "FBR Goods Declaration Invoice",
+   "description": "Imports: of the supplier abroad. Exports: your own."
+  },
+  {
+   "fieldname": "goods_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Goods",
+   "options": "FBR Goods Declaration Item",
+   "reqd": 1,
+   "allow_bulk_edit": 1
+  },
+  {
+   "fieldname": "totals_section",
+   "fieldtype": "Section Break",
+   "label": "Totals"
+  },
+  {
+   "fieldname": "total_value",
+   "fieldtype": "Currency",
+   "label": "Value",
+   "in_list_view": 1,
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "total_short_shipped",
+   "fieldtype": "Currency",
+   "label": "Short Shipment",
+   "depends_on": "eval:doc.direction === \"Export\"",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "total_duties",
+   "fieldtype": "Currency",
+   "label": "Customs Duties",
+   "depends_on": "eval:doc.direction === \"Import\"",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "total_fed",
+   "fieldtype": "Currency",
+   "label": "FED",
+   "depends_on": "eval:doc.direction === \"Import\"",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "column_break_taxes",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "total_sales_tax",
+   "fieldtype": "Currency",
+   "label": "Sales Tax",
+   "depends_on": "eval:doc.direction === \"Import\"",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "total_additional_sales_tax",
+   "fieldtype": "Currency",
+   "label": "Value Addition Tax",
+   "depends_on": "eval:doc.direction === \"Import\"",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "total_income_tax",
+   "fieldtype": "Currency",
+   "label": "Income Tax",
+   "depends_on": "eval:doc.direction === \"Import\"",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "column_break_paid",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "other_charges",
+   "fieldtype": "Currency",
+   "label": "Other Charges",
+   "non_negative": 1,
+   "no_copy": 1,
+   "depends_on": "eval:doc.direction === \"Import\"",
+   "description": "Paid with the same challan, such as fees",
+   "options": "currency"
+  },
+  {
+   "fieldname": "total_paid",
+   "fieldtype": "Currency",
+   "label": "Paid at the Customs",
+   "bold": 1,
+   "depends_on": "eval:doc.direction === \"Import\"",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "accounts_section",
+   "fieldtype": "Section Break",
+   "label": "Accounts",
+   "depends_on": "eval:doc.direction === \"Import\"",
+   "description": "For the Journal Entry. The next declaration takes them over."
+  },
+  {
+   "fieldname": "paid_from",
+   "fieldtype": "Link",
+   "label": "Paid From",
+   "options": "Account",
+   "allow_on_submit": 1,
+   "description": "Your bank, or what you owe to the clearing agent"
+  },
+  {
+   "fieldname": "sales_tax_account",
+   "fieldtype": "Link",
+   "label": "Sales Tax",
+   "options": "Account",
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "additional_sales_tax_account",
+   "fieldtype": "Link",
+   "label": "Value Addition Tax",
+   "options": "Account",
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "column_break_accounts",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "income_tax_account",
+   "fieldtype": "Link",
+   "label": "Income Tax",
+   "options": "Account",
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "duty_account",
+   "fieldtype": "Link",
+   "label": "Customs Duties, FED and Other Charges",
+   "options": "Account",
+   "allow_on_submit": 1,
+   "description": "A Landed Cost Voucher moves it into the value of the goods."
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "hidden": 1,
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "options": "FBR Goods Declaration",
+   "print_hide": 1,
+   "search_index": 1,
+   "read_only": 1,
+   "no_copy": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-28 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "FBR E-Invoicing",
+ "name": "FBR Goods Declaration",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "report": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "report": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "report": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1,
+   "submit": 1
+  },
+  {
+   "role": "Purchase User",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "report": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1
+  },
+  {
+   "role": "Auditor",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "report": 1
+  }
+ ],
+ "search_fields": "gd_no, direction, gd_date",
+ "sort_field": "posting_date",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "gd_no",
+ "track_changes": 1
+}

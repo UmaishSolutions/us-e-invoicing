@@ -40,7 +40,7 @@ def set_up_new_companies():
             create_tax_setup(company)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def create_missing(company: str | None = None):
     """Create what a Company, or every Pakistani one, does not have (any more)."""
     frappe.only_for(("System Manager", "Accounts Manager"))
@@ -80,7 +80,9 @@ def _is_set_up(company):
     accounts = [
         row["account_name"]
         for row in _load("tax_accounts")
-        if row.get("account_type") == "Tax" and row["account_name"] != ERPNEXT_ACCOUNT
+        if row.get("account_type") == "Tax"
+        and row["account_name"] != ERPNEXT_ACCOUNT
+        and not row.get("optional")
     ]
     return bool(
         frappe.db.exists("Account", {"company": company, "account_name": ["in", accounts], "is_group": 0})
@@ -155,11 +157,11 @@ def _show_errors(result):
 def _create_accounts(result):
     """Returns {(account name, root type): account} of the ledgers."""
     get = _get_finder(result)
-    # Groups come with the first account in them.
+    # Groups come with the first account in them, and the optional ones once somebody needs them.
     return {
         (row["account_name"], row["root_type"]): get(row["key"])
         for row in _load("tax_accounts")
-        if not row.get("is_group")
+        if not (row.get("is_group") or row.get("optional"))
     }
 
 

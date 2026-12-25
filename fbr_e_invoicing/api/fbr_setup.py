@@ -14,6 +14,7 @@ from fbr_e_invoicing.utils import (
     SETTINGS,
     get_company_field,
     get_enabled_companies,
+    get_integrator,
     get_mode,
     get_setting,
     get_token,
@@ -155,6 +156,15 @@ def get_setup_steps(company):
     mode = get_mode(company)
     items = count_items_without_data()
     missing = get_missing_details(doc)
+    integrator = get_integrator(company)
+    if integrator:
+        about_token = _("What {0} gave you to send invoices with.").format(integrator.name)
+    else:
+        about_token = _("PRAL gives it out once you have chosen it in IRIS, under Digital Invoicing.")
+    about_integrator = _(
+        "In IRIS, choose who passes your invoices on to FBR: PRAL or another licensed integrator. If it is "
+        "another one, choose it on the FBR tab as well."
+    )
     choose_formats = _(
         "What you print has to show FBR's logo and QR code. Open {0} and click Choose Print Formats."
     ).format(SETTINGS)
@@ -188,8 +198,15 @@ def get_setup_steps(company):
             "custom_fbr_mode" if is_fbr_enabled(company) else "custom_fbr_enabled",
         ),
         (
+            _("Licensed Integrator"),
+            about_integrator,
+            bool(integrator or get_token(company)),
+            form,
+            "custom_fbr_integrator",
+        ),
+        (
             _("{0} Token").format(_(mode) if mode else ""),
-            _("PRAL gives it out in IRIS under Digital Invoicing."),
+            about_token,
             bool(get_token(company)),
             form,
             "custom_fbr_production_token" if mode == PRODUCTION else "custom_fbr_sandbox_token",

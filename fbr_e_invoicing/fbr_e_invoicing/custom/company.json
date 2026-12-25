@@ -84,14 +84,15 @@
    "reqd": 0
   },
   {
-   "name": "Company-custom_fbr_api_endpoint",
+   "name": "Company-custom_fbr_integrator",
    "dt": "Company",
    "module": "FBR E-Invoicing",
-   "fieldname": "custom_fbr_api_endpoint",
-   "fieldtype": "Data",
-   "label": "API Endpoint",
+   "fieldname": "custom_fbr_integrator",
+   "fieldtype": "Link",
+   "label": "Licensed Integrator",
+   "options": "FBR Integrator",
    "insert_after": "custom_fbr_reporting_since",
-   "description": "Leave blank to use the FBR endpoint for the selected Mode.",
+   "description": "Who passes your invoices on to FBR. Leave it empty if you have chosen PRAL in IRIS: then they go straight to FBR.",
    "hidden": 0,
    "no_copy": 1,
    "print_hide": 1,
@@ -103,7 +104,7 @@
    "module": "FBR E-Invoicing",
    "fieldname": "custom_fbr_connection_column",
    "fieldtype": "Column Break",
-   "insert_after": "custom_fbr_api_endpoint",
+   "insert_after": "custom_fbr_integrator",
    "hidden": 0,
    "reqd": 0
   },
@@ -115,7 +116,7 @@
    "fieldtype": "Password",
    "label": "Sandbox Token",
    "insert_after": "custom_fbr_connection_column",
-   "description": "PRAL token used while Mode is Sandbox Testing. Stored encrypted.",
+   "description": "From PRAL or your licensed integrator, for the Mode Sandbox Testing. Stored encrypted.",
    "length": 255,
    "no_copy": 1,
    "print_hide": 1
@@ -128,7 +129,7 @@
    "fieldtype": "Password",
    "label": "Production Token",
    "insert_after": "custom_fbr_sandbox_token",
-   "description": "PRAL token used while Mode is Production. Stored encrypted.",
+   "description": "From PRAL or your licensed integrator, for the Mode Production. Stored encrypted.",
    "length": 255,
    "no_copy": 1,
    "print_hide": 1

@@ -1,0 +1,354 @@
+{
+ "actions": [],
+ "allow_import": 0,
+ "autoname": "naming_series:",
+ "creation": "2026-12-28 10:00:00.000000",
+ "default_print_format": "FBR Stock Transfer Note",
+ "description": "Goes with goods between two premises of the same company, STGO 25 of 2026",
+ "doctype": "DocType",
+ "documentation": "https://github.com/UmaishSolutions/us-e-invoicing/blob/develop/docs/user-guide.md#goods-between-your-own-premises",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "company",
+  "strn",
+  "column_break_dispatch",
+  "dispatched_on",
+  "stock_entry",
+  "status",
+  "premises_section",
+  "from_warehouse",
+  "from_address",
+  "column_break_premises",
+  "to_warehouse",
+  "to_address",
+  "goods_section",
+  "items",
+  "total_value",
+  "currency",
+  "transport_section",
+  "vehicle_no",
+  "column_break_transport",
+  "driver_name",
+  "driver_cnic",
+  "dispatch_section",
+  "authorised_by",
+  "column_break_authorised",
+  "authorised_designation",
+  "receipt_section",
+  "received_on",
+  "receipt_remarks",
+  "column_break_receipt",
+  "received_by",
+  "received_designation",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "STN-.YYYY.-.#####",
+   "default": "STN-.YYYY.-.#####",
+   "reqd": 1,
+   "no_copy": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "strn",
+   "fieldtype": "Data",
+   "label": "STRN",
+   "read_only": 1,
+   "description": "Both premises have to be under this Sales Tax Registration Number."
+  },
+  {
+   "fieldname": "column_break_dispatch",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "dispatched_on",
+   "fieldtype": "Datetime",
+   "label": "Date and Time of Dispatch",
+   "reqd": 1,
+   "default": "Now",
+   "no_copy": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "stock_entry",
+   "fieldtype": "Link",
+   "label": "Stock Entry",
+   "options": "Stock Entry",
+   "search_index": 1,
+   "in_standard_filter": 1,
+   "description": "The goods and the premises are taken from it."
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nIn Transit\nReceived\nReceived with Difference\nCancelled",
+   "default": "Draft",
+   "in_standard_filter": 1,
+   "allow_on_submit": 1,
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "premises_section",
+   "fieldtype": "Section Break",
+   "label": "Premises"
+  },
+  {
+   "fieldname": "from_warehouse",
+   "fieldtype": "Link",
+   "label": "Despatching Unit",
+   "options": "Warehouse",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "from_address",
+   "fieldtype": "Small Text",
+   "label": "Address of the Despatching Unit"
+  },
+  {
+   "fieldname": "column_break_premises",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "to_warehouse",
+   "fieldtype": "Link",
+   "label": "Receiving Warehouse",
+   "options": "Warehouse",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "to_address",
+   "fieldtype": "Small Text",
+   "label": "Address of the Receiving Warehouse"
+  },
+  {
+   "fieldname": "goods_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Goods",
+   "options": "FBR Stock Transfer Note Item",
+   "reqd": 1,
+   "allow_bulk_edit": 1
+  },
+  {
+   "fieldname": "total_value",
+   "fieldtype": "Currency",
+   "label": "Value at Cost",
+   "description": "For stock control only",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "hidden": 1,
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "transport_section",
+   "fieldtype": "Section Break",
+   "label": "Transport"
+  },
+  {
+   "fieldname": "vehicle_no",
+   "fieldtype": "Data",
+   "label": "Vehicle Registration No"
+  },
+  {
+   "fieldname": "column_break_transport",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "driver_name",
+   "fieldtype": "Data",
+   "label": "Driver"
+  },
+  {
+   "fieldname": "driver_cnic",
+   "fieldtype": "Data",
+   "label": "Driver CNIC",
+   "description": "13 digits"
+  },
+  {
+   "fieldname": "dispatch_section",
+   "fieldtype": "Section Break",
+   "label": "Despatch"
+  },
+  {
+   "fieldname": "authorised_by",
+   "fieldtype": "Data",
+   "label": "Authorised By"
+  },
+  {
+   "fieldname": "column_break_authorised",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "authorised_designation",
+   "fieldtype": "Data",
+   "label": "Designation"
+  },
+  {
+   "fieldname": "receipt_section",
+   "fieldtype": "Section Break",
+   "label": "Receipt",
+   "depends_on": "eval:doc.docstatus === 1"
+  },
+  {
+   "fieldname": "received_on",
+   "fieldtype": "Datetime",
+   "label": "Received On",
+   "allow_on_submit": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "receipt_remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks",
+   "allow_on_submit": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "column_break_receipt",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "received_by",
+   "fieldtype": "Data",
+   "label": "Acknowledged By",
+   "allow_on_submit": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "received_designation",
+   "fieldtype": "Data",
+   "label": "Designation",
+   "allow_on_submit": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "options": "FBR Stock Transfer Note",
+   "print_hide": 1,
+   "search_index": 1,
+   "read_only": 1,
+   "no_copy": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-28 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "FBR E-Invoicing",
+ "name": "FBR Stock Transfer Note",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "Stock Manager",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "report": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "Stock User",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "report": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "report": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Auditor",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "report": 1
+  }
+ ],
+ "search_fields": "from_warehouse, to_warehouse, vehicle_no",
+ "sort_field": "dispatched_on",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

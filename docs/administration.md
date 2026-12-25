@@ -4,6 +4,7 @@ For those who set up the app and keep it running. The first setup is in the [REA
 
 **Settings**
 - [The FBR tab of the Company](#the-fbr-tab-of-the-company)
+- [Licensed integrator](#licensed-integrator)
 - [Taxes](#taxes)
 - [Withholding tax](#withholding-tax)
 - [Sales tax withheld from suppliers](#sales-tax-withheld-from-suppliers)
@@ -36,8 +37,8 @@ Each Company has its own settings and tokens. The top of the tab shows what it d
 | `Enable FBR Digital Invoicing` | Checks the invoices of this Company against FBR's rules and reports them. |
 | `Mode` | `Sandbox Testing` uses FBR's test system. What it accepts is not a tax invoice. `Production` is the real one, so the app asks once more before you go live. |
 | `Reporting to FBR Since` | Set on the day you go live. Older invoices do not appear as missing. |
-| `API Endpoint` | Leave it blank. The app then uses FBR's address for the selected mode. |
-| `Sandbox Token`, `Production Token` | The tokens from PRAL. They are stored encrypted. |
+| `Licensed Integrator` | Who passes your invoices on to FBR. Leave it blank if that is PRAL. See [Licensed integrator](#licensed-integrator). |
+| `Sandbox Token`, `Production Token` | The tokens from PRAL or your licensed integrator. They are stored encrypted. |
 | `Sales Invoice Posting` | `Automatic` sends Sales Invoices when they are submitted. With `Manual`, somebody clicks `Post to FBR`. POS Invoices are always sent on submit. |
 | `Returns` | Whether returns go to FBR, and as what. See the [User Guide](user-guide.md#returns-and-debit-notes). |
 | `Sales Taxes on Invoices` | Where the tax comes from. See [Taxes](#which-tax-an-invoice-gets). |
@@ -48,6 +49,42 @@ Each Company has its own settings and tokens. The top of the tab shows what it d
 | `Failure Reports` | See [Notifications](#notifications). |
 | `Withhold Sales Tax from Suppliers` and its accounts | See [Sales tax withheld from suppliers](#sales-tax-withheld-from-suppliers). |
 | `Remind of Tax Deadlines` and everything below it | See [Tax deadlines](#tax-deadlines). |
+
+## Licensed integrator
+
+Invoices reach FBR through a licensed integrator, which you choose in IRIS under Digital Invoicing. That is either PRAL, FBR's own IT company, or another one on [FBR's list](https://fbr.gov.pk/list-of-license-interprator/173967/173971).
+
+| Your choice in IRIS | What to do here |
+| --- | --- |
+| PRAL | Leave `Licensed Integrator` on the Company blank, and enter the tokens from PRAL. The invoices go straight to FBR. |
+| Another integrator | Enter it as described below. The invoices go to the integrator, which passes them on. |
+
+**Tokens of your own:** since Sales Tax General Order 46 of 18 December 2026, PRAL gives tokens only to the licensed integrator of a company, and no longer to the company or its software provider. Tokens that a company holds are withdrawn once its integrator sends the invoices. The order does not say what happens to companies that have chosen PRAL itself, so ask PRAL whether your token stays valid.
+
+**To enter an integrator:**
+
+1. Ask it for the documentation of its interface, and for a key for the sandbox and one for production.
+2. Create an `FBR Integrator` under `FBR Setup`, with these addresses:
+
+| Field | What to enter |
+| --- | --- |
+| `Production`, `Sandbox` | Where invoices are sent to. |
+| `Production, Check Only`, `Sandbox, Check Only` | Where an invoice is only checked, for `Validate with FBR`. If the integrator has no such address, leave it blank. The app then sends nothing, because the other address would record the invoice. |
+| `Address for Lookups` | For HS Codes, units, rates, and the status of customers and suppliers. If the integrator does not pass on these questions, leave it blank. Then nothing of this is updated any more, and you enter `FBR Registration` on your customers yourself. |
+| `Header with the Token`, `Text Before the Token`, `More Headers` | How the integrator wants to get your key, for example in `X-API-Key`, or in `Authorization` with `Bearer` before it. |
+| `FBR's Answer Is In` | Blank if the integrator returns FBR's answer as it is. If it puts it into an answer of its own, the field that has it, for example `data.fbr_response`. |
+
+3. On the FBR tab of the Company, choose it as `Licensed Integrator`, and enter its two keys as `Sandbox Token` and `Production Token`.
+4. Click `Test Connection`. Then send a few invoices in `Sandbox Testing` before you go live.
+
+The app sends every integrator the invoice in FBR's own format (DI API v1.12). If yours wants another one, a small app of your own can [translate it](#connecting-other-apps).
+
+**What the integrator wants from you.** Before it takes you on, it has to know which software you use, and needs your signature that no sales are kept from FBR. `FBR > Software Declaration` on the Company prints both, together with the test cases that FBR's sandbox has accepted. Keep these tests as evidence: the order asks for it. Retailers of Tier 1 also enter each machine that sells, under `Terminals` on its [`FBR Outlet`](#outlets-signboard-and-camera).
+
+Good to know:
+- The order gives you 10 working days to register through your integrator, and 15 working days for the tests after it got the sandbox token.
+- The servers of the integrator and the data of your invoices have to be in Pakistan. If your ERPNext is hosted abroad, ask the integrator what this means for you.
+- Enter `Licence Valid Until`, and the dashboard reminds you 30 days before. If FBR ends a licence, you have 90 days to move to another integrator.
 
 ## Taxes
 
@@ -107,6 +144,17 @@ These mistakes lead to a wrong tax. `FBR Data Check` finds them with the type `T
 `Sales Tax on Services` is the tax of a province, which has a return of its own. In Islamabad, FBR taxes services as well. Accounts with `Islamabad` or `ICT` in their name therefore count as `Sales Tax`.
 
 The type also decides what is input tax on purchases. If the name of an account does not tell, `FBR Data Check` points it out.
+
+### POS service fee
+
+Retailers of Tier 1 whose tills are integrated with FBR collect Rs 1 with each invoice and pass it on to FBR (SRO 1006(I)/2021). To charge it:
+
+1. Open the `Sales Taxes and Charges Template` that is chosen on the `POS Profile` of these tills.
+2. Click `Add POS Service Fee` and save. The app adds a row of Rs 1 and creates an account for it if there is none.
+
+The fee is no tax. The receipt shows it, but it is not reported with the invoice. The [sales tax return](user-guide.md#the-sales-tax-return) has it in row 35a.
+
+If you have an account for it already, the app knows it by its name: `POS` or `FBR` and then `Fee`.
 
 ### Tax on the retail price
 
@@ -233,11 +281,13 @@ The app uses ERPNext's own roles. You can change them in the `Role Permissions M
 
 | Role | What it can do |
 | --- | --- |
-| `Accounts User` | Open the dashboard and the reports, compare with FBR's lists, prepare the sales tax return, read closings and the queue, record failures and send their report, mark tax deadlines as done. |
+| `Accounts User` | Open the dashboard and the reports, compare with FBR's lists, enter goods declarations, prepare the sales tax return, read closings and the queue, record failures and send their report, mark tax deadlines as done. |
 | `Accounts Manager` | All of that. Also submit the sales tax return, create closings, manage outlets and the queue, read `FBR Logs`, and create missing tax accounts and templates. |
-| `Auditor` | Read the sales tax return, the withholding statement with its deposits and certificates, and the tax deadlines. |
+| `Auditor` | Read the sales tax return, goods declarations, stock transfer notes, the withholding statement with its deposits and certificates, and the tax deadlines. |
+| `Stock User`, `Stock Manager` | Write stock transfer notes and acknowledge what has arrived. |
+| `Purchase User` | Write drafts of goods declarations. Somebody from accounts submits them. |
 | `Sales Manager` | Manage the queue. |
-| `System Manager` | Everything, including the settings and `Fetch from FBR`. |
+| `System Manager` | Everything, including the settings, licensed integrators and `Fetch from FBR`. |
 
 Some actions follow the rights on ERPNext's own documents:
 
@@ -246,6 +296,7 @@ Some actions follow the rights on ERPNext's own documents:
 | Post an invoice to FBR | the right to submit it |
 | Record a number from IRIS | the right to submit it |
 | Record a correction made in IRIS | the right to cancel it |
+| Send an invoice [by WhatsApp](user-guide.md#sending-an-invoice-by-whatsapp) | the right to email it |
 | Change the settings, test the connection | the right to edit the Company |
 | Get the file of the signing certificate, or the picture of the signature | the right to edit the Company |
 
@@ -356,6 +407,8 @@ Create an `FBR Outlet` for each shop or counter. Its `To Do` shows what is missi
 
 Choose the `POS Profile` that is used there. Its invoices then get the `Province` and the `Software Registration No` of the outlet. If you leave these blank, they get those of the Company. `Show Invoices` opens the report about them.
 
+**Terminals:** a [licensed integrator](#licensed-integrator) records each machine of a Tier 1 retailer. List them here with their host name, serial number, MAC address and operating system. They are printed on the `Software Declaration` of the Company.
+
 **Signboard:** every outlet has to display FBR's logo, the text "Integrated with FBR" and the software registration number (rule 150R(11)). Print it with the `FBR Signboard` format. The logo in the app is small. Ask FBR for a larger file if the sign gets big.
 
 **Camera:** FBR may require sales at an outlet to be filmed, and the recordings to be kept for at least a month (rule 150R(8)). Tick `FBR Requires a Camera Here` only if it does. The app does not connect to the camera. It keeps track of whether the camera is there, how long recordings are kept, and when somebody last checked.
@@ -391,11 +444,26 @@ doc_events = {
 
 The function gets the invoice as `doc` and the name of the event as `method`. An error in it is written to the `Error Log` and does not affect the invoice.
 
+**For a [licensed integrator](#licensed-integrator) with a format of its own**, two functions can translate. Enter them under the name of its `FBR Integrator`:
+
+```python
+fbr_integrator_formats = {
+    "Name of the Integrator": {
+        "request": "my_app.fbr.make_request",
+        "answer": "my_app.fbr.read_answer",
+    },
+}
+```
+
+The first one gets the invoice in FBR's format and returns what the integrator wants. The second one gets the answer of the integrator and returns the one of FBR in it. You can leave out either of them. The app keeps both answers in `FBR Logs`.
+
+**If you call functions of the app from outside**, use `POST` for all that change something, such as `fbr_e_invoicing.api.fbr_queue.post_invoice_to_fbr`. `GET` is refused.
+
 ## Troubleshooting
 
 | Problem | What to check |
 | --- | --- |
-| `Test Connection` or `Fetch from FBR` fails | Is there a token for the selected `Mode`? Has PRAL whitelisted the public IP address of this server? Tell PRAL before the address changes. |
+| `Test Connection` or `Fetch from FBR` fails | Is there a token for the selected `Mode`? Has PRAL whitelisted the public IP address of this server? Tell PRAL before the address changes. If you have another [licensed integrator](#licensed-integrator), ask it instead, and see whether its record has an `Address for Lookups`. |
 | Invoices stay in the queue | Read `What Happened` in the `FBR Queue`. If it is empty, run `bench doctor`: the scheduler or the workers may be off. On a [copy of a site](#copies-and-backups), nothing is sent. |
 | An `HS Code` cannot be found | Click `Fetch from FBR` on `FBR E-Invoicing Setup`. |
 | Tax is missing, doubled or at an old rate | Run `FBR Data Check` with the type `Tax Templates`. |

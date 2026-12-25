@@ -1,0 +1,224 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:integrator_name",
+ "creation": "2026-12-28 10:00:00.000000",
+ "description": "A company licensed by FBR that passes your invoices on to it",
+ "doctype": "DocType",
+ "documentation": "https://github.com/UmaishSolutions/us-e-invoicing/blob/develop/docs/administration.md#licensed-integrator",
+ "engine": "InnoDB",
+ "field_order": [
+  "integrator_name",
+  "license_no",
+  "license_valid_until",
+  "column_break_contact",
+  "contact_person",
+  "support_phone",
+  "support_email",
+  "address_section",
+  "production_url",
+  "production_check_url",
+  "column_break_address",
+  "sandbox_url",
+  "sandbox_check_url",
+  "lookup_section",
+  "lookup_url",
+  "request_section",
+  "key_header",
+  "key_prefix",
+  "column_break_request",
+  "more_headers",
+  "answer_field",
+  "notes_section",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "integrator_name",
+   "fieldtype": "Data",
+   "label": "Integrator",
+   "reqd": 1,
+   "unique": 1,
+   "in_global_search": 1
+  },
+  {
+   "fieldname": "license_no",
+   "fieldtype": "Data",
+   "label": "Licence No",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "license_valid_until",
+   "fieldtype": "Date",
+   "label": "Licence Valid Until",
+   "in_list_view": 1,
+   "description": "If FBR ends a licence, you have 90 days to move to another integrator."
+  },
+  {
+   "fieldname": "column_break_contact",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "contact_person",
+   "fieldtype": "Data",
+   "label": "Contact Person"
+  },
+  {
+   "fieldname": "support_phone",
+   "fieldtype": "Data",
+   "label": "Support Phone",
+   "options": "Phone",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "support_email",
+   "fieldtype": "Data",
+   "label": "Support Email",
+   "options": "Email",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "address_section",
+   "fieldtype": "Section Break",
+   "label": "Where Invoices Are Sent",
+   "description": "From the integrator's documentation. FBR's own addresses end with postinvoicedata, and with validateinvoicedata for a check that records nothing."
+  },
+  {
+   "fieldname": "production_url",
+   "fieldtype": "Data",
+   "label": "Production",
+   "options": "URL"
+  },
+  {
+   "fieldname": "production_check_url",
+   "fieldtype": "Data",
+   "label": "Production, Check Only",
+   "options": "URL",
+   "description": "For Validate with FBR. Leave it empty if the integrator has none: then nothing is sent."
+  },
+  {
+   "fieldname": "column_break_address",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "sandbox_url",
+   "fieldtype": "Data",
+   "label": "Sandbox",
+   "options": "URL"
+  },
+  {
+   "fieldname": "sandbox_check_url",
+   "fieldtype": "Data",
+   "label": "Sandbox, Check Only",
+   "options": "URL"
+  },
+  {
+   "fieldname": "lookup_section",
+   "fieldtype": "Section Break",
+   "label": "Lookups"
+  },
+  {
+   "fieldname": "lookup_url",
+   "fieldtype": "Data",
+   "label": "Address for Lookups",
+   "options": "URL",
+   "description": "What replaces https://gw.fbr.gov.pk in FBR's addresses for HS Codes, units, rates and the status of a taxpayer. Leave it empty if the integrator does not pass on such questions."
+  },
+  {
+   "fieldname": "request_section",
+   "fieldtype": "Section Break",
+   "label": "Token and Answer"
+  },
+  {
+   "fieldname": "key_header",
+   "fieldtype": "Data",
+   "label": "Header with the Token",
+   "reqd": 1,
+   "default": "Authorization",
+   "description": "Often Authorization or X-API-Key."
+  },
+  {
+   "fieldname": "key_prefix",
+   "fieldtype": "Data",
+   "label": "Text Before the Token",
+   "default": "Bearer",
+   "description": "Leave it empty if the header has only the token."
+  },
+  {
+   "fieldname": "column_break_request",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "more_headers",
+   "fieldtype": "Small Text",
+   "label": "More Headers",
+   "description": "One per line, for example X-Client-Id: 1234. Not for passwords: everybody who may read this record sees them."
+  },
+  {
+   "fieldname": "answer_field",
+   "fieldtype": "Data",
+   "label": "FBR's Answer Is In",
+   "description": "Leave it empty if the integrator returns FBR's answer as it is. Otherwise the field that has it, for example data.fbr_response"
+  },
+  {
+   "fieldname": "notes_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [
+  {
+   "link_doctype": "Company",
+   "link_fieldname": "custom_fbr_integrator"
+  }
+ ],
+ "modified": "2026-12-28 11:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "FBR E-Invoicing",
+ "name": "FBR Integrator",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "report": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "report": 1,
+   "share": 1
+  }
+ ],
+ "search_fields": "license_no",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "integrator_name",
+ "track_changes": 1
+}

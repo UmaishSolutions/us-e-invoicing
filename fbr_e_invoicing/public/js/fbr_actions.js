@@ -45,6 +45,11 @@ Object.assign(fbr_e_invoicing, {
 		return fbr_e_invoicing.badge(__(status), fbr_e_invoicing.STATUS_COLORS[status]);
 	},
 
+	// What the licensed integrator gets signed, with the evidence of the tests.
+	print_declaration(company) {
+		frappe.utils.print("Company", company, "FBR Software Declaration", "", frappe.boot.lang);
+	},
+
 	link(doctype, name) {
 		return frappe.utils.get_form_link(doctype, name, true, fbr_e_invoicing.escape(name));
 	},

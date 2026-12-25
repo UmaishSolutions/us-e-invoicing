@@ -172,7 +172,7 @@ def _get_value_at_fbr(doc):
     return flt(abs(flt(doc.base_net_total) - advances * (flt(doc.conversion_rate) or 1)), 2)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def record_fbr_correction(
     doctype: str,
     docname: str,

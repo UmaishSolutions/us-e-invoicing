@@ -1,0 +1,60 @@
+{#- The form of Annexure-A of Sales Tax General Order 25 of 2026. It must not look like a tax invoice. -#}
+{%- from "fbr_e_invoicing/templates/includes/fbr_numbers.html" import amount, quantity -%}
+{%- from "fbr_e_invoicing/templates/includes/fbr_print_parts.html" import card, letterhead, page_foot, signatures, style, title -%}
+{%- set data = get_fbr_stock_transfer_note(doc) -%}
+{%- set by_hand = "________________________" -%}
+<meta name="pdfkit-disable-smart-shrinking" content="">
+{{ style(data.letterhead.colors) }}
+<div class="fbr-print">
+    {{ letterhead(data.letterhead) }}
+    {{ title(data.title, data.notice) }}
+    <div class="fbr-notice">{{ data.endorsement }}</div>
+    <table class="fbr-columns">
+        <tr>
+            <td class="first">{{ card(_("Dispatch"), data.facts) }}</td>
+            <td class="second">{{ card(_("Transport"), data.transport) }}</td>
+        </tr>
+    </table>
+    <table class="fbr-columns">
+        <tr>
+            {% for label, name, address in data.premises %}
+            <td class="{{ "first" if loop.first else "second" }}">{{ card(label, [(_("Address"), address or "-")], name) }}</td>
+            {% endfor %}
+        </tr>
+    </table>
+
+    <table class="fbr-box">
+        <thead><tr>
+            <th>#</th><th>{{ _("Description of Goods") }}</th><th>{{ _("HS/PCT Code") }}</th><th class="right">{{ _("Quantity") }}</th><th>{{ _("UOM") }}</th>
+            {% if data.is_received %}<th class="right">{{ _("Received") }}</th>{% endif %}
+            {% if data.with_values %}<th class="right">{{ _("Value (at Cost, for Stock Control Only)") }}</th>{% endif %}
+        </tr></thead>
+        <tbody>
+        {% for row in doc["items"] %}
+            <tr>
+                <td>{{ row.idx }}</td>
+                <td>{{ row.description | e }}{% if row.item_code and row.item_code != row.description %}<div class="small">{{ row.item_code | e }}</div>{% endif %}</td>
+                <td>{{ (row.hs_code or "-") | e }}</td>
+                <td class="num">{{ quantity(row.qty) }}</td>
+                <td>{{ row.uom | e }}</td>
+                {% if data.is_received %}<td class="num">{{ quantity(row.received_qty) }}</td>{% endif %}
+                {% if data.with_values %}<td class="num">{{ amount(row.amount) }}</td>{% endif %}
+            </tr>
+        {% endfor %}
+        {% if data.with_values and doc["items"] | length > 1 %}
+            <tr class="strong"><td></td><td colspan="{{ 5 if data.is_received else 4 }}">{{ _("Value at Cost") }}</td><td class="num">{{ amount(doc.total_value) }}</td></tr>
+        {% endif %}
+        </tbody>
+    </table>
+    {% if doc.receipt_remarks %}<p>{{ _("Remarks on receipt") }}: {{ doc.receipt_remarks | e }}</p>{% endif %}
+
+    <table class="fbr-columns fbr-together">
+        <tr>
+            <td class="first">{{ card(_("Authorised by (Despatch)"), [(_("Name"), doc.authorised_by or by_hand), (_("Designation"), doc.authorised_designation or by_hand)]) }}</td>
+            <td class="second">{{ card(_("Acknowledged by (Receipt)"), [(_("Name"), doc.received_by or by_hand), (_("Designation"), doc.received_designation or by_hand), (_("Date & Time"), data.received_on or by_hand)]) }}</td>
+        </tr>
+    </table>
+    {{ signatures([_("Signature, Despatch"), _("Signature, Receipt")], spare=0) }}
+    <p class="small">{{ _("Goods between two premises of the same registered person are no supply. This note goes with them instead of a digital invoice, Sales Tax General Order No. 25 of 2026.") }}</p>
+</div>
+{{ page_foot(doc.name) }}

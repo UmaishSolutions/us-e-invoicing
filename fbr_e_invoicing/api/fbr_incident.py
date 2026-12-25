@@ -28,7 +28,7 @@ from frappe.utils.pdf import get_pdf
 from fbr_e_invoicing.api import fbr_client
 from fbr_e_invoicing.api.fbr_alerts import get_staff_emails, tell_staff
 from fbr_e_invoicing.api.fbr_status import SUPPORTED_DOCTYPES
-from fbr_e_invoicing.utils import is_live
+from fbr_e_invoicing.utils import get_integrator, is_live
 
 OPERATIONAL_FAILURE = "Operational Failure"
 TAMPERING = "Tampering"
@@ -274,6 +274,7 @@ def _reports_automatically(company):
 
 
 def _alert_staff(doc, subject, details=""):
+    integrator = get_integrator(doc.company) if doc.incident_type == OPERATIONAL_FAILURE else None
     tell_staff(
         doc.company,
         subject,
@@ -281,6 +282,7 @@ def _alert_staff(doc, subject, details=""):
             doc.description,
             _("Status: {0}").format(_(doc.status)),
             _("Report to FBR by: {0}").format(format_datetime(doc.report_by)),
+            _("Support of the integrator: {0}").format(integrator.describe_support()) if integrator else "",
             details,
         ),
         doc.doctype,

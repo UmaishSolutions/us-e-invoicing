@@ -10,12 +10,30 @@ def _add(data, doctype, label, fieldname, type_field, items):
     return data
 
 
+def _add_declaration(data):
+    """The invoices are in a table of the declaration. Frappe looks for the field there as well."""
+    data.setdefault("non_standard_fieldnames", {})["FBR Goods Declaration"] = "invoice"
+    data.setdefault("transactions", []).append({"label": _("Customs"), "items": ["FBR Goods Declaration"]})
+    return data
+
+
 def get_for_sales_invoice(data):
+    data = _add_declaration(data)
     return _add(data, "Sales Invoice", _("FBR"), "document_name", "document_type", ["FBR Logs", "FBR Queue"])
+
+
+def get_for_purchase_invoice(data):
+    return _add_declaration(data)
 
 
 def get_for_pos_invoice(data):
     return _add(data, "POS Invoice", _("FBR"), "document_name", "document_type", ["FBR Logs", "FBR Queue"])
+
+
+def get_for_stock_entry(data):
+    # The field of the note has the name that ERPNext's own Connections expect.
+    data.setdefault("transactions", []).append({"label": _("FBR"), "items": ["FBR Stock Transfer Note"]})
+    return data
 
 
 def get_for_customer(data):

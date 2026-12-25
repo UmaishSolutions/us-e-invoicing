@@ -18,7 +18,7 @@ from fbr_e_invoicing.api.fbr_status import SUPPORTED_DOCTYPES
 # form they were transmitted (rule 150T).
 RETENTION_YEARS = 6
 RETAINED_STATUSES = ("Success", "Cancelled", "Edited")
-RETAINED_DOCTYPES = {"FBR Logs", "FBR Closing", *SUPPORTED_DOCTYPES}
+RETAINED_DOCTYPES = {"FBR Logs", "FBR Closing", "FBR Stock Transfer Note", *SUPPORTED_DOCTYPES}
 
 
 class FBRLogs(Document):

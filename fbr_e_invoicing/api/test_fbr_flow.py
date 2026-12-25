@@ -45,7 +45,6 @@ from fbr_e_invoicing.utils import (
     FBR_PRODUCTION_ENDPOINT,
     FBR_SANDBOX_ENDPOINT,
     get_endpoint,
-    get_endpoint_mode_error,
     get_token,
 )
 
@@ -887,14 +886,9 @@ class TestFBRFlow(FBRTestCase):
         try:
             self.assertEqual(get_endpoint(company), FBR_PRODUCTION_ENDPOINT)
             self.assertEqual(get_token(company), "")
-            frappe.db.set_value("Company", company, "custom_fbr_api_endpoint", FBR_SANDBOX_ENDPOINT)
-            self.assertTrue(get_endpoint_mode_error(company))
         finally:
-            frappe.db.set_value(
-                "Company",
-                company,
-                {"custom_fbr_mode": "Sandbox Testing", "custom_fbr_api_endpoint": None},
-            )
+            frappe.db.set_value("Company", company, "custom_fbr_mode", "Sandbox Testing")
+        self.assertEqual(get_endpoint(company), FBR_SANDBOX_ENDPOINT)
 
     def test_endpoints_need_permission(self):
         doc = self.invoice(submit=True)

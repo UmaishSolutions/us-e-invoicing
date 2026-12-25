@@ -58,7 +58,7 @@ CLOSING_MINUTES = 15
 # ============================================================
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def post_invoice_to_fbr(doctype: str, docname: str, confirmed: bool = False):
     """Send an invoice now, also if it waits for its next attempt or for a person.
 
@@ -70,7 +70,7 @@ def post_invoice_to_fbr(doctype: str, docname: str, confirmed: bool = False):
     return {"state": queue_invoice(doctype, docname, send_again=bool(send_again))}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def add_to_queue(doctype: str, docname: str):
     """Add an invoice to the queue. One that needs a person is left alone."""
     check_submit_permission(doctype, docname)

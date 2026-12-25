@@ -43,7 +43,7 @@ from fbr_e_invoicing.api.fbr_reference import (
     get_live_registration_type,
     normalise_tax_id,
 )
-from fbr_e_invoicing.utils import get_enabled_companies, get_setting, get_token, is_live
+from fbr_e_invoicing.utils import can_look_up, get_enabled_companies, get_setting, is_live
 
 ACTIVE, INACTIVE, NOT_REGISTERED = "Active", "Inactive", "Not Registered"
 FILER, LIKELY_NON_FILER, NON_FILER = "Filer", "Likely Non-Filer", "Non-Filer"
@@ -281,7 +281,7 @@ def _get_row(doctype, name):
 
 def get_company_to_ask():
     """FBR only answers with the token of a Company, no matter which."""
-    companies = [name for name in get_enabled_companies() if get_token(name)]
+    companies = [name for name in get_enabled_companies() if can_look_up(name)]
     return next((name for name in companies if is_live(name)), next(iter(companies), None))
 
 

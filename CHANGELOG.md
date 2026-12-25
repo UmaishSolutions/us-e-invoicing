@@ -1,5 +1,44 @@
 # Changelog
 
+## 1.18.0 (December 2026)
+
+FBR has two new rules, about who passes on your invoices and about goods on the road between your own premises. The app now follows both. It also keeps the customs papers of your imports and exports, and prepares the annexes of the monthly sales tax return.
+
+### After upgrading
+
+1. **Licensed integrators.** Since 18 December 2026, PRAL gives tokens only to licensed integrators (Sales Tax General Order 46 of 2026). In the app nothing changes until you change it: your invoices go to FBR with your token as before. If you have chosen another integrator than PRAL in IRIS, enter it as an `FBR Integrator`. If you have chosen PRAL, ask it whether your token stays valid. [What to do for each](docs/administration.md#licensed-integrator)
+2. **`API Endpoint` on the Company.** If you had entered an address there, you now find it as an `FBR Integrator`, and your invoices go to the same place as before. Check this record: `Validate with FBR` only works if it has an address under `Check Only`.
+3. **Imports.** Until now, you entered the sales tax that you paid at the customs as an adjustment in row 3 of the return. Enter an `FBR Goods Declaration` instead, but not both. [How it works](docs/user-guide.md#goods-declarations)
+4. **Goods between your own premises** need a Stock Transfer Note on the road since September 2026 (Sales Tax General Order 25 of 2026). The app sees by the addresses of the warehouses when goods leave the premises, so enter them on each `Warehouse` or on the group it is in. [How it works](docs/user-guide.md#goods-between-your-own-premises)
+5. **Tax deadlines.** If the app reminds you of the sales tax, it now does so for the 10th of the month as well. By then, the sales and the debit and credit notes of the month before have to be submitted (rule 18(3) of the Sales Tax Rules).
+6. **POS service fee.** If your tills collect FBR's fee of Rs 1, the app knows the account of the fee by its name: `POS` or `FBR` and then `Fee`. If yours is called something else, choose `POS Service Fee` as its `FBR Tax Type`. [More about the fee](docs/administration.md#pos-service-fee)
+7. **Programs of your own** that call functions of the app to send or record something have to use `POST`. `GET` is refused now.
+
+### New
+
+- `FBR Integrator`: invoices, checks and lookups go to the addresses of your licensed integrator, with its key, and the app finds FBR's answer in the one of the integrator. The dashboard reminds you before its licence ends, and messages about failures say whom to call.
+- `FBR > Software Declaration` on the Company, which an integrator wants from its customers: the software you use, your signature that no sales are kept from FBR, and the test cases that FBR's sandbox has accepted. Retailers of Tier 1 can list their `Terminals` on the `FBR Outlet` for it.
+- `FBR Stock Transfer Note`: the paper that goes with goods between your own premises, made from the Stock Entry. The warehouse acknowledges in it what has arrived. The `FBR Stock Transfer Register` compares the notes with your books, as FBR asks for each month.
+- `FBR Goods Declaration`: the customs papers of imports and exports, made from the invoice. The return takes over their amounts. The app drafts the Journal Entry for what you paid at the customs, and the Landed Cost Voucher that adds the duties to the value of the goods.
+- `FBR Return Annexes`: Annex-A, B, C, C1, D, H1, I and J of the return with FBR's columns, to compare them with the portal or copy them from there. [What each of them lists](docs/user-guide.md#the-annexes)
+- `Send by WhatsApp` in the menu of a submitted invoice opens WhatsApp with a text and a link to the print.
+- `Add POS Service Fee` on the `Sales Taxes and Charges Template`. The return shows the fee in row 35a.
+- The dashboard and the return tell you about imports and exports without a goods declaration, and the dashboard about goods that left without a note.
+- The return tells you how much of your sales went to customers whose CNIC or NTN is not known (section 8(1)(m) of the Sales Tax Act), and how much of your input tax FBR does not refund.
+
+### Changed
+
+- A sale with a goods declaration counts as an export, even if the customer has no address abroad.
+- If something goes wrong at an integrator after it has got an invoice, the app does not send this invoice again by itself, because FBR may have it. It asks you to look it up in IRIS.
+- Between the download of this version and `bench migrate`, invoices wait in the queue. Then they are sent by themselves.
+
+### Fixed
+
+- If the Company had an `API Endpoint` of its own, `Validate with FBR` could record the invoice at FBR for good, although it should only be checked.
+- The POS service fee was reported to FBR as sales tax if its account had the type `Tax`.
+- PDFs from the first releases of version 16 showed the amount on the payment receipt in black on green.
+- On some prints, the lines for signatures were at different heights. Those of the sales tax return could be alone on the last page.
+
 ## 1.17.1 (December 2026)
 
 All prints now show the company logo, on the screen as well as on paper. You do not have to set up anything after this update.

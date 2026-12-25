@@ -18,6 +18,8 @@
   "address",
   "province",
   "software_registration_no",
+  "terminals_section",
+  "terminals",
   "signboard_section",
   "signboard_displayed",
   "column_break_signboard",
@@ -101,6 +103,17 @@
    "description": "Registration number at FBR of the invoicing or POS software used here. Blank uses the one of the Company."
   },
   {
+   "fieldname": "terminals_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "terminals",
+   "fieldtype": "Table",
+   "label": "Terminals",
+   "options": "FBR Outlet Terminal",
+   "description": "For retailers of Tier 1. The licensed integrator records each machine that sells, Sales Tax General Order No. 46 of 2026. The print FBR Software Declaration of the Company lists them."
+  },
+  {
    "fieldname": "signboard_section",
    "fieldtype": "Section Break",
    "label": "Signboard",
@@ -168,7 +181,7 @@
    "link_fieldname": "outlet"
   }
  ],
- "modified": "2026-12-26 15:00:00.000000",
+ "modified": "2026-12-28 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "FBR E-Invoicing",
  "name": "FBR Outlet",

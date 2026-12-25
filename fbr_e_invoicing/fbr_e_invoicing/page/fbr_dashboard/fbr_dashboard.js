@@ -630,8 +630,14 @@ fbr_e_invoicing.Dashboard = class {
 		]);
 		this.show_part("scenarios", {
 			title: __("FBR's Test Cases"),
+			action:
+				accepted &&
+				fbr_e_invoicing.button({
+					label: __("Print"),
+					onclick: () => fbr_e_invoicing.print_declaration(this.company),
+				}),
 			content: `<p class="fbr-note">${__(
-				"PRAL asks for some of them before it hands out the Production Token. IRIS shows which ones."
+				"Some of them have to be accepted before there is a Production Token. IRIS shows which ones. Print them as evidence for your licensed integrator."
 			)}</p>
 			<details>
 				<summary>${__("{0} of {1} accepted", [accepted, scenarios.length])}</summary>

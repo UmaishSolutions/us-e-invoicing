@@ -10,15 +10,18 @@ from frappe.utils import cint, cstr
 from urllib3.exceptions import NewConnectionError
 
 from fbr_e_invoicing.utils import (
+    FBR_GATEWAY,
     get_configuration_error,
     get_endpoint,
+    get_integrator,
+    get_lookup_address,
     get_mode,
-    get_token,
+    get_request_headers,
     is_production,
 )
 
 CONNECT_TIMEOUT, READ_TIMEOUT = 10, 30
-PROVINCES_URL = "https://gw.fbr.gov.pk/pdi/v1/provinces"
+PROVINCES_URL = f"{FBR_GATEWAY}/pdi/v1/provinces"
 
 # How an attempt can fail. "" means that FBR accepted the invoice.
 CONFIG_ERROR = "config_error"
@@ -70,7 +73,7 @@ class _WatchedBody(io.BytesIO):
 
 
 def send(company, payload, validate_only=False, before_send=None, row_numbers=()):
-    """Post an invoice to FBR with the endpoint and token of its Company.
+    """Post an invoice to FBR, or to the licensed integrator of its Company.
 
     With `validate_only` FBR checks the invoice without recording it. `before_send` is called
     right before the invoice leaves this server. `row_numbers` are those of the items on the
@@ -84,35 +87,51 @@ def send(company, payload, validate_only=False, before_send=None, row_numbers=()
     if error := get_configuration_error(company):
         return {**get_failure(CONFIG_ERROR, error), "sandbox": sandbox}
 
-    url, token = get_endpoint(company), get_token(company)
-    if validate_only:
-        url = url.replace("postinvoicedata", "validateinvoicedata")
+    url, headers, integrator = (
+        get_endpoint(company, validate_only),
+        get_request_headers(company),
+        get_integrator(company),
+    )
+    if not url:
+        # Never the other address: it would record the invoice.
+        error = _("{0} has no address that only checks an invoice, so it was not sent.").format(
+            integrator.name
+        )
+        return {**get_failure(CONFIG_ERROR, error), "sandbox": sandbox}
+    if integrator:
+        payload = integrator.get_request(payload)
     if before_send:
         before_send()
-    return {**_post(url, token, payload, validate_only, row_numbers), "sandbox": sandbox}
+    result = _post(url, headers, payload, validate_only, row_numbers, integrator)
+    return {**result, "sandbox": sandbox}
 
 
-def _post(url, token, payload, validate_only, row_numbers):
+def _post(url, headers, payload, validate_only, row_numbers, integrator):
     body = _WatchedBody()
     try:
         answer = requests.post(
             url,
             json=payload,
-            headers={"Authorization": f"Bearer {token}"},
+            headers=headers,
             timeout=(CONNECT_TIMEOUT, READ_TIMEOUT),
             auth=body.attach,
         )
     except requests.RequestException as error:
         reason, response = describe_connection_error(error), {"connectionError": cstr(error)[:500]}
         if validate_only or _never_arrived(error, body):
-            message = _("FBR could not be reached: {0}").format(reason)
+            message = _("{0} could not be reached: {1}").format(_get_gateway(integrator), reason)
             return get_failure(NETWORK_ERROR, message, response)
         return _get_unconfirmed(reason, response)
 
-    return _read_answer(answer, validate_only, row_numbers)
+    return _read_answer(answer, validate_only, row_numbers, integrator)
 
 
-def _read_answer(answer, validate_only, row_numbers):
+def _get_gateway(integrator):
+    """Who is at the other end of the connection."""
+    return integrator.name if integrator else "FBR"
+
+
+def _read_answer(answer, validate_only, row_numbers, integrator=None):
     text = answer.text or ""
     try:
         response = answer.json() if text else {}
@@ -120,24 +139,28 @@ def _read_answer(answer, validate_only, row_numbers):
         response = {}
     if not isinstance(response, dict):
         response = {}
-    code = answer.status_code
+    message = response.get("message") or response.get("error")
+    if integrator:
+        response = integrator.get_fbr_answer(response)
+    code, gateway = answer.status_code, _get_gateway(integrator)
     validation = response.get("validationResponse")
     has_validation = isinstance(validation, dict)
 
-    if code >= 400:
-        details = (
-            response.get("message")
-            or response.get("error")
-            or (has_validation and validation.get("error"))
-            or text[:300]
-        )
-        failure_type = FAILURE_BY_HTTP_STATUS.get(code, HTTP_ERROR)
+    failure_type = FAILURE_BY_HTTP_STATUS.get(code, HTTP_ERROR) if code >= 400 else ""
+    if integrator and has_validation and failure_type not in NOT_SENT:
+        # FBR has looked at the invoice. That counts, whatever code the integrator passes it on with.
+        failure_type = ""
+    if failure_type:
+        details = message or (has_validation and validation.get("error")) or text[:300]
+        if integrator and code >= 500 and failure_type == HTTP_ERROR:
+            # It may have failed after FBR had recorded the invoice.
+            failure_type = UNCONFIRMED
         if failure_type == UNCONFIRMED and not validate_only:
             return _get_unconfirmed(f"HTTP {code}", response, code)
         if failure_type == UNAUTHORIZED:
-            error = _("FBR refused the token (HTTP {0}). {1}").format(code, cstr(details))
+            error = _("{0} refused the token (HTTP {1}). {2}").format(gateway, code, cstr(details))
         else:
-            error = _("FBR answered with HTTP {0}. {1}").format(code, cstr(details))
+            error = _("{0} answered with HTTP {1}. {2}").format(gateway, code, cstr(details))
         return get_failure(failure_type, error.strip(), response, code)
 
     if not has_validation:
@@ -239,7 +262,7 @@ def describe_connection_error(error):
     return text[:300]
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def test_connection(company: str):
     """Whether FBR can be reached and accepts the token. No invoice is sent."""
     frappe.has_permission("Company", "write", doc=company, throw=True)
@@ -257,24 +280,30 @@ def ask_whether_reachable(company):
     """{ok, message}: whether FBR answers and accepts the token."""
     if error := get_configuration_error(company):
         return {"ok": False, "message": error}
+    gateway, mode = _get_gateway(get_integrator(company)), _(get_mode(company))
+    options = {"headers": get_request_headers(company), "timeout": (CONNECT_TIMEOUT, READ_TIMEOUT)}
     started = perf_counter()
     try:
-        answer = requests.get(
-            PROVINCES_URL,
-            headers={"Authorization": f"Bearer {get_token(company)}"},
-            timeout=(CONNECT_TIMEOUT, READ_TIMEOUT),
-        )
+        if url := get_lookup_address(PROVINCES_URL, company):
+            code = requests.get(url, **options).status_code
+        elif url := get_endpoint(company, check_only=True):
+            # An invoice with nothing in it, at an address that records none. It is refused, but not
+            # because of the token.
+            code = requests.post(url, json={}, **options).status_code
+            code = 200 if code in (400, 422) else code
+        else:
+            message = _("{0} has no address for a question. The next invoice shows whether it works.")
+            return {"ok": False, "message": message.format(gateway)}
     except requests.RequestException as error:
         reason = describe_connection_error(error)
-        return {"ok": False, "message": _("FBR could not be reached: {0}").format(reason)}
-    if answer.status_code in (401, 403):
-        message = _("FBR was reached but refused the {0} token.").format(_(get_mode(company)))
-        return {"ok": False, "message": message}
-    if answer.status_code != 200:
-        return {"ok": False, "message": _("FBR answered with HTTP {0}.").format(answer.status_code)}
+        return {"ok": False, "message": _("{0} could not be reached: {1}").format(gateway, reason)}
+    if code in (401, 403):
+        return {"ok": False, "message": _("{0} was reached but refused the {1} token.").format(gateway, mode)}
+    if code != 200:
+        return {"ok": False, "message": _("{0} answered with HTTP {1}.").format(gateway, code)}
     return {
         "ok": True,
-        "message": _("FBR accepts the {0} token. It answered in {1} seconds.").format(
-            _(get_mode(company)), round(perf_counter() - started, 1)
+        "message": _("{0} accepts the {1} token. It answered in {2} seconds.").format(
+            gateway, mode, round(perf_counter() - started, 1)
         ),
     }

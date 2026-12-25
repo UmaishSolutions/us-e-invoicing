@@ -8,6 +8,7 @@ from fbr_e_invoicing.api.fbr_annex import ANNEX_A, ANNEX_C, COLUMNS
 from fbr_e_invoicing.api.fbr_dashboard import RETURN, get_return_checks
 from fbr_e_invoicing.api.fbr_deadlines import DEADLINE
 from fbr_e_invoicing.api.fbr_test_case import FBRTestCase, LiveTestCase
+from fbr_e_invoicing.api.fbr_validation import get_pos_fee_row
 from fbr_e_invoicing.fbr_e_invoicing.report.fbr_input_tax_report import fbr_input_tax_report
 from fbr_e_invoicing.fbr_e_invoicing.report.fbr_sales_tax_report import fbr_sales_tax_report
 
@@ -122,6 +123,39 @@ class TestReturn(ReturnTestCase):
         self.assertEqual(self.rows(doc)["9"], 54)
         # 300 of 800
         self.assertIn("37.5% of the sales are exempt", doc.to_check)
+
+    def test_service_fee_of_integrated_tills(self):
+        fee = get_pos_fee_row(self.company.name)
+        self.assertEqual((fee["charge_type"], fee["tax_amount"]), ("Actual", 1))
+        # The account is there from now on.
+        self.assertEqual(get_pos_fee_row(self.company.name), fee)
+        for _number in range(2):
+            invoice = self.invoice()
+            invoice.append("taxes", fee)
+            invoice.save().submit()
+            self.assertEqual(invoice.grand_total, 237)
+        payable = self.account_of("Sales Tax Payable", "GST 18%")
+        doc = self.make(payable_account=payable, submit=True)
+        rows = self.rows(doc)
+        self.assertEqual((rows["9"], rows["35a"], rows["35"], rows["37"]), (72, 2, 72, 72))
+        self.assertRegex(doc.to_check, r"35a is not part of the balance in row 37: .*2\.00")
+        # What is owed for it is on its own account already.
+        self.assertNotIn(
+            fee["account_head"], [row.account for row in fbr_return.make_journal_entry(doc.name).accounts]
+        )
+        with self.set_user(self.user("Sales User")), self.assertRaises(frappe.PermissionError):
+            frappe.db.delete("Account", {"name": fee["account_head"]})
+            get_pos_fee_row(self.company.name)
+
+    def test_buyers_without_a_number(self):
+        self.invoice(submit=True)
+        self.assertNotIn("8(1)(m)", self.make().to_check or "")
+        frappe.db.delete(RETURN)
+        unnamed = self._party("Customer", "_FBR Return Unnamed")
+        self.invoice(customer=unnamed, submit=True)
+        text = self.make().to_check
+        self.assertIn("50.0% of the sales went to unregistered customers", text)
+        self.assertIn("8(1)(m)", text)
 
     def test_purchases_by_supplier(self):
         abroad = self._party("Supplier", "_FBR Return Abroad", country="China")
@@ -307,7 +341,7 @@ class TestReturn(ReturnTestCase):
             )
             .insert()
             .name
-            for obligation in ("Sales Tax Return", "Sales Tax Payment")
+            for obligation in ("Sales Tax Return", "Sales Tax Payment", "Sales Data (Annexes C and I)")
         ]
         self.invoice(submit=True)
         doc = self.make(submit=True)
@@ -317,8 +351,9 @@ class TestReturn(ReturnTestCase):
         doc.reload()
         doc.filed_on = nowdate()
         doc.save()
-        filed, paid = (frappe.db.get_value(DEADLINE, name, "status") for name in names)
-        self.assertEqual((filed, paid), ("Done", "Open"))
+        self.assertEqual(
+            [frappe.db.get_value(DEADLINE, name, "status") for name in names], ["Done", "Open", "Done"]
+        )
         doc.update({"paid_on": nowdate(), "cpr_no": " IT-1 "})
         doc.save()
         paid = frappe.db.get_value(DEADLINE, names[1], ["status", "reference_no", "amount"])

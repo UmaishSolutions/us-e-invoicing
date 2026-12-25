@@ -37,6 +37,11 @@ from fbr_e_invoicing.api.fbr_correction import (
     get_correction_allowance,
     may_see_allowance,
 )
+from fbr_e_invoicing.api.fbr_customs import (
+    DECLARATION,
+    get_undeclared_exports,
+    get_undeclared_imports,
+)
 from fbr_e_invoicing.api.fbr_deadlines import get_panel
 from fbr_e_invoicing.api.fbr_errors import as_text, get_messages
 from fbr_e_invoicing.api.fbr_purchase import get_purchases
@@ -51,6 +56,7 @@ from fbr_e_invoicing.api.fbr_status import (
     VALID,
     get_sandbox_flag,
 )
+from fbr_e_invoicing.api.fbr_stock_transfer import NOTE, get_moved_goods
 from fbr_e_invoicing.api.fbr_withheld_sales_tax import is_used
 from fbr_e_invoicing.api.permissions import check_app_permission
 from fbr_e_invoicing.utils import (
@@ -58,6 +64,7 @@ from fbr_e_invoicing.utils import (
     get_company_field,
     get_configuration_error,
     get_enabled_companies,
+    get_integrator,
     get_mode,
     get_setting,
     is_copy,
@@ -80,8 +87,9 @@ MAX_LISTED = 100
 BATCH_SIZE = 1000
 # Today and the 30 days before it: a number of columns at which the labels of the chart fit.
 TREND_DAYS = 31
-CERTIFICATE_NOTICE_DAYS = 30
+CERTIFICATE_NOTICE_DAYS = LICENSE_NOTICE_DAYS = 30
 WORKER_NOTICE_MINUTES = 60
+TRANSFER_NOTICE_DAYS = 7
 
 
 # ============================================================
@@ -421,6 +429,23 @@ def get_notices(company):
     ):
         add("orange", _("Invoices cannot be emailed to customers: there is no outgoing Email Account."))
 
+    integrator = get_integrator(company)
+    ends_on = integrator and integrator.license_valid_until
+    if ends_on and getdate(ends_on) <= getdate(add_days(nowdate(), LICENSE_NOTICE_DAYS)):
+        is_over = getdate(ends_on) < getdate(nowdate())
+        text = (
+            _("The licence of {0} ended on {1}. You have 90 days to move to another licensed integrator.")
+            if is_over
+            else _("The licence of {0} ends on {1}. Ask whether FBR has renewed it.")
+        )
+        add(
+            "red" if is_over else "orange",
+            text.format(integrator.name, formatdate(ends_on)),
+            "Form",
+            integrator.doctype,
+            integrator.name,
+        )
+
     valid_until = get_company_field(company, "custom_fbr_certificate_valid_until")
     if valid_until and getdate(valid_until) < getdate(nowdate()):
         add(
@@ -443,6 +468,20 @@ def get_notices(company):
                 ).format(formatdate(open_day)),
                 "List",
                 "FBR Closing",
+            )
+
+    if frappe.has_permission(NOTE, "read"):
+        period = {"from_date": add_days(nowdate(), -TRANSFER_NOTICE_DAYS), "to_date": nowdate()}
+        count, _unknown = get_moved_goods(company, *period.values(), count_only=True)
+        if count:
+            add(
+                "orange",
+                _(
+                    "Goods went to another address without a Stock Transfer Note in the last {0} days: {1}."
+                ).format(TRANSFER_NOTICE_DAYS, count),
+                "query-report",
+                "FBR Stock Transfer Register",
+                {"company": company, **period, "only_to_check": 1},
             )
 
     if get_setting("master_data_status") == "Failed":
@@ -614,6 +653,23 @@ def get_month_checks(company, from_date, to_date, purchases):
                 "open",
                 *("Form", "Company", company),
             )
+    if frappe.has_permission(DECLARATION, "read"):
+        for text, doctype, names in (
+            (
+                _("Imports without a Goods Declaration: {0}"),
+                "Purchase Invoice",
+                get_undeclared_imports(purchases or []),
+            ),
+            (
+                _("Exports without a Goods Declaration: {0}"),
+                "Sales Invoice",
+                get_undeclared_exports(company, from_date, to_date),
+            ),
+        ):
+            if names:
+                # The address of a list has room for so many.
+                shown = {"name": ["in", names[:MAX_LISTED]]}
+                add(text.format(len(names)), "open", "List", doctype, shown)
     return checks
 
 

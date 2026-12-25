@@ -3,6 +3,7 @@
 # Read docs to understand patches: https://docs.frappe.io/framework/user/en/database-migrations
 fbr_e_invoicing.patches.v1_4.rename_fbr_e_inv_setup
 fbr_e_invoicing.patches.v1_16.make_room_in_tables
+fbr_e_invoicing.patches.v1_18.rename_api_endpoint
 
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated
@@ -25,3 +26,4 @@ fbr_e_invoicing.patches.v1_10.set_new_settings
 fbr_e_invoicing.patches.v1_15.become_an_app_of_its_own
 fbr_e_invoicing.patches.v1_17.remember_live_site
 fbr_e_invoicing.patches.v1_17.separate_tax_on_services
+fbr_e_invoicing.patches.v1_18.create_integrators

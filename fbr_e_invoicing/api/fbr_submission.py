@@ -313,7 +313,7 @@ def _insert_log(doc, status, payload, response, sandbox=None, status_code="", at
 # ============================================================
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def validate_with_fbr(doctype: str, docname: str):
     """Let FBR check an invoice. It is not recorded there."""
     check_submit_permission(doctype, docname)
@@ -358,7 +358,7 @@ def _get_live_warnings(payload, company):
 # ============================================================
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def record_fbr_invoice_number(doctype: str, docname: str, fbr_invoice_number: str, generated_on: str):
     """Enter the number an invoice has at FBR, after its answer did not arrive.
 

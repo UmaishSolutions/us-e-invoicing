@@ -56,11 +56,14 @@
     </table>
     {% endif %}
 
-    {% if doc.to_check %}
-    <p><b>{{ _("To Check") }}</b></p>
-    <p class="to-check">{{ doc.to_check | e }}</p>
-    {% endif %}
-    <p class="small">{{ _("Calculated in ERPNext with the rows of form STR-7. The return itself is filed on FBR's portal.") }}</p>
-    {{ signatures([_("Prepared By"), _("Approved By")]) }}
+    {#- The signatures are never alone on a page. #}
+    <div class="fbr-together">
+        {% if doc.to_check %}
+        <p><b>{{ _("To Check") }}</b></p>
+        <p class="to-check">{{ doc.to_check | e }}</p>
+        {% endif %}
+        <p class="small">{{ _("Calculated in ERPNext with the rows of form STR-7. The return itself is filed on FBR's portal.") }}</p>
+        {{ signatures([_("Prepared By"), _("Approved By")]) }}
+    </div>
 </div>
 {{ page_foot(doc.name) }}

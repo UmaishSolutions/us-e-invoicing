@@ -1,10 +1,12 @@
 # Copyright (c) 2027, Umaish Solutions and contributors
 # For license information, please see license.txt
 
+import re
+
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import cint
+from frappe.utils import cint, cstr
 
 # "at least one month", rule 150R(8) of the Sales Tax Rules
 MIN_RECORDING_DAYS = 31
@@ -21,6 +23,7 @@ def get_outlet(doc):
 class FBROutlet(Document):
     def validate(self):
         self.check_pos_profile()
+        self.check_terminals()
         to_do = self.get_to_do()
         self.to_do = "\n".join(to_do)
         self.status = "Action Needed" if to_do else "Ready"
@@ -35,6 +38,15 @@ class FBROutlet(Document):
         )
         if other:
             frappe.throw(_("{0} already has this POS Profile.").format(frappe.bold(other)))
+
+    def check_terminals(self):
+        for row in self.get("terminals"):
+            digits = re.sub(r"[\s:.-]", "", cstr(row.mac_address)).upper()
+            if digits and not re.fullmatch(r"[0-9A-F]{12}", digits):
+                frappe.throw(
+                    _("Row {0}: a MAC Address has 12 digits, for example 00:1A:2B:3C:4D:5E.").format(row.idx)
+                )
+            row.mac_address = ":".join(re.findall("..", digits))
 
     def get_software_registration_no(self):
         return self.software_registration_no or frappe.get_cached_value(

@@ -6,7 +6,7 @@
    "label": "FBR Invoice Status"
   }
  ],
- "content": "[{\"id\":\"fbr_setup\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Setup Instructions\",\"col\":12}},{\"id\":\"fbr_number_1\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Invoices That Need Attention\",\"col\":4}},{\"id\":\"fbr_number_2\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Invoices Waiting for FBR\",\"col\":4}},{\"id\":\"fbr_number_3\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Accepted by FBR This Month\",\"col\":4}},{\"id\":\"fbr_chart\",\"type\":\"chart\",\"data\":{\"chart_name\":\"FBR Invoice Status\",\"col\":12}},{\"id\":\"fbr_card_1\",\"type\":\"card\",\"data\":{\"card_name\":\"Invoices\",\"col\":4}},{\"id\":\"fbrTaxReturn\",\"type\":\"card\",\"data\":{\"card_name\":\"Tax Return\",\"col\":4}},{\"id\":\"fbrWithholding\",\"type\":\"card\",\"data\":{\"card_name\":\"Withholding Tax\",\"col\":4}},{\"id\":\"fbr_card_2\",\"type\":\"card\",\"data\":{\"card_name\":\"Reports and Records\",\"col\":4}},{\"id\":\"fbr_card_4\",\"type\":\"card\",\"data\":{\"card_name\":\"Setup\",\"col\":4}}]",
+ "content": "[{\"id\":\"fbr_setup\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Setup Instructions\",\"col\":12}},{\"id\":\"fbr_number_1\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Invoices That Need Attention\",\"col\":4}},{\"id\":\"fbr_number_2\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Invoices Waiting for FBR\",\"col\":4}},{\"id\":\"fbr_number_3\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Accepted by FBR This Month\",\"col\":4}},{\"id\":\"fbr_chart\",\"type\":\"chart\",\"data\":{\"chart_name\":\"FBR Invoice Status\",\"col\":12}},{\"id\":\"fbr_card_1\",\"type\":\"card\",\"data\":{\"card_name\":\"Invoices\",\"col\":4}},{\"id\":\"fbrTaxReturn\",\"type\":\"card\",\"data\":{\"card_name\":\"Tax Return\",\"col\":4}},{\"id\":\"fbrWithholding\",\"type\":\"card\",\"data\":{\"card_name\":\"Withholding Tax\",\"col\":4}},{\"id\":\"fbrTransit\",\"type\":\"card\",\"data\":{\"card_name\":\"Goods in Transit\",\"col\":4}},{\"id\":\"fbr_card_2\",\"type\":\"card\",\"data\":{\"card_name\":\"Reports and Records\",\"col\":4}},{\"id\":\"fbr_card_4\",\"type\":\"card\",\"data\":{\"card_name\":\"Setup\",\"col\":4}}]",
  "creation": "2026-02-10 12:37:03.113486",
  "custom_blocks": [
   {
@@ -77,7 +77,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Tax Return",
-   "link_count": 6,
+   "link_count": 8,
    "onboard": 0,
    "type": "Card Break"
   },
@@ -104,6 +104,16 @@
   {
    "hidden": 0,
    "is_query_report": 1,
+   "label": "FBR Return Annexes",
+   "link_count": 0,
+   "link_to": "FBR Return Annexes",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
    "label": "FBR Sales Tax Report",
    "link_count": 0,
    "link_to": "FBR Sales Tax Report",
@@ -118,6 +128,16 @@
    "link_count": 0,
    "link_to": "FBR Input Tax Report",
    "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "FBR Goods Declaration",
+   "link_count": 0,
+   "link_to": "FBR Goods Declaration",
+   "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
   },
@@ -192,6 +212,34 @@
   {
    "hidden": 0,
    "is_query_report": 0,
+   "label": "Goods in Transit",
+   "link_count": 2,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "FBR Stock Transfer Note",
+   "link_count": 0,
+   "link_to": "FBR Stock Transfer Note",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "FBR Stock Transfer Register",
+   "link_count": 0,
+   "link_to": "FBR Stock Transfer Register",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
    "label": "Reports and Records",
    "link_count": 5,
    "onboard": 0,
@@ -251,7 +299,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Setup",
-   "link_count": 7,
+   "link_count": 8,
    "onboard": 0,
    "type": "Card Break"
   },
@@ -281,6 +329,16 @@
    "label": "FBR Outlet",
    "link_count": 0,
    "link_to": "FBR Outlet",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "FBR Integrator",
+   "link_count": 0,
+   "link_to": "FBR Integrator",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -326,7 +384,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-26 14:00:00.000000",
+ "modified": "2026-12-28 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "FBR E-Invoicing",
  "name": "Pak Compliance",

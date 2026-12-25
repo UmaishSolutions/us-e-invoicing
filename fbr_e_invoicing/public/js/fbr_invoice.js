@@ -169,6 +169,27 @@ Object.assign(fbr_e_invoicing, {
 		for (const { label, show, run } of Object.values(fbr_e_invoicing.get_actions(frm))) {
 			if (show) frm.add_custom_button(label, run, __("FBR"));
 		}
+		// Next to Email, which is in the menu as well.
+		if (frm.doc.docstatus === 1 && frappe.model.can_email(null, frm)) {
+			frm.page.add_menu_item(__("Send by WhatsApp"), () => fbr_e_invoicing.send_by_whatsapp(frm));
+		}
+	},
+
+	async send_by_whatsapp({ doctype, docname }) {
+		// Browsers only let a click open a window, not the answer of the server.
+		const tab = window.open("", "_blank");
+		try {
+			const url = await fbr_e_invoicing.call("fbr_share.get_whatsapp_link", { doctype, docname });
+			if (!tab) {
+				window.location.assign(url);
+				return;
+			}
+			tab.opener = null;
+			tab.location.replace(url);
+		} catch (error) {
+			tab?.close();
+			throw error;
+		}
 	},
 
 	// Where the invoice stands: {color, title, text, messages, warnings, actions, urgent}

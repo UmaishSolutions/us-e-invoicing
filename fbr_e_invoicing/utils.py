@@ -9,11 +9,18 @@ from frappe.utils.password import get_decrypted_password
 
 SETTINGS = "FBR E-Invoicing Setup"
 
-FBR_PRODUCTION_ENDPOINT = "https://gw.fbr.gov.pk/di_data/v1/di/postinvoicedata"
+INTEGRATOR = "FBR Integrator"
+
+FBR_GATEWAY = "https://gw.fbr.gov.pk"
+FBR_PRODUCTION_ENDPOINT = f"{FBR_GATEWAY}/di_data/v1/di/postinvoicedata"
 FBR_SANDBOX_ENDPOINT = f"{FBR_PRODUCTION_ENDPOINT}_sb"
 FBR_ENDPOINTS = {
     "sandbox testing": FBR_SANDBOX_ENDPOINT,
     "production": FBR_PRODUCTION_ENDPOINT,
+}
+# Where FBR checks an invoice without recording it.
+FBR_CHECK_ENDPOINTS = {
+    mode: url.replace("postinvoicedata", "validateinvoicedata") for mode, url in FBR_ENDPOINTS.items()
 }
 FBR_TOKEN_FIELDS = {
     "sandbox testing": "custom_fbr_sandbox_token",
@@ -68,8 +75,15 @@ def is_copy():
     return bool(live_site) and live_site != frappe.local.site
 
 
+def get_integrator(company=None):
+    """The licensed integrator that passes on the invoices of the Company. None if that is PRAL itself: its
+    gateway is FBR's own."""
+    name = get_company_field(company, "custom_fbr_integrator")
+    return frappe.get_cached_doc(INTEGRATOR, name) if name else None
+
+
 def get_token(company=None):
-    """The PRAL token of the Company for its current Mode, stored encrypted.
+    """The token of the Company for its current Mode, from PRAL or the integrator. Stored encrypted.
 
     Without one, `PRAL_AUTHORIZATION_TOKEN` in the site's configuration is used.
     """
@@ -81,33 +95,66 @@ def get_token(company=None):
     return cstr(token or frappe.conf.get("PRAL_AUTHORIZATION_TOKEN")).strip()
 
 
-def get_endpoint(company=None):
-    """The API endpoint entered on the Company, else FBR's own one for its Mode."""
-    endpoint = cstr(get_company_field(company, "custom_fbr_api_endpoint")).strip()
-    return endpoint or FBR_ENDPOINTS.get(get_mode(company).casefold(), "")
+def get_endpoint(company=None, check_only=False):
+    """Where the invoices of the Company go in its Mode. With `check_only` the address that records
+    nothing. "" if there is none."""
+    mode = get_mode(company).casefold()
+    if mode not in FBR_ENDPOINTS:
+        return ""
+    if integrator := get_integrator(company):
+        return integrator.get_address(is_production(company), check_only)
+    return (FBR_CHECK_ENDPOINTS if check_only else FBR_ENDPOINTS)[mode]
 
 
-def get_endpoint_mode_error(company=None):
-    """Message when a sandbox Company points at the live FBR endpoint or vice versa."""
-    endpoint = get_endpoint(company).rstrip("/")
-    expected = FBR_ENDPOINTS.get(get_mode(company).casefold())
-    if expected and endpoint in FBR_ENDPOINTS.values() and endpoint != expected:
-        return _(
-            "FBR API Endpoint on Company {0} does not match its Mode. "
-            "Clear it to use the right one automatically."
-        ).format(resolve_company(company))
-    return ""
+def get_request_headers(company):
+    """What shows FBR or the integrator who asks."""
+    token = get_token(company)
+    integrator = get_integrator(company)
+    return integrator.get_headers(token) if integrator else {"Authorization": f"Bearer {token}"}
+
+
+def get_lookup_address(url, company):
+    """Where a question goes that FBR's gateway answers at `url`. "" if this Company cannot ask it: it has
+    no token, or an integrator that does not pass on questions."""
+    if not get_token(company):
+        return ""
+    integrator = get_integrator(company)
+    if not integrator:
+        return url
+    return url.replace(FBR_GATEWAY, integrator.lookup_url) if integrator.lookup_url else ""
+
+
+def can_look_up(company):
+    """Whether FBR answers questions of this Company, about HS Codes or taxpayers for example."""
+    return bool(get_lookup_address(FBR_GATEWAY, company))
+
+
+def get_lookup_error(company):
+    """Why not, or ''."""
+    if can_look_up(company):
+        return ""
+    if get_token(company):
+        return _("{0} does not pass on questions to FBR: it has no Address for Lookups.").format(
+            get_integrator(company).name
+        )
+    return _("On the FBR tab of Company {0}, enter the {1} token.").format(company, _(get_mode(company)))
 
 
 def get_configuration_error(company):
     """Why invoices of this Company cannot be sent, or ''."""
-    if not get_endpoint(company):
+    if not frappe.db.has_column("Company", "custom_fbr_integrator"):
+        # New code and the old database, as during an update: it is not known yet where the invoices go.
+        return _("The app was updated, but this site was not: run bench migrate. Invoices wait until then.")
+    mode = get_mode(company)
+    if mode.casefold() not in FBR_ENDPOINTS:
         return _("On the FBR tab of Company {0}, choose the Mode.").format(company)
+    if not get_endpoint(company):
+        return _("{0} {1} has no address for {2}.").format(
+            _(INTEGRATOR), get_integrator(company).name, _(mode)
+        )
     if not get_token(company):
-        return _("On the FBR tab of Company {0}, enter the {1} token.").format(company, _(get_mode(company)))
-    if is_production(company) and is_copy():
-        return get_copy_message()
-    return get_endpoint_mode_error(company)
+        return _("On the FBR tab of Company {0}, enter the {1} token.").format(company, _(mode))
+    return get_copy_message() if is_production(company) and is_copy() else ""
 
 
 def get_copy_message():

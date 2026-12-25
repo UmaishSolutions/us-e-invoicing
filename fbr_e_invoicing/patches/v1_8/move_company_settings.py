@@ -17,7 +17,8 @@ from fbr_e_invoicing.utils import FBR_TOKEN_FIELDS, SETTINGS, get_mode
 PLAIN_TOKEN_FIELD = "custom_fbr_authorization_token"
 SITE_SETTINGS = {
     "mode": "custom_fbr_mode",
-    "api_endpoint": "custom_fbr_api_endpoint",
+    # An address then. `v1_18.create_integrators` makes a record of it.
+    "api_endpoint": "custom_fbr_integrator",
     "enabled": "custom_fbr_enabled",
 }
 OBSOLETE_SETTINGS = (

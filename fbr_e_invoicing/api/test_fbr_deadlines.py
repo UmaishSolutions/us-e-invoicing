@@ -7,6 +7,7 @@ from frappe.utils import add_days, get_last_day, getdate
 from fbr_e_invoicing.api import fbr_dashboard
 from fbr_e_invoicing.api.fbr_deadlines import (
     DEADLINE,
+    SALES_DATA,
     create_all_deadlines,
     get_deadlines,
     get_events,
@@ -67,6 +68,7 @@ class TestDeadlines(FBRTestCase):
 
     def test_dates_of_the_law(self):
         due = self.due()
+        self.assertEqual(due[SALES_DATA, "2026-11-30"], "2026-12-10")
         self.assertEqual(due["Sales Tax Payment", "2026-11-30"], "2026-12-15")
         self.assertEqual(due["Sales Tax Return", "2026-11-30"], "2026-12-18")
         self.assertEqual(due["Provincial Sales Tax Payment", "2027-01-31"], "2027-02-15")
@@ -117,11 +119,14 @@ class TestDeadlines(FBRTestCase):
             [
                 ("Advance Income Tax", "2026-12-25"),
                 ("Income Tax Return", "2026-12-31"),
+                (SALES_DATA, "2027-01-10"),
                 ("Sales Tax Payment", "2027-01-15"),
                 ("Sales Tax Return", "2027-01-18"),
                 ("Withholding Statement", "2027-01-20"),
+                (SALES_DATA, "2027-02-10"),
                 ("Sales Tax Payment", "2027-02-15"),
                 ("Sales Tax Return", "2027-02-18"),
+                (SALES_DATA, "2027-03-10"),
                 ("Sales Tax Payment", "2027-03-15"),
                 ("Sales Tax Return", "2027-03-18"),
                 ("Advance Income Tax", "2027-03-25"),
@@ -158,6 +163,7 @@ class TestDeadlines(FBRTestCase):
         self.track(custom_fbr_deadline_provincial=1)
         titles = frappe.get_all(DEADLINE, {"company": self.company.name}, pluck="title")
         for title in (
+            "Sales Data (Annexes C and I), December 2026",
             "Sales Tax Return, December 2026",
             "Provincial Sales Tax Payment, December 2026",
             "Withholding Statement, October to December 2026",
@@ -204,8 +210,14 @@ class TestDeadlines(FBRTestCase):
 
         name = self.company.name
         payment, tax_return = "Sales Tax Payment, December 2026", "Sales Tax Return, December 2026"
+        data = f"{SALES_DATA}, December 2026"
         soon, late = f"Tax deadlines of {name}", f"Tax deadlines of {name} have passed"
         payment_date, return_date = (frappe.format(date, "Date") for date in ("2027-01-15", "2027-01-18"))
+        data_date = frappe.format("2027-01-10", "Date")
+        self.assertIsNone(remind_on("2027-01-06"))
+        self.assertEqual(remind_on("2027-01-07"), (soon, [f"{data}: due on {data_date}"]))
+        self.assertEqual(remind_on("2027-01-11"), (late, [f"{data}: was due on {data_date}"]))
+        frappe.get_doc(DEADLINE, {"title": data}).update({"status": "Done"}).save()
         self.assertIsNone(remind_on("2027-01-11"))
         self.assertEqual(remind_on("2027-01-12"), (soon, [f"{payment}: due on {payment_date}"]))
         self.assertIsNone(remind_on("2027-01-13"))
@@ -251,7 +263,7 @@ class TestDeadlines(FBRTestCase):
 
             self.track()
             rows = get_panel(self.company.name)["rows"]
-            self.assertEqual([row.days for row in rows], [-4, 1, 7, 10, 22, 25])
+            self.assertEqual([row.days for row in rows], [-4, 1, 7, 10, 17, 22])
             self.assertIn("50", rows[0].title)
             self.assertEqual(rows[0].route[1], "FBR Withholding Statement")
             self.track(custom_fbr_deadline_withholding=0)
@@ -283,6 +295,7 @@ class TestDeadlines(FBRTestCase):
             [(row.title, str(row.due_date), row.status) for row in events],
             [
                 ("Income Tax Return, Tax Year 2026", "2026-12-31", "Open"),
+                (f"{SALES_DATA}, December 2026", "2027-01-10", "Open"),
                 ("Sales Tax Payment, December 2026", "2027-01-15", "Open"),
                 ("Sales Tax Return, December 2026", "2027-01-18", "Open"),
                 ("Withholding Statement, October to December 2026", "2027-01-20", "Open"),
@@ -300,7 +313,8 @@ class TestDeadlines(FBRTestCase):
         for month in range(1, 13):
             end = get_last_day(f"2027-{month:02d}-01")
             due = self.due_of(end)
-            self.assertEqual((due["Sales Tax Payment"].day, due["Sales Tax Return"].day), (15, 18))
+            days = [due[name].day for name in (SALES_DATA, "Sales Tax Payment", "Sales Tax Return")]
+            self.assertEqual(days, [10, 15, 18])
 
     def due_of(self, end):
         rows = get_deadlines(frappe._dict(ALL), add_days(end, 1), add_days(end, 28))

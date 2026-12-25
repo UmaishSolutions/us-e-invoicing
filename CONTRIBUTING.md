@@ -26,6 +26,8 @@ In the folder `fbr_e_invoicing`:
 | `api/build_fbr_payload.py` | turns an invoice into what FBR expects |
 | `api/fbr_precheck.py`, `fbr_validation.py` | checks before an invoice is submitted |
 | `api/fbr_queue.py`, `fbr_submission.py`, `fbr_client.py` | the queue, one attempt, and the connection to FBR |
+| `fbr_e_invoicing/doctype/fbr_integrator/`, `api/fbr_software.py` | licensed integrators: their addresses, keys and answers, and what they want in writing |
+| `api/fbr_share.py` | the link to an invoice for WhatsApp |
 | `api/fbr_correction.py`, `fbr_rejection.py` | invoices corrected at FBR, and rejected ones |
 | `api/fbr_advance.py`, `fbr_discount.py` | advance receipt invoices, and what they take off the final invoice |
 | `api/fbr_tax.py`, `pakistan_tax_setup.py`, `data/` | what each tax account is, and the accounts and templates for a new Company |
@@ -33,6 +35,9 @@ In the folder `fbr_e_invoicing`:
 | `api/fbr_withholding.py` | withholding tax: which rate, the statement, deposits and certificates |
 | `api/fbr_withheld_sales_tax.py`, `fbr_sales_tax_certificate.py` | sales tax that is withheld from suppliers, and its certificate |
 | `api/fbr_return.py`, `fbr_annex.py` | the sales tax return, form STR-7, with Annex-A and Annex-C |
+| `api/fbr_more_annexes.py`, `fbr_stock_annexes.py` | the other annexes: B, C1, D and I from documents, H1 and J from the stock ledger |
+| `api/fbr_customs.py` | goods declarations of imports and exports, and what follows from them |
+| `api/fbr_stock_transfer.py` | goods between premises of the same company, and the notes that go with them |
 | `api/fbr_deadlines.py` | tax deadlines: when something is due, and reminding people of it |
 | `api/fbr_comparison.py`, `fbr_list.py` | the comparison with the list from FBR's portal |
 | `api/fbr_closing.py`, `fbr_alerts.py` | closings, and reports about failures |
@@ -50,11 +55,13 @@ Scripts that several forms share are pulled in with a line such as `// {% includ
 ## Rules
 
 - **An invoice is never sent twice and an answer is never lost.** If you change the queue or the submission, think about what happens when the server stops, the database is locked or FBR does not answer at each line, and add a test.
+- **A check is never sent to an address that records invoices.** Only the address decides which of the two happens. If an integrator has none for checks, the app sends nothing.
 - **Never swallow a `frappe.QueryDeadlockError` during a request.** The database has then undone everything since the last commit, also what ERPNext did. If the request goes on, the user is told that an invoice was submitted although it was not.
 - Prints have to work with wkhtmltopdf on version 16 and with Chrome and PlutoPrint on version 17. So use tables for columns, not flex or grid.
 - One Company's trouble does not stop the others, and nothing about FBR stops a cashier.
 - **Screens are made of Frappe's own parts.** Take badges, buttons, tables and cards from `fbr_ui.js`. It uses the parts of the current desk, and older ones in the first releases of version 16, which lack them. Name colors and distances by their job, such as `var(--ink-gray-8)`, so that dark mode works. `test_desk_design.py` finds what is outdated.
 - **`Pak Compliance` is an app of its own.** Every new screen needs a place in one of its sidebars. List a document of ERPNext there only if the sidebar of its own module in ERPNext lists it, too. Otherwise Frappe opens it in this app, even for people who come from ERPNext. `test_desk_design.py` checks both. If you change a sidebar or the dock, change its `modified` as well, or `migrate` skips the file.
+- All scripts share the object `fbr_e_invoicing`, and the desk loads the script of a form only once. So no two of them may give a function the same name: `test_desk_design.py` checks it.
 - At most one button on a screen is highlighted. On an invoice that is ERPNext's own.
 - Texts that users read go through `_()` or `__()`. Say what to do, not only what is wrong. The rows and columns of FBR's own forms stay in FBR's English words.
 - **Translations** use Frappe's own files. `locale/main.pot` lists all texts. `bench create-po-file --app fbr_e_invoicing ur` starts a translation, here into Urdu, and `bench compile-po-to-mo --app fbr_e_invoicing` shows it on the site.

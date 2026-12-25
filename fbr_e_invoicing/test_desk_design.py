@@ -56,6 +56,38 @@ class TestDeskDesign(FBRTestCase):
                         continue
                     self.assertIsNone(re.search(pattern, line), f"{name}:{number}: use {better}")
 
+    def test_scripts_load_the_functions_they_call(self):
+        """Nothing else loads them: `fbr_e_invoicing` does not exist on a form or report without these."""
+        library = "public/js/fbr_ui.js"
+        checked = 0
+        for path in [path for folder in DESK_FOLDERS for path in (APP / folder).rglob("*.js")]:
+            name, text = str(path.relative_to(APP)), path.read_text()
+            # Not the addresses of Python methods, which are texts
+            called = re.search(r"""(?<!["'`/\w.])fbr_e_invoicing\.\w""", text)
+            # What another of these scripts includes comes with that script.
+            is_included = path.parent.name == "js" and path.name.startswith("fbr_")
+            if not called or name == library or is_included:
+                continue
+            self.assertIn('{% include "fbr_e_invoicing/public/js/fbr_', text, name)
+            checked += 1
+        self.assertGreater(checked, 25)
+
+    def test_scripts_do_not_replace_the_functions_of_others(self):
+        """They share `fbr_e_invoicing`, and the desk loads the script of a form only once. If two of them
+        name a function in the same way, a form calls that of the one that was opened last."""
+        owners = {}
+        for path in [path for folder in DESK_FOLDERS for path in (APP / folder).rglob("*.js")]:
+            text = path.read_text()
+            names = re.findall(r"^fbr_e_invoicing\.(\w+) = ", text, re.MULTILINE)
+            for block in re.findall(
+                r"^Object\.assign\(fbr_e_invoicing, \{\n(.*?)^\}\);", text, re.MULTILINE | re.DOTALL
+            ):
+                names += re.findall(r"^\t(?:async )?(\w+)(?=\(|:|,$)", block, re.MULTILINE)
+            for name in names:
+                self.assertNotIn(name, owners, f"{path.name} and {owners.get(name)}")
+                owners[name] = path.name
+        self.assertGreater(len(owners), 80)
+
     def test_home_page_block_uses_names_for_colors(self):
         block = frappe.get_file_json(str(APP / "fixtures/custom_html_block.json"))[0]
         for pattern, better in OUTDATED.items():

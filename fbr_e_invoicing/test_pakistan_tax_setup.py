@@ -7,6 +7,7 @@ from frappe.utils import getdate, random_string
 from fbr_e_invoicing import pakistan_tax_setup as setup
 from fbr_e_invoicing.api.fbr_tax import (
     NOT_REPORTED,
+    POS_FEE,
     SALES_TAX,
     SERVICE_TAX,
     classify_output_tax,
@@ -55,7 +56,11 @@ class TestPakistanTaxSetup(IntegrationTestCase):
             ("tax_accounts", "account_name", "Account"),
             ("item_tax_templates", "title", "Item Tax Template"),
         ):
-            wanted = {row[field] for row in setup._load(name) if row.get("parent") or doctype != "Account"}
+            wanted = {
+                row[field]
+                for row in setup._load(name)
+                if (row.get("parent") or doctype != "Account") and not row.get("optional")
+            }
             found = set(frappe.get_all(doctype, {"company": company}, pluck=field))
             self.assertEqual(wanted - found, set())
         before = self.count(company)
@@ -173,8 +178,13 @@ class TestPakistanTaxSetup(IntegrationTestCase):
             ("Export Development Cess", "Tax", NOT_REPORTED),
             ("Advance Tax 148", "Tax", NOT_REPORTED),
             ("Sales Tax on Customs Duty", "Tax", SALES_TAX),
+            ("POS Service Fee", "Tax", NOT_REPORTED),
         ):
             self.assertEqual(get_bucket_by_name(name, account_type), bucket, name)
+        # On a sale it is what the shop collects for FBR, and no sales tax on a service.
+        for name in ("POS Service Fee", "FBR POS Fee - 1", "FBR Service Fee"):
+            self.assertEqual(get_bucket_by_name(name, "Tax", on_sales=True), POS_FEE, name)
+        self.assertEqual(get_bucket_by_name("Service Fee Tax", "Tax", on_sales=True), SERVICE_TAX)
 
     def test_upgrade_keeps_the_tax_of_the_provinces_apart(self):
         company = self.new_company()

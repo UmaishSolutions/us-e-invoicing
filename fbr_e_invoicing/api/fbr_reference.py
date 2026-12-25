@@ -8,16 +8,17 @@ import requests
 from frappe import _
 from frappe.utils import cstr, flt, getdate, nowdate
 
-FBR_BASE_URL = "https://gw.fbr.gov.pk"
-REGISTRATION_URL = f"{FBR_BASE_URL}/dist/v1/Get_Reg_Type"
-ACTIVE_TAXPAYER_URL = f"{FBR_BASE_URL}/dist/v1/statl"
-HS_UOM_URL = f"{FBR_BASE_URL}/pdi/v2/HS_UOM"
-PROVINCES_URL = f"{FBR_BASE_URL}/pdi/v1/provinces"
-DOCUMENT_TYPES_URL = f"{FBR_BASE_URL}/pdi/v1/doctypecode"
-SALE_TYPES_URL = f"{FBR_BASE_URL}/pdi/v1/transtypecode"
-RATES_URL = f"{FBR_BASE_URL}/pdi/v2/SaleTypeToRate"
-SRO_SCHEDULES_URL = f"{FBR_BASE_URL}/pdi/v1/SroSchedule"
-SRO_ITEMS_URL = f"{FBR_BASE_URL}/pdi/v2/SROItem"
+from fbr_e_invoicing.utils import FBR_GATEWAY, get_lookup_address, get_lookup_error, get_request_headers
+
+REGISTRATION_URL = f"{FBR_GATEWAY}/dist/v1/Get_Reg_Type"
+ACTIVE_TAXPAYER_URL = f"{FBR_GATEWAY}/dist/v1/statl"
+HS_UOM_URL = f"{FBR_GATEWAY}/pdi/v2/HS_UOM"
+PROVINCES_URL = f"{FBR_GATEWAY}/pdi/v1/provinces"
+DOCUMENT_TYPES_URL = f"{FBR_GATEWAY}/pdi/v1/doctypecode"
+SALE_TYPES_URL = f"{FBR_GATEWAY}/pdi/v1/transtypecode"
+RATES_URL = f"{FBR_GATEWAY}/pdi/v2/SaleTypeToRate"
+SRO_SCHEDULES_URL = f"{FBR_GATEWAY}/pdi/v1/SroSchedule"
+SRO_ITEMS_URL = f"{FBR_GATEWAY}/pdi/v2/SROItem"
 LOOKUP_TIMEOUT = (5, 15)
 REGISTRATION_CACHE_SECONDS = 24 * 60 * 60
 REFERENCE_CACHE_SECONDS = 7 * 24 * 60 * 60
@@ -145,14 +146,8 @@ def get_known_uoms():
     return {cstr(name).strip().casefold() for name in names}
 
 
-def _headers(token):
-    return {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
-
-
-def _get_token(company):
-    from fbr_e_invoicing.utils import get_token
-
-    return get_token(company)
+def _headers(company):
+    return {**get_request_headers(company), "Content-Type": "application/json"}
 
 
 def _get_pause_key(url, company):
@@ -173,8 +168,8 @@ def _ask_about_taxpayer(url, request, answer_key, answers, cache_key, company, f
 
     `fresh` asks again whatever the cache says, and raises an error if FBR cannot be reached.
     """
-    token = _get_token(company)
-    if not token:
+    address = get_lookup_address(url, company)
+    if not address:
         return None
 
     cached = None if fresh else frappe.cache.get_value(cache_key)
@@ -184,12 +179,12 @@ def _ask_about_taxpayer(url, request, answer_key, answers, cache_key, company, f
         return None
 
     result = failure = None
-    options = {"json": request, "headers": _headers(token), "timeout": LOOKUP_TIMEOUT}
+    options = {"json": request, "headers": _headers(company), "timeout": LOOKUP_TIMEOUT}
     try:
-        response = requests.post(url, **options)
+        response = requests.post(address, **options)
         if response.status_code == 405:
             # What FBR's documentation says, although it always sends the question as JSON.
-            response = requests.get(url, **options)
+            response = requests.get(address, **options)
         data = response.json() if response.status_code == 200 else {}
         if isinstance(data, dict):
             values = {cstr(k).upper(): cstr(v) for k, v in data.items()}
@@ -251,16 +246,16 @@ def get_hs_code_uoms(hs_code, company, allow_remote=False):
     if uoms or not allow_remote:
         return uoms
 
-    token = _get_token(company)
+    address = get_lookup_address(HS_UOM_URL, company)
     cache_key = f"fbr_hs_uom_failed::{hs_code}"
-    if not token or frappe.cache.get_value(cache_key) or _are_lookups_paused(HS_UOM_URL, company):
+    if not address or frappe.cache.get_value(cache_key) or _are_lookups_paused(HS_UOM_URL, company):
         return []
 
     try:
         response = requests.get(
-            HS_UOM_URL,
+            address,
             params={"hs_code": hs_code, "annexure_id": 3},
-            headers=_headers(token),
+            headers=_headers(company),
             timeout=LOOKUP_TIMEOUT,
         )
         data = response.json() if response.status_code == 200 else []
@@ -296,12 +291,12 @@ def _get_reference_list(company, url, id_key, label_key, params=None, allow_remo
     if cached is not None or not allow_remote or _are_lookups_paused(url, company):
         return cached or []
 
-    token = _get_token(company)
-    if not token:
+    address = get_lookup_address(url, company)
+    if not address:
         return []
     rows = []
     try:
-        response = requests.get(url, params=params, headers=_headers(token), timeout=LOOKUP_TIMEOUT)
+        response = requests.get(address, params=params, headers=_headers(company), timeout=LOOKUP_TIMEOUT)
         data = response.json() if response.status_code == 200 else []
         for row in data if isinstance(data, list) else []:
             # FBR's key casing is erratic: "transactioN_TYPE_ID", "ratE_DESC".
@@ -358,8 +353,8 @@ def _get_province_code(company):
 def _check_reference_access(company):
     frappe.has_permission("Item", "read", throw=True)
     frappe.has_permission("Company", "read", doc=company, throw=True)
-    if not _get_token(company):
-        frappe.throw(_("Set the FBR token of Company {0} first.").format(company))
+    if error := get_lookup_error(company):
+        frappe.throw(error)
 
 
 @frappe.whitelist()

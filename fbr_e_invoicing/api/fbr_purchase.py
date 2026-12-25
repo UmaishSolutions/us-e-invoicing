@@ -32,9 +32,8 @@ from fbr_e_invoicing.api.fbr_tax import (
     EXTRA_TAX,
     FED,
     FURTHER_TAX,
-    NOT_REPORTED,
+    NO_SALES_TAX,
     SALES_TAX,
-    SALES_TAX_WITHHELD,
     SERVICE_TAX,
     get_account,
     get_bucket_by_name,
@@ -77,6 +76,7 @@ CHILD_FIELDS = {
         "base_net_amount",
         "item_tax_rate",
         "is_fixed_asset",
+        "purchase_invoice_item",
     ),
     "taxes": (
         "category",
@@ -178,7 +178,7 @@ def classify_input_tax(account):
     # Tax that is booked as a cost is not claimed.
     if not bucket and row.root_type != "Expense":
         bucket = get_bucket_by_name(row.account_name, row.account_type)
-    return None if bucket in (None, "", NOT_REPORTED, SALES_TAX_WITHHELD) else bucket
+    return bucket if bucket and bucket not in NO_SALES_TAX else None
 
 
 def is_unknown_input_tax(account):
@@ -186,7 +186,7 @@ def is_unknown_input_tax(account):
     row = get_account(account)
     if row.custom_fbr_tax_type or row.root_type == "Expense" or classify_input_tax(account):
         return False
-    return get_bucket_by_name(row.account_name, "Tax") not in (NOT_REPORTED, SALES_TAX_WITHHELD)
+    return get_bucket_by_name(row.account_name, "Tax") not in NO_SALES_TAX
 
 
 def get_purchases(company, from_date, to_date, supplier=None, ignore_permissions=False):

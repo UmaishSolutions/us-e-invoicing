@@ -12,10 +12,18 @@ from frappe.utils.background_jobs import is_job_enqueued
 
 from fbr_e_invoicing.api.fbr_client import describe_connection_error
 from fbr_e_invoicing.api.fbr_reference import PROVINCES
-from fbr_e_invoicing.utils import SETTINGS, get_enabled_companies, get_token, resolve_company
+from fbr_e_invoicing.utils import (
+    FBR_GATEWAY,
+    SETTINGS,
+    can_look_up,
+    get_enabled_companies,
+    get_lookup_address,
+    get_request_headers,
+    resolve_company,
+)
 
-HS_CODE_URL = "https://gw.fbr.gov.pk/pdi/v1/itemdesccode"
-UOM_URL = "https://gw.fbr.gov.pk/pdi/v1/uom"
+HS_CODE_URL = f"{FBR_GATEWAY}/pdi/v1/itemdesccode"
+UOM_URL = f"{FBR_GATEWAY}/pdi/v1/uom"
 SYNC_JOB = "fbr_master_data"
 
 RUNNING, UP_TO_DATE, FAILED = "Running", "Up to Date", "Failed"
@@ -86,12 +94,17 @@ def create_fixed_lists():
 # ============================================================
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def start_sync():
     """Fetch FBR's lists in the background. The result appears on FBR E-Invoicing Setup."""
     frappe.only_for("System Manager")
     if not get_company_with_token():
-        frappe.throw(_("Enter a token on the FBR tab of a Company first."))
+        frappe.throw(
+            _(
+                "Enter a token on the FBR tab of a Company first. If a licensed integrator gave it to you, "
+                "FBR Integrator also needs its Address for Lookups."
+            )
+        )
     if is_job_enqueued(SYNC_JOB):
         return
     _save_result(RUNNING, _("Fetching the lists from FBR. This can take a minute."))
@@ -141,17 +154,19 @@ def _save_result(status, message):
 def get_company_with_token():
     """FBR's lists are the same for everybody, so any Company with a token will do."""
     for company in dict.fromkeys([resolve_company(), *get_enabled_companies()]):
-        if company and get_token(company):
+        if company and can_look_up(company):
             return company
 
 
 def _fetch(url, timeout):
     company = get_company_with_token()
     if not company:
-        raise MasterDataError(_("No Company has a token for FBR yet."))
+        raise MasterDataError(
+            _("No Company can ask FBR for them: a token or an Address for Lookups is missing.")
+        )
     try:
         response = requests.get(
-            url, headers={"Authorization": f"Bearer {get_token(company)}"}, timeout=timeout
+            get_lookup_address(url, company), headers=get_request_headers(company), timeout=timeout
         )
         response.raise_for_status()
         rows = response.json()

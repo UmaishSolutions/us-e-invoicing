@@ -18,7 +18,12 @@ from frappe.utils import (
 
 from fbr_e_invoicing.api import fbr_return
 from fbr_e_invoicing.api.fbr_dashboard import RETURN
-from fbr_e_invoicing.api.fbr_deadlines import SALES_TAX_PAYMENT, SALES_TAX_RETURN, mark_done
+from fbr_e_invoicing.api.fbr_deadlines import (
+    SALES_DATA,
+    SALES_TAX_PAYMENT,
+    SALES_TAX_RETURN,
+    mark_done,
+)
 
 # What usually stays the same from month to month.
 KEPT_FIELDS = ("claim_service_tax", "no_input_tax_limit", "input_tax_limit", "payable_account")
@@ -171,7 +176,8 @@ class FBRSalesTaxReturn(Document):
     def on_update_after_submit(self):
         """The list of Tax Deadlines knows it as well."""
         if self.filed_on:
-            mark_done(self.company, SALES_TAX_RETURN, self.to_date, done_on=self.filed_on)
+            for obligation in (SALES_DATA, SALES_TAX_RETURN):
+                mark_done(self.company, obligation, self.to_date, done_on=self.filed_on)
         if self.paid_on:
             mark_done(
                 self.company,

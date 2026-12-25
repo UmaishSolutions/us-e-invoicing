@@ -145,6 +145,13 @@ def get_fbr_sales_tax_certificate(doc):
     return get_certificate_data(doc)
 
 
+def get_fbr_software_declaration(doc):
+    """What a licensed integrator wants from its customer, STGO 46 of 2026."""
+    from fbr_e_invoicing.api.fbr_software import get_declaration
+
+    return get_declaration(doc)
+
+
 def get_fbr_letterhead(doc):
     """The top of a closing, a failure report, a signboard or a withholding certificate."""
     from fbr_e_invoicing.api.fbr_letterhead import get_letterhead, get_signature_image
@@ -152,3 +159,10 @@ def get_fbr_letterhead(doc):
     head = get_letterhead(doc, doc.get_print_details())
     head.signature = get_signature_image(doc)
     return head
+
+
+def get_fbr_stock_transfer_note(doc):
+    """What goes with goods between two premises of one taxpayer, STGO 25 of 2026."""
+    from fbr_e_invoicing.api.fbr_stock_transfer import get_print_data
+
+    return get_print_data(doc)

@@ -10,7 +10,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint, flt
 
-from fbr_e_invoicing.api.fbr_annex import ANNEX_A, get_annex_a, get_annex_columns
+from fbr_e_invoicing.api.fbr_annex import ANNEX_A, COLUMNS, get_annex_a, get_annex_columns
 from fbr_e_invoicing.api.fbr_dashboard import RETURN
 from fbr_e_invoicing.api.fbr_purchase import get_purchases
 from fbr_e_invoicing.utils import get_report_column
@@ -19,7 +19,7 @@ from fbr_e_invoicing.utils import get_report_column
 def execute(filters=None):
     filters = frappe._dict(filters or {})
     is_annex = filters.layout == ANNEX_A
-    columns = get_annex_columns(ANNEX_A) if is_annex else get_columns()
+    columns = get_annex_columns(COLUMNS[ANNEX_A]) if is_annex else get_columns()
     if not (filters.company and filters.from_date and filters.to_date):
         return columns, []
     frappe.has_permission("Company", "read", doc=filters.company, throw=True)
@@ -30,16 +30,16 @@ def execute(filters=None):
     if cint(filters.only_withheld):
         rows = [row for row in rows if row.sales_tax_withheld or row.service_tax_withheld]
     if is_annex:
-        rows = get_annex_a(filters.company, rows, _claims_service_tax(filters))
+        rows = get_annex_a(filters.company, rows, claims_service_tax(filters.company, filters.to_date))
     else:
         for row in rows:
             row.what_to_check = " ".join(row.problems)
     return columns, rows, None, None, summary
 
 
-def _claims_service_tax(filters):
+def claims_service_tax(company, to_date):
     """As in the return of the month, or else in the last one."""
-    returns = {"company": filters.company, "docstatus": ["<", 2], "from_date": ["<=", filters.to_date]}
+    returns = {"company": company, "docstatus": ["<", 2], "from_date": ["<=", to_date]}
     return cint(frappe.db.get_value(RETURN, returns, "claim_service_tax", order_by="from_date desc"))
 
 

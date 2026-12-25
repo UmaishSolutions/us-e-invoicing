@@ -13,6 +13,7 @@ from fbr_e_invoicing.api.fbr_print import get_fbr_print_data
 from fbr_e_invoicing.api.fbr_print_formats import get_tills_without_qr_code
 from fbr_e_invoicing.api.fbr_rejection import correct_rejected_invoices
 from fbr_e_invoicing.api.fbr_retail_price import is_offered
+from fbr_e_invoicing.api.fbr_return import get_pos_fees
 from fbr_e_invoicing.api.fbr_setup import has_print_formats
 from fbr_e_invoicing.api.fbr_status import get_draft_state, get_fbr_status
 from fbr_e_invoicing.api.fbr_taxpayer import ACTIVE, INACTIVE, NOT_REGISTERED, STATUS_FIELD
@@ -21,6 +22,7 @@ from fbr_e_invoicing.api.fbr_validation import (
     BY_PROVINCE,
     get_further_tax_row,
     get_messages,
+    get_pos_fee_row,
     get_province_taxes,
     validate_before_submit,
     validate_fbr_document,
@@ -695,6 +697,29 @@ class TestPOS(FBRTestCase):
         self.assertEqual(
             {row.name for row in get_open_invoices(self.company.name)}, {doc.name for doc in sales}
         )
+
+    def test_service_fee(self):
+        """Rs 1 on each invoice of an integrated till. FBR's interface has no field for it."""
+        from erpnext.accounts.doctype.pos_closing_entry.pos_closing_entry import (
+            make_closing_entry_from_opening,
+        )
+
+        fee = get_pos_fee_row(self.company.name)
+        doc = self.sale(submit=False)
+        doc.append("taxes", fee)
+        doc.payments[0].amount = 119
+        doc.save()
+        doc.submit()
+        self.assertEqual((doc.grand_total, doc.items[0].custom_tax_amount), (119, 18))
+        payload = self.send(doc, fbr_answer()).call_args.kwargs["json"]
+        self.assertEqual(payload["items"][0]["salesTaxApplicable"], 18)
+        page = frappe.get_print(doc.doctype, doc.name, "FBR POS Invoice", no_letterhead=1)
+        for text in ("POS Service Fee", "119.00"):
+            self.assertIn(text, page)
+        self.assertEqual(get_pos_fees(self.company.name, nowdate(), nowdate()), 1)
+        # The invoice of the closing sums it up once more.
+        make_closing_entry_from_opening(self.opening).insert().submit()
+        self.assertEqual(get_pos_fees(self.company.name, nowdate(), nowdate()), 1)
 
     def test_outlet_of_the_till(self):
         self.set_company(custom_fbr_software_registration_no="HEAD-1")

@@ -53,7 +53,9 @@ Object.assign(fbr_e_invoicing, {
 		if (docstatus === 2) return;
 		const is_open = balance_payable > 0 && !paid_on;
 		if (frm.doc.__onload?.is_outdated) {
-			const text = __("Invoices of this month were added or cancelled after it was calculated.");
+			const text = __(
+				"Invoices or declarations of this month were added or cancelled after it was calculated."
+			);
 			const advice = docstatus
 				? __("If the return is wrong now, revise it at FBR as well: cancel and amend it here.")
 				: __("Use Calculate Again.");
@@ -133,6 +135,7 @@ Object.assign(fbr_e_invoicing, {
 			frm.add_custom_button(label, () => frappe.set_route(...route), __("Show"));
 		show(__("Sales"), "query-report", "FBR Sales Tax Report", { ...period, layout: "Annex-C" });
 		show(__("Purchases"), "query-report", "FBR Input Tax Report", { ...period, layout: "Annex-A" });
+		show(__("Annexes"), "query-report", "FBR Return Annexes", { ...period, annex: "Annex-B" });
 		if (entry) show(__("Journal Entry"), "Form", "Journal Entry", entry);
 
 		const may_write = frm.perm[0]?.write;

@@ -1,0 +1,44 @@
+{#- For the licensed integrator, Sales Tax General Order 46 of 2026, paragraph 1(3) and 1(6). -#}
+{%- from "fbr_e_invoicing/templates/includes/fbr_print_parts.html" import card, letterhead, page_foot, signatures, style, title -%}
+{%- set data = get_fbr_software_declaration(doc) -%}
+<meta name="pdfkit-disable-smart-shrinking" content="">
+{{ style(data.letterhead.colors) }}
+<div class="fbr-print">
+    {{ letterhead(data.letterhead) }}
+    {{ title(data.title) }}
+    <table class="fbr-columns">
+        <tr>
+            <td class="first">{{ card(_("Invoicing Software"), data.software) }}</td>
+            <td class="second">{{ card(_("Connection to FBR"), data.integrator) }}</td>
+        </tr>
+    </table>
+
+    {% if data.terminals %}
+    <table class="fbr-box">
+        <thead><tr><th>{{ _("Outlet") }}</th><th>{{ _("Terminal ID") }}</th><th>{{ _("Host Name") }}</th><th>{{ _("Serial or Machine ID") }}</th><th>{{ _("MAC Address") }}</th><th>{{ _("Operating System") }}</th></tr></thead>
+        <tbody>
+        {% for row in data.terminals %}
+            <tr>{% for field in ("outlet", "terminal_id", "host_name", "serial_no", "mac_address", "operating_system") %}<td>{{ (row[field] or "-") | e }}</td>{% endfor %}</tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
+    <div class="fbr-heading">{{ _("Declaration") }}</div>
+    <p>{{ _("We use the invoicing software named above. We declare that no software, tool or arrangement is used to conceal, delete, alter or withhold sales from the Federal Board of Revenue.") }}</p>
+    {{ signatures([_("Name and Designation"), _("Date"), _("Signature and Stamp, for {0}").format(data.letterhead.name)]) }}
+
+    {% if data.tests %}
+    <div class="fbr-heading">{{ _("Tests in FBR's Sandbox: {0} of {1} test cases were accepted").format(data.tests | length, data.scenario_count) }}</div>
+    <table class="fbr-box">
+        <thead><tr><th>{{ _("Test Case") }}</th><th>{{ _("Sale Type") }}</th><th>{{ _("Invoice") }}</th><th>{{ _("Accepted On") }}</th><th>{{ _("Number in the Sandbox") }}</th></tr></thead>
+        <tbody>
+        {% for row in data.tests %}
+            <tr><td>{{ row.scenario | e }}</td><td>{{ row.sale_type | e }}</td><td>{{ row.test.document_name | e }}</td><td>{{ row.test.submitted_at }}</td><td>{{ row.test.fbr_invoice_number | e }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+    <p class="small">{{ _("The licensed integrator records the invoicing software and gets this declaration before it takes on a registered person, Sales Tax General Order No. 46 of 2026, paragraph 1(6). The registered person keeps the evidence of the tests, paragraph 1(3).") }}</p>
+</div>
+{{ page_foot(doc.name) }}

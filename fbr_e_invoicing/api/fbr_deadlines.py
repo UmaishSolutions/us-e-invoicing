@@ -42,6 +42,7 @@ PROVINCIAL_FIELD = "custom_fbr_deadline_provincial"
 WITHHOLDING_FIELD = "custom_fbr_deadline_withholding"
 INCOME_TAX_FIELD = "custom_fbr_deadline_income_tax"
 
+SALES_DATA = "Sales Data (Annexes C and I)"
 SALES_TAX_PAYMENT = "Sales Tax Payment"
 SALES_TAX_RETURN = "Sales Tax Return"
 PROVINCIAL_PAYMENT = "Provincial Sales Tax Payment"
@@ -51,6 +52,7 @@ ADVANCE_TAX = "Advance Income Tax"
 INCOME_TAX_RETURN = "Income Tax Return"
 # What the settings of the Company switch on.
 OBLIGATIONS = {
+    SALES_DATA: SALES_TAX_FIELD,
     SALES_TAX_PAYMENT: SALES_TAX_FIELD,
     SALES_TAX_RETURN: SALES_TAX_FIELD,
     PROVINCIAL_PAYMENT: PROVINCIAL_FIELD,
@@ -60,7 +62,7 @@ OBLIGATIONS = {
     INCOME_TAX_RETURN: INCOME_TAX_FIELD,
 }
 SETTINGS_FIELDS = (TRACK_FIELD, KIND_FIELD, YEAR_END_FIELD, *dict.fromkeys(OBLIGATIONS.values()))
-PAYMENT_DAY, RETURN_DAY = 15, 18
+DATA_DAY, PAYMENT_DAY, RETURN_DAY = 10, 15, 18
 MONTHS = (
     "January",
     "February",
@@ -88,6 +90,8 @@ MAX_SHOWN = 6
 
 def get_period(obligation, month_end, kind=COMPANY, year_end=6):
     """(from, to, due) of what is due for the period that ends in this month, if one does."""
+    if obligation == SALES_DATA:
+        return get_first_day(month_end), month_end, getdate(add_days(month_end, DATA_DAY))
     if obligation in (SALES_TAX_PAYMENT, PROVINCIAL_PAYMENT):
         return get_first_day(month_end), month_end, getdate(add_days(month_end, PAYMENT_DAY))
     if obligation in (SALES_TAX_RETURN, PROVINCIAL_RETURN):

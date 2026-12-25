@@ -42,8 +42,10 @@ from fbr_e_invoicing.api.fbr_status import (
 from fbr_e_invoicing.api.fbr_tax import (
     FED,
     FURTHER_TAX,
+    POS_FEE,
     SALES_TAX,
     SALES_TAX_WITHHELD,
+    classify_output_tax,
     classify_tax_account,
     get_charged_taxes,
     get_item_taxes,
@@ -52,10 +54,13 @@ from fbr_e_invoicing.api.fbr_tax import (
 )
 from fbr_e_invoicing.api.fbr_taxpayer import INACTIVE, NOT_REGISTERED, STATUS_FIELD
 from fbr_e_invoicing.fbr_e_invoicing.doctype.fbr_outlet.fbr_outlet import get_outlet
+from fbr_e_invoicing.pakistan_tax_setup import get_or_create_account
 from fbr_e_invoicing.utils import get_company_field, get_configuration_error, is_fbr_enabled
 
 # Section 3(1A) of the Sales Tax Act, in percent
 FURTHER_TAX_RATE = 4
+# SRO 1006(I)/2021
+POS_FEE_AMOUNT = 1
 # Rule 22(4) of the Sales Tax Rules, DI API error 0034
 NOTE_WINDOW_DAYS = 180
 # A choice of the field Sales Taxes on Invoices on the Company.
@@ -254,6 +259,29 @@ def get_further_tax_row(company: str):
         "account_head": account.name,
         "description": account.account_name,
         "rate": flt(account.tax_rate) or FURTHER_TAX_RATE,
+    }
+
+
+@frappe.whitelist(methods=["POST"])
+def get_pos_fee_row(company: str):
+    """For the button Add POS Service Fee: a row for a template with the taxes of sales. Its account is
+    created if there is none."""
+    frappe.has_permission("Company", "read", doc=company, throw=True)
+    accounts = frappe.get_all(
+        "Account",
+        filters={"company": company, "is_group": 0, "disabled": 0},
+        order_by="lft",
+        pluck="name",
+    )
+    account = next((name for name in accounts if classify_output_tax(name) == POS_FEE), None)
+    if not account:
+        frappe.has_permission("Account", "create", throw=True)
+        account = get_or_create_account(company, POS_FEE)
+    return {
+        "charge_type": "Actual",
+        "account_head": account,
+        "description": frappe.get_cached_value("Account", account, "account_name"),
+        "tax_amount": POS_FEE_AMOUNT,
     }
 
 

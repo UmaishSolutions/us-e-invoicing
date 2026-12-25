@@ -9,11 +9,12 @@ covered is only listed there.
 
 import frappe
 from frappe import _
-from frappe.utils import cint, cstr, flt
+from frappe.utils import cint, create_batch, cstr, flt
 
 from fbr_e_invoicing.api.build_fbr_payload import get_note_type, get_rate_details
 from fbr_e_invoicing.api.fbr_advance import get_advance_share
-from fbr_e_invoicing.api.fbr_annex import ANNEX_C, get_annex_c, get_annex_columns
+from fbr_e_invoicing.api.fbr_annex import ANNEX_C, COLUMNS, get_annex_c, get_annex_columns
+from fbr_e_invoicing.api.fbr_customs import get_abroad
 from fbr_e_invoicing.api.fbr_reference import get_buyer_identity, normalise_province
 from fbr_e_invoicing.api.fbr_retail_price import get_retail_value, get_row_price
 from fbr_e_invoicing.api.fbr_status import (
@@ -23,6 +24,7 @@ from fbr_e_invoicing.api.fbr_status import (
     SUPPORTED_DOCTYPES,
     get_fbr_status,
     get_invoice_number,
+    is_till_sale,
 )
 from fbr_e_invoicing.api.fbr_tax import (
     EXTRA_TAX,
@@ -53,7 +55,7 @@ BATCH_SIZE = 500
 def execute(filters=None):
     filters = frappe._dict(filters or {})
     is_annex = filters.layout == ANNEX_C
-    columns = get_annex_columns(ANNEX_C) if is_annex else get_columns()
+    columns = get_annex_columns(COLUMNS[ANNEX_C]) if is_annex else get_columns()
     if not (filters.company and filters.from_date and filters.to_date):
         return columns, []
     frappe.has_permission("Company", "read", doc=filters.company, throw=True)
@@ -132,49 +134,56 @@ def _get_invoices(doctype, filters, ignore_permissions):
     return frappe.get_list(
         doctype,
         filters=conditions,
-        fields=[
-            "name",
-            "company",
-            "posting_date",
-            "customer",
-            "customer_name",
-            "customer_address",
-            "shipping_address_name",
-            "currency",
-            "tax_category",
-            "conversion_rate",
-            "is_return",
-            "is_debit_note" if doctype == "Sales Invoice" else "docstatus",
-            "custom_submit_to_fbr",
-            "custom_province",
-            "custom_fbr_buyer_province",
-            "custom_fbr_status",
-            "custom_fbr_invoice_number",
-            "custom_fbr_sandbox",
-        ],
+        fields=_get_fields(doctype),
         order_by="posting_date asc, name asc",
         ignore_permissions=ignore_permissions,
     )
 
 
-def _get_countries(invoices):
-    addresses = {
-        address
-        for invoice in invoices
-        for address in (invoice.shipping_address_name, invoice.customer_address)
-    }
-    rows = frappe.get_all(
-        "Address", filters={"name": ["in", list(addresses - {None, ""})]}, fields=["name", "country"]
-    )
-    return {row.name: row.country for row in rows}
+def _get_fields(doctype):
+    return [
+        "name",
+        "company",
+        "posting_date",
+        "customer",
+        "customer_name",
+        "customer_address",
+        "shipping_address_name",
+        "currency",
+        "tax_category",
+        "conversion_rate",
+        "is_return",
+        *(("is_debit_note", "is_created_using_pos") if doctype == "Sales Invoice" else ()),
+        "return_against",
+        "custom_submit_to_fbr",
+        "custom_province",
+        "custom_fbr_buyer_province",
+        "custom_fbr_status",
+        "custom_fbr_invoice_number",
+        "custom_fbr_note_reason",
+        "custom_fbr_sandbox",
+    ]
 
 
-def _is_abroad(invoice, countries):
-    """Where the goods go to. If no address says it, another currency does."""
-    for address in (invoice.shipping_address_name, invoice.customer_address):
-        if country := countries.get(address):
-            return country != "Pakistan"
-    return invoice.currency != frappe.get_cached_value("Company", invoice.company, "default_currency")
+def get_rows_of(doctype, names):
+    """The same rows for these invoices, whatever their dates are. Who asks may read what follows them."""
+    rows = []
+    for batch in create_batch(sorted(names), BATCH_SIZE):
+        invoices = frappe.get_all(doctype, filters={"name": ["in", batch]}, fields=_get_fields(doctype))
+        rows.extend(_get_rows(doctype, invoices))
+    return rows
+
+
+def get_export_invoices(company, from_date, to_date, ignore_permissions=False):
+    """The names of the Sales Invoices for what went abroad."""
+    filters = frappe._dict(company=company, from_date=from_date, to_date=to_date)
+    if not (ignore_permissions or frappe.has_permission("Sales Invoice", "read")):
+        return []
+    invoices = [
+        row for row in _get_invoices("Sales Invoice", filters, ignore_permissions) if not cint(row.is_return)
+    ]
+    abroad = get_abroad("Sales Invoice", invoices)
+    return [invoice.name for invoice in invoices if invoice.name in abroad]
 
 
 def _get_kind(invoice):
@@ -195,11 +204,13 @@ def _get_rows(doctype, invoices):
             fields=["name", "tax_id", "ntn", "nic", "custom_fbr_registration_type", "custom_province"],
         )
     }
-    countries = _get_countries(invoices)
+    abroad = get_abroad(doctype, invoices)
     enabled = bool(invoices) and is_fbr_enabled(invoices[0].company)
 
     for invoice in invoices:
-        doc = frappe._dict(invoice, **{field: rows[invoice.name] for field, rows in children.items()})
+        doc = frappe._dict(
+            invoice, doctype=doctype, **{field: rows[invoice.name] for field, rows in children.items()}
+        )
         customer = customers.get(invoice.customer) or frappe._dict()
         tax_id, registration = get_buyer_identity(customer)
         item_taxes = get_item_taxes(doc, classify_output_tax)
@@ -219,6 +230,11 @@ def _get_rows(doctype, invoices):
                 doctype=doctype,
                 kind=_get_kind(invoice),
                 seller_province=normalise_province(invoice.custom_province),
+                return_against=invoice.return_against,
+                note_reason=invoice.custom_fbr_note_reason,
+                item_row=item.name,
+                # The row of the original invoice that this one takes back.
+                original_row=item.get("sales_invoice_item") or item.get("pos_invoice_item"),
                 item_code=item.item_code,
                 is_fixed_asset=cint(item.is_fixed_asset),
                 rate_text=details["custom_fbr_rate"],
@@ -231,6 +247,7 @@ def _get_rows(doctype, invoices):
                 customer_name=invoice.customer_name,
                 buyer_tax_id=tax_id,
                 registration=registration,
+                is_till_sale=is_till_sale(doc),
                 province=normalise_province(invoice.custom_fbr_buyer_province)
                 or normalise_province(invoice.tax_category)
                 or normalise_province(customer.custom_province),
@@ -240,7 +257,7 @@ def _get_rows(doctype, invoices):
                 qty=flt(item.qty) * left,
                 uom=item.uom,
                 sales_tax_on=SERVICES if is_service else GOODS,
-                abroad=_is_abroad(invoice, countries),
+                abroad=invoice.name in abroad,
                 rate=taxes["rates"].get(tax)
                 or get_template_rates(item.item_tax_template, classify_output_tax)[tax],
                 value=flt(flt(item.base_net_amount) * left, 2),
@@ -277,6 +294,8 @@ CHILD_FIELDS = {
         "custom_fbr_sro_schedule_no",
         "custom_fbr_sro_item_serial_no",
         "is_fixed_asset",
+        "sales_invoice_item",
+        "pos_invoice_item",
     ),
     "taxes": (
         "charge_type",

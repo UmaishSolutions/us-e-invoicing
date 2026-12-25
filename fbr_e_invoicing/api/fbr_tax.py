@@ -23,6 +23,11 @@ SALES_TAX_WITHHELD = "Sales Tax Withheld"
 NOT_REPORTED = "Not Reported"
 # Of a province, which has a return of its own.
 SERVICE_TAX = "Sales Tax on Services"
+# What integrated retailers collect with each invoice, SRO 1006(I)/2021. It is no tax, and has a row of its
+# own on the return.
+POS_FEE = "POS Service Fee"
+# These can be on an invoice as well, but not among the taxes that FBR's interface asks for.
+NO_SALES_TAX = (NOT_REPORTED, SALES_TAX_WITHHELD, POS_FEE)
 ON_TOTAL_SO_FAR = "On Previous Row Total"
 
 
@@ -30,12 +35,12 @@ def classify_tax_account(account):
     """FBR bucket of an Account. FBR's interface has one field for the sales tax on goods and that on
     services, so they are the same here."""
     bucket = classify_output_tax(account)
-    return SALES_TAX if bucket == SERVICE_TAX else bucket
+    return {SERVICE_TAX: SALES_TAX, POS_FEE: NOT_REPORTED}.get(bucket, bucket)
 
 
 def classify_output_tax(account):
-    """The same, but with the sales tax of the provinces apart from that of FBR. What was chosen as
-    `FBR Tax Type` counts, otherwise the name decides."""
+    """The same, but with the sales tax of the provinces and the POS service fee apart. What was chosen
+    as `FBR Tax Type` counts, otherwise the name decides."""
     row = get_account(account)
     return row.custom_fbr_tax_type or get_bucket_by_name(row.account_name, row.account_type, on_sales=True)
 
@@ -61,6 +66,8 @@ def get_bucket_by_name(name, account_type, on_sales=False):
     name = cstr(name).casefold()
     if re.search(r"\b23[67][a-z]?\b|income tax|\bwht\b", name):
         return NOT_REPORTED
+    if re.search(r"\b(pos|fbr)\b.*\bfee\b", name):
+        return POS_FEE if on_sales else NOT_REPORTED
     if "further" in name:
         return FURTHER_TAX
     if "extra tax" in name:
@@ -210,7 +217,7 @@ def get_charged_taxes(doc):
     taxes = {
         tax.name: tax
         for tax in doc.get("taxes") or []
-        if classify_tax_account(tax.account_head) not in (NOT_REPORTED, SALES_TAX_WITHHELD)
+        if classify_tax_account(tax.account_head) not in NO_SALES_TAX
     }
     rates, amounts = defaultdict(float), defaultdict(float)
     for item_name, tax_name, rate, amount in iter_tax_details(doc):

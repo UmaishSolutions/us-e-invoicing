@@ -104,6 +104,17 @@
    "collapsible": 1,
    "indent": 0,
    "keep_closed": 0,
+   "label": "FBR Return Annexes",
+   "link_to": "FBR Return Annexes",
+   "link_type": "Report",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 0,
    "label": "FBR Sales Tax Report",
    "link_to": "FBR Sales Tax Report",
    "link_type": "Report",
@@ -118,6 +129,17 @@
    "label": "FBR Input Tax Report",
    "link_to": "FBR Input Tax Report",
    "link_type": "Report",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "FBR Goods Declaration",
+   "link_to": "FBR Goods Declaration",
+   "link_type": "DocType",
    "show_arrow": 0,
    "type": "Link"
   },
@@ -195,6 +217,39 @@
    "label": "Tax Withholding Category",
    "link_to": "Tax Withholding Category",
    "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 0,
+   "collapsible": 1,
+   "icon": "truck",
+   "indent": 1,
+   "keep_closed": 1,
+   "label": "Goods in Transit",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Section Break"
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Stock Transfer Note",
+   "link_to": "FBR Stock Transfer Note",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Stock Transfer Register",
+   "link_to": "FBR Stock Transfer Register",
+   "link_type": "Report",
    "show_arrow": 0,
    "type": "Link"
   },
@@ -313,6 +368,17 @@
    "collapsible": 1,
    "indent": 0,
    "keep_closed": 0,
+   "label": "FBR Integrator",
+   "link_to": "FBR Integrator",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 0,
    "label": "HS Code",
    "link_to": "HS Code",
    "link_type": "DocType",
@@ -353,7 +419,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-26 14:00:00.000000",
+ "modified": "2026-12-28 11:00:00.000000",
  "modified_by": "Administrator",
  "module": "FBR E-Invoicing",
  "name": "Pak Compliance",

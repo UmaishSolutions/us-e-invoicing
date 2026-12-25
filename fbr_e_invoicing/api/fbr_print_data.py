@@ -26,8 +26,7 @@ from fbr_e_invoicing.api.fbr_notes import get_changes
 from fbr_e_invoicing.api.fbr_reference import get_tax_id_label
 from fbr_e_invoicing.api.fbr_tax import (
     FED,
-    NOT_REPORTED,
-    SALES_TAX_WITHHELD,
+    NO_SALES_TAX,
     classify_tax_account,
     get_item_taxes,
 )
@@ -154,7 +153,7 @@ def _get_other_charges(doc, difference):
         tax.account_head
         for tax in doc.get("taxes") or []
         if not cint(tax.get("custom_fbr_advance_row"))
-        and classify_tax_account(tax.account_head) in (NOT_REPORTED, SALES_TAX_WITHHELD)
+        and classify_tax_account(tax.account_head) in NO_SALES_TAX
     }
     amounts = dict.fromkeys(accounts, 0.0)
     for tax in doc.get("taxes") or []:

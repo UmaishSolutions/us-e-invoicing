@@ -80,5 +80,11 @@
   {"key": "Federal Excise Duty (FED)", "account_name": "Federal Excise Duty (FED)", "parent": "Duties and Taxes", "root_type": "Liability", "account_type": "Tax", "tax_rate": 0.0},
   {"key": "Sales Tax Withheld from Suppliers", "account_name": "Sales Tax Withheld from Suppliers", "parent": "Withholding Tax L", "root_type": "Liability", "account_type": "Tax", "tax_rate": 0.0},
   {"key": "Sales Tax on Services Withheld from Suppliers", "account_name": "Sales Tax on Services Withheld from Suppliers", "parent": "Withholding Tax L", "root_type": "Liability", "account_type": "Tax", "tax_rate": 0.0},
-  {"key": "Sales Tax Withheld by Customers", "account_name": "Sales Tax Withheld by Customers", "parent": "Duties and Taxes", "root_type": "Liability", "account_type": "Tax", "tax_rate": 0.0}
+  {"key": "Sales Tax Withheld by Customers", "account_name": "Sales Tax Withheld by Customers", "parent": "Duties and Taxes", "root_type": "Liability", "account_type": "Tax", "tax_rate": 0.0},
+  {"key": "Sales Tax on Imports", "account_name": "Sales Tax on Imports", "parent": "Tax Assets", "root_type": "Asset", "account_type": "Tax", "optional": 1},
+  {"key": "Value Addition Tax on Imports", "account_name": "Value Addition Tax on Imports", "parent": "Tax Assets", "root_type": "Asset", "account_type": "Tax", "optional": 1},
+  {"key": "Income Tax Paid on Imports", "account_name": "Income Tax Paid on Imports", "parent": "Tax Assets", "root_type": "Asset", "optional": 1},
+  {"key": "Direct Expenses", "account_name": "Direct Expenses", "parent": "Expenses", "root_type": "Expense", "is_group": 1},
+  {"key": "Customs Duties", "account_name": "Customs Duties", "parent": "Direct Expenses", "root_type": "Expense", "optional": 1},
+  {"key": "POS Service Fee", "account_name": "POS Service Fee", "parent": "Duties and Taxes", "root_type": "Liability", "account_type": "Tax", "optional": 1}
 ]

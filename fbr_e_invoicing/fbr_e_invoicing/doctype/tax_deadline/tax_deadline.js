@@ -3,6 +3,13 @@
 
 // What the law says, and the report with the figures: [text, report, more filters]
 const ABOUT_DEADLINES = {
+	"Sales Data (Annexes C and I)": [
+		__(
+			"The sales of a month and its debit and credit notes are submitted by the 10th of the next one, rule 18(3) of the Sales Tax Rules. Customers claim their input tax with this data."
+		),
+		"FBR Return Annexes",
+		{ annex: "Annex-C" },
+	],
 	"Sales Tax Payment": [
 		__("The sales tax of a month is paid by the 15th of the next one, rule 18 of the Sales Tax Rules."),
 		"FBR Sales Tax Report",
