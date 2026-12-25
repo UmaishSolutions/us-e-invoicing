@@ -1,7 +1,8 @@
 # Copyright (c) 2027, Umaish Solutions and contributors
 # For license information, please see license.txt
 
-"""Items, customers, tax templates and tills whose invoices FBR would reject, and why."""
+"""Items, customers, tax templates and tills whose invoices FBR would reject, and why. And items for which
+the law names a sale type that they do not have."""
 
 import re
 
@@ -9,6 +10,16 @@ import frappe
 from frappe import _
 from frappe.utils import cint, flt, formatdate
 
+from fbr_e_invoicing.api.build_fbr_payload import get_name_at_fbr
+from fbr_e_invoicing.api.fbr_precheck import describe_end, needs_sro
+from fbr_e_invoicing.api.fbr_provisions import (
+    BY_LAW,
+    IMPORTS,
+    RATE,
+    ProvisionIndex,
+    get_provisions,
+    is_in_force,
+)
 from fbr_e_invoicing.api.fbr_purchase import classify_input_tax, is_unknown_input_tax
 from fbr_e_invoicing.api.fbr_reference import (
     BUYER_TAX_ID_LENGTHS,
@@ -24,10 +35,13 @@ from fbr_e_invoicing.master_data import UP_TO_DATE
 from fbr_e_invoicing.pakistan_tax_setup import get_former_rates
 from fbr_e_invoicing.utils import get_report_column, get_setting, resolve_company
 
-ITEMS, CUSTOMERS, TAX_TEMPLATES = "Items", "Customers", "Tax Templates"
+ITEMS, SALE_TYPES, CUSTOMERS, TAX_TEMPLATES = "Items", "Sale Types", "Customers", "Tax Templates"
 HS_CODE = re.compile(r"\d{4}\.\d{4}")
-# Sale types that need more than a tax rate, see `master_data.SALE_TYPES`.
-SCENARIOS_WITH_SRO = ("SN005", "SN006", "SN028")
+# These sale types follow from the goods. The others depend on who sells, who buys, or what is done for whom.
+SCENARIOS_OF_GOODS = {
+    "SN001", "SN002", "SN005", "SN006", "SN008", "SN015", "SN020", "SN021", "SN022", "SN023", "SN024",
+    "SN025", "SN026", "SN027", "SN028",
+}  # fmt: skip
 
 
 def execute(filters=None):
@@ -35,6 +49,7 @@ def execute(filters=None):
     company = filters.company or resolve_company()
     check = {
         ITEMS: _check_items,
+        SALE_TYPES: _check_sale_types,
         CUSTOMERS: _check_customers,
         TAX_TEMPLATES: _check_tax_templates,
     }.get(filters.check_for or ITEMS)
@@ -54,6 +69,8 @@ def execute(filters=None):
         return columns, data
     if not examined:
         return columns, data, _("There is nothing to check.")
+    if filters.check_for == SALE_TYPES:
+        return columns, data, _("The law names none of these items under another Sale Type.")
     return columns, data, _("Nothing is missing here.")
 
 
@@ -61,8 +78,8 @@ def _get_doctype(check_for):
     return {CUSTOMERS: "Customer", TAX_TEMPLATES: "Sales Taxes and Charges Template"}.get(check_for, "Item")
 
 
-def _get_columns(*columns):
-    return [*columns, get_report_column(_("What Is Missing"), "problems", 520)]
+def _get_columns(*columns, label=None):
+    return [*columns, get_report_column(label or _("What Is Missing"), "problems", 520)]
 
 
 # ============================================================
@@ -70,14 +87,18 @@ def _get_columns(*columns):
 # ============================================================
 
 
-def _check_items(company, filters):
-    columns = _get_columns(
+def _get_item_columns():
+    return [
         get_report_column(_("Item"), "name", 170, "Link", "Item"),
         get_report_column(_("Item Name"), "item_name", 200),
         get_report_column(_("Item Group"), "item_group", 130, "Link", "Item Group"),
         get_report_column(_("HS Code"), "custom_hs_code", 100, "Link", "HS Code"),
         get_report_column(_("Sale Type"), "custom_sale_type", 200, "Link", "FBR Sale Type"),
-    )
+    ]
+
+
+def _get_items(filters):
+    """(items for sale, {sale type: its scenario})"""
     conditions = {"disabled": 0, "is_sales_item": 1, "has_variants": 0}
     if filters.item_group:
         conditions["item_group"] = ["descendants of (inclusive)", filters.item_group]
@@ -98,12 +119,19 @@ def _check_items(company, filters):
         ],
         order_by="item_group asc, name asc",
     )
-    scenarios = dict(frappe.get_all("FBR Sale Type", fields=["name", "scenario_id"], as_list=True))
+    return items, dict(frappe.get_all("FBR Sale Type", fields=["name", "scenario_id"], as_list=True))
+
+
+def _check_items(company, filters):
+    items, scenarios = _get_items(filters)
     units = _get_unknown_units({item.stock_uom for item in items})
-    return columns, [(item, _get_item_problems(item, scenarios, units)) for item in items]
+    province = normalise_province(company and frappe.get_cached_value("Company", company, "custom_province"))
+    return _get_columns(*_get_item_columns()), [
+        (item, _get_item_problems(item, scenarios, units, province)) for item in items
+    ]
 
 
-def _get_item_problems(item, scenarios, unknown_units):
+def _get_item_problems(item, scenarios, unknown_units, province):
     problems = []
     if not item.custom_hs_code:
         problems.append(_("HS Code."))
@@ -114,7 +142,7 @@ def _get_item_problems(item, scenarios, unknown_units):
         problems.append(_("Sale Type."))
     elif is_third_schedule(item.custom_sale_type) and not flt(item.custom_fbr_retail_price):
         problems.append(_("FBR Retail Price: the tax on 3rd Schedule goods is calculated from it."))
-    elif scenario in SCENARIOS_WITH_SRO and not (
+    elif needs_sro(scenario, province) and not (
         item.custom_fbr_sro_schedule_no and item.custom_fbr_sro_item_serial_no
     ):
         problems.append(_("SRO / Schedule No and SRO Item Serial No."))
@@ -129,6 +157,48 @@ def _get_unknown_units(units):
         return set()
     known = get_known_uoms()
     return {uom for uom in units if uom and map_uom(uom).casefold() not in known}
+
+
+def _check_sale_types(company, filters):
+    items, scenarios = _get_items(filters)
+    columns = _get_columns(
+        *(column for column in _get_item_columns() if column["fieldname"] != "item_group"),
+        get_report_column(_("Provision"), "provision", 190, "Link", "FBR Provision"),
+        get_report_column(_("Its Sale Type"), "its_sale_type", 200, "Link", "FBR Sale Type"),
+        label=_("What the Law Says"),
+    )
+    provisions = get_provisions(about=RATE, applies_to=["!=", IMPORTS], sale_type=["is", "set"])
+    index = ProvisionIndex([row for row in provisions if is_in_force(row)])
+    return columns, [(item, _get_hints_of_law(item, scenarios, index)) for item in items]
+
+
+def _get_hints_of_law(item, scenarios, index):
+    """The provisions that name the HS Code of an item, if it has the sale type of none of them"""
+    end = describe_end(item.custom_fbr_sro_schedule_no, item.custom_fbr_sro_item_serial_no)
+    hints = [f"{end}."] if end else []
+    if item.custom_sale_type and scenarios.get(item.custom_sale_type) not in SCENARIOS_OF_GOODS:
+        return hints
+    name = get_name_at_fbr(item.custom_sale_type)
+    found = [provision for provision, how in index.find_by_code(item.custom_hs_code) if how == BY_LAW]
+    if not found or any(get_name_at_fbr(provision.sale_type) == name for provision in found):
+        return hints
+    first = found[0]
+    item.update(
+        {
+            "provision": first.name,
+            "its_sale_type": first.sale_type,
+            # For Fill In for Selected
+            "law": {
+                field: first[field] for field in ("sale_type", "fbr_rate", "sro_schedule_no", "serial_no")
+            },
+        }
+    )
+    return [*hints, *(_describe_provision(provision) for provision in found)]
+
+
+def _describe_provision(provision):
+    parts = [f"{provision.name}: {provision.description}", provision.rate, provision.conditions]
+    return " ".join(f"{part.rstrip('.')}." for part in parts if part)
 
 
 # ============================================================

@@ -3,11 +3,23 @@
  "allow_rename": 0,
  "autoname": "prompt",
  "creation": "2025-09-11 18:30:14.328900",
+ "description": "What FBR distinguishes on invoices, and what each of them needs",
  "doctype": "DocType",
- "documentation": "https://github.com/UmaishSolutions/us-e-invoicing/blob/develop/docs/user-guide.md#preparing-items-and-customers",
+ "documentation": "https://github.com/UmaishSolutions/us-e-invoicing/blob/develop/docs/sale-types.md",
  "engine": "InnoDB",
  "field_order": [
-  "scenario_id"
+  "scenario_id",
+  "rate",
+  "buyer",
+  "column_break_state",
+  "disabled",
+  "shipped",
+  "text_section",
+  "description",
+  "what_to_fill_in",
+  "column_break_law",
+  "law",
+  "input_tax"
  ],
  "fields": [
   {
@@ -15,12 +27,103 @@
    "fieldtype": "Data",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Scenario ID"
+   "label": "Scenario ID",
+   "description": "FBR's test case for it. Without one, it can only be used in Production mode.",
+   "read_only_depends_on": "eval:doc.shipped",
+   "width": "90px"
+  },
+  {
+   "fieldname": "rate",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Rate",
+   "read_only_depends_on": "eval:doc.shipped",
+   "width": "150px"
+  },
+  {
+   "fieldname": "buyer",
+   "fieldtype": "Data",
+   "label": "Buyer",
+   "read_only_depends_on": "eval:doc.shipped"
+  },
+  {
+   "fieldname": "column_break_state",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "in_standard_filter": 1,
+   "label": "Disabled",
+   "description": "Not offered on items and invoices."
+  },
+  {
+   "fieldname": "shipped",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Comes with the App",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "text_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "What It Is For",
+   "read_only_depends_on": "eval:doc.shipped",
+   "width": "240px"
+  },
+  {
+   "fieldname": "what_to_fill_in",
+   "fieldtype": "Small Text",
+   "label": "What to Fill In",
+   "read_only_depends_on": "eval:doc.shipped"
+  },
+  {
+   "fieldname": "column_break_law",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "law",
+   "fieldtype": "Small Text",
+   "label": "Law",
+   "read_only_depends_on": "eval:doc.shipped"
+  },
+  {
+   "fieldname": "input_tax",
+   "fieldtype": "Small Text",
+   "label": "Input Tax",
+   "read_only_depends_on": "eval:doc.shipped"
   }
  ],
  "index_web_pages_for_search": 0,
- "links": [],
- "modified": "2026-12-26 15:00:00.000000",
+ "links": [
+  {
+   "group": "The Law",
+   "link_doctype": "FBR Provision",
+   "link_fieldname": "sale_type"
+  },
+  {
+   "group": "Used On",
+   "link_doctype": "Item",
+   "link_fieldname": "custom_sale_type"
+  },
+  {
+   "group": "Used On",
+   "link_doctype": "Item Group",
+   "link_fieldname": "custom_sale_type"
+  },
+  {
+   "group": "Test",
+   "link_doctype": "FBR Scenario Test",
+   "link_fieldname": "sale_type"
+  }
+ ],
+ "modified": "2027-01-02 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "FBR E-Invoicing",
  "name": "FBR Sale Type",
@@ -45,8 +148,8 @@
    "select": 1
   }
  ],
- "search_fields": "scenario_id",
- "sort_field": "modified",
- "sort_order": "DESC",
+ "search_fields": "scenario_id, rate, description",
+ "sort_field": "scenario_id",
+ "sort_order": "ASC",
  "states": []
 }

@@ -29,12 +29,12 @@
     {{ signatures([_("Name and Designation"), _("Date"), _("Signature and Stamp, for {0}").format(data.letterhead.name)]) }}
 
     {% if data.tests %}
-    <div class="fbr-heading">{{ _("Tests in FBR's Sandbox: {0} of {1} test cases were accepted").format(data.tests | length, data.scenario_count) }}</div>
+    <div class="fbr-heading" style="margin-top: 24px">{{ _("Tests in FBR's Sandbox: {0} of {1} test cases were accepted").format(data.accepted_count, data.required_count) }}</div>
     <table class="fbr-box">
         <thead><tr><th>{{ _("Test Case") }}</th><th>{{ _("Sale Type") }}</th><th>{{ _("Invoice") }}</th><th>{{ _("Accepted On") }}</th><th>{{ _("Number in the Sandbox") }}</th></tr></thead>
         <tbody>
         {% for row in data.tests %}
-            <tr><td>{{ row.scenario | e }}</td><td>{{ row.sale_type | e }}</td><td>{{ row.test.document_name | e }}</td><td>{{ row.test.submitted_at }}</td><td>{{ row.test.fbr_invoice_number | e }}</td></tr>
+            <tr><td>{{ row.scenario | e }}</td><td>{{ row.sale_type | e }}</td><td>{{ row.evidence.document_name | e }}</td><td>{{ row.accepted_on }}</td><td>{{ row.evidence.fbr_invoice_number | e }}</td></tr>
         {% endfor %}
         </tbody>
     </table>

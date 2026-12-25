@@ -19,6 +19,7 @@ from fbr_e_invoicing.api.fbr_tax import (
 )
 from fbr_e_invoicing.master_data import create_fixed_lists
 from fbr_e_invoicing.patches.v1_17.separate_tax_on_services import execute as separate_tax_on_services
+from fbr_e_invoicing.utils import read_data
 
 CREATED = ("Account", "Item Tax Template", setup.SALES_TEMPLATE, setup.PURCHASE_TEMPLATE)
 
@@ -61,7 +62,7 @@ class TestPakistanTaxSetup(IntegrationTestCase):
         ):
             wanted = {
                 row[field]
-                for row in setup._load(name)
+                for row in read_data(name)
                 if (row.get("parent") or doctype != "Account") and not row.get("optional")
             }
             found = set(frappe.get_all(doctype, {"company": company}, pluck=field))
@@ -78,7 +79,7 @@ class TestPakistanTaxSetup(IntegrationTestCase):
             templates = frappe.get_all(doctype, {"company": company}, ["name", "tax_category"])
             by_category = {row.tax_category: row.name for row in templates if row.tax_category}
             self.assertEqual(
-                set(by_category), {row["tax_category"] for row in setup._load("province_tax_templates")}
+                set(by_category), {row["tax_category"] for row in read_data("province_tax_templates")}
             )
             for name in by_category.values():
                 taxes = frappe.get_doc(doctype, name).taxes
@@ -122,7 +123,7 @@ class TestPakistanTaxSetup(IntegrationTestCase):
     def test_withholding_rates_continue_in_july(self):
         with self.on("2026-12-23"):
             company = self.new_company()
-        name = setup._load("withholding_categories")[0]["name"]
+        name = read_data("withholding_categories")[0]["name"]
         doc = frappe.get_doc(setup.WITHHOLDING_CATEGORY, name)
         self.assertIn(company, [row.company for row in doc.accounts])
         # Whatever this site has had until now.
@@ -227,7 +228,7 @@ class TestPakistanTaxSetup(IntegrationTestCase):
     def test_ledger_with_the_name_of_a_group(self):
         """An account that somebody has made stays, and the others go beside it."""
         company = self.new_company()
-        rows = {row["key"]: row for row in setup._load("tax_accounts")}
+        rows = {row["key"]: row for row in read_data("tax_accounts")}
         group = next(row for row in rows.values() if row.get("is_group") and row["parent"])
         ledger = next(row for row in rows.values() if row["parent"] == group["key"])
         filters = {"company": company, "account_name": group["account_name"], "root_type": group["root_type"]}

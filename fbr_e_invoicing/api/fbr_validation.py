@@ -17,6 +17,7 @@ from frappe.utils import (
 )
 
 from fbr_e_invoicing.api.build_fbr_payload import (
+    SCENARIOS_WITHOUT_TAX,
     build_invoice_payload,
     get_buyer_province,
     get_customer_province,
@@ -66,8 +67,6 @@ NOTE_WINDOW_DAYS = 180
 # A choice of the field Sales Taxes on Invoices on the Company.
 BY_PROVINCE = "By Province of the Customer"
 SALES_TEMPLATE = "Sales Taxes and Charges Template"
-# Exempt and zero-rated goods have no sales tax that could be missing.
-SCENARIOS_WITHOUT_TAX = ("SN006", "SN007")
 
 
 def is_fbr_applicable(doc):
@@ -287,12 +286,20 @@ def get_pos_fee_row(company: str):
 
 def is_further_tax_missing(doc):
     """Whether further tax is usually due on this invoice, and none of it is charged."""
-    payload, rows = build_invoice_payload(doc), _get_paid_rows(doc)
+    payload = build_invoice_payload(doc)
     if is_till_sale(doc) or any(item["furtherTax"] for item in payload["items"]):
         return False
     if payload["buyerRegistrationType"] == "Registered":
         return bool(_get_taxpayer_warning(doc, payload))
-    return any(lacks_further_tax(item, row) for item, row in zip(payload["items"], rows, strict=True))
+    return _is_further_tax_usual(doc, payload)
+
+
+def _is_further_tax_usual(doc, payload):
+    """Whether a buyer who is not registered, or not active, has to pay it for one of the items."""
+    return any(
+        lacks_further_tax(item, get_scenario_id(row.custom_sale_type))
+        for item, row in zip(payload["items"], _get_paid_rows(doc), strict=True)
+    )
 
 
 def calculate_fbr_custom_taxes(doc, method=None):
@@ -380,6 +387,7 @@ def _get_taxpayer_warning(doc, payload):
         is_till_sale(doc)
         or payload["buyerRegistrationType"] != "Registered"
         or any(item["furtherTax"] for item in payload["items"])
+        or not _is_further_tax_usual(doc, payload)
     ):
         return ""
     status = frappe.db.get_value("Customer", doc.customer, STATUS_FIELD)

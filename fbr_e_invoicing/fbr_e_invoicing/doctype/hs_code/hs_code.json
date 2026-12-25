@@ -9,7 +9,9 @@
  "field_order": [
   "code_number",
   "description",
-  "fbr_uom"
+  "fbr_uom",
+  "provisions_section",
+  "provisions_html"
  ],
  "fields": [
   {
@@ -30,11 +32,22 @@
    "fieldname": "fbr_uom",
    "fieldtype": "Small Text",
    "label": "FBR UOM"
+  },
+  {
+   "depends_on": "eval:!doc.__islocal",
+   "fieldname": "provisions_section",
+   "fieldtype": "Section Break",
+   "label": "What the Law Says About These Goods"
+  },
+  {
+   "fieldname": "provisions_html",
+   "fieldtype": "HTML",
+   "label": "Provisions"
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-26 15:00:00.000000",
+ "modified": "2027-01-02 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "FBR E-Invoicing",
  "name": "HS Code",

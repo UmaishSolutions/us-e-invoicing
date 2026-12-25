@@ -19,6 +19,8 @@ ROOM = {
     "POS Invoice": 3934,
     "POS Invoice Item": 1124,
     "Purchase Invoice": 1686,
+    # Less than half of this table is in use in versions 16 and 17.
+    "Purchase Invoice Item": 258,
     "Sales Invoice": 5058,
     "Sales Invoice Item": 1686,
     "Supplier": 2248,

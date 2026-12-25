@@ -26,7 +26,9 @@ fbr_e_invoicing.Dashboard = class {
 	};
 	// What the report FBR Invoice Status calls them. The others have no name of their own there.
 	static STATUSES = { rejected: "Invalid", failed: "Error" };
-	static DOCTYPES = ["Sales Invoice", "POS Invoice"];
+	static DOCTYPES = ["Sales Invoice", "POS Invoice", "FBR Scenario Test"];
+	// The color of a test case that FBR's test system has not accepted.
+	static TEST_COLORS = { Rejected: "red", "Could Not Be Sent": "orange" };
 	static MAX_SHOWN = 100;
 	// While many invoices are being sent, one refresh is enough for all of them.
 	static REFRESH_AFTER = 5000;
@@ -132,6 +134,8 @@ fbr_e_invoicing.Dashboard = class {
 		for (const doctype of fbr_e_invoicing.Dashboard.DOCTYPES) {
 			frappe.realtime.emit("doctype_subscribe", doctype);
 		}
+		// The last test case may be done before the job that sends them has ended.
+		if (data.scenarios?.is_sending) this.refresh_later({ doctype: "FBR Scenario Test" });
 		if (JSON.stringify(data) === JSON.stringify(this.data)) return;
 		this.data = data;
 		this.keep_place(() => this.render());
@@ -619,31 +623,63 @@ fbr_e_invoicing.Dashboard = class {
 		return fbr_e_invoicing.badge(__("In {0} days", [days]), days <= 7 ? "orange" : "gray");
 	}
 
+	// What FBR's test system has to accept before there is a Production Token.
 	show_scenarios() {
-		const { scenarios, enabled } = this.data;
-		if (!enabled || !scenarios.length) return this.show_part("scenarios");
-		const accepted = scenarios.filter((row) => row.accepted).length;
-		const rows = scenarios.map((row) => [
-			fbr_e_invoicing.escape(row.scenario),
-			fbr_e_invoicing.escape(row.sale_type),
-			row.accepted ? fbr_e_invoicing.badge(__("Accepted"), "green") : "",
+		const { scenarios } = this.data;
+		if (!scenarios) return this.show_part("scenarios");
+		const { rows, has_activities, is_sending, may_send } = scenarios;
+		const required = rows.filter((row) => row.required);
+		const accepted = required.filter((row) => row.accepted).length;
+		const rejected = required.filter((row) => !row.accepted && row.status === "Rejected").length;
+		const is_done = accepted === required.length;
+		let button = null;
+		if (is_done) {
+			button = {
+				label: __("Print"),
+				onclick: () => fbr_e_invoicing.print_declaration(this.company),
+			};
+		} else if (may_send && !is_sending) {
+			button = { label: __("Run the Tests"), onclick: () => this.run_tests() };
+		}
+		let note = has_activities
+			? __("The app sends FBR's own examples, so there is nothing to enter.")
+			: __(
+					"These are all of them. Choose the Business Activity on the FBR tab of the Company, and only those that FBR wants to see are left."
+			  );
+		if (is_done)
+			note = __("All of them are accepted. Print them as evidence for your licensed integrator.");
+		if (is_sending) note = __("They are being sent to FBR's test system.");
+		const table = rows.map((row) => [
+			row.test
+				? fbr_e_invoicing.link("FBR Scenario Test", row.test, row.scenario)
+				: fbr_e_invoicing.escape(row.scenario),
+			fbr_e_invoicing.escape(row.title),
+			this.get_test_badge(row),
 		]);
 		this.show_part("scenarios", {
 			title: __("FBR's Test Cases"),
-			action:
-				accepted &&
-				fbr_e_invoicing.button({
-					label: __("Print"),
-					onclick: () => fbr_e_invoicing.print_declaration(this.company),
-				}),
-			content: `<p class="fbr-note">${__(
-				"Some of them have to be accepted before there is a Production Token. IRIS shows which ones. Print them as evidence for your licensed integrator."
-			)}</p>
+			action: button && fbr_e_invoicing.button(button),
+			content: `<p class="fbr-note">${note}</p>
 			<details>
-				<summary>${__("{0} of {1} accepted", [accepted, scenarios.length])}</summary>
-				${fbr_e_invoicing.table(rows)}
+				<summary>${
+					rejected
+						? __("{0} of {1} accepted, {2} rejected", [accepted, required.length, rejected])
+						: __("{0} of {1} accepted", [accepted, required.length])
+				}</summary>
+				${fbr_e_invoicing.table(table)}
 			</details>`,
 		});
+	}
+
+	get_test_badge({ accepted, status }) {
+		if (accepted) return fbr_e_invoicing.badge(__("Accepted"), "green");
+		const color = fbr_e_invoicing.Dashboard.TEST_COLORS[status];
+		return color ? fbr_e_invoicing.badge(__(status), color) : "";
+	}
+
+	async run_tests() {
+		await fbr_e_invoicing.call("fbr_scenarios.send_tests", { company: this.company }, __("Preparing..."));
+		this.refresh();
 	}
 
 	// What to look at before the sales tax return of last month is filed.

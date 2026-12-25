@@ -1,0 +1,327 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "creation": "2026-12-30 12:00:00.000000",
+ "description": "FBR's test cases, sent to its sandbox from here",
+ "doctype": "DocType",
+ "documentation": "https://github.com/UmaishSolutions/us-e-invoicing/blob/develop/docs/sale-types.md#sending-fbrs-test-cases",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "scenario_id",
+  "title",
+  "column_break_status",
+  "status",
+  "sent_on",
+  "fbr_invoice_number",
+  "message",
+  "item_section",
+  "sale_type",
+  "hs_code",
+  "item_description",
+  "uom",
+  "quantity",
+  "column_break_amounts",
+  "rate",
+  "value",
+  "retail_price",
+  "sales_tax",
+  "sales_tax_withheld",
+  "further_tax",
+  "extra_tax",
+  "fed",
+  "discount",
+  "sro_section",
+  "sro_schedule_no",
+  "column_break_sro",
+  "sro_item_serial_no",
+  "buyer_section",
+  "buyer_name",
+  "buyer_registration_type",
+  "buyer_tax_id",
+  "column_break_buyer",
+  "buyer_province",
+  "buyer_address"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "set_only_once": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "scenario_id",
+   "fieldtype": "Data",
+   "label": "Test Case",
+   "reqd": 1,
+   "set_only_once": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "What Is Tested",
+   "read_only": 1,
+   "in_list_view": 1,
+   "width": "360px"
+  },
+  {
+   "fieldname": "column_break_status",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Not Sent\nAccepted\nRejected\nCould Not Be Sent",
+   "default": "Not Sent",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "sent_on",
+   "fieldtype": "Datetime",
+   "label": "Last Sent On",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "fbr_invoice_number",
+   "fieldtype": "Data",
+   "label": "Number in the Sandbox",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1,
+   "width": "230px"
+  },
+  {
+   "fieldname": "message",
+   "fieldtype": "Small Text",
+   "label": "FBR's Answer",
+   "read_only": 1,
+   "no_copy": 1,
+   "depends_on": "message"
+  },
+  {
+   "fieldname": "item_section",
+   "fieldtype": "Section Break",
+   "label": "Item"
+  },
+  {
+   "fieldname": "sale_type",
+   "fieldtype": "Link",
+   "label": "Sale Type",
+   "options": "FBR Sale Type",
+   "reqd": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "hs_code",
+   "fieldtype": "Data",
+   "label": "HS Code",
+   "reqd": 1
+  },
+  {
+   "fieldname": "item_description",
+   "fieldtype": "Small Text",
+   "label": "Description",
+   "reqd": 1
+  },
+  {
+   "fieldname": "uom",
+   "fieldtype": "Data",
+   "label": "Unit",
+   "reqd": 1,
+   "description": "As FBR writes it, for example Numbers, pieces, units, KG or MT."
+  },
+  {
+   "fieldname": "quantity",
+   "fieldtype": "Float",
+   "label": "Quantity"
+  },
+  {
+   "fieldname": "column_break_amounts",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "rate",
+   "fieldtype": "Data",
+   "label": "Rate",
+   "reqd": 1,
+   "description": "As FBR writes it, for example 18%, Exempt or Rs.200."
+  },
+  {
+   "fieldname": "value",
+   "fieldtype": "Float",
+   "label": "Value Excluding Sales Tax",
+   "precision": "2"
+  },
+  {
+   "fieldname": "retail_price",
+   "fieldtype": "Float",
+   "label": "Retail Price or Notified Value",
+   "precision": "2"
+  },
+  {
+   "fieldname": "sales_tax",
+   "fieldtype": "Float",
+   "label": "Sales Tax",
+   "precision": "2"
+  },
+  {
+   "fieldname": "sales_tax_withheld",
+   "fieldtype": "Float",
+   "label": "Sales Tax Withheld",
+   "precision": "2"
+  },
+  {
+   "fieldname": "further_tax",
+   "fieldtype": "Float",
+   "label": "Further Tax",
+   "precision": "2"
+  },
+  {
+   "fieldname": "extra_tax",
+   "fieldtype": "Float",
+   "label": "Extra Tax",
+   "precision": "2",
+   "description": "FBR gets nothing if this is zero."
+  },
+  {
+   "fieldname": "fed",
+   "fieldtype": "Float",
+   "label": "Federal Excise Duty",
+   "precision": "2"
+  },
+  {
+   "fieldname": "discount",
+   "fieldtype": "Float",
+   "label": "Discount",
+   "precision": "2"
+  },
+  {
+   "fieldname": "sro_section",
+   "fieldtype": "Section Break",
+   "label": "SRO or Schedule"
+  },
+  {
+   "fieldname": "sro_schedule_no",
+   "fieldtype": "Data",
+   "label": "SRO / Schedule No"
+  },
+  {
+   "fieldname": "column_break_sro",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "sro_item_serial_no",
+   "fieldtype": "Data",
+   "label": "SRO Item Serial No"
+  },
+  {
+   "fieldname": "buyer_section",
+   "fieldtype": "Section Break",
+   "label": "Buyer"
+  },
+  {
+   "fieldname": "buyer_name",
+   "fieldtype": "Data",
+   "label": "Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "buyer_registration_type",
+   "fieldtype": "Select",
+   "label": "FBR Registration",
+   "options": "Registered\nUnregistered",
+   "reqd": 1
+  },
+  {
+   "fieldname": "buyer_tax_id",
+   "fieldtype": "Data",
+   "label": "NTN or CNIC"
+  },
+  {
+   "fieldname": "column_break_buyer",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "buyer_province",
+   "fieldtype": "Link",
+   "label": "Province",
+   "options": "Province",
+   "reqd": 1
+  },
+  {
+   "fieldname": "buyer_address",
+   "fieldtype": "Data",
+   "label": "Address",
+   "reqd": 1
+  }
+ ],
+ "in_create": 1,
+ "index_web_pages_for_search": 0,
+ "links": [
+  {
+   "group": "What Was Sent",
+   "link_doctype": "FBR Logs",
+   "link_fieldname": "document_name"
+  }
+ ],
+ "modified": "2027-01-02 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "FBR E-Invoicing",
+ "name": "FBR Scenario Test",
+ "naming_rule": "By script",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "report": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "report": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "report": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 0
+  }
+ ],
+ "search_fields": "title, status",
+ "sort_field": "scenario_id",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "title",
+ "track_changes": 0
+}

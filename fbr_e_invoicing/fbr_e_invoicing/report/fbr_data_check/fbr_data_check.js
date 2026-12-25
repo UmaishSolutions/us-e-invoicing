@@ -1,30 +1,49 @@
 // Copyright (c) 2027, Umaish Solutions and contributors
 // For license information, please see license.txt
-// {% include "fbr_e_invoicing/public/js/fbr_actions.js" %}
+// {% include "fbr_e_invoicing/public/js/fbr_provision.js" %}
 
 // Frappe answers right away for fewer than 20 documents. More are done in the background, without
 // a word about those that could not be saved.
 const FBR_BATCH = 19;
 
+const FBR_BULK_ITEM = {
+	doctype: "Item",
+	fields: () => [
+		{
+			fieldname: "custom_hs_code",
+			fieldtype: "Link",
+			options: "HS Code",
+			label: __("HS Code"),
+		},
+		{
+			fieldname: "custom_sale_type",
+			fieldtype: "Link",
+			options: "FBR Sale Type",
+			label: __("Sale Type"),
+		},
+		{
+			fieldname: "custom_fbr_rate",
+			fieldtype: "Data",
+			label: __("FBR Rate"),
+			description: __("Only for rates that are not a plain percentage, in FBR's words."),
+		},
+		{
+			fieldname: "custom_fbr_sro_schedule_no",
+			fieldtype: "Data",
+			label: __("SRO / Schedule No"),
+		},
+		{
+			fieldname: "custom_fbr_sro_item_serial_no",
+			fieldtype: "Data",
+			label: __("SRO Item Serial No"),
+		},
+	],
+};
+
 // What can be set for all chosen rows at once.
 const FBR_BULK_FIELDS = {
-	Items: {
-		doctype: "Item",
-		fields: () => [
-			{
-				fieldname: "custom_hs_code",
-				fieldtype: "Link",
-				options: "HS Code",
-				label: __("HS Code"),
-			},
-			{
-				fieldname: "custom_sale_type",
-				fieldtype: "Link",
-				options: "FBR Sale Type",
-				label: __("Sale Type"),
-			},
-		],
-	},
+	Items: FBR_BULK_ITEM,
+	"Sale Types": FBR_BULK_ITEM,
 	Customers: {
 		doctype: "Customer",
 		fields: () => [
@@ -50,7 +69,7 @@ frappe.query_reports["FBR Data Check"] = {
 			fieldname: "check_for",
 			label: __("Check"),
 			fieldtype: "Select",
-			options: "Items\nCustomers\nTax Templates",
+			options: "Items\nSale Types\nCustomers\nTax Templates",
 			default: "Items",
 			reqd: 1,
 		},
@@ -67,7 +86,7 @@ frappe.query_reports["FBR Data Check"] = {
 			label: __("Item Group"),
 			fieldtype: "Link",
 			options: "Item Group",
-			depends_on: "eval:doc.check_for === 'Items'",
+			depends_on: "eval:['Items', 'Sale Types'].includes(doc.check_for)",
 		},
 	],
 	...fbr_e_invoicing.report_with_ticks,
@@ -88,19 +107,32 @@ function fbr_fill_in(report) {
 		frappe.msgprint(__("These are changed one at a time. Open the one that you want to correct."));
 		return;
 	}
-	const names = fbr_e_invoicing.get_ticked_rows(report).map((row) => row.name);
-	if (!names.length) {
+	const rows = fbr_e_invoicing.get_ticked_rows(report);
+	if (!rows.length) {
 		frappe.msgprint(__("Tick the rows to fill in first."));
 		return;
 	}
+	const names = rows.map((row) => row.name);
+	// Where the law says the same about all of them, its values only need a look.
+	const { provision, law } = rows[0];
+	const is_same = law && rows.every((row) => row.provision === provision);
+	const values_of_law = is_same ? fbr_e_invoicing.get_item_values(law) : {};
+	const notes = [
+		__("Rows selected: {0}.", [names.length]),
+		is_same && __("These are the values of {0}. Read its conditions first.", [provision]),
+		__("Fields left empty here are not changed."),
+	];
 	const dialog = new frappe.ui.Dialog({
-		title: __("Fill In for {0} Rows", [names.length]),
+		title: __("Fill In for Selected"),
 		fields: [
 			{
 				fieldtype: "HTML",
-				options: `<p class="text-muted">${__("Fields left empty here are not changed.")}</p>`,
+				options: `<p class="text-muted">${notes
+					.filter(Boolean)
+					.map(fbr_e_invoicing.escape)
+					.join(" ")}</p>`,
 			},
-			...target.fields(),
+			...target.fields().map((field) => ({ ...field, default: values_of_law[field.fieldname] })),
 		],
 		primary_action_label: __("Fill In"),
 		async primary_action(values) {

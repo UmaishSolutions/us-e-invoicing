@@ -15,6 +15,7 @@ from frappe import _
 from frappe.utils import add_days, cstr, escape_html, flt, getdate, nowdate
 
 from fbr_e_invoicing.api.fbr_withholding import GROUPS, get_group_name
+from fbr_e_invoicing.utils import read_data
 
 SALES_TEMPLATE = "Sales Taxes and Charges Template"
 PURCHASE_TEMPLATE = "Purchase Taxes and Charges Template"
@@ -79,7 +80,7 @@ def _has_chart_of_accounts(company):
 def _is_set_up(company):
     accounts = [
         row["account_name"]
-        for row in _load("tax_accounts")
+        for row in read_data("tax_accounts")
         if row.get("account_type") == "Tax"
         and row["account_name"] != ERPNEXT_ACCOUNT
         and not row.get("optional")
@@ -88,7 +89,7 @@ def _is_set_up(company):
         frappe.db.exists("Account", {"company": company, "account_name": ["in", accounts], "is_group": 0})
         or frappe.db.exists(
             "Item Tax Template",
-            {"company": company, "title": ["in", [row["title"] for row in _load("item_tax_templates")]]},
+            {"company": company, "title": ["in", [row["title"] for row in read_data("item_tax_templates")]]},
         )
     )
 
@@ -98,13 +99,9 @@ def _is_set_up(company):
 # ============================================================
 
 
-def _load(name):
-    return frappe.get_file_json(frappe.get_app_path("fbr_e_invoicing", "data", f"{name}.json"))
-
-
 def get_former_rates():
     """Provinces whose standard rate on services was another one when many sites were set up."""
-    return [row for row in _load("province_tax_templates") if row.get("former_rate")]
+    return [row for row in read_data("province_tax_templates") if row.get("former_rate")]
 
 
 def create_tax_setup(company):
@@ -160,7 +157,7 @@ def _create_accounts(result):
     # Groups come with the first account in them, and the optional ones once somebody needs them.
     return {
         (row["account_name"], row["root_type"]): get(row["key"])
-        for row in _load("tax_accounts")
+        for row in read_data("tax_accounts")
         if not (row.get("is_group") or row.get("optional"))
     }
 
@@ -182,7 +179,7 @@ def _get_finder(result):
         elif not account.is_group:
             ledgers.setdefault((account.account_name, account.root_type), account.parent_account)
 
-    rows = {row["key"]: row for row in _load("tax_accounts")}
+    rows = {row["key"]: row for row in read_data("tax_accounts")}
 
     def get(key):
         row = rows[key]
@@ -225,7 +222,7 @@ def _get_tax_account(accounts, name):
 
 def _create_item_tax_templates(result, accounts):
     existing = set(frappe.get_all("Item Tax Template", filters={"company": result.company}, pluck="title"))
-    for row in _load("item_tax_templates"):
+    for row in read_data("item_tax_templates"):
         account = _get_tax_account(accounts, row["account_name"])
         if row["title"] not in existing and account:
             _create(
@@ -239,7 +236,7 @@ def _create_item_tax_templates(result, accounts):
 
 def _create_province_templates(result, accounts):
     """The standard sales tax on services of each province, chosen by the Tax Category."""
-    for row in _load("province_tax_templates"):
+    for row in read_data("province_tax_templates"):
         if not frappe.db.exists("Tax Category", row["tax_category"]):
             _create(result, doctype="Tax Category", title=row["tax_category"])
         for doctype, kind, account_name in (
@@ -293,7 +290,7 @@ def _create_withholding_categories(result, accounts):
     for group in GROUPS:
         if not frappe.db.exists("Tax Withholding Group", group):
             _create(result, doctype="Tax Withholding Group", group_name=group)
-    for row in _load("withholding_categories"):
+    for row in read_data("withholding_categories"):
         account = accounts.get((f"Income Tax Withheld {row['section']}", "Liability"))
         if not account:
             continue
@@ -350,8 +347,8 @@ def _save_category(doc, errors=None):
 
 def extend_withholding_rates(errors=None):
     """Every month: a rate for the current tax year where the last one has run out."""
-    names = [row["name"] for row in _load("withholding_categories")]
-    names += _load("former_withholding_categories")
+    names = [row["name"] for row in read_data("withholding_categories")]
+    names += read_data("former_withholding_categories")
     from_date, to_date = _get_tax_year()
     for name in frappe.get_all(WITHHOLDING_CATEGORY, filters={"name": ["in", names]}, pluck="name"):
         doc = frappe.get_doc(WITHHOLDING_CATEGORY, name)

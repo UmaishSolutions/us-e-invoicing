@@ -72,19 +72,23 @@ class _WatchedBody(io.BytesIO):
         return request
 
 
-def send(company, payload, validate_only=False, before_send=None, row_numbers=()):
+def send(company, payload, validate_only=False, before_send=None, row_numbers=(), sandbox_only=False):
     """Post an invoice to FBR, or to the licensed integrator of its Company.
 
     With `validate_only` FBR checks the invoice without recording it. `before_send` is called
     right before the invoice leaves this server. `row_numbers` are those of the items on the
-    invoice in ERPNext, which may have more rows than FBR gets.
+    invoice in ERPNext, which may have more rows than FBR gets. With `sandbox_only` nothing
+    leaves it once the Company reports to FBR for real.
 
     Returns `failure_type`, `error`, `response` (FBR's answer), `status_code` and `sandbox`: which
     of FBR's systems was asked.
     """
     # Somebody may change the Mode before the answer is there. It still belongs to this one.
     sandbox = not is_production(company)
-    if error := get_configuration_error(company):
+    error = get_configuration_error(company)
+    if sandbox_only and not sandbox:
+        error = _("{0} reports to FBR for real, so the test was not sent.").format(company)
+    if error:
         return {**get_failure(CONFIG_ERROR, error), "sandbox": sandbox}
 
     url, headers, integrator = (

@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Pak Compliance VERSION\n"
 "Report-Msgid-Bugs-To: UmaishSolutions@users.noreply.github.com\n"
-"POT-Creation-Date: 2026-12-25 07:12+0000\n"
-"PO-Revision-Date: 2026-12-25 07:12+0000\n"
+"POT-Creation-Date: 2026-12-25 16:34+0000\n"
+"PO-Revision-Date: 2026-12-25 16:34+0000\n"
 "Last-Translator: UmaishSolutions@users.noreply.github.com\n"
 "Language-Team: UmaishSolutions@users.noreply.github.com\n"
 "MIME-Version: 1.0\n"
@@ -20,7 +20,7 @@ msgstr ""
 msgid "(See rule 42)"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:273
+#: fbr_e_invoicing/api/fbr_dashboard.py:274
 msgid "1 invoice is older than 24 hours and not at FBR. FBR wants it within 24 hours after the connection is back."
 msgstr ""
 
@@ -183,15 +183,15 @@ msgstr ""
 msgid "35a"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_precheck.py:160
+#: fbr_e_invoicing/api/fbr_precheck.py:238
 msgid "3rd Schedule goods are taxed on the retail price: charge the tax as an Actual amount in the taxes table, or update ERPNext to version 16.33"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_precheck.py:157
+#: fbr_e_invoicing/api/fbr_precheck.py:235
 msgid "3rd Schedule goods are taxed on the retail price: set the Type to On Retail Price"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_precheck.py:118
+#: fbr_e_invoicing/api/fbr_precheck.py:196
 msgid "3rd Schedule goods need an FBR Retail Price on the Item"
 msgstr ""
 
@@ -298,7 +298,7 @@ msgstr ""
 
 #. Description of the 'Signature and Stamp' (Attach Image) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:269
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:292
 msgid "A picture of both, attached as a private file. Printed on submitted documents."
 msgstr ""
 
@@ -307,7 +307,7 @@ msgstr ""
 msgid "A reason is required."
 msgstr ""
 
-#: fbr_e_invoicing/api/build_fbr_payload.py:168
+#: fbr_e_invoicing/api/build_fbr_payload.py:170
 msgid "A return or debit note needs the original invoice in Return Against."
 msgstr ""
 
@@ -316,7 +316,7 @@ msgid "ADVANCE RECEIPT INVOICE"
 msgstr ""
 
 #. Option for the 'Kind of Taxpayer' (Select) field in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:634
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:657
 msgid "AOP"
 msgstr ""
 
@@ -325,9 +325,21 @@ msgstr ""
 msgid "API Version"
 msgstr ""
 
+#. Label of the about (Select) field in DocType 'FBR Provision'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:59
+msgid "About"
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_precheck.py:138
+#, python-brace-format, python-format
+msgid "Above {0} FBR refuses 5% for the electricity of retailers. The rate is 7.5%"
+msgstr ""
+
+#. Option for the 'Status' (Select) field in DocType 'FBR Scenario Test'
 #: fbr_e_invoicing/fbr_e_invoicing/dashboard_chart_source/fbr_invoice_status/fbr_invoice_status.py:29
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:535
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:629
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:81
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:539
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:675
 msgid "Accepted"
 msgstr ""
 
@@ -335,8 +347,8 @@ msgstr ""
 msgid "Accepted On"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:219
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:337
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:223
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:341
 msgid "Accepted This Month"
 msgstr ""
 
@@ -349,7 +361,7 @@ msgid "Accepted by FBR"
 msgstr ""
 
 #. Label of a number card in the Pak Compliance Workspace
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:421
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:441
 msgid "Accepted by FBR This Month"
 msgstr ""
 
@@ -378,13 +390,13 @@ msgstr ""
 
 #. Label of the custom_fbr_sales_tax_withheld_account (Link) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:558
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:581
 msgid "Account for Sales Tax Withheld"
 msgstr ""
 
 #. Label of the custom_fbr_service_tax_withheld_account (Link) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:570
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:593
 msgid "Account for Sales Tax on Services Withheld"
 msgstr ""
 
@@ -403,8 +415,10 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_integrator/fbr_integrator.json:200
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_logs/fbr_logs.json:251
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_outlet/fbr_outlet.json:204
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:240
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_queue/fbr_queue.json:173
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:396
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:297
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:392
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:229
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_transfer_note/fbr_stock_transfer_note.json:323
@@ -423,6 +437,7 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_outlet/fbr_outlet.json:216
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_queue/fbr_queue.json:195
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:411
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:309
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:407
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:244
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_transfer_note/fbr_stock_transfer_note.json:332
@@ -535,13 +550,15 @@ msgid "Additional Tax on Electricity Bills, Row 1a"
 msgstr ""
 
 #. Label of the address (Small Text) field in DocType 'FBR Outlet'
+#. Label of the buyer_address (Data) field in DocType 'FBR Scenario Test'
 #. Label of the address (Small Text) field in DocType 'FBR Withholding
 #. Certificate'
 #: fbr_e_invoicing/api/fbr_documents.py:110
 #: fbr_e_invoicing/api/fbr_sales_tax_certificate.py:47
-#: fbr_e_invoicing/api/fbr_setup.py:187
+#: fbr_e_invoicing/api/fbr_setup.py:188
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_outlet/fbr_outlet.json:89
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_outlet/fbr_outlet.py:60
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:264
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_withholding_certificate/fbr_withholding_certificate.json:196
 #: fbr_e_invoicing/templates/includes/fbr_debit_note.html:7
 #: fbr_e_invoicing/templates/includes/fbr_invoice.html:38
@@ -568,11 +585,11 @@ msgstr ""
 msgid "Address of the Receiving Warehouse"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_software.py:47
+#: fbr_e_invoicing/api/fbr_software.py:52
 msgid "Address of the System"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:191
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:261
 msgid "Address."
 msgstr ""
 
@@ -604,7 +621,7 @@ msgid "Advance Receipt Invoice"
 msgstr ""
 
 #. Label of the custom_fbr_advance_account (Link) field in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:208
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:231
 msgid "Advance Receipt Invoice Account"
 msgstr ""
 
@@ -661,12 +678,17 @@ msgid "Against Invoice"
 msgstr ""
 
 #. Label of the custom_fbr_alert_emails (Small Text) field in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:458
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:481
 msgid "Alert These Staff Members"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:412
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:416
 msgid "All"
+msgstr ""
+
+#. Option for the 'Sector' (Select) field in DocType 'FBR Business Activity'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_business_activity/fbr_business_activity.json:25
+msgid "All Other Sectors"
 msgstr ""
 
 #: fbr_e_invoicing/api/fbr_stock_transfer.py:144
@@ -674,8 +696,12 @@ msgstr ""
 msgid "All goods of this Stock Entry are on a Stock Transfer Note already: {0}"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_setup.py:225
+#: fbr_e_invoicing/api/fbr_setup.py:226
 msgid "All items for sale have an HS Code and a Sale Type."
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:650
+msgid "All of them are accepted. Print them as evidence for your licensed integrator."
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_closing/fbr_closing.js:15
@@ -691,7 +717,7 @@ msgid "Already at FBR"
 msgstr ""
 
 #. Description of the 'Remind Days Before' (Int) field in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:623
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:646
 msgid "Also on the day itself, and every week after it until it is done."
 msgstr ""
 
@@ -735,7 +761,7 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_tax_deposit/fbr_tax_deposit.json:115
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_withholding_certificate_deposit/fbr_withholding_certificate_deposit.json:38
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_withholding_certificate_detail/fbr_withholding_certificate_detail.json:50
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:446
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:450
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_withholding_statement/fbr_withholding_statement.py:79
 #: fbr_e_invoicing/templates/includes/fbr_comparison.html:18
 #: fbr_e_invoicing/templates/includes/fbr_sales_tax_return.html:61
@@ -861,6 +887,11 @@ msgstr ""
 msgid "Any day of the week or month will do."
 msgstr ""
 
+#. Label of the applies_to (Select) field in DocType 'FBR Provision'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:81
+msgid "Applies To"
+msgstr ""
+
 #: fbr_e_invoicing/public/js/payment_entry.js:148
 msgid "Apply"
 msgstr ""
@@ -872,7 +903,7 @@ msgstr ""
 
 #. Option for the 'Last Month of the Tax Year' (Select) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:649
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:672
 msgid "April"
 msgstr ""
 
@@ -892,6 +923,28 @@ msgstr ""
 #. Statement Item'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:103
 msgid "As Annex-H tells them apart. The next statement takes it over."
+msgstr ""
+
+#. Description of the 'Rate' (Data) field in DocType 'FBR Scenario Test'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:157
+msgid "As FBR writes it, for example 18%, Exempt or Rs.200."
+msgstr ""
+
+#. Description of the 'Unit' (Data) field in DocType 'FBR Scenario Test'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:141
+msgid "As FBR writes it, for example Numbers, pieces, units, KG or MT."
+msgstr ""
+
+#. Description of the 'SRO / Schedule No' (Data) field in DocType 'FBR
+#. Provision'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:172
+msgid "As FBR writes it. FBR > Rate and SRO on an Item shows how FBR's list has it today."
+msgstr ""
+
+#. Description of the 'Business Activities and Sectors' (Table) field in
+#. DocType 'Company'
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:156
+msgid "As chosen in IRIS for digital invoicing. They decide which test cases FBR's test system has to accept before there is a Production Token."
 msgstr ""
 
 #. Description of the 'Amount at FBR' (Currency) field in DocType 'FBR
@@ -919,11 +972,11 @@ msgstr ""
 
 #. Description of the 'Email Invoices to Customers' (Check) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:349
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:372
 msgid "As soon as FBR has accepted an invoice, it goes to the contact of the invoice or the email address of the Customer, as a PDF with FBR's QR code."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_setup.py:266
+#: fbr_e_invoicing/api/fbr_setup.py:274
 msgid "Ask a System Manager to do it."
 msgstr ""
 
@@ -931,6 +984,8 @@ msgstr ""
 msgid "Ask the warehouse to acknowledge the receipt."
 msgstr ""
 
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.js:24
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.js:31
 #: fbr_e_invoicing/public/js/company.js:74
 #: fbr_e_invoicing/public/js/fbr_actions.js:247
 #: fbr_e_invoicing/public/js/fbr_party.js:30
@@ -955,11 +1010,11 @@ msgstr ""
 msgid "At FBR: {0}"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_precheck.py:57
+#: fbr_e_invoicing/api/fbr_precheck.py:72
 msgid "At least one item is required"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_validation.py:426
+#: fbr_e_invoicing/api/fbr_validation.py:434
 msgid "At least one item is required."
 msgstr ""
 
@@ -1016,7 +1071,7 @@ msgstr ""
 
 #. Option for the 'Last Month of the Tax Year' (Select) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:649
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:672
 msgid "August"
 msgstr ""
 
@@ -1031,7 +1086,7 @@ msgstr ""
 
 #. Option for the 'Sales Invoice Posting' (Select) field in DocType 'Company'
 #. Option for the 'Reports to FBR' (Select) field in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:157
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:180
 msgid "Automatic"
 msgstr ""
 
@@ -1041,14 +1096,19 @@ msgid "Automatic Report Tried On"
 msgstr ""
 
 #. Description of the 'Reports to FBR' (Select) field in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:496
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:519
 msgid "Automatic emails connection failures to the addresses below without asking. Anything else, such as suspected tampering, always waits for a person."
 msgstr ""
 
 #. Description of the 'Sales Invoice Posting' (Select) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:160
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:183
 msgid "Automatic posts Sales Invoices to FBR on submit. POS Invoices are always posted on submit."
+msgstr ""
+
+#. Option for the 'Sector' (Select) field in DocType 'FBR Business Activity'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_business_activity/fbr_business_activity.json:25
+msgid "Automobile"
 msgstr ""
 
 #: fbr_e_invoicing/api/fbr_documents.py:298
@@ -1122,13 +1182,13 @@ msgid "Bilty No"
 msgstr ""
 
 #. Description of the 'Income Tax Note' (Small Text) field in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:325
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:348
 #, python-format
 msgid "Blank prints a note on section 153 without a rate. Rates change every July and depend on the seller. FBR's card for tax year 2027: goods 5% (5.5% if the seller is not a company), most services 14%, IT services 4%, all doubled if the seller is not on the Active Taxpayers List."
 msgstr ""
 
 #. Description of the 'Email Template' (Link) field in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:369
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:392
 msgid "Blank uses a short standard text."
 msgstr ""
 
@@ -1143,7 +1203,7 @@ msgstr ""
 msgid "Bought"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:651
+#: fbr_e_invoicing/api/fbr_dashboard.py:652
 #, python-brace-format
 msgid "Bought from suppliers who are not active taxpayers, without withholding sales tax: {0}"
 msgstr ""
@@ -1174,6 +1234,29 @@ msgstr ""
 msgid "Broken Since"
 msgstr ""
 
+#. Label of the custom_fbr_business_activities (Table) field in DocType
+#. 'Company'
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:153
+msgid "Business Activities and Sectors"
+msgstr ""
+
+#. Label of the custom_fbr_business_section (Section Break) field in DocType
+#. 'Company'
+#. Label of the business_activity (Select) field in DocType 'FBR Business
+#. Activity'
+#: fbr_e_invoicing/api/fbr_setup.py:250 fbr_e_invoicing/api/fbr_software.py:65
+#: fbr_e_invoicing/api/fbr_software.py:70
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:143
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_business_activity/fbr_business_activity.json:15
+msgid "Business Activity"
+msgstr ""
+
+#. Label of the buyer (Data) field in DocType 'FBR Sale Type'
+#. Label of the buyer_section (Section Break) field in DocType 'FBR Scenario
+#. Test'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sale_type/fbr_sale_type.json:46
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:230
+#: fbr_e_invoicing/public/js/fbr_provision.js:164
 #: fbr_e_invoicing/templates/includes/fbr_invoice.html:72
 #: fbr_e_invoicing/templates/includes/fbr_receipt.html:71
 msgid "Buyer"
@@ -1187,11 +1270,11 @@ msgstr ""
 msgid "Buyer Province"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_precheck.py:42
+#: fbr_e_invoicing/api/fbr_precheck.py:57
 msgid "Buyer address is missing"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_precheck.py:36
+#: fbr_e_invoicing/api/fbr_precheck.py:51
 msgid "Buyer name"
 msgstr ""
 
@@ -1201,12 +1284,12 @@ msgstr ""
 msgid "Buyer or Supplier"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_precheck.py:37
+#: fbr_e_invoicing/api/fbr_precheck.py:52
 msgid "Buyer province"
 msgstr ""
 
 #. Option for the 'Sales Taxes on Invoices' (Select) field in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:195
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:218
 msgid "By Province of the Customer"
 msgstr ""
 
@@ -1217,6 +1300,11 @@ msgstr ""
 
 #: fbr_e_invoicing/api/fbr_print_data.py:227
 msgid "CANCELLED AT FBR"
+msgstr ""
+
+#. Option for the 'Sector' (Select) field in DocType 'FBR Business Activity'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_business_activity/fbr_business_activity.json:25
+msgid "CNG Stations"
 msgstr ""
 
 #. Label of the nic (Data) field in DocType 'Customer'
@@ -1279,7 +1367,7 @@ msgstr ""
 msgid "Calculates the amount. Leave it blank to enter the amount."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:608
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:612
 msgid "Calendar"
 msgstr ""
 
@@ -1381,7 +1469,7 @@ msgstr ""
 
 #. Label of the custom_fbr_signing_password (Password) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:400
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:423
 msgid "Certificate Password"
 msgstr ""
 
@@ -1461,12 +1549,12 @@ msgstr ""
 msgid "Change the quantity of what has not arrived in full."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:239
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:309
 #, python-brace-format
 msgid "Charges {0} sales taxes on every item: {1}. Keep only the one that applies."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:51
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:70
 #: fbr_e_invoicing/public/js/fbr_ui.js:161
 msgid "Check"
 msgstr ""
@@ -1479,6 +1567,10 @@ msgstr ""
 
 #: fbr_e_invoicing/public/js/fbr_invoice.js:79
 msgid "Check FBR Data"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.js:60
+msgid "Check Only"
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_taxpayer_status/fbr_taxpayer_status.js:38
@@ -1540,6 +1632,10 @@ msgstr ""
 msgid "Choose a Mode. Nothing is sent to FBR before that."
 msgstr ""
 
+#: fbr_e_invoicing/api/build_fbr_payload.py:358
+msgid "Choose a Sale Type for the item. FBR's test system needs its test case."
+msgstr ""
+
 #: fbr_e_invoicing/api/fbr_stock_transfer.py:139
 msgid "Choose a Stock Entry that moves goods from one warehouse to another."
 msgstr ""
@@ -1560,7 +1656,7 @@ msgstr ""
 msgid "Choose the Province of the customer."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_validation.py:424
+#: fbr_e_invoicing/api/fbr_validation.py:432
 msgid "Choose the Province on the customer, or the Buyer Province on the FBR tab."
 msgstr ""
 
@@ -1568,7 +1664,7 @@ msgstr ""
 msgid "Choose the Sales Order this advance was paid for."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_validation.py:422
+#: fbr_e_invoicing/api/fbr_validation.py:430
 msgid "Choose the Seller Province."
 msgstr ""
 
@@ -1627,7 +1723,7 @@ msgid "Code"
 msgstr ""
 
 #. Label of the code_number (Data) field in DocType 'HS Code'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/hs_code/hs_code.json:18
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/hs_code/hs_code.json:20
 msgid "Code Number"
 msgstr ""
 
@@ -1649,6 +1745,13 @@ msgstr ""
 msgid "Columns of the List"
 msgstr ""
 
+#. Label of the shipped (Check) field in DocType 'FBR Provision'
+#. Label of the shipped (Check) field in DocType 'FBR Sale Type'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:96
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sale_type/fbr_sale_type.json:64
+msgid "Comes with the App"
+msgstr ""
+
 #. Label of the custom_fbr_approval_reference (Data) field in DocType 'POS
 #. Invoice'
 #. Label of the custom_fbr_approval_reference (Data) field in DocType 'Sales
@@ -1660,7 +1763,7 @@ msgid "Commissioner Approval Reference"
 msgstr ""
 
 #. Label of the custom_fbr_commissioner_email (Data) field in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:516
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:539
 msgid "Commissioner's Email Address"
 msgstr ""
 
@@ -1673,6 +1776,7 @@ msgstr ""
 #. Label of the company (Link) field in DocType 'FBR Outlet'
 #. Label of the company (Link) field in DocType 'FBR Queue'
 #. Label of the company (Link) field in DocType 'FBR Sales Tax Return'
+#. Label of the company (Link) field in DocType 'FBR Scenario Test'
 #. Label of the company (Link) field in DocType 'FBR Steel Statement'
 #. Label of the company (Link) field in DocType 'FBR Stock Statement'
 #. Label of the company (Link) field in DocType 'FBR Stock Transfer Note'
@@ -1682,7 +1786,7 @@ msgstr ""
 #. Label of a Sidebar Item
 #. Label of a Link in the Pak Compliance Workspace
 #. Label of a Workspace Sidebar Item
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:634
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:657
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_closing/fbr_closing.json:40
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_comparison/fbr_comparison.json:42
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration/fbr_goods_declaration.json:64
@@ -1691,14 +1795,16 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_outlet/fbr_outlet.json:47
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_queue/fbr_queue.json:57
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:60
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:50
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test_list.js:16
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:58
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:36
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_transfer_note/fbr_stock_transfer_note.json:60
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_tax_deposit/fbr_tax_deposit.json:37
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_withholding_certificate/fbr_withholding_certificate.json:56
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/tax_deadline/tax_deadline.json:54
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:60
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:59
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:62
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:78
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_input_tax_report/fbr_input_tax_report.js:9
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_invoice_status/fbr_invoice_status.js:9
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.js:8
@@ -1720,7 +1826,7 @@ msgstr ""
 msgid "Company Logo"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_precheck.py:48
+#: fbr_e_invoicing/api/fbr_precheck.py:63
 msgid "Company Tax ID must be a 7 character NTN or 13 digit CNIC"
 msgstr ""
 
@@ -1729,7 +1835,7 @@ msgstr ""
 msgid "Company {0} does not use FBR Digital Invoicing."
 msgstr ""
 
-#: fbr_e_invoicing/master_data.py:176
+#: fbr_e_invoicing/master_data.py:165
 #, python-brace-format
 msgid "Company {0}: FBR refused the token."
 msgstr ""
@@ -1793,6 +1899,11 @@ msgstr ""
 msgid "Concluded from the Sales Tax Status: who is active there has also filed the income tax return. If you ask FBR by SMS to 9966, enter the answer here. It stays until you clear the field."
 msgstr ""
 
+#. Label of the conditions (Small Text) field in DocType 'FBR Provision'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:118
+msgid "Conditions"
+msgstr ""
+
 #: fbr_e_invoicing/api/fbr_documents.py:465
 msgid "Confirmed by the Supplier"
 msgstr ""
@@ -1814,7 +1925,7 @@ msgid "Consumer Number"
 msgstr ""
 
 #: fbr_e_invoicing/api/fbr_documents.py:115
-#: fbr_e_invoicing/api/fbr_software.py:60
+#: fbr_e_invoicing/api/fbr_software.py:69
 msgid "Contact"
 msgstr ""
 
@@ -1827,12 +1938,12 @@ msgstr ""
 msgid "Copy"
 msgstr ""
 
-#: fbr_e_invoicing/public/js/item.js:16 fbr_e_invoicing/public/js/item.js:40
-#: fbr_e_invoicing/public/js/item.js:76
+#: fbr_e_invoicing/public/js/item.js:25 fbr_e_invoicing/public/js/item.js:49
+#: fbr_e_invoicing/public/js/item.js:98
 msgid "Correct Rejected Invoices"
 msgstr ""
 
-#: fbr_e_invoicing/public/js/item.js:43
+#: fbr_e_invoicing/public/js/item.js:52
 msgid "Correct and Send Again"
 msgstr ""
 
@@ -1868,7 +1979,7 @@ msgstr ""
 msgid "Corrected in FBR's Portal"
 msgstr ""
 
-#: fbr_e_invoicing/public/js/item.js:49
+#: fbr_e_invoicing/public/js/item.js:58
 msgid "Correcting the invoices..."
 msgstr ""
 
@@ -1889,6 +2000,8 @@ msgstr ""
 msgid "Could Not Be Reported"
 msgstr ""
 
+#. Option for the 'Status' (Select) field in DocType 'FBR Scenario Test'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:81
 #: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:23
 msgid "Could Not Be Sent"
 msgstr ""
@@ -1897,7 +2010,7 @@ msgstr ""
 msgid "Could not be created:"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:143
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:147
 msgid "Could not be loaded."
 msgstr ""
 
@@ -2046,8 +2159,8 @@ msgstr ""
 #: fbr_e_invoicing/api/fbr_documents.py:120
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_tax_deposit/fbr_tax_deposit.json:79
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_withholding_certificate/fbr_withholding_certificate.json:77
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:445
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:141
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:449
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:211
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_invoice_status/fbr_invoice_status.py:45
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.js:45
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:91
@@ -2055,15 +2168,15 @@ msgstr ""
 msgid "Customer"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:143
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:213
 msgid "Customer Group"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:142
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:212
 msgid "Customer Name"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_precheck.py:51
+#: fbr_e_invoicing/api/fbr_precheck.py:66
 msgid "Customer Tax ID must be a 7 character NTN or 13 digit CNIC"
 msgstr ""
 
@@ -2243,7 +2356,7 @@ msgstr ""
 
 #. Option for the 'Last Month of the Tax Year' (Select) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:649
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:672
 msgid "December"
 msgstr ""
 
@@ -2254,7 +2367,7 @@ msgid "Decides the month of the sales tax return. If it is empty: when the custo
 msgstr ""
 
 #. Description of the 'Kind of Taxpayer' (Select) field in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:638
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:661
 msgid "Decides when advance tax and the income tax return are due."
 msgstr ""
 
@@ -2332,16 +2445,19 @@ msgstr ""
 #. Adjustment'
 #. Label of the description (Small Text) field in DocType 'FBR Sales Tax Return
 #. Line'
+#. Label of the item_description (Small Text) field in DocType 'FBR Scenario
+#. Test'
 #. Label of the description (Data) field in DocType 'FBR Steel Statement
 #. Supply'
 #. Label of the description (Data) field in DocType 'FBR Stock Statement Item'
 #. Label of the description (Small Text) field in DocType 'HS Code'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_adjustment/fbr_sales_tax_return_adjustment.json:28
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_line/fbr_sales_tax_return_line.json:35
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:133
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.js:38
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_supply/fbr_steel_statement_supply.json:24
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:58
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/hs_code/hs_code.json:26
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/hs_code/hs_code.json:28
 #: fbr_e_invoicing/templates/includes/fbr_debit_note.html:33
 #: fbr_e_invoicing/templates/includes/fbr_invoice.html:81
 #: fbr_e_invoicing/templates/includes/pak_document.html:25
@@ -2379,8 +2495,9 @@ msgid "Designation"
 msgstr ""
 
 #. Name of a role
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sale_type/fbr_sale_type.json:43
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/hs_code/hs_code.json:57
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:252
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sale_type/fbr_sale_type.json:146
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/hs_code/hs_code.json:70
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/province/province.json:39
 msgid "Desk User"
 msgstr ""
@@ -2444,7 +2561,7 @@ msgstr ""
 #. Label of the custom_fbr_signature_section (Section Break) field in DocType
 #. 'Company'
 #. Label of the signature_section (Section Break) field in DocType 'FBR Logs'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:377
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:400
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_logs/fbr_logs.js:25
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_logs/fbr_logs.json:176
 msgid "Digital Signature"
@@ -2462,7 +2579,15 @@ msgstr ""
 msgid "Direct raw material"
 msgstr ""
 
+#. Label of the disabled (Check) field in DocType 'FBR Sale Type'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sale_type/fbr_sale_type.json:57
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sale_type/fbr_sale_type_list.js:9
+msgid "Disabled"
+msgstr ""
+
+#. Label of the discount (Float) field in DocType 'FBR Scenario Test'
 #: fbr_e_invoicing/api/fbr_documents.py:281
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:205
 #: fbr_e_invoicing/templates/includes/fbr_invoice.html:9
 #: fbr_e_invoicing/templates/includes/fbr_invoice.html:28
 msgid "Discount"
@@ -2486,9 +2611,20 @@ msgstr ""
 msgid "Dispatched On"
 msgstr ""
 
+#. Option for the 'Business Activity' (Select) field in DocType 'FBR Business
+#. Activity'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_business_activity/fbr_business_activity.json:16
+msgid "Distributor"
+msgstr ""
+
 #. Option for the 'Returns' (Select) field in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:171
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:194
 msgid "Do Not Post"
+msgstr ""
+
+#. Label of the disabled (Check) field in DocType 'FBR Provision'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:90
+msgid "Do Not Suggest"
 msgstr ""
 
 #. Label of the document_type (Data) field in DocType 'FBR Closing Detail'
@@ -2544,6 +2680,10 @@ msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_withholding_statement/fbr_withholding_statement.js:103
 msgid "Documents to Look At"
+msgstr ""
+
+#: fbr_e_invoicing/public/js/fbr_provision.js:180
+msgid "Does Not Apply Now"
 msgstr ""
 
 #. Option for the 'Origin' (Select) field in DocType 'FBR Stock Statement Item'
@@ -2668,6 +2808,11 @@ msgstr ""
 msgid "Electricity"
 msgstr ""
 
+#. Option for the 'Sector' (Select) field in DocType 'FBR Business Activity'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_business_activity/fbr_business_activity.json:25
+msgid "Electricity Distribution"
+msgstr ""
+
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:172
 msgid "Electricity and supplies of steel makers."
 msgstr ""
@@ -2678,18 +2823,18 @@ msgid "Email"
 msgstr ""
 
 #. Label of the custom_fbr_email_invoices (Check) field in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:347
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:370
 msgid "Email Invoices to Customers"
 msgstr ""
 
 #. Label of the custom_fbr_email_template (Link) field in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:365
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:388
 msgid "Email Template"
 msgstr ""
 
 #. Description of the 'Alert These Staff Members' (Small Text) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:460
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:483
 msgid "Email addresses, separated by commas. Blank alerts every Accounts Manager."
 msgstr ""
 
@@ -2698,9 +2843,17 @@ msgid "Email this report to FBR and the Commissioner now? The addresses are on t
 msgstr ""
 
 #. Label of the custom_fbr_enabled (Check) field in DocType 'Company'
-#: fbr_e_invoicing/api/fbr_setup.py:194
+#: fbr_e_invoicing/api/fbr_setup.py:195
 #: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:48
 msgid "Enable FBR Digital Invoicing"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sale_type/fbr_sale_type_list.js:10
+msgid "Enabled"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision_list.js:9
+msgid "Ended"
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_withholding_certificate/fbr_withholding_certificate.js:16
@@ -2717,7 +2870,7 @@ msgstr ""
 msgid "Enter a Title that says what is due."
 msgstr ""
 
-#: fbr_e_invoicing/master_data.py:104
+#: fbr_e_invoicing/master_data.py:93
 msgid "Enter a token on the FBR tab of a Company first. If a licensed integrator gave it to you, FBR Integrator also needs its Address for Lookups."
 msgstr ""
 
@@ -2762,7 +2915,7 @@ msgstr ""
 msgid "Enter the Software Registration No here or on the Company."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_validation.py:420
+#: fbr_e_invoicing/api/fbr_validation.py:428
 #, python-brace-format
 msgid "Enter the Tax ID of Company {0}: its NTN or CNIC."
 msgstr ""
@@ -2797,7 +2950,7 @@ msgstr ""
 msgid "Enter the section in the category {0}."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_setup.py:258
+#: fbr_e_invoicing/api/fbr_setup.py:266
 msgid "Enter the token for Production and change the Mode."
 msgstr ""
 
@@ -2863,7 +3016,7 @@ msgstr ""
 msgid "Excel or CSV, downloaded from FBR's portal. One row for each invoice or item."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_validation.py:141
+#: fbr_e_invoicing/api/fbr_validation.py:140
 msgid "Exchange Rate"
 msgstr ""
 
@@ -2877,7 +3030,7 @@ msgstr ""
 msgid "Exempt"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_precheck.py:122
+#: fbr_e_invoicing/api/fbr_precheck.py:200
 msgid "Exempt goods cannot carry sales tax"
 msgstr ""
 
@@ -2887,7 +3040,13 @@ msgstr ""
 msgid "Export"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:664
+#. Option for the 'Business Activity' (Select) field in DocType 'FBR Business
+#. Activity'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_business_activity/fbr_business_activity.json:16
+msgid "Exporter"
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_dashboard.py:665
 #, python-brace-format
 msgid "Exports without a Goods Declaration: {0}"
 msgstr ""
@@ -2898,8 +3057,12 @@ msgstr ""
 
 #. Option for the 'FBR Tax Type' (Select) field in DocType 'Account'
 #. Label of the extra_tax (Currency) field in DocType 'FBR Closing Detail'
+#. Option for the 'About' (Select) field in DocType 'FBR Provision'
+#. Label of the extra_tax (Float) field in DocType 'FBR Scenario Test'
 #: fbr_e_invoicing/fbr_e_invoicing/custom/account.json:12
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_closing_detail/fbr_closing_detail.json:82
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:63
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:192
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_input_tax_report/fbr_input_tax_report.py:62
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:110
 #: fbr_e_invoicing/templates/includes/fbr_closing.html:8
@@ -2924,15 +3087,16 @@ msgstr ""
 #: fbr_e_invoicing/api/fbr_correction.py:424
 #: fbr_e_invoicing/api/fbr_setup.py:56
 #: fbr_e_invoicing/api/fbr_stock_transfer.py:213
-#: fbr_e_invoicing/api/fbr_validation.py:109
+#: fbr_e_invoicing/api/fbr_validation.py:108
 #: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:11
 #: fbr_e_invoicing/fbr_e_invoicing/custom/pos_invoice.json:11
 #: fbr_e_invoicing/fbr_e_invoicing/custom/sales_invoice.json:11
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:447
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:451
 #: fbr_e_invoicing/public/js/company.js:151
 #: fbr_e_invoicing/public/js/company.js:156
 #: fbr_e_invoicing/public/js/fbr_invoice.js:170
-#: fbr_e_invoicing/public/js/item.js:71 fbr_e_invoicing/public/js/item.js:78
+#: fbr_e_invoicing/public/js/item.js:80 fbr_e_invoicing/public/js/item.js:93
+#: fbr_e_invoicing/public/js/item.js:100
 msgid "FBR"
 msgstr ""
 
@@ -2947,6 +3111,11 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/custom/supplier.json:46
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_taxpayer_status/fbr_taxpayer_status.py:74
 msgid "FBR Asked On"
+msgstr ""
+
+#. Name of a DocType
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_business_activity/fbr_business_activity.json:37
+msgid "FBR Business Activity"
 msgstr ""
 
 #. Name of a DocType
@@ -3020,7 +3189,7 @@ msgstr ""
 msgid "FBR Digital Invoicing"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:280
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:284
 #, python-brace-format
 msgid "FBR Digital Invoicing is off for {0}. No invoice is sent to FBR."
 msgstr ""
@@ -3193,6 +3362,17 @@ msgstr ""
 #. Label of a Sidebar Item
 #. Label of a Link in the Pak Compliance Workspace
 #. Label of a Workspace Sidebar Item
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:223
+#: fbr_e_invoicing/fbr_e_invoicing/sidebar/fbr_setup/fbr_setup.json:162
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:399
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:437
+msgid "FBR Provision"
+msgstr ""
+
+#. Name of a DocType
+#. Label of a Sidebar Item
+#. Label of a Link in the Pak Compliance Workspace
+#. Label of a Workspace Sidebar Item
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_queue/fbr_queue.json:157
 #: fbr_e_invoicing/fbr_e_invoicing/sidebar/fbr_e_invoicing/fbr_e_invoicing.json:66
 #: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:69
@@ -3205,9 +3385,12 @@ msgstr ""
 #. Item'
 #. Label of the custom_fbr_rate (Small Text) field in DocType 'Sales Invoice
 #. Item'
+#. Label of the fbr_rate (Data) field in DocType 'FBR Provision'
 #: fbr_e_invoicing/fbr_e_invoicing/custom/item.json:59
 #: fbr_e_invoicing/fbr_e_invoicing/custom/pos_invoice_item.json:59
 #: fbr_e_invoicing/fbr_e_invoicing/custom/sales_invoice_item.json:100
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:160
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:27
 msgid "FBR Rate"
 msgstr ""
 
@@ -3217,8 +3400,11 @@ msgstr ""
 
 #. Label of the custom_fbr_registration_type (Select) field in DocType
 #. 'Customer'
+#. Label of the buyer_registration_type (Select) field in DocType 'FBR Scenario
+#. Test'
 #: fbr_e_invoicing/fbr_e_invoicing/custom/customer.json:63
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:41
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:241
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:60
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_taxpayer_status/fbr_taxpayer_status.py:78
 msgid "FBR Registration"
 msgstr ""
@@ -3255,7 +3441,7 @@ msgstr ""
 msgid "FBR Retail Price"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:116
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:144
 msgid "FBR Retail Price: the tax on 3rd Schedule goods is calculated from it."
 msgstr ""
 
@@ -3274,10 +3460,10 @@ msgstr ""
 #. Label of a Sidebar Item
 #. Label of a Link in the Pak Compliance Workspace
 #. Label of a Workspace Sidebar Item
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sale_type/fbr_sale_type.json:26
-#: fbr_e_invoicing/fbr_e_invoicing/sidebar/fbr_setup/fbr_setup.json:130
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:379
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:415
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sale_type/fbr_sale_type.json:129
+#: fbr_e_invoicing/fbr_e_invoicing/sidebar/fbr_setup/fbr_setup.json:146
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:389
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:426
 msgid "FBR Sale Type"
 msgstr ""
 
@@ -3318,8 +3504,21 @@ msgstr ""
 msgid "FBR Sales Tax Return Line"
 msgstr ""
 
+#. Option for the 'Document Type' (Select) field in DocType 'FBR Logs'
+#. Name of a DocType
+#. Label of a Sidebar Item
+#. Label of a Link in the Pak Compliance Workspace
+#. Label of a Workspace Sidebar Item
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_logs/fbr_logs.json:50
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:280
+#: fbr_e_invoicing/fbr_e_invoicing/sidebar/fbr_setup/fbr_setup.json:82
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:369
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:404
+msgid "FBR Scenario Test"
+msgstr ""
+
 #. Title of a Sidebar
-#: fbr_e_invoicing/fbr_e_invoicing/sidebar/fbr_setup/fbr_setup.json:160
+#: fbr_e_invoicing/fbr_e_invoicing/sidebar/fbr_setup/fbr_setup.json:192
 msgid "FBR Setup"
 msgstr ""
 
@@ -3440,11 +3639,11 @@ msgstr ""
 #. Label of the custom_fbr_uom (Data) field in DocType 'UOM'
 #. Label of the fbr_uom (Small Text) field in DocType 'HS Code'
 #: fbr_e_invoicing/fbr_e_invoicing/custom/uom.json:11
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/hs_code/hs_code.json:32
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/hs_code/hs_code.json:34
 msgid "FBR UOM"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_validation.py:104
+#: fbr_e_invoicing/api/fbr_validation.py:103
 msgid "FBR Validation Failed"
 msgstr ""
 
@@ -3484,15 +3683,15 @@ msgstr ""
 msgid "FBR Withholding Statement"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_client.py:180
+#: fbr_e_invoicing/api/fbr_client.py:184
 msgid "FBR accepted it without giving a number."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_precheck.py:115
+#: fbr_e_invoicing/api/fbr_precheck.py:193
 msgid "FBR accepts no items without a value"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_precheck.py:111
+#: fbr_e_invoicing/api/fbr_precheck.py:189
 msgid "FBR accepts no items without a value. 3rd Schedule goods are taxed even if they are free: charge a small price for them, in a Pricing Rule as its Free Item Rate"
 msgstr ""
 
@@ -3504,6 +3703,10 @@ msgstr ""
 msgid "FBR accepts only certain units for an HS Code. They are listed on the HS Code."
 msgstr ""
 
+#: fbr_e_invoicing/api/fbr_precheck.py:119
+msgid "FBR accepts the Sale Type of cotton ginners only for registered buyers. Enter the NTN of the customer, or choose another Sale Type"
+msgstr ""
+
 #: fbr_e_invoicing/api/fbr_errors.py:85
 msgid "FBR allows only letters, digits and hyphens in invoice numbers."
 msgstr ""
@@ -3512,12 +3715,12 @@ msgstr ""
 msgid "FBR already has a note for the original invoice."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_validation.py:496
+#: fbr_e_invoicing/api/fbr_validation.py:504
 #, python-brace-format
 msgid "FBR already has the note {0} for this invoice and may reject another one."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_validation.py:119
+#: fbr_e_invoicing/api/fbr_validation.py:118
 msgid "FBR already has this invoice, so Submit to FBR stays ticked."
 msgstr ""
 
@@ -3542,12 +3745,12 @@ msgstr ""
 msgid "FBR answered several invoices in a row with an error."
 msgstr ""
 
-#: fbr_e_invoicing/master_data.py:177
+#: fbr_e_invoicing/master_data.py:166
 #, python-brace-format
 msgid "FBR answered with error {0}."
 msgstr ""
 
-#: fbr_e_invoicing/master_data.py:182
+#: fbr_e_invoicing/master_data.py:171
 #, python-brace-format
 msgid "FBR could not be reached: {0}"
 msgstr ""
@@ -3569,7 +3772,7 @@ msgstr ""
 msgid "FBR does not allow an edited invoice to be cancelled. If another item was edited in FBR's portal, use FBR > Record FBR Correction first."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_precheck.py:53
+#: fbr_e_invoicing/api/fbr_precheck.py:68
 msgid "FBR does not allow invoices to yourself: buyer and seller Tax ID match"
 msgstr ""
 
@@ -3594,8 +3797,13 @@ msgstr ""
 msgid "FBR does not have it yet. Open it and use FBR > Post to FBR."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_validation.py:389
+#: fbr_e_invoicing/api/fbr_validation.py:397
 msgid "FBR does not know the customer as registered for sales tax. Further Tax is usually due."
+msgstr ""
+
+#. Description of the 'Extra Tax' (Float) field in DocType 'FBR Scenario Test'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:194
+msgid "FBR gets nothing if this is zero."
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_logs/fbr_logs.py:93
@@ -3603,11 +3811,11 @@ msgstr ""
 msgid "FBR has accepted {0} invoices of {1}. Invoices and their records have to be kept for {2} years (rule 150S of the Sales Tax Rules), so these cannot be deleted: {3}."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:596
+#: fbr_e_invoicing/api/fbr_dashboard.py:597
 msgid "FBR has all sales"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_purchase.py:470
+#: fbr_e_invoicing/api/fbr_purchase.py:475
 msgid "FBR has another amount."
 msgstr ""
 
@@ -3625,7 +3833,12 @@ msgstr ""
 msgid "FBR has no rate for this Sale Type, or does not answer right now."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:122
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.py:21
+#, python-brace-format
+msgid "FBR has no test case {0}. They go from SN001 to SN028."
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:150
 #, python-brace-format
 msgid "FBR has no unit {0}. Enter FBR's name for it on the UOM."
 msgstr ""
@@ -3645,7 +3858,7 @@ msgid "FBR is being asked about {0} more in the background."
 msgstr ""
 
 #: fbr_e_invoicing/api/fbr_queue.py:128
-#: fbr_e_invoicing/api/fbr_validation.py:324
+#: fbr_e_invoicing/api/fbr_validation.py:331
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_comparison/fbr_comparison.py:25
 #, python-brace-format
 msgid "FBR is not enabled on Company {0}"
@@ -3677,7 +3890,7 @@ msgstr ""
 msgid "FBR may have it already: its answer was lost. Look it up in IRIS first."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_client.py:210
+#: fbr_e_invoicing/api/fbr_client.py:214
 msgid "FBR may have recorded this invoice, but its answer did not arrive. Look it up in IRIS before sending it again."
 msgstr ""
 
@@ -3708,35 +3921,51 @@ msgstr ""
 msgid "FBR pays no refund without Annex-H, and takes it until {0}."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_client.py:198
+#: fbr_e_invoicing/api/fbr_client.py:202
 msgid "FBR rejected the invoice."
 msgstr ""
 
-#: fbr_e_invoicing/public/js/item.js:23
+#: fbr_e_invoicing/public/js/item.js:32
 #, python-brace-format
 msgid "FBR rejected these invoices. In the rows of this item they get the HS Code {0} and the Sale Type {1}. Then they are sent again."
 msgstr ""
 
-#: fbr_e_invoicing/master_data.py:198
+#: fbr_e_invoicing/master_data.py:187
 msgid "FBR sent no HS Codes."
 msgstr ""
 
-#: fbr_e_invoicing/master_data.py:226
+#: fbr_e_invoicing/master_data.py:253
+msgid "FBR sent no sale types."
+msgstr ""
+
+#: fbr_e_invoicing/master_data.py:215
 msgid "FBR sent no units of measure."
 msgstr ""
 
-#: fbr_e_invoicing/api/build_fbr_payload.py:163
+#: fbr_e_invoicing/api/build_fbr_payload.py:165
 #, python-brace-format
 msgid "FBR still has {0}, which this invoice replaces. Cancel or edit that one in FBR's portal and use FBR > Record FBR Correction on it, so that the sale is not reported twice."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_setup.py:188
+#: fbr_e_invoicing/api/fbr_precheck.py:126
+msgid "FBR usually wants SRO / Schedule No and SRO Item Serial No for this Sale Type. Choose them on the Item with FBR > Rate and SRO, or enter them in the row"
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_precheck.py:143
+msgid "FBR wants the Sale Type Toll Manufacturing from the steel sector"
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_setup.py:189
 msgid "FBR wants the address of the seller on every invoice."
 msgstr ""
 
 #. Description of the 'Province' (Link) field in DocType 'Customer'
 #: fbr_e_invoicing/fbr_e_invoicing/custom/customer.json:140
 msgid "FBR wants the buyer's province on every invoice. For services it can also choose the tax template, see Sales Taxes on Invoices on the Company."
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_precheck.py:145
+msgid "FBR wants the quantity of potassium chlorate in KG"
 msgstr ""
 
 #. Description of the 'Withheld To' (Date) field in DocType 'FBR Tax Deposit'
@@ -3764,7 +3993,7 @@ msgid "FBR would not accept this invoice:"
 msgstr ""
 
 #. Description of the 'Returns' (Select) field in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:174
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:197
 msgid "FBR's API lists only Sale Invoice and Debit Note, and a supplier's debit note normally raises the value of a sale. Ask PRAL or your integrator how they record returns before posting them."
 msgstr ""
 
@@ -3773,9 +4002,11 @@ msgstr ""
 #. Label of the custom_fbr_response_section (Section Break) field in DocType
 #. 'Sales Invoice'
 #. Label of the fbr_response (Code) field in DocType 'FBR Queue'
+#. Label of the message (Small Text) field in DocType 'FBR Scenario Test'
 #: fbr_e_invoicing/fbr_e_invoicing/custom/pos_invoice.json:240
 #: fbr_e_invoicing/fbr_e_invoicing/custom/sales_invoice.json:303
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_queue/fbr_queue.json:115
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:106
 msgid "FBR's Answer"
 msgstr ""
 
@@ -3785,7 +4016,7 @@ msgid "FBR's Answer Is In"
 msgstr ""
 
 #. Label of the custom_fbr_board_email (Data) field in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:505
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:528
 msgid "FBR's Email Address"
 msgstr ""
 
@@ -3794,21 +4025,26 @@ msgstr ""
 msgid "FBR's List"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:632
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:660
 msgid "FBR's Test Cases"
 msgstr ""
 
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.js:34
 #: fbr_e_invoicing/public/js/fbr_actions.js:250
 msgid "FBR's Validation"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_client.py:168 fbr_e_invoicing/master_data.py:179
-#: fbr_e_invoicing/master_data.py:184
+#: fbr_e_invoicing/api/fbr_client.py:172 fbr_e_invoicing/master_data.py:168
+#: fbr_e_invoicing/master_data.py:173
 msgid "FBR's answer could not be read."
 msgstr ""
 
 #: fbr_e_invoicing/api/fbr_submission.py:138
 msgid "FBR's answer could not be saved on the invoice. Look the invoice up in IRIS and enter its number with FBR > Record FBR Invoice Number."
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_scenarios.py:180
+msgid "FBR's answer did not arrive. Send it again."
 msgstr ""
 
 #: fbr_e_invoicing/public/js/fbr_invoice.js:308
@@ -3827,7 +4063,7 @@ msgstr ""
 msgid "FBR's list does not have it. Look the number up in FBR's portal."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_purchase.py:466
+#: fbr_e_invoicing/api/fbr_purchase.py:471
 msgid "FBR's list does not have the invoice."
 msgstr ""
 
@@ -3841,15 +4077,47 @@ msgstr ""
 msgid "FBR's list of sale types has no {0}, or is unavailable."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:489
+#: fbr_e_invoicing/api/fbr_dashboard.py:490
 #, python-brace-format
 msgid "FBR's lists could not be fetched: {0}"
+msgstr ""
+
+#. Description of the 'SRO / Schedule No' (Data) field in DocType 'Item'
+#: fbr_e_invoicing/fbr_e_invoicing/custom/item.json:81
+msgid "FBR's name of the SRO or schedule, such as EIGHTH SCHEDULE Table 1. Goods at the standard rate have none. FBR > Find Sale Type fills it in."
 msgstr ""
 
 #. Description of the 'HS Codes and Units of Measure' (Section Break) field in
 #. DocType 'FBR E-Invoicing Setup'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_e_invoicing_setup/fbr_e_invoicing_setup.json:30
 msgid "FBR's own lists. They are refreshed every week."
+msgstr ""
+
+#. Description of the 'Scenario ID' (Data) field in DocType 'FBR Sale Type'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sale_type/fbr_sale_type.json:31
+msgid "FBR's test case for it. Without one, it can only be used in Production mode."
+msgstr ""
+
+#. Description of a DocType
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:5
+msgid "FBR's test cases, sent to its sandbox from here"
+msgstr ""
+
+#: fbr_e_invoicing/api/build_fbr_payload.py:355
+#, python-brace-format
+msgid "FBR's test system has no test case for the Sale Type {0}. Choose another one for the test."
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_setup.py:258
+msgid "FBR's test system has to accept them before you get a Production Token. The app sends them."
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.js:35
+msgid "FBR's test system would accept this. It does not count until you send it."
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.js:36
+msgid "FBR's test system would not accept this:"
 msgstr ""
 
 #: fbr_e_invoicing/api/fbr_correction.py:445
@@ -3891,6 +4159,11 @@ msgstr ""
 msgid "FED SRO Item Serial No"
 msgstr ""
 
+#. Option for the 'Sector' (Select) field in DocType 'FBR Business Activity'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_business_activity/fbr_business_activity.json:25
+msgid "FMCG"
+msgstr ""
+
 #. Option for the 'Status' (Select) field in DocType 'FBR E-Invoicing Setup'
 #. Option for the 'Status' (Select) field in DocType 'FBR Queue'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_e_invoicing_setup/fbr_e_invoicing_setup.json:49
@@ -3900,16 +4173,20 @@ msgstr ""
 
 #. Label of the custom_fbr_incident_section (Section Break) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:445
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:468
 msgid "Failure Reports"
 msgstr ""
 
 #. Option for the 'Last Month of the Tax Year' (Select) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:649
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:672
 msgid "February"
 msgstr ""
 
+#. Option for the 'About' (Select) field in DocType 'FBR Provision'
+#. Label of the fed (Float) field in DocType 'FBR Scenario Test'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:63
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:199
 #: fbr_e_invoicing/templates/includes/fbr_invoice.html:20
 msgid "Federal Excise Duty"
 msgstr ""
@@ -3929,7 +4206,7 @@ msgstr ""
 msgid "Federal excise duty, except what is collected like sales tax."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_setup.py:216
+#: fbr_e_invoicing/api/fbr_setup.py:217
 msgid "Fetch FBR's lists on FBR E-Invoicing Setup."
 msgstr ""
 
@@ -3939,11 +4216,11 @@ msgstr ""
 msgid "Fetch from FBR"
 msgstr ""
 
-#: fbr_e_invoicing/master_data.py:110
+#: fbr_e_invoicing/master_data.py:99
 msgid "Fetching the lists from FBR. This can take a minute."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:101
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:123
 msgid "Fields left empty here are not changed."
 msgstr ""
 
@@ -4002,7 +4279,7 @@ msgstr ""
 msgid "Filing"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:105
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:137
 msgid "Fill In"
 msgstr ""
 
@@ -4010,13 +4287,9 @@ msgstr ""
 msgid "Fill In Again"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:81
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:100
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:126
 msgid "Fill In for Selected"
-msgstr ""
-
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:97
-#, python-brace-format
-msgid "Fill In for {0} Rows"
 msgstr ""
 
 #. Label of the filled_on (Datetime) field in DocType 'FBR Stock Statement'
@@ -4046,9 +4319,14 @@ msgstr ""
 msgid "Filled in from your purchases, imports and stock. Change the quantities if they were used in another way: the rest is calculated when you save."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:123
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:155
 #, python-brace-format
 msgid "Filling in {0} of {1}..."
+msgstr ""
+
+#: fbr_e_invoicing/public/js/fbr_provision.js:101
+#: fbr_e_invoicing/public/js/item.js:73
+msgid "Find Sale Type"
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_stock_transfer_register/fbr_stock_transfer_register.py:51
@@ -4080,6 +4358,12 @@ msgstr ""
 
 #: fbr_e_invoicing/templates/includes/pak_payment.html:30
 msgid "For"
+msgstr ""
+
+#. Description of the 'Purchase Type' (Link) field in DocType 'Purchase Invoice
+#. Item'
+#: fbr_e_invoicing/fbr_e_invoicing/custom/purchase_invoice_item.json:28
+msgid "For Annex-A. Leave it blank if it is the same as on the Item: the app also looks at the tax that was charged."
 msgstr ""
 
 #. Label of the exempt_value (Currency) field in DocType 'FBR Stock Statement
@@ -4127,14 +4411,14 @@ msgstr ""
 msgid "For automatic Failure Reports, enter the email address of FBR or of the Commissioner."
 msgstr ""
 
+#. Description of the 'Schedule or SRO' (Data) field in DocType 'FBR Provision'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:47
+msgid "For example 8th Schedule Table I or SRO 297(I)/2023 Table I."
+msgstr ""
+
 #. Description of the 'Notes' (Small Text) field in DocType 'FBR Outlet'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_outlet/fbr_outlet.json:174
 msgid "For example where the recorder is and who can hand recordings to the Commissioner."
-msgstr ""
-
-#. Description of the 'SRO / Schedule No' (Data) field in DocType 'Item'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/item.json:81
-msgid "For reduced rate and exempt goods."
 msgstr ""
 
 #. Description of the 'Terminals' (Table) field in DocType 'FBR Outlet'
@@ -4179,7 +4463,7 @@ msgid "For the Return"
 msgstr ""
 
 #. Description of the 'Print Color' (Color) field in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:258
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:281
 msgid "For the headings and tables of all prints of this app. Blank is dark gray."
 msgstr ""
 
@@ -4224,7 +4508,7 @@ msgstr ""
 msgid "Free of charge"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_validation.py:364
+#: fbr_e_invoicing/api/fbr_validation.py:371
 #, python-brace-format
 msgid "Free of charge: {0}. FBR accepts no items without a value, so only the printed invoice shows them."
 msgstr ""
@@ -4266,6 +4550,10 @@ msgstr ""
 msgid "From FBR Tax Deposit"
 msgstr ""
 
+#: fbr_e_invoicing/master_data.py:268
+msgid "From FBR's list of sale types. FBR's test system has no test case for it."
+msgstr ""
+
 #. Description of the 'Production Token' (Password) field in DocType 'Company'
 #: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:132
 msgid "From PRAL or your licensed integrator, for the Mode Production. Stored encrypted."
@@ -4287,7 +4575,7 @@ msgid "From now on the invoices of {0} only go to FBR's test system. What it acc
 msgstr ""
 
 #. Option for the 'Sales Taxes on Invoices' (Select) field in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:195
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:218
 msgid "From the Item Tax Templates"
 msgstr ""
 
@@ -4311,8 +4599,12 @@ msgstr ""
 
 #. Option for the 'FBR Tax Type' (Select) field in DocType 'Account'
 #. Label of the further_tax (Currency) field in DocType 'FBR Closing Detail'
+#. Option for the 'About' (Select) field in DocType 'FBR Provision'
+#. Label of the further_tax (Float) field in DocType 'FBR Scenario Test'
 #: fbr_e_invoicing/fbr_e_invoicing/custom/account.json:12
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_closing_detail/fbr_closing_detail.json:74
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:63
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:186
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_input_tax_report/fbr_input_tax_report.py:61
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:109
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:357
@@ -4323,7 +4615,7 @@ msgstr ""
 msgid "Further Tax"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_precheck.py:67
+#: fbr_e_invoicing/api/fbr_precheck.py:83
 msgid "Further Tax is usually charged to unregistered buyers"
 msgstr ""
 
@@ -4352,16 +4644,30 @@ msgstr ""
 msgid "GOODS RETURN NOTE"
 msgstr ""
 
+#. Option for the 'Sector' (Select) field in DocType 'FBR Business Activity'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_business_activity/fbr_business_activity.json:25
+msgid "Gas Distribution"
+msgstr ""
+
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration/fbr_goods_declaration.js:30
 msgid "Get Goods from the Invoices"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:584
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test_list.js:10
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test_list.js:65
+msgid "Get Test Cases"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test_list.js:25
+msgid "Get Them"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:588
 #, python-brace-format
 msgid "Get a list of what is due at FBR, and a reminder before each date. {0}"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_setup.py:257
+#: fbr_e_invoicing/api/fbr_setup.py:265
 #: fbr_e_invoicing/public/js/company.js:140
 msgid "Go Live"
 msgstr ""
@@ -4396,7 +4702,7 @@ msgstr ""
 
 #. Description of the 'Sales Taxes on Invoices' (Select) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:198
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:221
 msgid "Goods bring their own rate through their Item Tax Template. By Province is for services: the province of the customer chooses the tax template of the invoice."
 msgstr ""
 
@@ -4417,9 +4723,15 @@ msgstr ""
 msgid "Goods that were made and sold. Manufacturers need this annex."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:480
+#: fbr_e_invoicing/api/fbr_dashboard.py:481
 #, python-brace-format
 msgid "Goods went to another address without a Stock Transfer Note in the last {0} days: {1}."
+msgstr ""
+
+#. Label of the description (Small Text) field in DocType 'FBR Provision'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:108
+#: fbr_e_invoicing/public/js/fbr_provision.js:47
+msgid "Goods, Services or Case"
 msgstr ""
 
 #: fbr_e_invoicing/api/fbr_documents.py:44
@@ -4447,6 +4759,7 @@ msgstr ""
 #. Label of the custom_hs_code (Link) field in DocType 'POS Invoice Item'
 #. Label of the custom_hs_code (Link) field in DocType 'Sales Invoice Item'
 #. Label of the hs_code (Link) field in DocType 'FBR Goods Declaration Item'
+#. Label of the hs_code (Data) field in DocType 'FBR Scenario Test'
 #. Label of the hs_code (Link) field in DocType 'FBR Stock Statement Item'
 #. Label of the hs_code (Link) field in DocType 'FBR Stock Transfer Note Item'
 #. Name of a DocType
@@ -4457,21 +4770,23 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/custom/pos_invoice_item.json:11
 #: fbr_e_invoicing/fbr_e_invoicing/custom/sales_invoice_item.json:51
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration_item/fbr_goods_declaration_item.json:42
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:127
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:73
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_transfer_note/fbr_stock_transfer_note.py:84
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_transfer_note_item/fbr_stock_transfer_note_item.json:36
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/hs_code/hs_code.json:40
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:18
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:78
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/hs_code/hs_code.json:53
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:16
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:95
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:97
-#: fbr_e_invoicing/fbr_e_invoicing/sidebar/fbr_setup/fbr_setup.json:114
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:369
+#: fbr_e_invoicing/fbr_e_invoicing/sidebar/fbr_setup/fbr_setup.json:130
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:379
+#: fbr_e_invoicing/public/js/fbr_provision.js:108
 #: fbr_e_invoicing/templates/includes/fbr_debit_note.html:33
 #: fbr_e_invoicing/templates/includes/fbr_invoice.html:82
 #: fbr_e_invoicing/templates/includes/fbr_receipt.html:81
 #: fbr_e_invoicing/templates/includes/fbr_sales_tax_certificate.html:19
 #: fbr_e_invoicing/templates/includes/pak_document.html:41
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:404
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:415
 msgid "HS Code"
 msgstr ""
 
@@ -4480,21 +4795,26 @@ msgstr ""
 msgid "HS Code for New Items"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_validation.py:429
+#: fbr_e_invoicing/api/fbr_validation.py:437
 #, python-brace-format
 msgid "HS Code is missing in {0}."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_precheck.py:99
+#: fbr_e_invoicing/api/fbr_precheck.py:177
 #, python-brace-format
 msgid "HS Code must look like 0000.0000, got '{0}'"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:109
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:137
 msgid "HS Code."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_setup.py:215
+#. Label of the hs_section (Section Break) field in DocType 'FBR Provision'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:124
+msgid "HS Codes"
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_setup.py:216
 msgid "HS Codes and Units"
 msgstr ""
 
@@ -4516,7 +4836,12 @@ msgstr ""
 msgid "HS Codes and units have not been fetched from FBR yet."
 msgstr ""
 
-#: fbr_e_invoicing/master_data.py:213
+#. Label of the hs_codes (Small Text) field in DocType 'FBR Provision'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:129
+msgid "HS Codes in the Law"
+msgstr ""
+
+#: fbr_e_invoicing/master_data.py:202
 #, python-brace-format
 msgid "HS Codes: {0} at FBR, {1} added, {2} changed."
 msgstr ""
@@ -4535,7 +4860,7 @@ msgstr ""
 msgid "Have you looked up {0} in IRIS, and FBR does not have it?"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_setup.py:238
+#: fbr_e_invoicing/api/fbr_setup.py:239
 msgid "Header of Prints"
 msgstr ""
 
@@ -4575,7 +4900,7 @@ msgid "How It Was Done"
 msgstr ""
 
 #. Description of the 'Payment Details' (Small Text) field in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:301
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:324
 msgid "How customers pay you, for example bank, account title and IBAN, or a Raast ID. Printed on invoices, quotations and orders."
 msgstr ""
 
@@ -4615,9 +4940,18 @@ msgstr ""
 msgid "If FBR ends a licence, you have 90 days to move to another integrator."
 msgstr ""
 
+#: fbr_e_invoicing/public/js/fbr_provision.js:11
+msgid "If Nothing Else Fits"
+msgstr ""
+
 #: fbr_e_invoicing/api/fbr_comparison.py:500
 #, python-brace-format
 msgid "If it is their note for the return {0}, enter the number there."
+msgstr ""
+
+#. Description of the 'Do Not Suggest' (Check) field in DocType 'FBR Provision'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:91
+msgid "If it no longer applies. What comes with the app is renewed with each update, but this tick stays."
 msgstr ""
 
 #: fbr_e_invoicing/api/fbr_correction.py:440
@@ -4652,7 +4986,18 @@ msgstr ""
 msgid "Imported"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:659
+#. Option for the 'Business Activity' (Select) field in DocType 'FBR Business
+#. Activity'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_business_activity/fbr_business_activity.json:16
+msgid "Importer"
+msgstr ""
+
+#. Option for the 'Applies To' (Select) field in DocType 'FBR Provision'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:82
+msgid "Imports"
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_dashboard.py:660
 #, python-brace-format
 msgid "Imports without a Goods Declaration: {0}"
 msgstr ""
@@ -4693,7 +5038,11 @@ msgstr ""
 msgid "In FBR's Portal the Invoice Was"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_setup.py:165
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision_list.js:13
+msgid "In Force"
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_setup.py:166
 msgid "In IRIS, choose who passes your invoices on to FBR: PRAL or another licensed integrator. If it is another one, choose it on the FBR tab as well."
 msgstr ""
 
@@ -4702,7 +5051,7 @@ msgstr ""
 msgid "In Transit"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:619
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:623
 #, python-brace-format
 msgid "In {0} days"
 msgstr ""
@@ -4731,7 +5080,7 @@ msgstr ""
 #. Declaration'
 #. Label of the income_tax (Currency) field in DocType 'FBR Goods Declaration
 #. Item'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:706
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:729
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration/fbr_goods_declaration.json:236
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration_item/fbr_goods_declaration_item.json:185
 #: fbr_e_invoicing/public/js/fbr_party.js:87
@@ -4742,7 +5091,7 @@ msgstr ""
 
 #. Label of the custom_fbr_income_tax_note (Small Text) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:322
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:345
 msgid "Income Tax Note"
 msgstr ""
 
@@ -4794,7 +5143,7 @@ msgid "Indirect raw material (accessories)"
 msgstr ""
 
 #. Option for the 'Kind of Taxpayer' (Select) field in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:634
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:657
 msgid "Individual"
 msgstr ""
 
@@ -4810,9 +5159,14 @@ msgstr ""
 msgid "Ingots and Bala"
 msgstr ""
 
+#. Option for the 'About' (Select) field in DocType 'FBR Provision'
+#. Label of the input_tax (Small Text) field in DocType 'FBR Sale Type'
 #. Label of the tax_section (Section Break) field in DocType 'FBR Stock
 #. Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:63
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sale_type/fbr_sale_type.json:99
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:66
+#: fbr_e_invoicing/public/js/fbr_provision.js:168
 msgid "Input Tax"
 msgstr ""
 
@@ -4857,7 +5211,7 @@ msgstr ""
 msgid "Invalid"
 msgstr ""
 
-#: fbr_e_invoicing/api/build_fbr_payload.py:370
+#: fbr_e_invoicing/api/build_fbr_payload.py:373
 #, python-brace-format
 msgid "Invalid quantity for item {0}: {1}"
 msgstr ""
@@ -4873,7 +5227,7 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_comparison_difference/fbr_comparison_difference.json:70
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration_invoice/fbr_goods_declaration_invoice.json:26
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_queue/fbr_queue.json:46
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:444
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:448
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_invoice_status/fbr_invoice_status.py:43
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:89
 #: fbr_e_invoicing/templates/includes/fbr_comparison.html:33
@@ -4906,7 +5260,7 @@ msgstr ""
 msgid "Invoices"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:396
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:400
 msgid "Invoices FBR Does Not Have"
 msgstr ""
 
@@ -4920,12 +5274,12 @@ msgid "Invoices That Match"
 msgstr ""
 
 #. Label of a number card in the Pak Compliance Workspace
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:413
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:433
 msgid "Invoices That Need Attention"
 msgstr ""
 
 #. Label of a number card in the Pak Compliance Workspace
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:417
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:437
 msgid "Invoices Waiting for FBR"
 msgstr ""
 
@@ -4937,7 +5291,7 @@ msgstr ""
 
 #. Description of the 'Digital Signature' (Section Break) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:381
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:404
 msgid "Invoices are signed once FBR has accepted them (rule 150R(4)(b)). Leave this blank to print them without a signature."
 msgstr ""
 
@@ -4948,11 +5302,11 @@ msgstr ""
 
 #. Label of the custom_fbr_email_section (Section Break) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:334
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:357
 msgid "Invoices by Email"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:430
+#: fbr_e_invoicing/api/fbr_dashboard.py:431
 msgid "Invoices cannot be emailed to customers: there is no outgoing Email Account."
 msgstr ""
 
@@ -4961,7 +5315,7 @@ msgstr ""
 msgid "Invoices could not be sent to FBR. The first one was {0} {1}."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:401
+#: fbr_e_invoicing/api/fbr_dashboard.py:402
 #, python-brace-format
 msgid "Invoices have been due since {0}, but nothing sends them. The background workers of this site may have stopped."
 msgstr ""
@@ -5001,6 +5355,11 @@ msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:50
 msgid "Invoices, declarations or statements of this month were added, changed or cancelled after it was calculated."
+msgstr ""
+
+#. Option for the 'About' (Select) field in DocType 'FBR Provision'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:63
+msgid "Invoicing"
 msgstr ""
 
 #: fbr_e_invoicing/templates/includes/fbr_software_declaration.html:11
@@ -5046,7 +5405,7 @@ msgstr ""
 msgid "It is not known whether {0} is a filer of income tax. Tax is withheld at the rate of filers. Ask FBR by SMS and enter the Filer Status."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_withheld_sales_tax.py:283
+#: fbr_e_invoicing/api/fbr_withheld_sales_tax.py:288
 #, python-brace-format
 msgid "It is not known whether {0} is an active taxpayer, so no sales tax is kept back. Use Check Taxpayer Status on the supplier."
 msgstr ""
@@ -5075,6 +5434,8 @@ msgstr ""
 
 #. Label of the item_code (Link) field in DocType 'FBR Advance Adjustment'
 #. Label of the item_code (Link) field in DocType 'FBR Goods Declaration Item'
+#. Label of the item_section (Section Break) field in DocType 'FBR Scenario
+#. Test'
 #. Label of the item_code (Link) field in DocType 'FBR Steel Statement Supply'
 #. Label of the item_code (Link) field in DocType 'FBR Stock Statement Item'
 #. Label of the item_code (Link) field in DocType 'FBR Stock Transfer Note
@@ -5082,22 +5443,23 @@ msgstr ""
 #. Label of a Sidebar Item
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_advance_adjustment/fbr_advance_adjustment.json:27
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration_item/fbr_goods_declaration_item.json:34
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:114
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_supply/fbr_steel_statement_supply.json:33
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:67
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_transfer_note_item/fbr_stock_transfer_note_item.json:22
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:75
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:92
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:96
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_stock_transfer_register/fbr_stock_transfer_register.py:78
-#: fbr_e_invoicing/fbr_e_invoicing/sidebar/fbr_setup/fbr_setup.json:98
+#: fbr_e_invoicing/fbr_e_invoicing/sidebar/fbr_setup/fbr_setup.json:114
 msgid "Item"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:67
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:77
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:86
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:94
 msgid "Item Group"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:76
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:93
 msgid "Item Name"
 msgstr ""
 
@@ -5106,18 +5468,22 @@ msgstr ""
 msgid "Item Type"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_setup.py:222
+#: fbr_e_invoicing/api/fbr_setup.py:223
 msgid "Items"
 msgstr ""
 
 #. Label of a Sidebar Item
-#: fbr_e_invoicing/fbr_e_invoicing/sidebar/fbr_setup/fbr_setup.json:82
+#: fbr_e_invoicing/fbr_e_invoicing/sidebar/fbr_setup/fbr_setup.json:98
 msgid "Items and Codes"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_setup.py:223
+#: fbr_e_invoicing/api/fbr_setup.py:224
 #, python-brace-format
 msgid "Items for sale without an HS Code or Sale Type: {0}. FBR Data Check lists them."
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test_list.js:20
+msgid "Its Business Activities and Sectors on the FBR tab decide which test cases FBR wants. Without them you get all 28."
 msgstr ""
 
 #: fbr_e_invoicing/api/fbr_acceptance.py:119
@@ -5125,9 +5491,13 @@ msgstr ""
 msgid "Its FBR Invoice Number is {0}."
 msgstr ""
 
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:167
+msgid "Its Sale Type"
+msgstr ""
+
 #. Option for the 'Last Month of the Tax Year' (Select) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:649
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:672
 msgid "January"
 msgstr ""
 
@@ -5139,13 +5509,13 @@ msgstr ""
 
 #. Option for the 'Last Month of the Tax Year' (Select) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:649
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:672
 msgid "July"
 msgstr ""
 
 #. Option for the 'Last Month of the Tax Year' (Select) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:649
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:672
 msgid "June"
 msgstr ""
 
@@ -5166,7 +5536,7 @@ msgid "Kind of Failure"
 msgstr ""
 
 #. Label of the custom_fbr_taxpayer_kind (Select) field in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:631
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:654
 msgid "Kind of Taxpayer"
 msgstr ""
 
@@ -5189,7 +5559,7 @@ msgstr ""
 msgid "Last Attempts"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:687
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:723
 msgid "Last Daily Closing"
 msgstr ""
 
@@ -5200,13 +5570,27 @@ msgid "Last Fetched"
 msgstr ""
 
 #. Label of the custom_fbr_tax_year_end (Select) field in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:646
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:669
 msgid "Last Month of the Tax Year"
 msgstr ""
 
 #. Label of the last_sent_on (Datetime) field in DocType 'FBR Incident'
+#. Label of the sent_on (Datetime) field in DocType 'FBR Scenario Test'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_incident/fbr_incident.json:217
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:90
 msgid "Last Sent On"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision_list.js:11
+msgid "Later"
+msgstr ""
+
+#. Label of the law (Small Text) field in DocType 'FBR Provision'
+#. Label of the law (Small Text) field in DocType 'FBR Sale Type'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:183
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sale_type/fbr_sale_type.json:93
+#: fbr_e_invoicing/public/js/fbr_provision.js:167
+msgid "Law"
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_input_tax_report/fbr_input_tax_report.js:38
@@ -5264,7 +5648,7 @@ msgstr ""
 msgid "Left out, because their Goods Declaration has the sales tax as well: {0}."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:359
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:363
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_invoice_status/fbr_invoice_status.py:171
 msgid "Left to Correct This Month"
 msgstr ""
@@ -5286,12 +5670,12 @@ msgstr ""
 
 #. Description of the 'Advance Receipt Invoice Account' (Link) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:211
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:234
 msgid "Liability account that holds the value of advance receipt invoices until the supply is invoiced. Blank uses the Default Deferred Revenue Account."
 msgstr ""
 
 #. Label of the license_no (Data) field in DocType 'FBR Integrator'
-#: fbr_e_invoicing/api/fbr_software.py:59
+#: fbr_e_invoicing/api/fbr_software.py:68
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_integrator/fbr_integrator.json:47
 msgid "Licence No"
 msgstr ""
@@ -5302,8 +5686,8 @@ msgid "Licence Valid Until"
 msgstr ""
 
 #. Label of the custom_fbr_integrator (Link) field in DocType 'Company'
-#: fbr_e_invoicing/api/fbr_setup.py:201 fbr_e_invoicing/api/fbr_software.py:56
-#: fbr_e_invoicing/api/fbr_software.py:58
+#: fbr_e_invoicing/api/fbr_setup.py:202 fbr_e_invoicing/api/fbr_software.py:65
+#: fbr_e_invoicing/api/fbr_software.py:67
 #: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:92
 msgid "Licensed Integrator"
 msgstr ""
@@ -5331,11 +5715,11 @@ msgstr ""
 
 #. Description of the 'Remind of Tax Deadlines' (Check) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:609
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:632
 msgid "Lists what is due at FBR and tells the accounts managers in time."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:225
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:229
 msgid "Loading..."
 msgstr ""
 
@@ -5398,20 +5782,32 @@ msgstr ""
 msgid "Make sure first, there can be other reasons for not being active:"
 msgstr ""
 
+#: fbr_e_invoicing/public/js/fbr_provision.js:97
 #: fbr_e_invoicing/public/js/fbr_rate.js:99
 #, python-brace-format
 msgid "Make sure the Item Tax Template charges {0}."
 msgstr ""
 
+#: fbr_e_invoicing/public/js/fbr_provision.js:88
+#, python-brace-format
+msgid "Make sure the taxes include Federal Excise Duty: {0}."
+msgstr ""
+
 #. Option for the 'Sales Invoice Posting' (Select) field in DocType 'Company'
 #. Option for the 'Reports to FBR' (Select) field in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:157
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:180
 msgid "Manual"
+msgstr ""
+
+#. Option for the 'Business Activity' (Select) field in DocType 'FBR Business
+#. Activity'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_business_activity/fbr_business_activity.json:16
+msgid "Manufacturer"
 msgstr ""
 
 #. Option for the 'Last Month of the Tax Year' (Select) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:649
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:672
 msgid "March"
 msgstr ""
 
@@ -5444,7 +5840,7 @@ msgstr ""
 
 #. Option for the 'Last Month of the Tax Year' (Select) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:649
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:672
 msgid "May"
 msgstr ""
 
@@ -5470,8 +5866,10 @@ msgstr ""
 msgid "Minimum Production"
 msgstr ""
 
+#. Option for the 'About' (Select) field in DocType 'FBR Provision'
 #. Label of the minimum_value (Currency) field in DocType 'FBR Steel Statement
 #. Supply'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:63
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_supply/fbr_steel_statement_supply.json:82
 msgid "Minimum Value"
 msgstr ""
@@ -5487,12 +5885,12 @@ msgid "Missing on the Stock Transfer Note"
 msgstr ""
 
 #. Label of the custom_fbr_mode (Select) field in DocType 'Company'
-#: fbr_e_invoicing/api/fbr_software.py:48
+#: fbr_e_invoicing/api/fbr_software.py:53
 #: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:63
 msgid "Mode"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:270
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:274
 #: fbr_e_invoicing/public/js/company.js:46
 msgid "Mode Missing"
 msgstr ""
@@ -5512,7 +5910,7 @@ msgstr ""
 msgid "Month"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:612
+#: fbr_e_invoicing/api/fbr_dashboard.py:613
 msgid "Month not closed yet"
 msgstr ""
 
@@ -5520,11 +5918,11 @@ msgstr ""
 msgid "Monthly Closing"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:609
+#: fbr_e_invoicing/api/fbr_dashboard.py:610
 msgid "Monthly closing is balanced"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:609
+#: fbr_e_invoicing/api/fbr_dashboard.py:610
 msgid "Monthly closing needs attention"
 msgstr ""
 
@@ -5548,6 +5946,10 @@ msgstr ""
 msgid "More of these counts as used than the stock ledger has issued: {0}. That is right if the goods came before their invoice. If they are still on the way, lower what was used."
 msgstr ""
 
+#: fbr_e_invoicing/public/js/fbr_provision.js:74
+msgid "More than one can fit. Read the conditions, and choose the one that describes the goods."
+msgstr ""
+
 #: fbr_e_invoicing/api/fbr_correction.py:222
 #, python-brace-format
 msgid "More than {0} hours after the invoice was generated, FBR requires the Commissioner's approval. Enter its reference."
@@ -5561,7 +5963,7 @@ msgstr ""
 msgid "Move the goods in ERPNext: no Stock Entry."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:738
+#: fbr_e_invoicing/api/fbr_dashboard.py:739
 msgid "N/A"
 msgstr ""
 
@@ -5582,22 +5984,29 @@ msgstr ""
 msgid "NTN"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:144
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:214
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_input_tax_report/fbr_input_tax_report.py:71
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:93
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_withholding_statement/fbr_withholding_statement.py:74
 msgid "NTN / CNIC"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:187
+#. Label of the buyer_tax_id (Data) field in DocType 'FBR Scenario Test'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:248
+msgid "NTN or CNIC"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:257
 msgid "NTN or CNIC: the customer is registered."
 msgstr ""
 
 #. Label of the party_name (Data) field in DocType 'FBR Goods Declaration
 #. Invoice'
+#. Label of the buyer_name (Data) field in DocType 'FBR Scenario Test'
 #. Label of the party_name (Data) field in DocType 'FBR Withholding
 #. Certificate'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration_invoice/fbr_goods_declaration_invoice.json:36
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:235
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_withholding_certificate/fbr_withholding_certificate.json:92
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_withholding_certificate/fbr_withholding_certificate.py:90
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_taxpayer_status/fbr_taxpayer_status.py:67
@@ -5623,13 +6032,17 @@ msgstr ""
 msgid "Name of the Signatory"
 msgstr ""
 
+#: fbr_e_invoicing/public/js/fbr_provision.js:8
+msgid "Names the HS Code"
+msgstr ""
+
 #. Description of the 'NTN' (Data) field in DocType 'Customer'
 #: fbr_e_invoicing/fbr_e_invoicing/custom/customer.json:25
 msgid "National Tax Number, for example 1234567-8. Used if the Tax ID is blank."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:217
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:322
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:221
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:326
 msgid "Need Attention"
 msgstr ""
 
@@ -5644,6 +6057,10 @@ msgstr ""
 #. 'Item Group'
 #: fbr_e_invoicing/fbr_e_invoicing/custom/item_group.json:13
 msgid "New items of this group, and of the groups below it, get these. Items that exist already stay as they are."
+msgstr ""
+
+#: fbr_e_invoicing/master_data.py:272
+msgid "New ones are switched off until somebody needs them."
 msgstr ""
 
 #. Label of the next_retry_at (Datetime) field in DocType 'FBR Queue'
@@ -5670,7 +6087,7 @@ msgstr ""
 msgid "No"
 msgstr ""
 
-#: fbr_e_invoicing/master_data.py:165
+#: fbr_e_invoicing/master_data.py:154
 msgid "No Company can ask FBR for them: a token or an Address for Lookups is missing."
 msgstr ""
 
@@ -5730,22 +6147,26 @@ msgstr ""
 msgid "No invoice needs attention."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:528
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:532
 msgid "No invoices."
 msgstr ""
 
-#: fbr_e_invoicing/public/js/item.js:17
+#: fbr_e_invoicing/public/js/item.js:26
 msgid "No rejected invoice has another HS Code or Sale Type for this item."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:267
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:337
 #, python-brace-format
 msgid "No sales tax for FBR. If {0} is one, choose its FBR Tax Type on the Account."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_validation.py:432
+#: fbr_e_invoicing/api/fbr_validation.py:440
 #, python-brace-format
 msgid "No sales tax in {0}. Choose an Item Tax Template or add the tax to the taxes table."
+msgstr ""
+
+#: fbr_e_invoicing/public/js/fbr_provision.js:73
+msgid "No schedule and no SRO names these goods. Then the standard rate applies."
 msgstr ""
 
 #. Option for the 'Filer Status (Income Tax)' (Select) field in DocType
@@ -5761,11 +6182,11 @@ msgstr ""
 msgid "Non-Filers or Likely"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:404
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:408
 msgid "None that you may read."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:403
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:407
 msgid "None. FBR has every invoice it should have."
 msgstr ""
 
@@ -5781,7 +6202,7 @@ msgstr ""
 msgid "Not Asked Yet"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:132
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:164
 msgid "Not Changed"
 msgstr ""
 
@@ -5840,6 +6261,8 @@ msgstr ""
 msgid "Not Reported Yet"
 msgstr ""
 
+#. Option for the 'Status' (Select) field in DocType 'FBR Scenario Test'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:81
 #: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:24
 msgid "Not Sent"
 msgstr ""
@@ -5853,12 +6276,16 @@ msgstr ""
 msgid "Not Sent to FBR"
 msgstr ""
 
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision_list.js:8
+msgid "Not Suggested"
+msgstr ""
+
 #: fbr_e_invoicing/api/fbr_list.py:50
 msgid "Not a List of Invoices"
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/dashboard_chart_source/fbr_invoice_status/fbr_invoice_status.py:30
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:536
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:540
 msgid "Not at FBR"
 msgstr ""
 
@@ -5881,11 +6308,11 @@ msgstr ""
 msgid "Not in IRIS"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:502
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:506
 msgid "Not in IRIS, Send Again"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:302
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:372
 #, python-brace-format
 msgid "Not in the FBR Input Tax Report: {0}. If it is sales tax that you claim, choose its FBR Tax Type on the Account."
 msgstr ""
@@ -5899,7 +6326,12 @@ msgstr ""
 msgid "Not known"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_purchase.py:482
+#. Description of the 'Disabled' (Check) field in DocType 'FBR Sale Type'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sale_type/fbr_sale_type.json:58
+msgid "Not offered on items and invoices."
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_purchase.py:487
 #, python-brace-format
 msgid "Not paid within {0} days."
 msgstr ""
@@ -5938,15 +6370,15 @@ msgstr ""
 msgid "Nothing"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:337
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:407
 msgid "Nothing adds sales tax at this till. If its goods are taxable, choose a Tax Template with sales tax, or tick Automatically Add Taxes from Item Tax Template in the Accounts Settings."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:594
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:598
 msgid "Nothing is due soon."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:57
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:74
 msgid "Nothing is missing here."
 msgstr ""
 
@@ -5958,15 +6390,15 @@ msgstr ""
 msgid "Nothing of this payment is left as an advance."
 msgstr ""
 
-#: fbr_e_invoicing/api/build_fbr_payload.py:160
+#: fbr_e_invoicing/api/build_fbr_payload.py:162
 msgid "Nothing on this invoice has a value, so there is nothing to send to FBR."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:643
+#: fbr_e_invoicing/api/fbr_dashboard.py:644
 msgid "Nothing to check on purchases"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:328
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:332
 #, python-brace-format
 msgid "Nothing to do since {0}"
 msgstr ""
@@ -5986,7 +6418,7 @@ msgstr ""
 
 #. Option for the 'Last Month of the Tax Year' (Select) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:649
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:672
 msgid "November"
 msgstr ""
 
@@ -5994,6 +6426,8 @@ msgstr ""
 msgid "Number"
 msgstr ""
 
+#. Label of the fbr_invoice_number (Data) field in DocType 'FBR Scenario Test'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:97
 #: fbr_e_invoicing/templates/includes/fbr_software_declaration.html:34
 msgid "Number in the Sandbox"
 msgstr ""
@@ -6011,7 +6445,7 @@ msgstr ""
 
 #. Option for the 'Last Month of the Tax Year' (Select) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:649
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:672
 msgid "October"
 msgstr ""
 
@@ -6049,12 +6483,12 @@ msgstr ""
 msgid "Of the special PSID, STGO 31 of 2026. The return has this tax only after you enter it."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:361
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:365
 #, python-brace-format, python-format
 msgid "Of {0}, 10% of last month's sales"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:269
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:273
 #: fbr_e_invoicing/public/js/company.js:43
 msgid "Off"
 msgstr ""
@@ -6083,13 +6517,13 @@ msgstr ""
 msgid "On Account Of"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:349
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:353
 msgid "On accepted invoices"
 msgstr ""
 
 #. Description of the 'Withhold Sales Tax from Suppliers' (Check) field in
 #. DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:540
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:563
 msgid "On new Purchase Invoices. It can be changed on each of them."
 msgstr ""
 
@@ -6099,7 +6533,7 @@ msgstr ""
 msgid "On the Certificate"
 msgstr ""
 
-#: fbr_e_invoicing/api/build_fbr_payload.py:307 fbr_e_invoicing/utils.py:150
+#: fbr_e_invoicing/api/build_fbr_payload.py:308 fbr_e_invoicing/utils.py:150
 #, python-brace-format
 msgid "On the FBR tab of Company {0}, choose the Mode."
 msgstr ""
@@ -6124,8 +6558,14 @@ msgstr ""
 msgid "On the FBR tab of Company {0}, set the Advance Receipt Invoice Account."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_setup.py:195
+#: fbr_e_invoicing/api/fbr_setup.py:196
 msgid "On the FBR tab of the Company. Start with the Mode Sandbox Testing."
+msgstr ""
+
+#. Label of the invoice_section (Section Break) field in DocType 'FBR
+#. Provision'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:147
+msgid "On the Invoice"
 msgstr ""
 
 #. Description of the 'Sales Tax Due' (Currency) field in DocType 'FBR Steel
@@ -6186,6 +6626,12 @@ msgstr ""
 msgid "Only for rates that are not a plain percentage, in FBR's exact words, e.g. 18% along with rupees 60 per kilogram. Use FBR > Rate and SRO to look it up."
 msgstr ""
 
+#. Description of the 'FBR Rate' (Data) field in DocType 'FBR Provision'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:161
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:28
+msgid "Only for rates that are not a plain percentage, in FBR's words."
+msgstr ""
+
 #. Description of the 'Party Type' (Select) field in DocType 'FBR Tax Deposit'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_tax_deposit/fbr_tax_deposit.json:80
 msgid "Only if the challan is for a single supplier or customer"
@@ -6199,7 +6645,7 @@ msgstr ""
 
 #. Description of the 'Invoices by Email' (Section Break) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:339
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:362
 msgid "Only invoices that FBR has accepted in Production mode, and no sales at a till."
 msgstr ""
 
@@ -6234,6 +6680,11 @@ msgstr ""
 msgid "Only with Sales Tax Withheld"
 msgstr ""
 
+#: fbr_e_invoicing/public/js/fbr_provision.js:21
+#, python-brace-format
+msgid "Only {0}"
+msgstr ""
+
 #. Option for the 'Status' (Select) field in DocType 'FBR Incident'
 #. Option for the 'Status' (Select) field in DocType 'Tax Deadline'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_incident/fbr_incident.json:90
@@ -6252,7 +6703,7 @@ msgstr ""
 msgid "Open Invoice"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:548
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:552
 msgid "Open Report"
 msgstr ""
 
@@ -6268,7 +6719,7 @@ msgstr ""
 msgid "Open the Tax Deadlines"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:144
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:176
 #, python-brace-format
 msgid "Open these and see what else they need: {0}"
 msgstr ""
@@ -6288,7 +6739,7 @@ msgstr ""
 msgid "Opening Balance"
 msgstr ""
 
-#: fbr_e_invoicing/api/build_fbr_payload.py:150
+#: fbr_e_invoicing/api/build_fbr_payload.py:152
 msgid "Opening invoices are not reported to FBR. They only bring a balance into ERPNext."
 msgstr ""
 
@@ -6301,6 +6752,11 @@ msgstr ""
 #. Option for the 'Type' (Select) field in DocType 'FBR Incident'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_incident/fbr_incident.json:64
 msgid "Operational Failure"
+msgstr ""
+
+#. Label of the position (Int) field in DocType 'FBR Provision'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:213
+msgid "Order in the Law"
 msgstr ""
 
 #. Label of the origin (Select) field in DocType 'FBR Stock Statement Item'
@@ -6321,11 +6777,14 @@ msgstr ""
 #. Option for the 'Reason for Note' (Select) field in DocType 'Purchase
 #. Invoice'
 #. Option for the 'Reason for Note' (Select) field in DocType 'Sales Invoice'
+#. Option for the 'Business Activity' (Select) field in DocType 'FBR Business
+#. Activity'
 #. Option for the 'Reported Through' (Select) field in DocType 'FBR Incident'
 #. Option for the 'What Is Due' (Select) field in DocType 'Tax Deadline'
 #: fbr_e_invoicing/fbr_e_invoicing/custom/pos_invoice.json:157
 #: fbr_e_invoicing/fbr_e_invoicing/custom/purchase_invoice.json:44
 #: fbr_e_invoicing/fbr_e_invoicing/custom/sales_invoice.json:157
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_business_activity/fbr_business_activity.json:16
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_incident/fbr_incident.json:184
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/tax_deadline/tax_deadline.json:47
 msgid "Other"
@@ -6407,7 +6866,7 @@ msgid "Over FBR's Monthly Limit"
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/tax_deadline/tax_deadline_list.js:14
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:616
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:620
 msgid "Overdue"
 msgstr ""
 
@@ -6461,7 +6920,7 @@ msgstr ""
 msgid "PRAL Support Portal"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_setup.py:163
+#: fbr_e_invoicing/api/fbr_setup.py:164
 msgid "PRAL gives it out once you have chosen it in IRIS, under Digital Invoicing."
 msgstr ""
 
@@ -6520,7 +6979,7 @@ msgstr ""
 msgid "Paid in Advance"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_purchase.py:478
+#: fbr_e_invoicing/api/fbr_purchase.py:483
 #, python-brace-format
 msgid "Paid in cash, but above Rs {0} a month the law wants a bank."
 msgstr ""
@@ -6539,7 +6998,7 @@ msgstr ""
 #. Name of a Workspace
 #. Title of a Workspace Sidebar
 #: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:25
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:450
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:472
 msgid "Pak Compliance"
 msgstr ""
 
@@ -6547,7 +7006,7 @@ msgstr ""
 #. E-Invoicing Setup'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_e_invoicing_setup/fbr_e_invoicing_setup.js:115
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_e_invoicing_setup/fbr_e_invoicing_setup.json:126
-#: fbr_e_invoicing/pakistan_tax_setup.py:154
+#: fbr_e_invoicing/pakistan_tax_setup.py:151
 msgid "Pakistan Tax Setup"
 msgstr ""
 
@@ -6576,7 +7035,7 @@ msgstr ""
 msgid "Party Type"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:673
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:709
 msgid "Pay with it what was withheld from suppliers:"
 msgstr ""
 
@@ -6592,7 +7051,7 @@ msgstr ""
 
 #. Label of the custom_fbr_payment_details (Small Text) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:300
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:323
 msgid "Payment Details"
 msgstr ""
 
@@ -6655,6 +7114,11 @@ msgstr ""
 msgid "Period"
 msgstr ""
 
+#. Option for the 'Sector' (Select) field in DocType 'FBR Business Activity'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_business_activity/fbr_business_activity.json:25
+msgid "Petroleum"
+msgstr ""
+
 #. Option for the 'FBR Tax Type' (Select) field in DocType 'Account'
 #: fbr_e_invoicing/fbr_e_invoicing/custom/account.json:12
 msgid "Petroleum Levy"
@@ -6662,6 +7126,11 @@ msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:175
 msgid "Petroleum levy and climate support levy on petroleum products."
+msgstr ""
+
+#. Option for the 'Sector' (Select) field in DocType 'FBR Business Activity'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_business_activity/fbr_business_activity.json:25
+msgid "Pharmaceuticals"
 msgstr ""
 
 #: fbr_e_invoicing/templates/includes/fbr_print_parts.html:83
@@ -6688,22 +7157,22 @@ msgid "Post Selected to FBR"
 msgstr ""
 
 #. Option for the 'Returns' (Select) field in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:171
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:194
 msgid "Post as Credit Note"
 msgstr ""
 
 #. Option for the 'Returns' (Select) field in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:171
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:194
 msgid "Post as Debit Note"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:505
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:509
 #: fbr_e_invoicing/public/js/fbr_invoice.js:70
 #: fbr_e_invoicing/public/js/fbr_invoice_list.js:22
 msgid "Post to FBR"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:504
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:508
 #, python-brace-format
 msgid "Post {0} to FBR"
 msgstr ""
@@ -6722,6 +7191,11 @@ msgstr ""
 #: fbr_e_invoicing/api/fbr_documents.py:419
 #: fbr_e_invoicing/templates/includes/fbr_sales_tax_return.html:77
 msgid "Prepared By"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test_list.js:43
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:681
+msgid "Preparing..."
 msgstr ""
 
 #. Label of the custom_fbr_previous_advance (Link) field in DocType 'Sales
@@ -6747,31 +7221,31 @@ msgstr ""
 msgid "Principal Amount"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:636
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:638
 msgid "Print"
 msgstr ""
 
 #. Label of the custom_fbr_print_customer_balance (Check) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:311
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:334
 msgid "Print Balance of the Customer"
 msgstr ""
 
 #. Label of the custom_fbr_print_color (Color) field in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:257
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:280
 msgid "Print Color"
 msgstr ""
 
 #. Label of the print_section (Section Break) field in DocType 'FBR E-Invoicing
 #. Setup'
-#: fbr_e_invoicing/api/fbr_setup.py:231
+#: fbr_e_invoicing/api/fbr_setup.py:232
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_e_invoicing_setup/fbr_e_invoicing_setup.json:114
 msgid "Print Formats"
 msgstr ""
 
 #. Label of the custom_fbr_print_income_tax_note (Check) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:279
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:302
 msgid "Print Income Tax Note"
 msgstr ""
 
@@ -6799,13 +7273,13 @@ msgstr ""
 
 #. Description of the 'Sales Tax Registration No (STRN)' (Data) field in
 #. DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:235
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:258
 msgid "Printed at the top of every FBR print, with the Company Logo, the address, the Phone No and the Tax ID (NTN)."
 msgstr ""
 
 #. Label of the custom_fbr_print_section (Section Break) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:220
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:243
 msgid "Printing"
 msgstr ""
 
@@ -6852,29 +7326,31 @@ msgstr ""
 msgid "Production, Check Only"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_software.py:44
+#: fbr_e_invoicing/api/fbr_software.py:49
 msgid "Provider"
 msgstr ""
 
 #. Label of the custom_province (Link) field in DocType 'Company'
 #. Label of the custom_province (Link) field in DocType 'Customer'
 #. Label of the province (Link) field in DocType 'FBR Outlet'
+#. Label of the buyer_province (Link) field in DocType 'FBR Scenario Test'
 #. Name of a DocType
 #. Label of a Sidebar Item
 #. Label of a Link in the Pak Compliance Workspace
 #. Label of a Workspace Sidebar Item
-#: fbr_e_invoicing/api/fbr_setup.py:180
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:583
+#: fbr_e_invoicing/api/fbr_setup.py:181
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:606
 #: fbr_e_invoicing/fbr_e_invoicing/custom/customer.json:137
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_outlet/fbr_outlet.json:94
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:257
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/province/province.json:22
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:35
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:146
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:54
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:216
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:95
-#: fbr_e_invoicing/fbr_e_invoicing/sidebar/fbr_setup/fbr_setup.json:146
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:389
+#: fbr_e_invoicing/fbr_e_invoicing/sidebar/fbr_setup/fbr_setup.json:178
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:409
 #: fbr_e_invoicing/templates/includes/fbr_invoice.html:39
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:426
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:448
 msgid "Province"
 msgstr ""
 
@@ -6887,7 +7363,7 @@ msgstr ""
 msgid "Province of the Seller"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:183
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:253
 msgid "Province."
 msgstr ""
 
@@ -6907,11 +7383,27 @@ msgstr ""
 msgid "Provincial sales tax on services you bought. Section 2(14)(d) of the Sales Tax Act allows it, except for the services that FBR has excluded."
 msgstr ""
 
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:166
+#: fbr_e_invoicing/public/js/fbr_provision.js:47
+msgid "Provision"
+msgstr ""
+
+#. Label of the provisions_html (HTML) field in DocType 'HS Code'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/hs_code/hs_code.json:45
+msgid "Provisions"
+msgstr ""
+
 #. Label of a Sidebar Item
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_input_tax_report/fbr_input_tax_report.py:52
 #: fbr_e_invoicing/fbr_e_invoicing/sidebar/tax_return/tax_return.json:178
 #: fbr_e_invoicing/fbr_e_invoicing/sidebar/withholding_tax/withholding_tax.json:82
 msgid "Purchase Invoice"
+msgstr ""
+
+#. Label of the custom_fbr_purchase_type (Link) field in DocType 'Purchase
+#. Invoice Item'
+#: fbr_e_invoicing/fbr_e_invoicing/custom/purchase_invoice_item.json:22
+msgid "Purchase Type"
 msgstr ""
 
 #. Name of a role
@@ -6929,7 +7421,7 @@ msgstr ""
 msgid "Purchases Compared with FBR's List"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:625
+#: fbr_e_invoicing/api/fbr_dashboard.py:626
 #, python-brace-format
 msgid "Purchases differ from FBR's list: {0}"
 msgstr ""
@@ -6938,11 +7430,11 @@ msgstr ""
 msgid "Purchases in Pakistan."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:624
+#: fbr_e_invoicing/api/fbr_dashboard.py:625
 msgid "Purchases match FBR's list"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:626
+#: fbr_e_invoicing/api/fbr_dashboard.py:627
 msgid "Purchases not compared with FBR's list yet"
 msgstr ""
 
@@ -6950,12 +7442,12 @@ msgstr ""
 msgid "Purchases or imports of this month were added or cancelled after it was filled in."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:643
+#: fbr_e_invoicing/api/fbr_dashboard.py:644
 #, python-brace-format
 msgid "Purchases to check: {0}"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:627
+#: fbr_e_invoicing/api/fbr_dashboard.py:628
 msgid "Purchases were entered after the comparison with FBR's list"
 msgstr ""
 
@@ -6964,10 +7456,12 @@ msgid "QUOTATION"
 msgstr ""
 
 #. Label of the qty (Float) field in DocType 'FBR Goods Declaration Item'
+#. Label of the quantity (Float) field in DocType 'FBR Scenario Test'
 #. Label of the qty_section (Section Break) field in DocType 'FBR Stock
 #. Statement Item'
 #. Label of the qty (Float) field in DocType 'FBR Stock Transfer Note Item'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration_item/fbr_goods_declaration_item.json:64
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:146
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:114
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_transfer_note_item/fbr_stock_transfer_note_item.json:50
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:99
@@ -7000,11 +7494,20 @@ msgstr ""
 msgid "RETURN: THIS TAX IS NO LONGER WITHHELD"
 msgstr ""
 
+#. Option for the 'About' (Select) field in DocType 'FBR Provision'
+#. Label of the rate (Data) field in DocType 'FBR Provision'
+#. Label of the rate (Data) field in DocType 'FBR Sale Type'
+#. Label of the rate (Data) field in DocType 'FBR Scenario Test'
 #. Label of the rate (Percent) field in DocType 'FBR Withholding Certificate
 #. Detail'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:63
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:73
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sale_type/fbr_sale_type.json:39
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:155
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_withholding_certificate_detail/fbr_withholding_certificate_detail.json:58
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:102
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_withholding_statement/fbr_withholding_statement.py:87
+#: fbr_e_invoicing/public/js/fbr_provision.js:165
 #: fbr_e_invoicing/public/js/fbr_rate.js:62
 #: fbr_e_invoicing/public/js/payment_entry.js:131
 #: fbr_e_invoicing/templates/includes/fbr_withholding_certificate.html:104
@@ -7012,7 +7515,7 @@ msgid "Rate"
 msgstr ""
 
 #: fbr_e_invoicing/public/js/fbr_invoice.js:100
-#: fbr_e_invoicing/public/js/item.js:64
+#: fbr_e_invoicing/public/js/item.js:86
 msgid "Rate and SRO"
 msgstr ""
 
@@ -7023,6 +7526,10 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/custom/pos_invoice_item.json:63
 #: fbr_e_invoicing/fbr_e_invoicing/custom/sales_invoice_item.json:104
 msgid "Rate and SRO are needed here only if they are not those of the Item. FBR > Rate and SRO looks them up."
+msgstr ""
+
+#: fbr_e_invoicing/public/js/fbr_provision.js:47
+msgid "Rate and Sale Type"
 msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'FBR Outlet'
@@ -7063,7 +7570,7 @@ msgstr ""
 msgid "Reason for Note"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_validation.py:472
+#: fbr_e_invoicing/api/fbr_validation.py:480
 msgid "Reason for Note is required on the FBR tab"
 msgstr ""
 
@@ -7182,10 +7689,6 @@ msgstr ""
 msgid "Reduced Rate Certificate"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_precheck.py:172
-msgid "Reduced rate and exempt goods usually need the SRO details, on the Item or in the row"
-msgstr ""
-
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_closing/fbr_closing.py:77
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_comparison/fbr_comparison.py:45
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_incident/fbr_incident.py:32
@@ -7196,7 +7699,7 @@ msgstr ""
 msgid "Reference"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:71
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:73
 msgid "Refresh"
 msgstr ""
 
@@ -7207,7 +7710,10 @@ msgid "Refund Claimed"
 msgstr ""
 
 #. Option for the 'FBR Registration' (Select) field in DocType 'Customer'
+#. Option for the 'FBR Registration' (Select) field in DocType 'FBR Scenario
+#. Test'
 #: fbr_e_invoicing/fbr_e_invoicing/custom/customer.json:64
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:242
 msgid "Registered"
 msgstr ""
 
@@ -7219,7 +7725,7 @@ msgstr ""
 msgid "Registered for Sales Tax"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:145
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:215
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:94
 #: fbr_e_invoicing/templates/includes/fbr_invoice.html:42
 msgid "Registration"
@@ -7233,10 +7739,12 @@ msgstr ""
 
 #. Description of the 'Software Registration No' (Data) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:247
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:270
 msgid "Registration number of your invoicing software at FBR. Printed on invoices."
 msgstr ""
 
+#. Option for the 'Status' (Select) field in DocType 'FBR Scenario Test'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:81
 #: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:22
 msgid "Rejected"
 msgstr ""
@@ -7260,12 +7768,12 @@ msgid "Remarks on receipt"
 msgstr ""
 
 #. Label of the custom_fbr_remind_before (Int) field in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:617
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:640
 msgid "Remind Days Before"
 msgstr ""
 
 #. Label of the custom_fbr_track_deadlines (Check) field in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:606
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:629
 msgid "Remind of Tax Deadlines"
 msgstr ""
 
@@ -7281,13 +7789,17 @@ msgstr ""
 msgid "Replace the rows? What you have changed in them is lost."
 msgstr ""
 
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.js:41
+msgid "Replace what you have changed here with FBR's example?"
+msgstr ""
+
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_incident/fbr_incident.js:67
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_incident/fbr_incident.js:100
 msgid "Report"
 msgstr ""
 
 #. Label of the custom_fbr_report_after (Int) field in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:469
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:492
 msgid "Report Connection Failures From (Minutes)"
 msgstr ""
 
@@ -7401,8 +7913,8 @@ msgstr ""
 
 #. Label of the custom_fbr_posting_section (Section Break) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:143
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:272
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:166
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:276
 #: fbr_e_invoicing/public/js/company.js:56
 msgid "Reporting to FBR"
 msgstr ""
@@ -7425,7 +7937,7 @@ msgid "Reports and Records"
 msgstr ""
 
 #. Label of the custom_fbr_failure_reports (Select) field in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:492
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:515
 msgid "Reports to FBR"
 msgstr ""
 
@@ -7479,8 +7991,19 @@ msgstr ""
 msgid "Retail Price of Steel Bars"
 msgstr ""
 
+#. Label of the retail_price (Float) field in DocType 'FBR Scenario Test'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:168
+msgid "Retail Price or Notified Value"
+msgstr ""
+
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:105
 msgid "Retail Value"
+msgstr ""
+
+#. Option for the 'Business Activity' (Select) field in DocType 'FBR Business
+#. Activity'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_business_activity/fbr_business_activity.json:16
+msgid "Retailer"
 msgstr ""
 
 #. Label of the retry_attempt (Int) field in DocType 'FBR Logs'
@@ -7488,21 +8011,21 @@ msgstr ""
 msgid "Retry Attempt"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:575
+#: fbr_e_invoicing/api/fbr_dashboard.py:576
 #, python-brace-format
 msgid "Return filed on {0}"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:580
+#: fbr_e_invoicing/api/fbr_dashboard.py:581
 #, python-brace-format
 msgid "Return is a draft, {0} to pay"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:568
+#: fbr_e_invoicing/api/fbr_dashboard.py:569
 msgid "Return not calculated yet"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:580
+#: fbr_e_invoicing/api/fbr_dashboard.py:581
 #, python-brace-format
 msgid "Return not filed yet, {0} to pay"
 msgstr ""
@@ -7522,11 +8045,11 @@ msgid "Returned From"
 msgstr ""
 
 #. Label of the custom_fbr_return_posting (Select) field in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:170
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:193
 msgid "Returns"
 msgstr ""
 
-#: fbr_e_invoicing/api/build_fbr_payload.py:152
+#: fbr_e_invoicing/api/build_fbr_payload.py:154
 msgid "Returns are not sent to FBR for this Company (see Returns on its FBR tab)."
 msgstr ""
 
@@ -7677,12 +8200,12 @@ msgstr ""
 msgid "Row {0}: more than was declared cannot be missing."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_validation.py:509
+#: fbr_e_invoicing/api/fbr_validation.py:517
 #, python-brace-format
 msgid "Row {0}: the retail price is {1}, but on the Item it is {2}"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_validation.py:533
+#: fbr_e_invoicing/api/fbr_validation.py:541
 #, python-brace-format, python-format
 msgid "Row {0}: the taxes table charges {1}% sales tax, but Item Tax Template {2} is {3}%. Remove the sales tax rows that do not apply."
 msgstr ""
@@ -7692,7 +8215,7 @@ msgstr ""
 msgid "Row {0}: this value of {1} was already taken off an invoice or credited."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_errors.py:148 fbr_e_invoicing/api/fbr_precheck.py:74
+#: fbr_e_invoicing/api/fbr_errors.py:148 fbr_e_invoicing/api/fbr_precheck.py:90
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_transfer_note/fbr_stock_transfer_note.py:84
 #, python-brace-format
 msgid "Row {0}: {1}"
@@ -7719,12 +8242,17 @@ msgstr ""
 msgid "Rows of the Return"
 msgstr ""
 
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:121
+#, python-brace-format
+msgid "Rows selected: {0}."
+msgstr ""
+
 #: fbr_e_invoicing/api/fbr_steel_statement.py:592
 #, python-brace-format
 msgid "Rows {0} and {1} do not have the {2} of tax on your own generation of electricity: FBR takes it only once it is paid with its special PSID, STGO 31 of 2026. Enter the CPR No in {3}."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_precheck.py:74
+#: fbr_e_invoicing/api/fbr_precheck.py:90
 #, python-brace-format
 msgid "Rows {0}: {1}"
 msgstr ""
@@ -7752,7 +8280,7 @@ msgstr ""
 
 #. Description of the 'Failure Reports' (Section Break) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:449
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:472
 msgid "Rule 150XA: failures, damage and tampering are reported to FBR and the Commissioner within 24 hours. Each one is logged as an FBR Incident. Only in Production mode."
 msgstr ""
 
@@ -7760,6 +8288,10 @@ msgstr ""
 #. Withholding Certificate'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_withholding_certificate/fbr_withholding_certificate.json:233
 msgid "Rule 42: a certificate that is issued again is marked as a duplicate."
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:642
+msgid "Run the Tests"
 msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'FBR E-Invoicing Setup'
@@ -7798,16 +8330,24 @@ msgstr ""
 #. Label of the custom_fbr_sro_schedule_no (Data) field in DocType 'Item'
 #. Label of the custom_fbr_sro_schedule_no (Small Text) field in DocType 'POS
 #. Invoice Item'
+#. Label of the custom_fbr_sro_schedule_no (Small Text) field in DocType
+#. 'Purchase Invoice Item'
 #. Label of the custom_fbr_sro_schedule_no (Small Text) field in DocType 'Sales
 #. Invoice Item'
+#. Label of the sro_schedule_no (Data) field in DocType 'FBR Provision'
+#. Label of the sro_schedule_no (Data) field in DocType 'FBR Scenario Test'
 #: fbr_e_invoicing/fbr_e_invoicing/custom/item.json:79
 #: fbr_e_invoicing/fbr_e_invoicing/custom/pos_invoice_item.json:74
+#: fbr_e_invoicing/fbr_e_invoicing/custom/purchase_invoice_item.json:44
 #: fbr_e_invoicing/fbr_e_invoicing/custom/sales_invoice_item.json:115
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:171
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:216
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:33
 #: fbr_e_invoicing/public/js/fbr_rate.js:76
 msgid "SRO / Schedule No"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:120
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:148
 msgid "SRO / Schedule No and SRO Item Serial No."
 msgstr ""
 
@@ -7815,12 +8355,24 @@ msgstr ""
 #. Label of the custom_fbr_sro_item_serial_no (Small Text) field in DocType
 #. 'POS Invoice Item'
 #. Label of the custom_fbr_sro_item_serial_no (Small Text) field in DocType
+#. 'Purchase Invoice Item'
+#. Label of the custom_fbr_sro_item_serial_no (Small Text) field in DocType
 #. 'Sales Invoice Item'
+#. Label of the sro_item_serial_no (Data) field in DocType 'FBR Scenario Test'
 #: fbr_e_invoicing/fbr_e_invoicing/custom/item.json:89
 #: fbr_e_invoicing/fbr_e_invoicing/custom/pos_invoice_item.json:88
+#: fbr_e_invoicing/fbr_e_invoicing/custom/purchase_invoice_item.json:55
 #: fbr_e_invoicing/fbr_e_invoicing/custom/sales_invoice_item.json:129
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:225
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:38
 #: fbr_e_invoicing/public/js/fbr_rate.js:86
 msgid "SRO Item Serial No"
+msgstr ""
+
+#. Label of the sro_section (Section Break) field in DocType 'FBR Scenario
+#. Test'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:211
+msgid "SRO or Schedule"
 msgstr ""
 
 #: fbr_e_invoicing/api/fbr_print_data.py:267
@@ -7860,11 +8412,15 @@ msgstr ""
 #. Label of the custom_sale_type (Link) field in DocType 'Item'
 #. Label of the custom_sale_type (Link) field in DocType 'POS Invoice Item'
 #. Label of the custom_sale_type (Link) field in DocType 'Sales Invoice Item'
+#. Label of the sale_type (Link) field in DocType 'FBR Provision'
+#. Label of the sale_type (Link) field in DocType 'FBR Scenario Test'
 #: fbr_e_invoicing/fbr_e_invoicing/custom/item.json:36
 #: fbr_e_invoicing/fbr_e_invoicing/custom/pos_invoice_item.json:28
 #: fbr_e_invoicing/fbr_e_invoicing/custom/sales_invoice_item.json:69
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:24
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:79
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:152
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:119
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:22
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:96
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:98
 #: fbr_e_invoicing/templates/includes/fbr_software_declaration.html:34
 msgid "Sale Type"
@@ -7875,13 +8431,18 @@ msgstr ""
 msgid "Sale Type for New Items"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_validation.py:430
+#: fbr_e_invoicing/api/fbr_validation.py:438
 #, python-brace-format
 msgid "Sale Type is missing in {0}."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:114
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:142
 msgid "Sale Type."
+msgstr ""
+
+#: fbr_e_invoicing/master_data.py:271
+#, python-brace-format
+msgid "Sale Types: {0} at FBR, {1} added."
 msgstr ""
 
 #. Option for the 'Compare' (Select) field in DocType 'FBR Comparison'
@@ -7914,7 +8475,7 @@ msgstr ""
 
 #. Label of the custom_fbr_sales_invoice_posting (Select) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:156
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:179
 msgid "Sales Invoice Posting"
 msgstr ""
 
@@ -7957,12 +8518,13 @@ msgstr ""
 #. Option for the 'Tax' (Select) field in DocType 'FBR Sales Tax Return Arrear'
 #. Label of the sales_tax (Currency) field in DocType 'FBR Sales Tax Return
 #. Line'
+#. Label of the sales_tax (Float) field in DocType 'FBR Scenario Test'
 #. Label of the tax_section (Section Break) field in DocType 'FBR Stock
 #. Statement Item'
 #: fbr_e_invoicing/api/fbr_notes.py:116
 #: fbr_e_invoicing/api/fbr_print_data.py:83
 #: fbr_e_invoicing/fbr_e_invoicing/custom/account.json:12
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:670
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:693
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_closing_detail/fbr_closing_detail.json:65
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration/fbr_goods_declaration.json:218
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration_item/fbr_goods_declaration_item.json:161
@@ -7970,8 +8532,9 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_adjustment/fbr_sales_tax_return_adjustment.json:53
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_arrear/fbr_sales_tax_return_arrear.json:20
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_line/fbr_sales_tax_return_line.json:67
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:174
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:232
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:205
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:275
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_input_tax_report/fbr_input_tax_report.py:57
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_input_tax_report/fbr_input_tax_report.py:91
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:106
@@ -8038,7 +8601,7 @@ msgstr ""
 
 #. Label of the custom_fbr_strn (Data) field in DocType 'Company'
 #: fbr_e_invoicing/api/fbr_letterhead.py:71
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:233
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:256
 msgid "Sales Tax Registration No (STRN)"
 msgstr ""
 
@@ -8052,7 +8615,10 @@ msgstr ""
 msgid "Sales Tax Registration Number (STRN). Printed on purchase orders and debit notes."
 msgstr ""
 
+#. Label of the custom_fbr_purchase_section (Section Break) field in DocType
+#. 'Purchase Invoice Item'
 #. Option for the 'What Is Due' (Select) field in DocType 'Tax Deadline'
+#: fbr_e_invoicing/fbr_e_invoicing/custom/purchase_invoice_item.json:11
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:177
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/tax_deadline/tax_deadline.json:47
 msgid "Sales Tax Return"
@@ -8062,7 +8628,7 @@ msgstr ""
 msgid "Sales Tax Return (Revised)"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:662
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:698
 #, python-brace-format
 msgid "Sales Tax Return for {0}"
 msgstr ""
@@ -8077,8 +8643,10 @@ msgid "Sales Tax Status"
 msgstr ""
 
 #. Option for the 'FBR Tax Type' (Select) field in DocType 'Account'
+#. Label of the sales_tax_withheld (Float) field in DocType 'FBR Scenario Test'
 #: fbr_e_invoicing/api/fbr_withheld_sales_tax.py:156
 #: fbr_e_invoicing/fbr_e_invoicing/custom/account.json:12
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:180
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_input_tax_report/fbr_input_tax_report.py:65
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:114
 #: fbr_e_invoicing/templates/includes/fbr_invoice.html:13
@@ -8106,7 +8674,7 @@ msgstr ""
 
 #. Label of the custom_fbr_withholding_section (Section Break) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:527
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:550
 msgid "Sales Tax Withheld from Suppliers"
 msgstr ""
 
@@ -8135,7 +8703,7 @@ msgstr ""
 
 #. Label of the custom_fbr_deadline_provincial (Check) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:682
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:705
 msgid "Sales Tax on Services of a Province"
 msgstr ""
 
@@ -8157,7 +8725,7 @@ msgid "Sales Tax: {0}"
 msgstr ""
 
 #. Label of the custom_fbr_sales_taxes (Select) field in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:194
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:217
 msgid "Sales Taxes on Invoices"
 msgstr ""
 
@@ -8165,7 +8733,7 @@ msgstr ""
 msgid "Sales changed after the daily closing"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:618
+#: fbr_e_invoicing/api/fbr_dashboard.py:619
 #, python-brace-format
 msgid "Sales differ from FBR's list: {0}"
 msgstr ""
@@ -8180,11 +8748,11 @@ msgstr ""
 msgid "Sales in Pakistan. Submit this annex and Annex-I by the 10th of the next month."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:617
+#: fbr_e_invoicing/api/fbr_dashboard.py:618
 msgid "Sales match FBR's list"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:619
+#: fbr_e_invoicing/api/fbr_dashboard.py:620
 msgid "Sales not compared with FBR's list yet"
 msgstr ""
 
@@ -8192,26 +8760,26 @@ msgstr ""
 msgid "Sales of steel were added or cancelled in this month after it was filled in."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:339
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:343
 #, python-brace-format
 msgid "Sales of {0}"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_precheck.py:143
+#: fbr_e_invoicing/api/fbr_precheck.py:221
 #, python-brace-format
 msgid "Sales tax charged is {0}, but {1} comes to {2} for {3} {4}"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_precheck.py:152
+#: fbr_e_invoicing/api/fbr_precheck.py:230
 #, python-brace-format
 msgid "Sales tax charged is {0}, but {1} of {2} is {3}"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_precheck.py:136
+#: fbr_e_invoicing/api/fbr_precheck.py:214
 msgid "Sales tax is charged on the value with FED. Use Validate with FBR to see whether it is accepted"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_validation.py:356
+#: fbr_e_invoicing/api/fbr_validation.py:363
 #, python-brace-format
 msgid "Sales tax is not charged in {0}, but the Item Tax Template or the FBR Rate has one, and FBR would be told about it. Add the sales tax to the taxes table, or choose another template."
 msgstr ""
@@ -8220,7 +8788,7 @@ msgstr ""
 msgid "Sales tax is not the rate times the value of the item. Check the Item Tax Template and the taxes table of the invoice."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_purchase.py:273
+#: fbr_e_invoicing/api/fbr_purchase.py:278
 #, python-brace-format
 msgid "Sales tax of {0} was not withheld, but the supplier is not an active taxpayer."
 msgstr ""
@@ -8234,12 +8802,12 @@ msgstr ""
 msgid "Sales tax withheld: {0}"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:596
+#: fbr_e_invoicing/api/fbr_dashboard.py:597
 #, python-brace-format
 msgid "Sales that FBR does not have: {0}"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:620
+#: fbr_e_invoicing/api/fbr_dashboard.py:621
 msgid "Sales were entered after the comparison with FBR's list"
 msgstr ""
 
@@ -8332,8 +8900,13 @@ msgid "Scenario"
 msgstr ""
 
 #. Label of the scenario_id (Data) field in DocType 'FBR Sale Type'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sale_type/fbr_sale_type.json:18
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sale_type/fbr_sale_type.json:30
 msgid "Scenario ID"
+msgstr ""
+
+#. Label of the schedule (Data) field in DocType 'FBR Provision'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:43
+msgid "Schedule or SRO"
 msgstr ""
 
 #. Label of the seal_section (Section Break) field in DocType 'FBR Closing'
@@ -8351,6 +8924,10 @@ msgstr ""
 #. Label of the record_count (Int) field in DocType 'FBR Closing'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_closing/fbr_closing.json:183
 msgid "Sealed Records"
+msgstr ""
+
+#: fbr_e_invoicing/public/js/fbr_provision.js:121
+msgid "Search"
 msgstr ""
 
 #. Label of the section (Select) field in DocType 'FBR Tax Deposit'
@@ -8375,11 +8952,16 @@ msgstr ""
 msgid "Section 148 of the Income Tax Ordinance"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:437
+#. Label of the sector (Select) field in DocType 'FBR Business Activity'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_business_activity/fbr_business_activity.json:24
+msgid "Sector"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:441
 msgid "Select All"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:482
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:486
 #, python-brace-format
 msgid "Select {0}"
 msgstr ""
@@ -8391,15 +8973,15 @@ msgstr ""
 msgid "Seller Province"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_precheck.py:34
+#: fbr_e_invoicing/api/fbr_precheck.py:49
 msgid "Seller address"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_precheck.py:33
+#: fbr_e_invoicing/api/fbr_precheck.py:48
 msgid "Seller name"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_precheck.py:35
+#: fbr_e_invoicing/api/fbr_precheck.py:50
 msgid "Seller province"
 msgstr ""
 
@@ -8409,6 +8991,7 @@ msgid "Send \"ATL {0}\" by SMS to 9966. Enter the answer as Filer Status, with t
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_queue/fbr_queue.js:43
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.js:62
 msgid "Send Again"
 msgstr ""
 
@@ -8429,12 +9012,17 @@ msgstr ""
 msgid "Send by WhatsApp"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:392
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.js:62
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test_list.js:66
+msgid "Send to the Sandbox"
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_dashboard.py:393
 #, python-brace-format
 msgid "Sending is paused and tried again in a few minutes. {0}"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:333
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:337
 msgid "Sent automatically"
 msgstr ""
 
@@ -8460,13 +9048,21 @@ msgstr ""
 msgid "Sent to FBR's test system."
 msgstr ""
 
+#. Description of the 'HS Codes in the Law' (Small Text) field in DocType 'FBR
+#. Provision'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:130
+msgid "Separated by commas. A chapter or heading, such as 31 or 87.03, stands for all codes that begin with it."
+msgstr ""
+
 #. Option for the 'Last Month of the Tax Year' (Select) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:649
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:672
 msgid "September"
 msgstr ""
 
+#. Label of the serial_no (Data) field in DocType 'FBR Provision'
 #: fbr_e_invoicing/api/fbr_documents.py:255
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:53
 msgid "Serial No"
 msgstr ""
 
@@ -8487,8 +9083,16 @@ msgstr ""
 msgid "Series"
 msgstr ""
 
+#. Option for the 'Business Activity' (Select) field in DocType 'FBR Business
+#. Activity'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_business_activity/fbr_business_activity.json:16
+msgid "Service Provider"
+msgstr ""
+
+#. Option for the 'Sector' (Select) field in DocType 'FBR Business Activity'
 #. Option for the 'Item Type' (Select) field in DocType 'FBR Stock Statement
 #. Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_business_activity/fbr_business_activity.json:25
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:98
 msgid "Services"
 msgstr ""
@@ -8502,7 +9106,7 @@ msgstr ""
 msgid "Set Off Against the Duty to Pay"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:572
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:576
 msgid "Set Up FBR Digital Invoicing"
 msgstr ""
 
@@ -8587,7 +9191,7 @@ msgstr ""
 
 #. Description of the 'Report Connection Failures From (Minutes)' (Int) field
 #. in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:472
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:495
 msgid "Shorter ones are only logged. The rule itself sets no minimum: 0 reports every failure."
 msgstr ""
 
@@ -8599,7 +9203,7 @@ msgstr ""
 msgid "Show"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:466
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:470
 msgid "Show All"
 msgstr ""
 
@@ -8642,7 +9246,7 @@ msgstr ""
 
 #. Label of the custom_fbr_signature_image (Attach Image) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:268
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:291
 msgid "Signature and Stamp"
 msgstr ""
 
@@ -8672,18 +9276,22 @@ msgstr ""
 #. Label of the custom_fbr_certificate_details (Data) field in DocType
 #. 'Company'
 #. Label of the signed_by (Data) field in DocType 'FBR Logs'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:420
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:443
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_logs/fbr_logs.json:181
 msgid "Signed By"
 msgstr ""
 
 #. Label of the custom_fbr_signing_certificate (Attach) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:389
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:412
 msgid "Signing Certificate"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:327
+#: fbr_e_invoicing/public/js/fbr_provision.js:10
+msgid "Similar Words"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:331
 #, python-brace-format
 msgid "Since {0}"
 msgstr ""
@@ -8698,7 +9306,7 @@ msgstr ""
 msgid "Site That Reports to FBR"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_software.py:42
+#: fbr_e_invoicing/api/fbr_software.py:47
 msgid "Software"
 msgstr ""
 
@@ -8709,8 +9317,8 @@ msgstr ""
 #. Label of the custom_fbr_software_registration_no (Data) field in DocType
 #. 'Company'
 #. Label of the software_registration_no (Data) field in DocType 'FBR Outlet'
-#: fbr_e_invoicing/api/fbr_software.py:49
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:245
+#: fbr_e_invoicing/api/fbr_software.py:54
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:268
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_outlet/fbr_outlet.json:101
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_outlet/fbr_outlet.py:61
 #: fbr_e_invoicing/templates/includes/fbr_closing.html:82
@@ -8719,10 +9327,6 @@ msgstr ""
 #: fbr_e_invoicing/templates/includes/fbr_receipt.html:125
 #: fbr_e_invoicing/templates/includes/fbr_signboard.html:25
 msgid "Software Registration No"
-msgstr ""
-
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:639
-msgid "Some of them have to be accepted before there is a Production Token. IRIS shows which ones. Print them as evidence for your licensed integrator."
 msgstr ""
 
 #. Option for the 'Item Type' (Select) field in DocType 'FBR Stock Statement
@@ -8763,6 +9367,7 @@ msgstr ""
 #. Label of the status (Select) field in DocType 'FBR Logs'
 #. Label of the status (Select) field in DocType 'FBR Outlet'
 #. Label of the status (Select) field in DocType 'FBR Queue'
+#. Label of the status (Select) field in DocType 'FBR Scenario Test'
 #. Label of the status (Select) field in DocType 'FBR Stock Transfer Note'
 #. Label of the status (Select) field in DocType 'Tax Deadline'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_comparison/fbr_comparison.json:213
@@ -8771,6 +9376,7 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_logs/fbr_logs.json:107
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_outlet/fbr_outlet.json:68
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_queue/fbr_queue.json:72
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:80
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_transfer_note/fbr_stock_transfer_note.json:99
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/tax_deadline/tax_deadline.json:85
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_stock_transfer_register/fbr_stock_transfer_register.py:70
@@ -8786,6 +9392,16 @@ msgstr ""
 #: fbr_e_invoicing/api/fbr_incident.py:283
 #, python-brace-format
 msgid "Status: {0}"
+msgstr ""
+
+#. Option for the 'Sector' (Select) field in DocType 'FBR Business Activity'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_business_activity/fbr_business_activity.json:25
+msgid "Steel"
+msgstr ""
+
+#. Option for the 'About' (Select) field in DocType 'FBR Provision'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:63
+msgid "Steel Sector"
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:41
@@ -8822,7 +9438,7 @@ msgstr ""
 msgid "Still Valid at FBR"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:572
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:576
 msgid "Still to Do"
 msgstr ""
 
@@ -8869,10 +9485,6 @@ msgstr ""
 #. Name of a role
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_transfer_note/fbr_stock_transfer_note.json:293
 msgid "Stock User"
-msgstr ""
-
-#: fbr_e_invoicing/api/fbr_setup.py:250
-msgid "Submit an invoice and post it to FBR's test system."
 msgstr ""
 
 #: fbr_e_invoicing/public/js/fbr_invoice.js:239
@@ -8967,7 +9579,7 @@ msgstr ""
 msgid "Supplier Invoice No"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_purchase.py:453
+#: fbr_e_invoicing/api/fbr_purchase.py:458
 msgid "Supplier Invoice No is missing."
 msgstr ""
 
@@ -8986,10 +9598,17 @@ msgstr ""
 msgid "Suppliers"
 msgstr ""
 
+#. Option for the 'Applies To' (Select) field in DocType 'FBR Provision'
 #. Label of the supplies_section (Section Break) field in DocType 'FBR Steel
 #. Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:82
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:314
 msgid "Supplies"
+msgstr ""
+
+#. Option for the 'Applies To' (Select) field in DocType 'FBR Provision'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:82
+msgid "Supplies and Imports"
 msgstr ""
 
 #. Label of the supplies (Table) field in DocType 'FBR Steel Statement'
@@ -9025,15 +9644,17 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_integrator/fbr_integrator.json:188
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_logs/fbr_logs.json:243
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_outlet/fbr_outlet.json:192
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:228
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_queue/fbr_queue.json:162
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sale_type/fbr_sale_type.json:31
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sale_type/fbr_sale_type.json:134
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:381
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:285
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:377
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:214
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_transfer_note/fbr_stock_transfer_note.json:308
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_tax_deposit/fbr_tax_deposit.json:185
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_withholding_certificate/fbr_withholding_certificate.json:264
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/hs_code/hs_code.json:45
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/hs_code/hs_code.json:58
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/province/province.json:27
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/tax_deadline/tax_deadline.json:186
 msgid "System Manager"
@@ -9079,7 +9700,7 @@ msgstr ""
 msgid "Tax Amount"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:204
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:274
 msgid "Tax Category"
 msgstr ""
 
@@ -9096,12 +9717,12 @@ msgstr ""
 
 #. Label of the custom_fbr_deadline_section (Section Break) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:596
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:582
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:619
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:586
 msgid "Tax Deadlines"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_setup.py:173
+#: fbr_e_invoicing/api/fbr_setup.py:174
 msgid "Tax ID"
 msgstr ""
 
@@ -9134,9 +9755,11 @@ msgstr ""
 msgid "Tax Return"
 msgstr ""
 
+#. Option for the 'About' (Select) field in DocType 'FBR Provision'
 #. Label of the details_section (Section Break) field in DocType 'FBR
 #. Withholding Certificate'
 #. Label of the tax (Currency) field in DocType 'FBR Withholding Certificate'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:63
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_withholding_certificate/fbr_withholding_certificate.json:127
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_withholding_statement/fbr_withholding_statement.py:109
 msgid "Tax Withheld"
@@ -9227,8 +9850,8 @@ msgstr ""
 msgid "Taxes Accepted by FBR"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:220
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:347
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:224
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:351
 msgid "Taxes This Month"
 msgstr ""
 
@@ -9241,13 +9864,18 @@ msgstr ""
 msgid "Taxpayers"
 msgstr ""
 
+#. Option for the 'Sector' (Select) field in DocType 'FBR Business Activity'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_business_activity/fbr_business_activity.json:25
+msgid "Telecom"
+msgstr ""
+
 #. Label of the notify_submitter (Check) field in DocType 'FBR E-Invoicing
 #. Setup'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_e_invoicing_setup/fbr_e_invoicing_setup.json:95
 msgid "Tell Users When Their Invoice Is Not Accepted"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:203
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:273
 msgid "Template"
 msgstr ""
 
@@ -9266,19 +9894,26 @@ msgstr ""
 msgid "Terms and Conditions"
 msgstr ""
 
+#. Group in FBR Sale Type's connections
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sale_type/fbr_sale_type.json:121
+msgid "Test"
+msgstr ""
+
+#. Label of the scenario_id (Data) field in DocType 'FBR Scenario Test'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:60
 #: fbr_e_invoicing/templates/includes/fbr_software_declaration.html:34
 msgid "Test Case"
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_setup.py:257
+msgid "Test Cases"
 msgstr ""
 
 #: fbr_e_invoicing/public/js/company.js:23
 msgid "Test Connection"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_setup.py:249
-msgid "Test Invoice"
-msgstr ""
-
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:273
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:277
 #: fbr_e_invoicing/public/js/company.js:61
 msgid "Testing"
 msgstr ""
@@ -9293,6 +9928,16 @@ msgstr ""
 msgid "Text Before the Token"
 msgstr ""
 
+#. Label of the source (Data) field in DocType 'FBR Provision'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:189
+msgid "Text of the Law"
+msgstr ""
+
+#. Option for the 'Sector' (Select) field in DocType 'FBR Business Activity'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_business_activity/fbr_business_activity.json:25
+msgid "Textile"
+msgstr ""
+
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_incident/fbr_incident.js:40
 msgid "The 24 hours to report this to FBR and the Commissioner are over. Report it now."
 msgstr ""
@@ -9305,17 +9950,17 @@ msgstr ""
 msgid "The CNIC of the driver has 13 digits."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_purchase.py:161
+#: fbr_e_invoicing/api/fbr_purchase.py:166
 #, python-brace-format
 msgid "The FBR Invoice Number belongs to the NTN or CNIC {0}, but the supplier has {1}."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_purchase.py:166
+#: fbr_e_invoicing/api/fbr_purchase.py:171
 #, python-brace-format
 msgid "The FBR Invoice Number is on {0} as well."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_purchase.py:158
+#: fbr_e_invoicing/api/fbr_purchase.py:163
 msgid "The FBR Invoice Number is one of your own Company."
 msgstr ""
 
@@ -9334,20 +9979,25 @@ msgstr ""
 msgid "The Goods Declaration does not say which Item these are, so they count as used: {0}. Lower what was used if some of it is left."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:111
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:139
 msgid "The HS Code must look like 0000.0000."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:526
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:530
 #, python-brace-format
 msgid "The Last {0} Days"
+msgstr ""
+
+#. Group in FBR Sale Type's connections
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sale_type/fbr_sale_type.json:106
+msgid "The Law"
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:83
 msgid "The Limit on Input Tax is a percentage."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_setup.py:174
+#: fbr_e_invoicing/api/fbr_setup.py:175
 msgid "The NTN or CNIC the Company is registered with."
 msgstr ""
 
@@ -9359,7 +10009,7 @@ msgstr ""
 msgid "The Production Token is still missing. Until it is entered, sales wait in the FBR Queue."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_purchase.py:451
+#: fbr_e_invoicing/api/fbr_purchase.py:456
 msgid "The Tax ID of the supplier is not an NTN or CNIC."
 msgstr ""
 
@@ -9368,7 +10018,7 @@ msgstr ""
 msgid "The advance of {0} is more than the total of Sales Order {1}."
 msgstr ""
 
-#: fbr_e_invoicing/api/build_fbr_payload.py:177
+#: fbr_e_invoicing/api/build_fbr_payload.py:179
 #, python-brace-format
 msgid "The advance receipt invoice {0} has no FBR Invoice Number. Post it to FBR first."
 msgstr ""
@@ -9390,6 +10040,10 @@ msgstr ""
 #: fbr_e_invoicing/public/js/fbr_actions.js:148
 #, python-brace-format
 msgid "The answers to the last attempts for {0} invoices were lost. Look up each of them in IRIS first. For those that are there, use Record FBR Invoice Number. Sent again, they would be reported twice."
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:645
+msgid "The app sends FBR's own examples, so there is nothing to enter."
 msgstr ""
 
 #: fbr_e_invoicing/utils.py:147
@@ -9415,7 +10069,7 @@ msgid "The certificate confirms that the tax was deposited. Enter an FBR Tax Dep
 msgstr ""
 
 #. Description of the 'Signing Certificate' (Attach) field in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:391
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:414
 msgid "The company's .p12 or .pfx file, attached as a private file."
 msgstr ""
 
@@ -9423,7 +10077,7 @@ msgstr ""
 msgid "The currencies of the payment and the Sales Order do not match."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_precheck.py:44
+#: fbr_e_invoicing/api/fbr_precheck.py:59
 msgid "The customer has no address, so FBR gets the province instead"
 msgstr ""
 
@@ -9431,11 +10085,11 @@ msgstr ""
 msgid "The customer has the same tax number as the Company."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_validation.py:387
+#: fbr_e_invoicing/api/fbr_validation.py:395
 msgid "The customer is not on the Active Taxpayers List. Further Tax is usually due."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_validation.py:400
+#: fbr_e_invoicing/api/fbr_validation.py:408
 #, python-brace-format
 msgid "The customer withholds {0} of the sales tax. FBR can only be told that all or nothing of it is withheld, so it is told {1}. The printed invoice shows the amount."
 msgstr ""
@@ -9448,7 +10102,7 @@ msgstr ""
 msgid "The date at FBR must be between the creation of the invoice and now."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:466
+#: fbr_e_invoicing/api/fbr_dashboard.py:467
 #, python-brace-format
 msgid "The days since {0} are not closed. If that does not happen tonight either, look into the Error Log."
 msgstr ""
@@ -9463,7 +10117,7 @@ msgstr ""
 msgid "The deposit is too low: {0} of this tax is missing."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_precheck.py:104
+#: fbr_e_invoicing/api/fbr_precheck.py:182
 msgid "The discount is higher than the price without sales tax, which is due on the retail price"
 msgstr ""
 
@@ -9516,7 +10170,7 @@ msgstr ""
 msgid "The invoice data is unchanged since {0} signed it."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_validation.py:138
+#: fbr_e_invoicing/api/fbr_validation.py:137
 #, python-brace-format
 msgid "The invoice is dated today, but the exchange rate {0} was entered for {1}. FBR gets the value in {2} at this rate."
 msgstr ""
@@ -9525,7 +10179,7 @@ msgstr ""
 msgid "The invoice is no longer submitted."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_purchase.py:456
+#: fbr_e_invoicing/api/fbr_purchase.py:461
 #, python-brace-format
 msgid "The invoice is older than {0} tax periods."
 msgstr ""
@@ -9547,12 +10201,22 @@ msgstr ""
 msgid "The last FBR Stock Statement is that of {0}. What was bought and used in between is missing."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:437
+#. Description of the 'Usual HS Codes' (Small Text) field in DocType 'FBR
+#. Provision'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:141
+msgid "The law names none here. These are where such goods are usually found in the tariff, and help to find this provision."
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:73
+msgid "The law names none of these items under another Sale Type."
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_dashboard.py:438
 #, python-brace-format
 msgid "The licence of {0} ended on {1}. You have 90 days to move to another licensed integrator."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:439
+#: fbr_e_invoicing/api/fbr_dashboard.py:440
 #, python-brace-format
 msgid "The licence of {0} ends on {1}. Ask whether FBR has renewed it."
 msgstr ""
@@ -9581,12 +10245,12 @@ msgstr ""
 msgid "The number does not belong to this seller: it has to start with {0}."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_validation.py:481
+#: fbr_e_invoicing/api/fbr_validation.py:489
 #, python-brace-format
 msgid "The original invoice is older than {0} days. FBR rejects such notes unless the Commissioner has extended the period."
 msgstr ""
 
-#: fbr_e_invoicing/api/build_fbr_payload.py:171
+#: fbr_e_invoicing/api/build_fbr_payload.py:173
 #, python-brace-format
 msgid "The original invoice {0} has no FBR Invoice Number. Post it to FBR first."
 msgstr ""
@@ -9599,7 +10263,7 @@ msgstr ""
 msgid "The print formats are in use."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_setup.py:181
+#: fbr_e_invoicing/api/fbr_setup.py:182
 msgid "The province the Company sells from."
 msgstr ""
 
@@ -9642,7 +10306,7 @@ msgstr ""
 msgid "The sales tax of a month is paid by the 15th of the next one, rule 18 of the Sales Tax Rules."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:386
+#: fbr_e_invoicing/api/fbr_dashboard.py:387
 msgid "The scheduler of this site is off: nothing is sent again and no failure is noticed."
 msgstr ""
 
@@ -9667,12 +10331,12 @@ msgstr ""
 msgid "The signing certificate expired on {0}."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:453
+#: fbr_e_invoicing/api/fbr_dashboard.py:454
 #, python-brace-format
 msgid "The signing certificate expired on {0}. Invoices are reported without a signature."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:459
+#: fbr_e_invoicing/api/fbr_dashboard.py:460
 #, python-brace-format
 msgid "The signing certificate expires on {0}."
 msgstr ""
@@ -9685,7 +10349,7 @@ msgstr ""
 msgid "The signing certificate needs an RSA or EC private key."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:216
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:286
 #, python-brace-format, python-format
 msgid "The standard rate on services in {0} is {1}% since {2}, no longer {3}%."
 msgstr ""
@@ -9699,7 +10363,7 @@ msgstr ""
 msgid "The statement of a quarter is filed by the 20th after it, section 165 of the Income Tax Ordinance."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_purchase.py:468
+#: fbr_e_invoicing/api/fbr_purchase.py:473
 msgid "The supplier has cancelled the invoice at FBR."
 msgstr ""
 
@@ -9707,7 +10371,7 @@ msgstr ""
 msgid "The supplier has cancelled this invoice at FBR: its input tax cannot be claimed."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_purchase.py:449
+#: fbr_e_invoicing/api/fbr_purchase.py:454
 msgid "The supplier has no NTN or CNIC."
 msgstr ""
 
@@ -9715,15 +10379,15 @@ msgstr ""
 msgid "The supplier has not reported this invoice to FBR. Ask for it before you claim the input tax."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_purchase.py:462
+#: fbr_e_invoicing/api/fbr_purchase.py:467
 msgid "The supplier is not on the Active Taxpayers List for sales tax."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_purchase.py:464
+#: fbr_e_invoicing/api/fbr_purchase.py:469
 msgid "The supplier is not registered for sales tax."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_purchase.py:460
+#: fbr_e_invoicing/api/fbr_purchase.py:465
 msgid "The supplier's FBR Invoice Number is missing."
 msgstr ""
 
@@ -9735,11 +10399,11 @@ msgstr ""
 msgid "The tax is calculated from the FBR Retail Price. Correct it on the item, then cancel the invoice, amend it and correct the price in its row as well."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:185
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:255
 msgid "The tax number is not an NTN with 7 or a CNIC with 13 characters."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:189
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:259
 msgid "The tax number is the one of the Company."
 msgstr ""
 
@@ -9747,16 +10411,16 @@ msgstr ""
 msgid "The token does not belong to the seller. Check the Tax ID and the token of the Company."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_setup.py:243
+#: fbr_e_invoicing/api/fbr_setup.py:244
 msgid "The top of every FBR print shows the logo, address, phone, NTN and STRN."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_setup.py:239
+#: fbr_e_invoicing/api/fbr_setup.py:240
 #, python-brace-format
 msgid "The top of every FBR print shows who it is from. Still missing on the Company: {0}."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_precheck.py:106
+#: fbr_e_invoicing/api/fbr_precheck.py:184
 msgid "The value is negative. Enter a discount as a discount, not as an item"
 msgstr ""
 
@@ -9764,11 +10428,11 @@ msgstr ""
 msgid "The warehouse has not acknowledged yet what has arrived."
 msgstr ""
 
-#: fbr_e_invoicing/api/build_fbr_payload.py:156
+#: fbr_e_invoicing/api/build_fbr_payload.py:158
 msgid "The whole value was already reported on advance receipt invoices, so there is nothing left to send to FBR."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:464
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:468
 #, python-brace-format
 msgid "The {0} most urgent of {1}."
 msgstr ""
@@ -9798,7 +10462,7 @@ msgstr ""
 msgid "There is no Company in Pakistan."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:239
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:243
 msgid "There is no Company yet."
 msgstr ""
 
@@ -9828,7 +10492,7 @@ msgstr ""
 msgid "There is nothing to certify, or everybody has a certificate already."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:56
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:71
 msgid "There is nothing to check."
 msgstr ""
 
@@ -9846,11 +10510,15 @@ msgstr ""
 msgid "These advance receipt invoices are not taken off this invoice: {0}"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:88
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:646
+msgid "These are all of them. Choose the Business Activity on the FBR tab of the Company, and only those that FBR wants to see are left."
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:107
 msgid "These are changed one at a time. Open the one that you want to correct."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:283
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:287
 msgid "These are tests. What FBR's test system accepts is not a tax invoice."
 msgstr ""
 
@@ -9859,7 +10527,12 @@ msgstr ""
 msgid "These are the first {0}. Correct them and compare again to see the others."
 msgstr ""
 
-#: fbr_e_invoicing/public/js/item.js:27
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:122
+#, python-brace-format
+msgid "These are the values of {0}. Read its conditions first."
+msgstr ""
+
+#: fbr_e_invoicing/public/js/item.js:36
 #, python-brace-format
 msgid "These are the {0} oldest of {1}. Do the same again for the others."
 msgstr ""
@@ -9879,6 +10552,10 @@ msgstr ""
 
 #: fbr_e_invoicing/public/js/fbr_actions.js:155
 msgid "They Are Not in IRIS, Send Again"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:651
+msgid "They are being sent to FBR's test system."
 msgstr ""
 
 #: fbr_e_invoicing/api/fbr_notes.py:50
@@ -9908,7 +10585,7 @@ msgstr ""
 msgid "This invoice already has the FBR Invoice Number {0}."
 msgstr ""
 
-#: fbr_e_invoicing/api/build_fbr_payload.py:148
+#: fbr_e_invoicing/api/build_fbr_payload.py:150
 msgid "This invoice consolidates POS Invoices that are reported to FBR individually."
 msgstr ""
 
@@ -9987,6 +10664,14 @@ msgstr ""
 msgid "This period was already closed: {0}"
 msgstr ""
 
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.py:40
+msgid "This provision comes with the app, which renews it with each update. Tick Do Not Suggest and add one of your own with the text that you need."
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.py:66
+msgid "This provision comes with the app, which would add it again. Tick Do Not Suggest if it does not concern you."
+msgstr ""
+
 #: fbr_e_invoicing/api/fbr_encryption.py:47
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_logs/fbr_logs.js:10
 msgid "This record cannot be decrypted. Either it was changed, or the encryption_key in site_config.json is not the one it was stored with."
@@ -10018,7 +10703,7 @@ msgstr ""
 msgid "Tick the ones that FBR shall be asked about first."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:93
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:112
 msgid "Tick the rows to fill in first."
 msgstr ""
 
@@ -10108,7 +10793,7 @@ msgstr ""
 msgid "To: Federal Board of Revenue, and the Commissioner Inland Revenue concerned"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:617
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:621
 msgid "Today"
 msgstr ""
 
@@ -10118,7 +10803,7 @@ msgstr ""
 msgid "Token and Answer"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:618
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:622
 msgid "Tomorrow"
 msgstr ""
 
@@ -10170,11 +10855,11 @@ msgstr ""
 msgid "Transporter"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:144
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:148
 msgid "Try Again"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:585
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:589
 msgid "Turn It On"
 msgstr ""
 
@@ -10186,7 +10871,7 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_incident/fbr_incident.json:63
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_incident/fbr_incident.py:33
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_arrear/fbr_sales_tax_return_arrear.json:29
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:202
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:272
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_invoice_status/fbr_invoice_status.py:42
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:88
 #: fbr_e_invoicing/templates/includes/fbr_failure_report.html:27
@@ -10204,13 +10889,13 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_transfer_note_item/fbr_stock_transfer_note_item.json:59
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:101
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_stock_transfer_register/fbr_stock_transfer_register.py:83
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:399
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:419
 #: fbr_e_invoicing/templates/includes/fbr_stock_transfer_note.html:28
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:437
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:459
 msgid "UOM"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_precheck.py:101
+#: fbr_e_invoicing/api/fbr_precheck.py:179
 msgid "UOM is missing"
 msgstr ""
 
@@ -10220,12 +10905,13 @@ msgid "UOM name FBR expects. Blank: matched by name."
 msgstr ""
 
 #. Description of the 'FBR UOM' (Small Text) field in DocType 'HS Code'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/hs_code/hs_code.json:29
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/hs_code/hs_code.json:31
 msgid "UOMs FBR accepts for this HS Code, one per line. Fetched when an invoice is posted."
 msgstr ""
 
-#: fbr_e_invoicing/api/build_fbr_payload.py:353
-msgid "Unable to resolve Scenario ID for Sandbox Testing mode. Please configure a valid FBR Sale Type."
+#. Label of the uom (Data) field in DocType 'FBR Scenario Test'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:139
+msgid "Unit"
 msgstr ""
 
 #: fbr_e_invoicing/templates/includes/fbr_invoice.html:84
@@ -10238,22 +10924,25 @@ msgstr ""
 msgid "Units (kWh)"
 msgstr ""
 
-#: fbr_e_invoicing/master_data.py:246
+#: fbr_e_invoicing/master_data.py:235
 #, python-brace-format
 msgid "Units: {0} at FBR, {1} added, {2} enabled."
 msgstr ""
 
 #. Option for the 'FBR Registration' (Select) field in DocType 'Customer'
+#. Option for the 'FBR Registration' (Select) field in DocType 'FBR Scenario
+#. Test'
 #: fbr_e_invoicing/fbr_e_invoicing/custom/customer.json:64
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:242
 msgid "Unregistered"
 msgstr ""
 
-#: fbr_e_invoicing/api/build_fbr_payload.py:94
-#: fbr_e_invoicing/api/build_fbr_payload.py:304
+#: fbr_e_invoicing/api/build_fbr_payload.py:96
+#: fbr_e_invoicing/api/build_fbr_payload.py:305
 #: fbr_e_invoicing/api/fbr_correction.py:163
 #: fbr_e_invoicing/api/fbr_correction.py:187
 #: fbr_e_invoicing/api/fbr_share.py:28 fbr_e_invoicing/api/fbr_status.py:168
-#: fbr_e_invoicing/api/fbr_validation.py:320
+#: fbr_e_invoicing/api/fbr_validation.py:327
 #, python-brace-format
 msgid "Unsupported document type for FBR: {0}"
 msgstr ""
@@ -10274,12 +10963,20 @@ msgstr ""
 msgid "Update"
 msgstr ""
 
+#: fbr_e_invoicing/public/js/fbr_provision.js:38
+msgid "Use"
+msgstr ""
+
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:55
 msgid "Use Calculate Again."
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_invoice_status/fbr_invoice_status.py:141
 msgid "Use Create > Advance Receipt Invoice on the payment."
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.js:59
+msgid "Use FBR's Example"
 msgstr ""
 
 #: fbr_e_invoicing/public/js/fbr_monthly.js:38
@@ -10292,6 +10989,11 @@ msgstr ""
 
 #: fbr_e_invoicing/public/js/fbr_rate.js:88
 msgid "Use These"
+msgstr ""
+
+#. Group in FBR Sale Type's connections
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sale_type/fbr_sale_type.json:111
+msgid "Used On"
 msgstr ""
 
 #. Label of the tax_on_exempt (Currency) field in DocType 'FBR Stock Statement'
@@ -10329,6 +11031,15 @@ msgstr ""
 msgid "Used for zero-rated supplies and exports"
 msgstr ""
 
+#. Label of the likely_hs_codes (Small Text) field in DocType 'FBR Provision'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:140
+msgid "Usual HS Codes"
+msgstr ""
+
+#: fbr_e_invoicing/public/js/fbr_provision.js:9
+msgid "Usual for the HS Code"
+msgstr ""
+
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/tax_deadline/tax_deadline.js:24
 msgid "Usually by the 15th of the next month. Some provinces have other dates for some services."
 msgstr ""
@@ -10350,11 +11061,22 @@ msgstr ""
 msgid "Valid"
 msgstr ""
 
+#. Label of the valid_from (Date) field in DocType 'FBR Provision'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:201
+msgid "Valid From"
+msgstr ""
+
 #. Label of the custom_fbr_certificate_valid_until (Date) field in DocType
 #. 'Company'
+#. Label of the valid_until (Date) field in DocType 'FBR Provision'
 #: fbr_e_invoicing/api/fbr_documents.py:153
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:432
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:455
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:207
 msgid "Valid Until"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.py:28
+msgid "Valid Until cannot be before Valid From."
 msgstr ""
 
 #: fbr_e_invoicing/public/js/fbr_invoice.js:87
@@ -10438,7 +11160,9 @@ msgid "Value Excl. Sales Tax"
 msgstr ""
 
 #. Label of the value (Currency) field in DocType 'FBR Advance Adjustment'
+#. Label of the value (Float) field in DocType 'FBR Scenario Test'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_advance_adjustment/fbr_advance_adjustment.json:36
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:162
 #: fbr_e_invoicing/templates/includes/fbr_debit_note.html:34
 #: fbr_e_invoicing/templates/includes/fbr_invoice.html:85
 #: fbr_e_invoicing/templates/includes/fbr_invoice.html:173
@@ -10538,8 +11262,8 @@ msgstr ""
 msgid "Waiting over {0} Hours"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:218
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:331
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:222
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:335
 #: fbr_e_invoicing/public/js/fbr_invoice.js:314
 msgid "Waiting to Be Sent"
 msgstr ""
@@ -10581,6 +11305,11 @@ msgstr ""
 msgid "What ERPNext Cannot Know"
 msgstr ""
 
+#. Description of a DocType
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sale_type/fbr_sale_type.json:6
+msgid "What FBR distinguishes on invoices, and what each of them needs"
+msgstr ""
+
 #. Description of the 'Scenario' (Data) field in DocType 'FBR Logs'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_logs/fbr_logs.json:92
 msgid "What FBR's test system was asked to check."
@@ -10599,7 +11328,7 @@ msgstr ""
 msgid "What Is Due"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:65
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:82
 msgid "What Is Missing"
 msgstr ""
 
@@ -10607,10 +11336,30 @@ msgstr ""
 msgid "What Is Sent to FBR"
 msgstr ""
 
+#. Label of the title (Data) field in DocType 'FBR Scenario Test'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:68
+msgid "What Is Tested"
+msgstr ""
+
+#. Label of the description (Small Text) field in DocType 'FBR Sale Type'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sale_type/fbr_sale_type.json:76
+msgid "What It Is For"
+msgstr ""
+
+#. Label of the text_section (Section Break) field in DocType 'FBR Provision'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:103
+msgid "What It Says"
+msgstr ""
+
 #. Label of the items_section (Section Break) field in DocType 'FBR Stock
 #. Statement'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:167
 msgid "What Was Bought, and What It Was Used For"
+msgstr ""
+
+#. Group in FBR Scenario Test's connections
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.json:272
+msgid "What Was Sent"
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:150
@@ -10624,7 +11373,7 @@ msgstr ""
 
 #. Description of the 'Account for Sales Tax on Services Withheld' (Link) field
 #. in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:573
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:596
 msgid "What is owed to a province instead of FBR."
 msgstr ""
 
@@ -10634,6 +11383,19 @@ msgstr ""
 msgid "What replaces https://gw.fbr.gov.pk in FBR's addresses for HS Codes, units, rates and the status of a taxpayer. Leave it empty if the integrator does not pass on such questions."
 msgstr ""
 
+#: fbr_e_invoicing/api/fbr_setup.py:251
+msgid "What the Company does, as chosen in IRIS. It decides which test cases FBR wants to see."
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:168
+msgid "What the Law Says"
+msgstr ""
+
+#. Label of the provisions_section (Section Break) field in DocType 'HS Code'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/hs_code/hs_code.json:40
+msgid "What the Law Says About These Goods"
+msgstr ""
+
 #. Description of the 'FBR Tax Type' (Select) field in DocType 'Account'
 #: fbr_e_invoicing/fbr_e_invoicing/custom/account.json:15
 msgid "What the app takes this tax for, in what it reports to FBR and in the sales tax return. Blank: decided from the account name. Sales Tax on Services is that of a province, POS Service Fee the Rs 1 that integrated retailers collect with each invoice."
@@ -10641,7 +11403,7 @@ msgstr ""
 
 #. Description of the 'Print Balance of the Customer' (Check) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:312
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:335
 msgid "What the customer owes altogether on the day of printing, on Sales Invoices and payment receipts."
 msgstr ""
 
@@ -10660,6 +11422,11 @@ msgstr ""
 msgid "What the invoices are paid with altogether"
 msgstr ""
 
+#. Description of a DocType
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:6
+msgid "What the schedules of the Sales Tax Act, SROs and excise law say about goods and services"
+msgstr ""
+
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_input_tax_report/fbr_input_tax_report.py:55
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_withholding_statement/fbr_withholding_statement.py:89
 msgid "What to Check"
@@ -10675,8 +11442,18 @@ msgstr ""
 msgid "What to Do"
 msgstr ""
 
+#. Label of the what_to_fill_in (Small Text) field in DocType 'FBR Sale Type'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sale_type/fbr_sale_type.json:83
+#: fbr_e_invoicing/public/js/fbr_provision.js:166
+msgid "What to Fill In"
+msgstr ""
+
 #: fbr_e_invoicing/public/js/fbr_party.js:105
 msgid "What to do:"
+msgstr ""
+
+#: fbr_e_invoicing/public/js/fbr_provision.js:173
+msgid "What to fill in, and the law"
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:165
@@ -10691,12 +11468,12 @@ msgstr ""
 msgid "What was withheld has changed since. Click Update on a draft. Cancel and amend what has been submitted."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_setup.py:169
+#: fbr_e_invoicing/api/fbr_setup.py:170
 #, python-brace-format
 msgid "What you print has to show FBR's logo and QR code. Open {0} and click Choose Print Formats."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_setup.py:161
+#: fbr_e_invoicing/api/fbr_setup.py:162
 #, python-brace-format
 msgid "What {0} gave you to send invoices with."
 msgstr ""
@@ -10711,6 +11488,11 @@ msgstr ""
 #. Integrator'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_integrator/fbr_integrator.json:83
 msgid "Where Invoices Are Sent"
+msgstr ""
+
+#. Label of the law_section (Section Break) field in DocType 'FBR Provision'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.json:178
+msgid "Where It Is Written"
 msgstr ""
 
 #. Description of the 'Province' (Link) field in DocType 'FBR Outlet'
@@ -10739,7 +11521,7 @@ msgstr ""
 
 #. Description of the 'Sales Tax Withheld from Suppliers' (Section Break) field
 #. in DocType 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:529
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:552
 #, python-format
 msgid "Who buys goods from somebody who is not on FBR's Active Taxpayers List keeps back 5% of their value and pays it with the sales tax return (Eleventh Schedule of the Sales Tax Act). Since the Finance Act, 2026 this is also asked of individuals and AOPs."
 msgstr ""
@@ -10753,6 +11535,17 @@ msgstr ""
 #. Invoice'
 #: fbr_e_invoicing/fbr_e_invoicing/custom/purchase_invoice.json:60
 msgid "Whole Sales Tax"
+msgstr ""
+
+#. Option for the 'Sector' (Select) field in DocType 'FBR Business Activity'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_business_activity/fbr_business_activity.json:25
+msgid "Wholesale / Retails"
+msgstr ""
+
+#. Option for the 'Business Activity' (Select) field in DocType 'FBR Business
+#. Activity'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_business_activity/fbr_business_activity.json:16
+msgid "Wholesaler"
 msgstr ""
 
 #. Label of the no_report_reason (Small Text) field in DocType 'FBR Incident'
@@ -10798,7 +11591,7 @@ msgstr ""
 
 #. Label of the custom_fbr_deadline_withholding (Check) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:694
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:717
 msgid "Withheld Income Tax"
 msgstr ""
 
@@ -10836,7 +11629,7 @@ msgstr ""
 
 #. Label of the custom_fbr_withhold_sales_tax (Check) field in DocType
 #. 'Company'
-#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:538
+#: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:561
 msgid "Withhold Sales Tax from Suppliers"
 msgstr ""
 
@@ -10878,6 +11671,10 @@ msgstr ""
 msgid "Without sales tax"
 msgstr ""
 
+#: fbr_e_invoicing/public/js/fbr_provision.js:115
+msgid "Words That Describe the Goods or Service"
+msgstr ""
+
 #. Label of the restored_on (Datetime) field in DocType 'FBR Incident'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_incident/fbr_incident.json:108
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_incident/fbr_incident.py:37
@@ -10909,15 +11706,15 @@ msgstr ""
 msgid "Your bank, or what you owe to the clearing agent"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:208
+#: fbr_e_invoicing/api/fbr_dashboard.py:209
 msgid "Your roles do not let you open the FBR Dashboard."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:401
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:405
 msgid "Your roles do not let you read invoices."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:45
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:60
 #, python-brace-format
 msgid "Your roles do not let you read {0}."
 msgstr ""
@@ -10928,7 +11725,7 @@ msgstr ""
 msgid "Zero-Rated"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_precheck.py:166
+#: fbr_e_invoicing/api/fbr_precheck.py:244
 #, python-format
 msgid "Zero-rated goods must have a 0% rate"
 msgstr ""
@@ -10958,7 +11755,7 @@ msgstr ""
 msgid "deducted from"
 msgstr ""
 
-#: fbr_e_invoicing/pakistan_tax_setup.py:136
+#: fbr_e_invoicing/pakistan_tax_setup.py:133
 msgid "doctype"
 msgstr ""
 
@@ -10988,23 +11785,23 @@ msgstr ""
 msgid "holder of CNIC No."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_client.py:246
+#: fbr_e_invoicing/api/fbr_client.py:250
 msgid "it did not answer in time"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_client.py:256
+#: fbr_e_invoicing/api/fbr_client.py:260
 msgid "it refused the connection"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_client.py:253
+#: fbr_e_invoicing/api/fbr_client.py:257
 msgid "its address was not found, so this server may be offline"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:217
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:287
 msgid "label"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_client.py:248
+#: fbr_e_invoicing/api/fbr_client.py:252
 msgid "no secure connection was possible"
 msgstr ""
 
@@ -11043,7 +11840,7 @@ msgstr ""
 msgid "price per unit {0}"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_validation.py:411
+#: fbr_e_invoicing/api/fbr_validation.py:419
 #, python-brace-format
 msgid "row {0} ({1})"
 msgstr ""
@@ -11053,15 +11850,15 @@ msgstr ""
 msgid "serial"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_client.py:257 fbr_e_invoicing/api/fbr_client.py:258
+#: fbr_e_invoicing/api/fbr_client.py:261 fbr_e_invoicing/api/fbr_client.py:262
 msgid "the connection broke off"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_client.py:250
+#: fbr_e_invoicing/api/fbr_client.py:254
 msgid "the proxy server did not let the connection through"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_client.py:254 fbr_e_invoicing/api/fbr_client.py:255
+#: fbr_e_invoicing/api/fbr_client.py:258 fbr_e_invoicing/api/fbr_client.py:259
 msgid "this server is offline"
 msgstr ""
 
@@ -11094,17 +11891,17 @@ msgstr ""
 msgid "{0} Not Sent"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:501
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:505
 #, python-brace-format
 msgid "{0} Not in IRIS, Send Again"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_setup.py:208
+#: fbr_e_invoicing/api/fbr_setup.py:209
 #, python-brace-format
 msgid "{0} Token"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_client.py:306
+#: fbr_e_invoicing/api/fbr_client.py:310
 #, python-brace-format
 msgid "{0} accepts the {1} token. It answered in {2} seconds."
 msgstr ""
@@ -11130,12 +11927,12 @@ msgstr ""
 msgid "{0} and {1} more"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_client.py:303
+#: fbr_e_invoicing/api/fbr_client.py:307
 #, python-brace-format
 msgid "{0} answered with HTTP {1}."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_client.py:163
+#: fbr_e_invoicing/api/fbr_client.py:167
 #, python-brace-format
 msgid "{0} answered with HTTP {1}. {2}"
 msgstr ""
@@ -11162,7 +11959,7 @@ msgstr ""
 msgid "{0} changed from {1} to {2}."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_client.py:122 fbr_e_invoicing/api/fbr_client.py:299
+#: fbr_e_invoicing/api/fbr_client.py:126 fbr_e_invoicing/api/fbr_client.py:303
 #, python-brace-format
 msgid "{0} could not be reached: {1}"
 msgstr ""
@@ -11187,22 +11984,27 @@ msgstr ""
 msgid "{0} does not pass on questions to FBR: it has no Address for Lookups."
 msgstr ""
 
+#: fbr_e_invoicing/api/fbr_precheck.py:157
+#, python-brace-format
+msgid "{0} ended on {1}. FBR > Find Sale Type on the Item shows what applies now"
+msgstr ""
+
 #: fbr_e_invoicing/api/fbr_withholding.py:121
 #, python-brace-format
 msgid "{0} has a CNIC and no NTN, so this is probably a person. Then choose Individual as the Supplier Type: more income tax is withheld from people than from companies."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_validation.py:253
+#: fbr_e_invoicing/api/fbr_validation.py:252
 #, python-brace-format
 msgid "{0} has no account for Further Tax. Use Create Missing Accounts and Templates on FBR E-Invoicing Setup, or choose Further Tax as the FBR Tax Type of an account."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_client.py:295
+#: fbr_e_invoicing/api/fbr_client.py:299
 #, python-brace-format
 msgid "{0} has no address for a question. The next invoice shows whether it works."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_client.py:97
+#: fbr_e_invoicing/api/fbr_client.py:101
 #, python-brace-format
 msgid "{0} has no address that only checks an invoice, so it was not sent."
 msgstr ""
@@ -11232,12 +12034,12 @@ msgstr ""
 msgid "{0} in FBR's portal: {1}"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:542
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:546
 #, python-brace-format
 msgid "{0} invoices accepted by FBR, {1} not at FBR"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:268
+#: fbr_e_invoicing/api/fbr_dashboard.py:269
 #, python-brace-format
 msgid "{0} invoices are older than 24 hours and not at FBR. FBR wants them within 24 hours after the connection is back."
 msgstr ""
@@ -11277,12 +12079,12 @@ msgstr ""
 msgid "{0} is charged on all items. Look at the taxes before you submit."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:374
+#: fbr_e_invoicing/api/fbr_dashboard.py:375
 #, python-brace-format
 msgid "{0} is left out here: your roles do not let you read it."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_precheck.py:40
+#: fbr_e_invoicing/api/fbr_precheck.py:55
 #, python-brace-format
 msgid "{0} is missing"
 msgstr ""
@@ -11292,7 +12094,7 @@ msgstr ""
 msgid "{0} is no NTN or CNIC."
 msgstr ""
 
-#: fbr_e_invoicing/pakistan_tax_setup.py:52
+#: fbr_e_invoicing/pakistan_tax_setup.py:53
 #, python-brace-format
 msgid "{0} is not a Company in Pakistan."
 msgstr ""
@@ -11302,7 +12104,7 @@ msgstr ""
 msgid "{0} is not a submitted advance receipt invoice for the same customer, company and currency."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_withheld_sales_tax.py:275
+#: fbr_e_invoicing/api/fbr_withheld_sales_tax.py:280
 #, python-brace-format, python-format
 msgid "{0} is not an active taxpayer: 5% of the value of the goods is kept back for FBR."
 msgstr ""
@@ -11358,9 +12160,14 @@ msgstr ""
 msgid "{0} of value addition tax would be carried forward, but only {1} of credit is left. Row {2} cannot have more than that."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:643
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:667
 #, python-brace-format
 msgid "{0} of {1} accepted"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:666
+#, python-brace-format
+msgid "{0} of {1} accepted, {2} rejected"
 msgstr ""
 
 #: fbr_e_invoicing/public/js/fbr_ui.js:109
@@ -11368,12 +12175,17 @@ msgstr ""
 msgid "{0} of {1} steps are done."
 msgstr ""
 
+#: fbr_e_invoicing/api/fbr_precheck.py:162
+#, python-brace-format
+msgid "{0} only applies from {1} on. FBR > Find Sale Type shows what applies now"
+msgstr ""
+
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_transfer_note/fbr_stock_transfer_note.py:72
 #, python-brace-format
 msgid "{0} only stands for goods on the road. Choose the warehouse where they arrive."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_client.py:161
+#: fbr_e_invoicing/api/fbr_client.py:165
 #, python-brace-format
 msgid "{0} refused the token (HTTP {1}). {2}"
 msgstr ""
@@ -11388,6 +12200,31 @@ msgstr ""
 msgid "{0} replaces this invoice, but has another customer. FBR only edits item details, so it cannot be the same invoice."
 msgstr ""
 
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test.js:55
+#, python-brace-format
+msgid "{0} reports to FBR for real, so its tests are over."
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_client.py:90
+#, python-brace-format
+msgid "{0} reports to FBR for real, so the test was not sent."
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_scenarios.py:164
+#, python-brace-format
+msgid "{0} reports to FBR for real. The test cases only go to FBR's test system."
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test_list.js:46
+#, python-brace-format
+msgid "{0} test cases are on their way."
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_scenario_test/fbr_scenario_test_list.js:29
+#, python-brace-format
+msgid "{0} test cases are ready."
+msgstr ""
+
 #: fbr_e_invoicing/api/fbr_deadlines.py:156
 #, python-brace-format
 msgid "{0} to {1}"
@@ -11398,7 +12235,7 @@ msgstr ""
 msgid "{0} waiting for the connection to FBR."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_client.py:301
+#: fbr_e_invoicing/api/fbr_client.py:305
 #, python-brace-format
 msgid "{0} was reached but refused the {1} token."
 msgstr ""
@@ -11538,7 +12375,7 @@ msgstr ""
 msgid "{0}: cancelled in ERPNext, but still valid at FBR."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:501
+#: fbr_e_invoicing/api/fbr_dashboard.py:502
 #, python-brace-format
 msgid "{0}: decide on the report to FBR by {1}."
 msgstr ""
@@ -11563,7 +12400,7 @@ msgstr ""
 msgid "{0}: {1}"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_dashboard.py:419
+#: fbr_e_invoicing/api/fbr_dashboard.py:420
 #, python-brace-format
 msgid "{0}: {1} cancelled in ERPNext, but still valid at FBR. Cancel them in FBR's portal too, then use FBR > Record FBR Correction on each."
 msgstr ""
@@ -11571,6 +12408,11 @@ msgstr ""
 #: fbr_e_invoicing/api/fbr_closing.py:202
 #, python-brace-format
 msgid "{0}: {1} instead of {2}"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_provision/fbr_provision.py:53
+#, python-brace-format
+msgid "{0}: {1} is not an HS Code. Write a chapter as 31, a heading as 87.03 and a code as 8703.2323, separated by commas."
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_e_invoicing_setup/fbr_e_invoicing_setup.js:62

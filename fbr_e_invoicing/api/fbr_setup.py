@@ -9,7 +9,7 @@ from fbr_e_invoicing.api.fbr_print_formats import (
     get_tills_without_qr_code,
     shows_qr_code,
 )
-from fbr_e_invoicing.master_data import SALE_TYPES
+from fbr_e_invoicing.api.fbr_scenarios import TEST, count_open, get_activities, get_evidence
 from fbr_e_invoicing.utils import (
     SETTINGS,
     get_company_field,
@@ -156,6 +156,7 @@ def get_setup_steps(company):
     mode = get_mode(company)
     items = count_items_without_data()
     missing = get_missing_details(doc)
+    has_activities = bool(get_activities(company))
     integrator = get_integrator(company)
     if integrator:
         about_token = _("What {0} gave you to send invoices with.").format(integrator.name)
@@ -246,11 +247,18 @@ def get_setup_steps(company):
             next(iter(missing.values()), None),
         ),
         (
-            _("Test Invoice"),
-            _("Submit an invoice and post it to FBR's test system."),
+            _("Business Activity"),
+            _("What the Company does, as chosen in IRIS. It decides which test cases FBR wants to see."),
+            is_production(company) or has_activities,
+            form,
+            "custom_fbr_business_activities",
+        ),
+        (
+            _("Test Cases"),
+            _("FBR's test system has to accept them before you get a Production Token. The app sends them."),
             is_production(company)
-            or bool(frappe.db.exists("FBR Logs", {"company": company, "status": "Success"})),
-            ["List", "Sales Invoice"],
+            or (not count_open(company) if has_activities else bool(get_evidence(company))),
+            ["List", TEST, {"company": company}],
             None,
         ),
         (
@@ -287,27 +295,6 @@ def count_items_without_data():
 def has_print_formats(company):
     """Everything this Company prints for its customers shows FBR's logo and QR code."""
     return shows_qr_code(get_default_format("Sales Invoice")) and not get_tills_without_qr_code(company)
-
-
-def get_scenarios(company):
-    """FBR's test cases, and which ones its test system has accepted from this Company.
-
-    PRAL asks for some of them before it hands out the token for Production. Which ones
-    depends on the business, and is shown in IRIS.
-    """
-    accepted = set(
-        frappe.get_all(
-            "FBR Logs",
-            filters={"company": company, "sandbox": 1, "status": "Success", "scenario_id": ["is", "set"]},
-            distinct=True,
-            pluck="scenario_id",
-            order_by="scenario_id",
-        )
-    )
-    return [
-        {"scenario": scenario, "sale_type": sale_type, "accepted": scenario in accepted}
-        for sale_type, scenario in sorted(SALE_TYPES.items(), key=lambda row: row[1])
-    ]
 
 
 @frappe.whitelist()

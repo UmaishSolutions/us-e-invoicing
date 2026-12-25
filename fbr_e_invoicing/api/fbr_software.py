@@ -7,7 +7,7 @@ from frappe import _
 from frappe.utils import cstr, format_date, format_datetime, get_url, nowdate
 
 from fbr_e_invoicing.api.fbr_letterhead import get_letterhead
-from fbr_e_invoicing.api.fbr_setup import get_scenarios
+from fbr_e_invoicing.api.fbr_scenarios import get_activities, get_state
 from fbr_e_invoicing.utils import get_integrator, get_mode
 
 APP_NAMES = {"frappe": "Frappe Framework", "erpnext": "ERPNext", "fbr_e_invoicing": "Pak Compliance"}
@@ -18,8 +18,8 @@ def get_declaration(doc):
     title = _("INVOICING SOFTWARE AND DECLARATION")
     date = format_date(nowdate())
     owner = frappe._dict(doctype=doc.doctype, company=doc.name)
-    scenarios = get_scenarios(doc.name)
-    tests = _get_tests(doc.name)
+    tests = get_state(doc.name)
+    required = [row for row in tests if row["required"]]
     return frappe._dict(
         letterhead=get_letterhead(owner, [title, (_("Date"), date)]),
         title=title,
@@ -27,8 +27,13 @@ def get_declaration(doc):
         software=_get_software(doc),
         integrator=_get_integrator_facts(doc.name),
         terminals=_get_terminals(doc.name),
-        tests=[{**row, "test": tests.get(row["scenario"])} for row in scenarios if row["scenario"] in tests],
-        scenario_count=len(scenarios),
+        tests=[
+            {**row, "accepted_on": format_datetime(row["evidence"].submitted_at)}
+            for row in tests
+            if row["accepted"]
+        ],
+        accepted_count=sum(row["accepted"] for row in required),
+        required_count=len(required),
     )
 
 
@@ -51,13 +56,18 @@ def _get_software(doc):
 
 
 def _get_integrator_facts(company):
+    activities = [
+        f"{_(row.business_activity)} ({_(row.sector)})" if row.sector else _(row.business_activity)
+        for row in get_activities(company)
+    ]
     integrator = get_integrator(company)
     if not integrator:
-        return [(_("Licensed Integrator"), "PRAL")]
+        return _leave_out_empty((_("Licensed Integrator"), "PRAL"), (_("Business Activity"), activities))
     return _leave_out_empty(
         (_("Licensed Integrator"), integrator.name),
         (_("Licence No"), cstr(integrator.license_no)),
         (_("Contact"), [text for text in (integrator.contact_person, integrator.support_phone) if text]),
+        (_("Business Activity"), activities),
     )
 
 
@@ -83,17 +93,3 @@ def _get_terminals(company):
         ],
         order_by="parent asc, idx asc",
     )
-
-
-def _get_tests(company):
-    """{scenario: the first invoice that FBR's test system accepted for it}"""
-    tests = {}
-    for row in frappe.get_all(
-        "FBR Logs",
-        filters={"company": company, "sandbox": 1, "status": "Success", "scenario_id": ["is", "set"]},
-        fields=["scenario_id", "document_name", "fbr_invoice_number", "submitted_at"],
-        order_by="submitted_at asc",
-    ):
-        row.submitted_at = format_datetime(row.submitted_at)
-        tests.setdefault(row.scenario_id, row)
-    return tests

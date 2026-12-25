@@ -31,7 +31,10 @@ In the folder `fbr_e_invoicing`:
 | `api/fbr_correction.py`, `fbr_rejection.py` | invoices corrected at FBR, and rejected ones |
 | `api/fbr_advance.py`, `fbr_discount.py` | advance receipt invoices, and what they take off the final invoice |
 | `api/fbr_tax.py`, `pakistan_tax_setup.py`, `data/` | what each tax account is, and the accounts and templates for a new Company |
+| `api/fbr_provisions.py`, `data/provisions.json`, `data/sale_types.json` | what the law says about goods and services, FBR's sale types, and which of them fits an item |
+| `api/fbr_scenarios.py`, `data/scenarios.json` | FBR's test cases: PRAL's examples, which of them a Company needs, and sending them to the sandbox |
 | `api/fbr_purchase.py`, `fbr_taxpayer.py` | input tax, and the status of customers and suppliers |
+| `api/fbr_purchase_type.py` | what kind of purchase a line is, for Annex-A |
 | `api/fbr_withholding.py` | withholding tax: which rate, the statement, deposits and certificates |
 | `api/fbr_withheld_sales_tax.py`, `fbr_sales_tax_certificate.py` | sales tax that is withheld from suppliers, and its certificate |
 | `api/fbr_return.py`, `fbr_annex.py` | the sales tax return, form STR-7, with Annex-A and Annex-C |
@@ -71,6 +74,7 @@ Scripts that several forms share are pulled in with a line such as `// {% includ
 - The help link of a form is `documentation` in the JSON of its DocType. If you rename a heading of the guides, change the link too: `test_desk_design.py` checks it.
 - Changes that FBR asks for name the rule in a comment, for example `rule 150XC`.
 - Existing tax accounts, templates and rates belong to the user. The app never changes them by itself.
+- **When a law changes**, correct `data/provisions.json`. Every row needs the law and a link to its text. Do not delete what has ended: give it its last day as `valid_until`, so that the app can tell people whose items still refer to it. The texts are summaries in plain words, not copies of the law. Then see whether [the page about sale types](docs/sale-types.md) and `data/sale_types.json` are still right. A test compares the two.
 - `CHANGELOG.md` is written for the people who upgrade.
 
 ## Before you open a pull request

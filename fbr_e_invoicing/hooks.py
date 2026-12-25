@@ -179,7 +179,8 @@ erpnext_taxable_base_resolvers = {
 }
 
 # "Delete Transactions" of a Company removes everything that belongs to it, except for these.
-company_data_to_be_ignored = ["FBR Outlet"]
+# The test cases that FBR has accepted are needed after the test data is gone.
+company_data_to_be_ignored = ["FBR Outlet", "FBR Scenario Test"]
 
 doctype_js = {
     "Company": "public/js/company.js",

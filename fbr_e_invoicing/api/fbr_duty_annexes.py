@@ -13,7 +13,12 @@ from collections import defaultdict
 import frappe
 from frappe.utils import cint, cstr, flt
 
-from fbr_e_invoicing.api.build_fbr_payload import format_rate, get_in_sales_tax_mode, get_scenario_id
+from fbr_e_invoicing.api.build_fbr_payload import (
+    format_rate,
+    get_in_sales_tax_mode,
+    get_name_at_fbr,
+    get_scenario_id,
+)
 from fbr_e_invoicing.api.fbr_annex import DATE, MONEY, NUMBER, TEXT, get_line
 from fbr_e_invoicing.api.fbr_customs import is_goods
 from fbr_e_invoicing.api.fbr_dashboard import RETURN
@@ -350,7 +355,7 @@ def get_annex_l(company, from_date, to_date):
             f"{DOCUMENT}: Date": row.posting_date,
             f"{DOCUMENT}: HS code": row.hs_code,
             f"{DOCUMENT}: Description": row.item_name,
-            "Sale Type": row.sale_type,
+            "Sale Type": get_name_at_fbr(row.sale_type),
             "Quantity (liters)": liters if factor else row.qty,
             "UoM (liters)": "Liter" if factor else map_uom(row.uom),
             "Value of Sales": row.value,

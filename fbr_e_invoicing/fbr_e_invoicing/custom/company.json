@@ -135,13 +135,36 @@
    "print_hide": 1
   },
   {
+   "name": "Company-custom_fbr_business_section",
+   "dt": "Company",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_fbr_business_section",
+   "fieldtype": "Section Break",
+   "label": "Business Activity",
+   "insert_after": "custom_fbr_production_token",
+   "depends_on": "custom_fbr_enabled"
+  },
+  {
+   "name": "Company-custom_fbr_business_activities",
+   "dt": "Company",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_fbr_business_activities",
+   "fieldtype": "Table",
+   "label": "Business Activities and Sectors",
+   "options": "FBR Business Activity",
+   "insert_after": "custom_fbr_business_section",
+   "description": "As chosen in IRIS for digital invoicing. They decide which test cases FBR's test system has to accept before there is a Production Token.",
+   "no_copy": 1,
+   "print_hide": 1
+  },
+  {
    "name": "Company-custom_fbr_posting_section",
    "dt": "Company",
    "module": "FBR E-Invoicing",
    "fieldname": "custom_fbr_posting_section",
    "fieldtype": "Section Break",
    "label": "Reporting to FBR",
-   "insert_after": "custom_fbr_production_token",
+   "insert_after": "custom_fbr_business_activities",
    "depends_on": "custom_fbr_enabled",
    "hidden": 0,
    "reqd": 0

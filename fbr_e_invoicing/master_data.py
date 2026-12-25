@@ -1,7 +1,7 @@
-"""Lists that invoices refer to: HS Codes, units, provinces and sale types.
+"""Lists that invoices refer to: HS Codes, units, provinces, sale types and provisions of the law.
 
-HS Codes and units come from FBR and are fetched in the background, because the list of
-HS Codes is long. Provinces and sale types are fixed.
+HS Codes, units and the names of more sale types come from FBR and are fetched in the background,
+because the list of HS Codes is long. The others are part of the app.
 """
 
 import frappe
@@ -11,7 +11,8 @@ from frappe.utils import cint, cstr, now_datetime
 from frappe.utils.background_jobs import is_job_enqueued
 
 from fbr_e_invoicing.api.fbr_client import describe_connection_error
-from fbr_e_invoicing.api.fbr_reference import PROVINCES
+from fbr_e_invoicing.api.fbr_provisions import update_provisions
+from fbr_e_invoicing.api.fbr_reference import PROVINCES, SALE_TYPES_URL, get_sale_type_key
 from fbr_e_invoicing.utils import (
     FBR_GATEWAY,
     SETTINGS,
@@ -19,6 +20,7 @@ from fbr_e_invoicing.utils import (
     get_enabled_companies,
     get_lookup_address,
     get_request_headers,
+    read_data,
     resolve_company,
 )
 
@@ -28,37 +30,17 @@ SYNC_JOB = "fbr_master_data"
 
 RUNNING, UP_TO_DATE, FAILED = "Running", "Up to Date", "Failed"
 
-# The name of each sale type and FBR's sandbox scenario for it.
-SALE_TYPES = {
-    "Goods at standard rate (default) - Registered Buyer": "SN001",
-    "Goods at standard rate (default) - Unregistered Buyer": "SN002",
-    "Steel melting and re-rolling": "SN003",
-    "Ship breaking": "SN004",
-    "Goods at Reduced Rate": "SN005",
-    "Exempt goods": "SN006",
-    "Goods at zero-rate": "SN007",
-    "3rd Schedule Goods": "SN008",
-    "Cotton ginners": "SN009",
-    "Telecommunication services": "SN010",
-    "Toll Manufacturing": "SN011",
-    "Petroleum Products": "SN012",
-    "Electricity Supply to Retailers": "SN013",
-    "Gas to CNG stations": "SN014",
-    "Mobile Phones": "SN015",
-    "Processing/Conversion of Goods": "SN016",
-    "Goods (FED in ST Mode)": "SN017",
-    "Services (FED in ST Mode)": "SN018",
-    "Services": "SN019",
-    "Electric Vehicle": "SN020",
-    "Cement /Concrete Block": "SN021",
-    "Potassium Chlorate": "SN022",
-    "CNG Sales": "SN023",
-    "Goods as per SRO.297(I)/2023": "SN024",
-    "Non-Adjustable Supplies": "SN025",
-    "Goods at standard rate (default) - End Consumer": "SN026",
-    "3rd Schedule Goods - End Consumer": "SN027",
-    "Goods at Reduced Rate - End Consumer": "SN028",
-}
+SALE_TYPE = "FBR Sale Type"
+# What the app says about each of its own sale types, in `data/sale_types.json`
+SALE_TYPE_FIELDS = (
+    "scenario_id",
+    "description",
+    "buyer",
+    "rate",
+    "what_to_fill_in",
+    "law",
+    "input_tax",
+)
 
 
 class MasterDataError(frappe.ValidationError):
@@ -71,7 +53,7 @@ class MasterDataError(frappe.ValidationError):
 
 
 def create_fixed_lists():
-    """Add the provinces, their tax categories and the sale types that are missing."""
+    """Add the provinces, their tax categories, the sale types and the provisions that are missing."""
     for province in PROVINCES:
         if not frappe.db.exists("Province", province):
             frappe.get_doc(doctype="Province", name=province).insert(ignore_permissions=True)
@@ -79,14 +61,21 @@ def create_fixed_lists():
         if not frappe.db.exists("Tax Category", province):
             frappe.get_doc(doctype="Tax Category", title=province).insert(ignore_permissions=True)
 
-    existing = dict(frappe.get_all("FBR Sale Type", fields=["name", "scenario_id"], as_list=True))
-    for sale_type, scenario in SALE_TYPES.items():
-        if sale_type not in existing:
-            frappe.get_doc(doctype="FBR Sale Type", name=sale_type, scenario_id=scenario).insert(
-                ignore_permissions=True
-            )
-        elif existing[sale_type] != scenario:
-            frappe.db.set_value("FBR Sale Type", sale_type, "scenario_id", scenario)
+    _update_sale_types()
+    update_provisions()
+
+
+def _update_sale_types():
+    existing = {
+        row.name: row for row in frappe.get_all(SALE_TYPE, fields=["name", "shipped", *SALE_TYPE_FIELDS])
+    }
+    for row in read_data("sale_types"):
+        values = {"shipped": 1, **{field: row[field] for field in SALE_TYPE_FIELDS}}
+        current = existing.get(row["name"])
+        if not current:
+            frappe.get_doc(doctype=SALE_TYPE, name=row["name"], **values).insert(ignore_permissions=True)
+        elif any(cstr(current[field]) != cstr(value) for field, value in values.items()):
+            frappe.db.set_value(SALE_TYPE, row["name"], values)
 
 
 # ============================================================
@@ -127,9 +116,9 @@ def _enqueue_sync():
 
 
 def sync():
-    """Fetch both lists. If one fails, the other is still updated."""
+    """Fetch the lists. If one fails, the others are still updated."""
     results, failed = [], False
-    for method in (sync_hs_codes, sync_uoms):
+    for method in (sync_hs_codes, sync_uoms, sync_sale_types):
         try:
             results.append(method())
         except MasterDataError as error:
@@ -244,3 +233,40 @@ def sync_uoms(rows=None):
         enabled += not cint(unit.enabled)
         frappe.db.set_value("UOM", unit.name, {"custom_fbr_uom": name, "enabled": 1})
     return _("Units: {0} at FBR, {1} added, {2} enabled.").format(len(units), added, enabled)
+
+
+def sync_sale_types(rows=None):
+    """Add those of FBR's sale types that the app does not know. They are switched off, because few people
+    need them, and FBR's test system has no test case for them. Returns a summary."""
+    from fbr_e_invoicing.api.build_fbr_payload import map_sale_type_for_payload
+
+    if rows is None:
+        rows = _fetch(SALE_TYPES_URL, timeout=30)
+    names = [
+        cstr(value).strip()
+        for row in rows
+        for key, value in row.items()
+        # FBR writes it "transactioN_DESC".
+        if cstr(key).upper() == "TRANSACTION_DESC" and cstr(value).strip()
+    ]
+    if not names:
+        raise MasterDataError(_("FBR sent no sale types."))
+
+    known = set()
+    for row in frappe.get_all(SALE_TYPE, fields=["name", "scenario_id"]):
+        known.add(get_sale_type_key(row.name))
+        known.add(get_sale_type_key(map_sale_type_for_payload(row.name, row.scenario_id)))
+    added = 0
+    for name in names:
+        if (key := get_sale_type_key(name)) in known:
+            continue
+        known.add(key)
+        frappe.get_doc(
+            doctype=SALE_TYPE,
+            name=name,
+            disabled=1,
+            description=_("From FBR's list of sale types. FBR's test system has no test case for it."),
+        ).insert(ignore_permissions=True)
+        added += 1
+    summary = _("Sale Types: {0} at FBR, {1} added.").format(len(names), added)
+    return f"{summary} {_('New ones are switched off until somebody needs them.')}" if added else summary

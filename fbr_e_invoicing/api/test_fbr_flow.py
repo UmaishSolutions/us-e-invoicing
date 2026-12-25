@@ -244,7 +244,14 @@ class TestFBRFlow(FBRTestCase):
         self.assertIsNone(parse_rate("Exempt"))
 
         rate = "18% along with rupees 60 per kilogram"
-        name = self._item(f"_FBR KClO3 {random_string(5)}", "Potassium Chlorate", custom_fbr_rate=rate)
+        name = self._item(
+            f"_FBR KClO3 {random_string(5)}",
+            "Potassium Chlorate",
+            stock_uom="Kg",
+            custom_fbr_rate=rate,
+            custom_fbr_sro_schedule_no="EIGHTH SCHEDULE Table 1",
+            custom_fbr_sro_item_serial_no="56",
+        )
         row = {"item_code": name, "qty": 2, "rate": 100, "item_tax_template": self.template()}
         doc = self.invoice(items=[row])
         doc.taxes[0].update({"charge_type": "Actual", "rate": 0, "tax_amount": 156})

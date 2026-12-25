@@ -65,6 +65,8 @@ SALE_TYPES_AT_FBR = {
 }
 
 STANDARD_RATE_SCENARIO_IDS = {"SN001", "SN002", "SN026"}
+# Exempt and zero-rated goods have no sales tax that could be missing.
+SCENARIOS_WITHOUT_TAX = {"SN006", "SN007"}
 # FED in sales tax mode is reported as sales tax, not as FED payable.
 FED_IN_SALES_TAX_MODE_SCENARIO_IDS = {"SN017", "SN018"}
 
@@ -235,16 +237,15 @@ def _is_free(row):
 # ============================================================
 
 
-def _get_seller(doc):
-    company = (
-        frappe.db.get_value("Company", doc.company, ["company_name", "tax_id"], as_dict=True)
-        or frappe._dict()
+def get_seller(company, province, address=None):
+    details = (
+        frappe.db.get_value("Company", company, ["company_name", "tax_id"], as_dict=True) or frappe._dict()
     )
     return {
-        "sellerNTNCNIC": normalise_tax_id(company.tax_id),
-        "sellerBusinessName": company.company_name or doc.company or "",
-        "sellerProvince": normalise_province(doc.get("custom_province")),
-        "sellerAddress": get_address_text("Company", doc.company, doc.get("company_address")),
+        "sellerNTNCNIC": normalise_tax_id(details.tax_id),
+        "sellerBusinessName": details.company_name or company or "",
+        "sellerProvince": normalise_province(province),
+        "sellerAddress": get_address_text("Company", company, address),
     }
 
 
@@ -325,7 +326,7 @@ def build_invoice_data(doc, allow_remote=False):
     return {
         "invoiceType": (get_note_type(doc) or "Credit Note") if adjustment else "Sale Invoice",
         "invoiceDate": formatdate(doc.posting_date, "yyyy-mm-dd"),
-        **_get_seller(doc),
+        **get_seller(doc.company, doc.get("custom_province"), doc.get("company_address")),
         **_get_buyer(doc, allow_remote),
         "invoiceRefNo": get_original_fbr_invoice_number(doc) if adjustment else "",
         "items": [
@@ -346,13 +347,15 @@ def _add_free_items(item, free_items):
 
 
 def _get_sandbox_scenario(rows, registration_type):
-    scenario_id = get_scenario_id(rows[0][0].custom_sale_type if rows else "")
+    sale_type = cstr(rows[0][0].custom_sale_type) if rows else ""
+    scenario_id = get_scenario_id(sale_type)
     if not scenario_id:
         raise frappe.ValidationError(
             _(
-                "Unable to resolve Scenario ID for Sandbox Testing mode. "
-                "Please configure a valid FBR Sale Type."
-            )
+                "FBR's test system has no test case for the Sale Type {0}. Choose another one for the test."
+            ).format(sale_type)
+            if sale_type
+            else _("Choose a Sale Type for the item. FBR's test system needs its test case.")
         )
     if scenario_id in ("SN001", "SN002"):
         return "SN001" if registration_type == "Registered" else "SN002"
@@ -534,6 +537,11 @@ def get_scenario_id(sale_type):
 
 def map_sale_type_for_payload(sale_type, scenario_id):
     return SALE_TYPES_AT_FBR.get(scenario_id, cstr(sale_type).strip())
+
+
+def get_name_at_fbr(sale_type):
+    """What FBR calls a sale type of this app."""
+    return map_sale_type_for_payload(sale_type, get_scenario_id(sale_type))
 
 
 # ============================================================

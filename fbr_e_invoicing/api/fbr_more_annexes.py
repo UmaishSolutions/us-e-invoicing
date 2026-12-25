@@ -13,10 +13,11 @@ import frappe
 from frappe.query_builder.functions import Sum
 from frappe.utils import cint, create_batch, cstr, flt
 
-from fbr_e_invoicing.api.build_fbr_payload import format_rate, get_in_sales_tax_mode
+from fbr_e_invoicing.api.build_fbr_payload import format_rate, get_in_sales_tax_mode, get_name_at_fbr
 from fbr_e_invoicing.api.fbr_annex import DATE, MONEY, NUMBER, TEXT, get_line, get_supplier_type
 from fbr_e_invoicing.api.fbr_customs import EXPORT, IMPORT, get_declared_items
 from fbr_e_invoicing.api.fbr_purchase import BATCH_SIZE, get_purchased_items, get_purchases
+from fbr_e_invoicing.api.fbr_purchase_type import get_purchase_type
 from fbr_e_invoicing.api.fbr_reference import get_buyer_identity, map_uom, normalise_tax_id
 from fbr_e_invoicing.api.fbr_status import get_invoice_number
 from fbr_e_invoicing.fbr_e_invoicing.report.fbr_sales_tax_report.fbr_sales_tax_report import (
@@ -386,7 +387,7 @@ def _get_notes_on_sales(company, from_date, to_date):
                 original_type=first.kind,
                 original_number=first.fbr_invoice_number or first.name,
                 original_date=first.posting_date,
-                sale_type=row.sale_type,
+                sale_type=get_name_at_fbr(row.sale_type),
                 original=_add_up([_get_sold(other) for other in found]),
                 amounts=_get_sold(row),
             )
@@ -433,7 +434,7 @@ def _get_notes_on_purchases(company, from_date, to_date):
                     original_type="Purchase Invoice" if original.number else None,
                     original_number=original.number,
                     original_date=original.date,
-                    sale_type=_get_sale_type(row),
+                    sale_type=get_purchase_type(row).name,
                     original=_add_up([_get_bought(other) for other in found]),
                     amounts=bought,
                 )
@@ -458,12 +459,8 @@ def _get_original_purchases(names):
     return originals
 
 
-def _get_sale_type(row):
-    return row.item_code and frappe.get_cached_value("Item", row.item_code, "custom_sale_type")
-
-
 def _get_bought(row):
-    tax = flt(row.sales_tax + get_in_sales_tax_mode(_get_sale_type(row), row.fed), 2)
+    tax = flt(row.sales_tax + get_in_sales_tax_mode(get_purchase_type(row).sale_type, row.fed), 2)
     # What was withheld is known for a whole invoice only, and a return does not change it.
     return flt(row.qty), flt(row.base_net_amount), tax, 0.0
 

@@ -1,6 +1,6 @@
 # User Guide
 
-For the people who write invoices and file returns. Setup, taxes, permissions and troubleshooting are in [Administration](administration.md).
+For the people who write invoices and file returns. Setup, taxes, permissions and troubleshooting are in [Administration](administration.md). What each sale type is for, with the law behind it, is in [Sale Types, Schedules and SROs](sale-types.md).
 
 **Every day**
 - [Finding your way](#finding-your-way)
@@ -57,7 +57,7 @@ Its modules are on the left edge:
 | `FBR E-Invoicing` | the home page, the dashboard, invoices and the queue, customers and suppliers, goods on the road between your own premises, what is missing in your data, and the records of what was sent |
 | `Tax Return` | tax deadlines, the sales tax return with its annexes and statements, goods declarations, the comparison with FBR's list, and closings |
 | `Withholding Tax` | the quarterly statement, deposits and certificates |
-| `FBR Setup` | the settings, outlets, licensed integrators, HS Codes and FBR's other lists |
+| `FBR Setup` | the settings, outlets, licensed integrators, FBR's test cases, items with their HS Codes and sale types, and what the law says about them |
 
 Invoices, customers and items are the same in both apps. If you open them from the sidebar of `Pak Compliance`, you stay there. POS Invoices are on its home page, and open in ERPNext.
 
@@ -83,6 +83,8 @@ The boxes above the list count the invoices that need attention, and show the sa
 
 If FBR does not accept an invoice you sent, ERPNext notifies you as well.
 
+As long as the Company only sends to FBR's test system, the dashboard also shows `FBR's Test Cases`, and [sends them for you](sale-types.md#sending-fbrs-test-cases).
+
 In lists and in the report `FBR Invoice Status`, each invoice has an `FBR Status`:
 
 | `FBR Status` | What it means |
@@ -107,7 +109,7 @@ In lists and in the report `FBR Invoice Status`, each invoice has an `FBR Status
 
 In the list of Sales Invoices, tick several and use `Actions > Post to FBR` to send them together.
 
-**Sales that do not go to FBR**, such as exports: untick `Submit to FBR` on the FBR tab. You can change this until FBR has the invoice, even after submitting. Opening invoices are never sent. For exported goods, enter the [goods declaration](#goods-declarations).
+**Sales that do not go to FBR**, such as exports, or [services that a province taxes](sale-types.md#services-electricity-and-gas): untick `Submit to FBR` on the FBR tab. You can change this until FBR has the invoice, even after submitting. Opening invoices are never sent. For exported goods, enter the [goods declaration](#goods-declarations).
 
 **Sales to another province**: `Buyer Province` on the FBR tab comes from the customer. Change it if this sale goes elsewhere.
 
@@ -117,7 +119,7 @@ The `FBR` menu also has the following. If you have typed something, the first tw
 
 | Menu | What it does |
 | --- | --- |
-| `Check FBR Data` | Checks the invoice on your own server. Nothing is sent. |
+| `Check FBR Data` | Checks the invoice on your own server, also for what FBR [wants with each sale type](sale-types.md#what-the-app-checks). Nothing is sent. |
 | `Validate with FBR` | Asks FBR whether it would accept the invoice, without recording it. It also warns if a registered buyer is not on the Active Taxpayers List. |
 | `Show FBR Payload` | Shows exactly what FBR gets from the invoice as it was last saved. |
 | `Add Further Tax` | On drafts for buyers who are not registered or not active, if there is no further tax yet. Adds it to the taxes and saves the invoice. It is charged on all items, so check them. |
@@ -148,8 +150,8 @@ The FBR tab shows what FBR said and where to look. FBR has not recorded the invo
 
 | What is wrong | What to do |
 | --- | --- |
-| HS Code or Sale Type | Correct it on the Tax tab of the item. Then use `FBR > Correct Rejected Invoices` there: it lists the rejected invoices that still have the old value, corrects them and sends them again. To correct a single invoice, change the value in its row. |
-| FBR Rate or SRO | Correct the item, then use `Post to FBR` on the invoice. If only this sale has another one, change it in the row of the invoice. |
+| HS Code or Sale Type | Correct it on the Tax tab of the item. [`FBR > Find Sale Type`](sale-types.md#finding-the-right-sale-type) there shows what the law says. Then use `FBR > Correct Rejected Invoices`: it lists the rejected invoices that still have the old value, corrects them and sends them again. To correct a single invoice, change the value in its row. |
+| FBR Rate or SRO | Correct the item. `FBR > Rate and SRO` there shows what FBR accepts. Then use `Post to FBR` on the invoice. If only this sale has another one, change it in the row of the invoice. |
 | Number, name, address or registration of the customer | Correct the customer, then use `Post to FBR` on the invoice. |
 | Retail price | The tax changes with it. Correct the price on the item, then cancel the invoice, amend it and correct the price in its row as well. |
 | Taxes, quantities or amounts | Cancel the invoice and amend it. |
@@ -358,7 +360,7 @@ A return is invalid if an annex that applies to you is not filled in (rule 18(1)
 
 | Annex | What it lists | Good to know |
 | --- | --- | --- |
-| A | purchases in Pakistan | FBR fills it in from the invoices of your suppliers. |
+| A | purchases in Pakistan | FBR fills it in from the invoices of your suppliers. The `Purchase Type` comes [from the row, the item or the tax](sale-types.md#purchase-types). |
 | B | imports | from your [goods declarations](#goods-declarations) |
 | C | sales in Pakistan | FBR fills it in from your digital invoices. Due by the 10th. |
 | C1 | payments that customers in Pakistan have made for their invoices | with the number of the cheque or transfer. The bank is that of the `Party Bank Account` on the Payment Entry. |
@@ -453,6 +455,8 @@ Good to know:
 You can only claim the sales tax on a purchase if the supplier has reported the same invoice to FBR. Since July 2026, input tax that FBR's system cannot match costs a penalty of 20% on top of the tax (section 33 of the Sales Tax Act, serial 30).
 
 **When you enter a Purchase Invoice**, fill in `Supplier's FBR Invoice Number`. Click into the field and scan the QR code on the supplier's invoice, or type the number below it. You can also add it after submitting. The app warns you if the number belongs to another NTN than the supplier's, or is on another purchase already. It never stops a purchase.
+
+**FBR also wants to know what kind of purchase it is**, in the same words as for sales. The app sees it by the item and the tax. If a purchase is something else, open its row and choose the `Purchase Type` under `Sales Tax Return`. You can do that after submitting, too. [How the app decides](sale-types.md#purchase-types)
 
 **Before you file**, open the report `FBR Input Tax Report`. It lists the purchases with the taxes on them. Tick `Only Invoices to Check` to see those with a problem:
 
@@ -600,7 +604,7 @@ Ask the customer for the certificate. You need it to claim the tax in your retur
 
 ## Preparing items and customers
 
-The report `FBR Data Check` lists the items, customers and tax templates whose invoices FBR would reject, and what is missing. Tick rows and use `Fill In for Selected` to complete many at once. With the type `Tax Templates`, it also finds tills at which nothing adds sales tax, and taxes on purchases that the input tax report does not count.
+The report `FBR Data Check` lists the items, customers and tax templates whose invoices FBR would reject, and what is missing. Tick rows and use `Fill In for Selected` to complete many at once. With the type `Sale Types`, it finds items that the law names under another sale type than yours or that have none yet, and items with an SRO that has ended. With the type `Tax Templates`, it also finds tills at which nothing adds sales tax, and taxes on purchases that the input tax report does not count.
 
 **New items get their data from the Item Group.** Enter `HS Code for New Items` and `Sale Type for New Items` there. A group without its own values uses those of the group above it. Items that exist already do not change: choose the `Item Group` as a filter in `FBR Data Check` and fill them in together.
 
@@ -608,12 +612,15 @@ The report `FBR Data Check` lists the items, customers and tax templates whose i
 
 | Field | When it is needed |
 | --- | --- |
-| `HS Code` and `Sale Type` | Always. |
+| `HS Code` and `Sale Type` | Always. Below the sale type, you see what it is for and what else to fill in. |
 | `FBR Retail Price` | For [3rd Schedule goods](#3rd-schedule-goods): the retail price printed on them, without sales tax. |
-| `SRO / Schedule No` and `SRO Item Serial No` | For reduced rate and exempt goods. |
+| `SRO / Schedule No` and `SRO Item Serial No` | For goods and services with a rate of their own, and for exempt and zero-rated goods. The text below the sale type says whether you need them. |
 | `FBR Rate` | Only if the rate is not a plain percentage, such as `18% along with rupees 60 per kilogram`. |
+| `FED SRO / Schedule No` and `FED SRO Item Serial No` | For goods and services with excise duty. They are printed on the invoice. |
 
-`FBR > Rate and SRO` on the item looks up the rate and the SRO in FBR's own lists. For a single sale, use it on the [invoice](#sales-invoices).
+Two entries in the `FBR` menu of the item help you:
+- `Find Sale Type` searches the law for the HS Code and the name of the item, and fills in the sale type and the SRO. [How it works](sale-types.md#finding-the-right-sale-type)
+- `Rate and SRO` asks FBR which rates and SROs it accepts for the sale type. For a single sale, use it on the [invoice](#sales-invoices).
 
 **Customers:**
 
@@ -689,7 +696,7 @@ An invoice that FBR has accepted is printed exactly as it was sent, even if the 
 
 ## 3rd Schedule goods
 
-Soap, soft drinks, cement in retail packing and the other goods of the 3rd Schedule are taxed on the retail price printed on them, whatever your customer pays (section 3 of the Sales Tax Act).
+Soap, soft drinks, cement in retail packing and the other goods of the [3rd Schedule](sale-types.md#the-library-of-provisions) are taxed on the retail price printed on them, whatever your customer pays (section 3 of the Sales Tax Act).
 
 1. On the item, choose the `Sale Type` for 3rd Schedule goods and enter the `FBR Retail Price`. This is the printed price of one stock unit, without sales tax.
 2. Write the invoice as usual. The `Type` of the sales tax changes to `On Retail Price` by itself. Other goods on the same invoice are still taxed on their value.
@@ -774,7 +781,7 @@ A receipt also shows [tax that the customer has withheld](#tax-that-customers-wi
 | `FBR Return Annexes` | The [annexes](#the-annexes) of the sales tax return, with the columns of FBR's forms. |
 | `FBR Stock Transfer Register` | [Goods between your own premises](#goods-between-your-own-premises): what the notes say, what the books say, and what has arrived. |
 | `FBR Withholding Statement` | Income tax you have [withheld](#tax-you-withhold), with the deposits, for the quarterly statement. |
-| `FBR Data Check` | Items, customers, tax templates and tills that need attention. |
+| `FBR Data Check` | Items, sale types, customers, tax templates and tills that need attention. |
 | `FBR Taxpayer Status` | Customers or suppliers with their numbers, whether they are [active taxpayers and filers](#active-taxpayers-and-filers), and what to do about it. |
 
 ## Closings

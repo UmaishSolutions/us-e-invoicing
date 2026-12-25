@@ -7,9 +7,10 @@ import re
 from collections import defaultdict
 
 from frappe import _
-from frappe.utils import cstr, flt, fmt_money
+from frappe.utils import cstr, flt, fmt_money, formatdate, getdate
 
 from fbr_e_invoicing.api.build_fbr_payload import get_scenario_id
+from fbr_e_invoicing.api.fbr_provisions import get_finder, is_free_of_further_tax, is_in_force
 from fbr_e_invoicing.api.fbr_reference import (
     BUYER_TAX_ID_LENGTHS,
     SELLER_TAX_ID_LENGTHS,
@@ -18,8 +19,22 @@ from fbr_e_invoicing.api.fbr_reference import (
 from fbr_e_invoicing.api.fbr_retail_price import is_offered
 
 AMOUNT_TOLERANCE = 1.0
-# No further tax is charged on what is sold to end consumers, SRO 648(I)/2013.
-END_CONSUMER_SCENARIO_IDS = ("SN026", "SN027", "SN028")
+# PRAL's examples of these sale types name an SRO. Without it, FBR answers with the errors 0077 and 0078.
+SCENARIOS_WITH_SRO = {
+    "SN005", "SN006", "SN007", "SN012", "SN013", "SN015", "SN019", "SN020", "SN022", "SN023", "SN024",
+    "SN025", "SN028",
+}  # fmt: skip
+# Section 3(1A) of the Sales Tax Act puts further tax on top of the rates of sections 3(1) and 3(2). Not
+# for end consumers, nor for retail prices, the steel sector and others: SRO 648(I)/2013. It also names
+# section 4, but zero-rated goods for somebody who is not registered are nearly always exports.
+SCENARIOS_WITH_FURTHER_TAX = {"SN001", "SN002", "SN005", "SN024"}
+COTTON_GINNERS, ELECTRICITY_OF_RETAILERS, PROCESSING = "SN009", "SN013", "SN016"
+SERVICES, POTASSIUM_CHLORATE = "SN019", "SN022"
+ISLAMABAD = "CAPITAL TERRITORY"
+# HS Codes of iron and steel
+STEEL_CHAPTER = "72"
+# Section 3(9) of the Sales Tax Act: 5% up to this value in a month, 7.5% above
+RETAILERS_LIMIT = 20000
 
 
 def check_payload(payload, rows=(), at_till=False, exchange_rate=1):
@@ -59,11 +74,12 @@ def check_payload(payload, rows=(), at_till=False, exchange_rate=1):
     for position, item in enumerate(items):
         row = rows[position] if rows else None
         number = row.idx if row else position + 1
-        item_messages = _check_item(item, tolerance)
-        for messages, found in zip((item_errors, item_warnings), item_messages, strict=True):
-            for message in found:
-                messages[message].append(number)
-        if not (registered or at_till) and lacks_further_tax(item, row):
+        scenario = get_scenario_id(row.custom_sale_type) if row else cstr(payload.get("scenarioId"))
+        for item_messages in (_check_item(item, tolerance), _check_sale_type(item, scenario, payload)):
+            for messages, found in zip((item_errors, item_warnings), item_messages, strict=True):
+                for message in found:
+                    messages[message].append(number)
+        if not (registered or at_till) and lacks_further_tax(item, scenario):
             item_warnings[_("Further Tax is usually charged to unregistered buyers")].append(number)
     return errors + _name_rows(item_errors), warnings + _name_rows(item_warnings)
 
@@ -78,13 +94,75 @@ def _name_rows(messages):
     ]
 
 
-def lacks_further_tax(item, row=None):
+def lacks_further_tax(item, scenario):
     """Whether an item for an unregistered buyer has no further tax, though it is usually due."""
     return (
-        "standard rate" in cstr(item.get("saleType")).casefold()
+        scenario in SCENARIOS_WITH_FURTHER_TAX
         and not flt(item.get("furtherTax"))
-        and not (row and get_scenario_id(row.custom_sale_type) in END_CONSUMER_SCENARIO_IDS)
+        and not is_free_of_further_tax(item.get("hsCode"))
     )
+
+
+def needs_sro(scenario, province):
+    """Whether FBR wants the SRO and its serial number. For services they are those of the law of Islamabad:
+    each province taxes services with a law of its own."""
+    return scenario in SCENARIOS_WITH_SRO and (scenario != SERVICES or province == ISLAMABAD)
+
+
+def _check_sale_type(item, scenario, payload):
+    """What FBR wants for this sale type, besides the right tax"""
+    errors, warnings = [], []
+    schedule_no, serial_no = item.get("sroScheduleNo"), item.get("sroItemSerialNo")
+    if scenario == COTTON_GINNERS and payload.get("buyerRegistrationType") != "Registered":
+        errors.append(
+            _(
+                "FBR accepts the Sale Type of cotton ginners only for registered buyers. Enter the NTN of "
+                "the customer, or choose another Sale Type"
+            )
+        )
+    if needs_sro(scenario, payload.get("sellerProvince")) and not (schedule_no and serial_no):
+        warnings.append(
+            _(
+                "FBR usually wants SRO / Schedule No and SRO Item Serial No for this Sale Type. Choose them "
+                "on the Item with FBR > Rate and SRO, or enter them in the row"
+            )
+        )
+    elif warning := describe_end(schedule_no, serial_no, payload.get("invoiceDate")):
+        warnings.append(warning)
+    if (
+        scenario == ELECTRICITY_OF_RETAILERS
+        and item.get("rate") == "5%"
+        and flt(item.get("valueSalesExcludingST")) > RETAILERS_LIMIT
+    ):
+        warnings.append(
+            _("Above {0} FBR refuses 5% for the electricity of retailers. The rate is 7.5%").format(
+                fmt_money(RETAILERS_LIMIT)
+            )
+        )
+    if scenario == PROCESSING and cstr(item.get("hsCode")).startswith(STEEL_CHAPTER):
+        warnings.append(_("FBR wants the Sale Type Toll Manufacturing from the steel sector"))
+    if scenario == POTASSIUM_CHLORATE and item.get("uoM") != "KG":
+        warnings.append(_("FBR wants the quantity of potassium chlorate in KG"))
+    return errors, warnings
+
+
+def describe_end(schedule_no, serial_no, date=None):
+    """What to know about an SRO that does not apply on this date. Rates often end after a year, and FBR's
+    error does not say so."""
+    provision = schedule_no and get_finder().find(schedule_no, serial_no)
+    if not provision or is_in_force(provision, date):
+        return ""
+    if provision.valid_until and getdate(provision.valid_until) < getdate(date):
+        text, day = (
+            _("{0} ended on {1}. FBR > Find Sale Type on the Item shows what applies now"),
+            "valid_until",
+        )
+    else:
+        text, day = (
+            _("{0} only applies from {1} on. FBR > Find Sale Type shows what applies now"),
+            "valid_from",
+        )
+    return text.format(provision.name, formatdate(provision[day]))
 
 
 def _check_item(item, tolerance):
@@ -164,11 +242,4 @@ def _check_item(item, tolerance):
             errors.append(message)
         if "zero-rate" in sale_type and rate:
             errors.append(_("Zero-rated goods must have a 0% rate"))
-
-    if ("reduced rate" in sale_type or "exempt" in sale_type) and not (
-        item.get("sroScheduleNo") and item.get("sroItemSerialNo")
-    ):
-        warnings.append(
-            _("Reduced rate and exempt goods usually need the SRO details, on the Item or in the row")
-        )
     return errors, warnings

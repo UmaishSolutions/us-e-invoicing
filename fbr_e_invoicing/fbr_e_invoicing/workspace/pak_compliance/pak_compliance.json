@@ -366,6 +366,16 @@
   {
    "hidden": 0,
    "is_query_report": 0,
+   "label": "FBR Scenario Test",
+   "link_count": 0,
+   "link_to": "FBR Scenario Test",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
    "label": "HS Code",
    "link_count": 0,
    "link_to": "HS Code",
@@ -379,6 +389,16 @@
    "label": "FBR Sale Type",
    "link_count": 0,
    "link_to": "FBR Sale Type",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "FBR Provision",
+   "link_count": 0,
+   "link_to": "FBR Provision",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -404,7 +424,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-29 12:00:00.000000",
+ "modified": "2027-01-02 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "FBR E-Invoicing",
  "name": "Pak Compliance",

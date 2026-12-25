@@ -339,13 +339,13 @@ def _get_reference_list(company, url, id_key, label_key, params=None, allow_remo
     return rows
 
 
-def _sale_type_key(text):
-    # FBR spells SRO.297(I)/2023 with a pipe character.
+def get_sale_type_key(text):
+    """The same for all ways to write a sale type. FBR spells SRO.297(I)/2023 with a pipe character."""
     return re.sub(r"[^a-z0-9]", "", cstr(text).casefold().replace("|", "i"))
 
 
 def _find_live_sale_type(sale_type, company, allow_remote):
-    key = _sale_type_key(sale_type)
+    key = get_sale_type_key(sale_type)
     rows = _get_reference_list(
         company,
         SALE_TYPES_URL,
@@ -353,7 +353,7 @@ def _find_live_sale_type(sale_type, company, allow_remote):
         "TRANSACTION_DESC",
         allow_remote=allow_remote,
     )
-    return next((row for row in rows if _sale_type_key(row["label"]) == key), None)
+    return next((row for row in rows if get_sale_type_key(row["label"]) == key), None)
 
 
 def get_fbr_sale_type_name(sale_type, company, allow_remote=False):

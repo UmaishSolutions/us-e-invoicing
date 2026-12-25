@@ -9,7 +9,7 @@ The other annexes are in `fbr_more_annexes.py`, `fbr_duty_annexes.py`, `fbr_stoc
 import frappe
 from frappe.utils import cint, create_batch, cstr, flt, formatdate
 
-from fbr_e_invoicing.api.build_fbr_payload import RATE_FIELDS, format_rate, get_in_sales_tax_mode
+from fbr_e_invoicing.api.build_fbr_payload import format_rate, get_in_sales_tax_mode, get_name_at_fbr
 from fbr_e_invoicing.api.fbr_purchase import (
     BATCH_SIZE,
     CANCELLED,
@@ -17,6 +17,7 @@ from fbr_e_invoicing.api.fbr_purchase import (
     NOT_IN_LIST,
     get_purchased_items,
 )
+from fbr_e_invoicing.api.fbr_purchase_type import get_purchase_type
 from fbr_e_invoicing.api.fbr_reference import map_uom, normalise_province, normalise_tax_id
 from fbr_e_invoicing.api.fbr_taxpayer import ACTIVE, INACTIVE, NOT_REGISTERED
 from fbr_e_invoicing.utils import get_children, get_report_column
@@ -169,7 +170,7 @@ def get_annex_c(company, rows):
             "Supplier Name": seller,
             "Sale Origination Province": row.seller_province or province,
             "Destination Province": row.province,
-            "Sale Type": row.sale_type,
+            "Sale Type": get_name_at_fbr(row.sale_type),
             "Invoice Type": row.kind,
             "Invoice No.": row.fbr_invoice_number or row.name,
             "Invoice Date": row.posting_date,
@@ -230,8 +231,8 @@ def get_annex_a(company, invoices, claims_service_tax=False):
                 invoice.taxpayer_status == NOT_REGISTERED
             )
             for row, kept_back in zip(rows, withheld, strict=True):
-                item = _get_item(row.item_code)
-                in_mode = get_in_sales_tax_mode(item.custom_sale_type, row.fed)
+                purchase = get_purchase_type(row)
+                in_mode = get_in_sales_tax_mode(purchase.sale_type, row.fed)
                 tax = flt(row.sales_tax + in_mode + row.service_tax, 2)
                 values = {
                     "Sr. No.": str(len(lines) + 1),
@@ -248,10 +249,10 @@ def get_annex_a(company, invoices, claims_service_tax=False):
                     "Document Type": "Debit Note" if cint(invoice.is_return) else "Purchase Invoice",
                     "Document Number": invoice.fbr_invoice_number or invoice.bill_no or invoice.name,
                     "Document Date": invoice.bill_date or invoice.posting_date,
-                    "Purchase Type": item.custom_sale_type,
+                    "Purchase Type": purchase.name,
                     "Product Description": row.item_name or row.item_code,
-                    "HS Code": item.custom_hs_code,
-                    "Rate": format_rate(row.rate),
+                    "HS Code": _get_hs_code(row.item_code),
+                    "Rate": purchase.rate,
                     "UoM": map_uom(row.uom),
                     "Quantity/Electricity Units": row.qty,
                     "Values of Purchases Excl. Sales Tax": row.base_net_amount,
@@ -262,8 +263,8 @@ def get_annex_a(company, invoices, claims_service_tax=False):
                     "Further Tax": row.further_tax,
                     "Input Credit not Allowed": tax if refused else 0.0,
                     "FED Amount": flt(row.fed - in_mode, 2),
-                    "SRO No./Schedule No.": item.custom_fbr_sro_schedule_no,
-                    "Item Sr. No.": item.custom_fbr_sro_item_serial_no,
+                    "SRO No./Schedule No.": purchase.sro_schedule_no,
+                    "Item Sr. No.": purchase.sro_item_serial_no,
                 }
                 lines.append(get_line(COLUMNS[ANNEX_A], company, values))
     return lines
@@ -289,11 +290,8 @@ def _get_provinces(suppliers):
     return {row.name: states.get(row.supplier_primary_address) for row in rows}
 
 
-def _get_item(item_code):
-    fields = ["custom_hs_code", "custom_sale_type", *RATE_FIELDS]
-    return (
-        item_code and frappe.get_cached_value("Item", item_code, fields, as_dict=True)
-    ) or frappe._dict.fromkeys(fields, "")
+def _get_hs_code(item_code):
+    return item_code and frappe.get_cached_value("Item", item_code, "custom_hs_code")
 
 
 def _split(amount, values):

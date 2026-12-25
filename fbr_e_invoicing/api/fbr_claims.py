@@ -12,6 +12,7 @@ from fbr_e_invoicing.api.build_fbr_payload import get_in_sales_tax_mode
 from fbr_e_invoicing.api.fbr_annex import get_supplier_type
 from fbr_e_invoicing.api.fbr_customs import IMPORT, get_declarations_of, get_declared_items
 from fbr_e_invoicing.api.fbr_purchase import BATCH_SIZE, get_purchased_items
+from fbr_e_invoicing.api.fbr_purchase_type import get_purchase_type
 from fbr_e_invoicing.api.fbr_taxpayer import NOT_REGISTERED
 
 # The rows of the return
@@ -40,8 +41,7 @@ def get_purchase_lines(purchases, claims_service_tax):
 
 
 def _get_purchase_line(invoice, item, claims_service_tax):
-    sale_type = item.item_code and frappe.get_cached_value("Item", item.item_code, "custom_sale_type")
-    in_mode = get_in_sales_tax_mode(sale_type, item.fed)
+    in_mode = get_in_sales_tax_mode(get_purchase_type(item).sale_type, item.fed)
     tax, not_claimed, is_left_out = item.sales_tax + in_mode, {}, False
     if claims_service_tax:
         tax += item.service_tax

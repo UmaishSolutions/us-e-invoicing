@@ -1,0 +1,282 @@
+[
+	{
+		"scenario_id": "SN001",
+		"name": "Goods at standard rate (default) - Registered Buyer",
+		"description": "Goods with the standard rate, sold to a buyer who is registered for sales tax. This is the usual type for goods that no schedule and no SRO names.",
+		"buyer": "Registered",
+		"rate": "18%",
+		"what_to_fill_in": "HS Code, unit and value. SRO and serial number stay empty. FBR has one name for this type and the one for unregistered buyers; the app sends it with the registration of the customer.",
+		"law": "Sales Tax Act 1990, section 3(1)",
+		"input_tax": "A registered buyer can claim it."
+	},
+	{
+		"scenario_id": "SN002",
+		"name": "Goods at standard rate (default) - Unregistered Buyer",
+		"description": "Goods with the standard rate, sold to a buyer without a sales tax registration.",
+		"buyer": "Not registered",
+		"rate": "18% and 4% further tax",
+		"what_to_fill_in": "The CNIC or NTN of the buyer, and further tax in the tax template. SRO 648(I)/2013 lists the goods and buyers without further tax.",
+		"law": "Sales Tax Act 1990, sections 3(1) and 3(1A); SRO 648(I)/2013",
+		"input_tax": "None for the buyer. Without the CNIC or NTN of an unregistered distributor on the invoice, the seller loses input tax too: section 8(1)(m)."
+	},
+	{
+		"scenario_id": "SN003",
+		"name": "Steel melting and re-rolling",
+		"description": "Billets, ingots, bars and other long profiles that a steel melter or re-roller sells.",
+		"buyer": "Registered or not",
+		"rate": "18%",
+		"what_to_fill_in": "Quantity in MT. The value is at least the minimum value of SRO 2402(I)/2025. SRO and serial number stay empty. No further tax.",
+		"law": "Sales Tax Act 1990, sections 3(1) and 6(2); SRO 2402(I)/2025; SRO 1245(I)/2026; SRO 648(I)/2013, serial 14",
+		"input_tax": "A registered buyer can claim it."
+	},
+	{
+		"scenario_id": "SN004",
+		"name": "Ship breaking",
+		"description": "Ship plates, re-rollable scrap and other scrap that a ship breaker sells.",
+		"buyer": "Registered or not",
+		"rate": "18%",
+		"what_to_fill_in": "Quantity in MT. The value of ship plates is at least 75% of the minimum value of steel bars. SRO and serial number stay empty.",
+		"law": "Sales Tax Act 1990, sections 3(1) and 3(9AA) and Thirteenth Schedule; SRO 2402(I)/2025",
+		"input_tax": "A registered buyer can claim it."
+	},
+	{
+		"scenario_id": "SN005",
+		"name": "Goods at Reduced Rate",
+		"description": "Goods with a lower rate than 18%, which the Eighth Schedule names, such as tractors, animal feed, stationery, solar cells, second-hand clothing and imported laptops.",
+		"buyer": "Registered or not",
+		"rate": "1% to 16%, by serial number",
+		"what_to_fill_in": "The rate, \"EIGHTH SCHEDULE Table 1\" as SRO, and the serial number. Further tax on top for buyers who are not registered.",
+		"law": "Sales Tax Act 1990, section 3(2)(aa) and Eighth Schedule",
+		"input_tax": "A registered buyer can claim it, except where the serial number says that no input tax can be set off, such as 78 (jewellery) and 82 (raw materials of medicines)."
+	},
+	{
+		"scenario_id": "SN006",
+		"name": "Exempt goods",
+		"description": "Goods without sales tax, which the Sixth Schedule names, such as wheat, rice, vegetables, fruit, meat, seeds, fertilizers other than DAP, petrol and diesel.",
+		"buyer": "Registered or not",
+		"rate": "Exempt",
+		"what_to_fill_in": "The table as SRO, such as \"6th Schd Table I\", and the serial number. Table I is for imports and supplies, Table II only for supplies in Pakistan, Table III only for imports. No sales tax and no further tax.",
+		"law": "Sales Tax Act 1990, section 13 and Sixth Schedule",
+		"input_tax": "There is none. The seller cannot claim the input tax that belongs to exempt goods either: section 8(1)(a) and 8(2)."
+	},
+	{
+		"scenario_id": "SN007",
+		"name": "Goods at zero-rate",
+		"description": "Goods taxed at 0%: exports, the goods of the Fifth Schedule, stores for ships and aircraft that leave Pakistan, and supplies to export oriented units.",
+		"buyer": "Registered or not",
+		"rate": "0%",
+		"what_to_fill_in": "The SRO or schedule, such as \"5th Schedule\" or \"327(I)/2008\", and the serial number. A buyer in Pakistan who is not registered still pays further tax, except on goods of the Fifth Schedule.",
+		"law": "Sales Tax Act 1990, sections 4 and 49(2) and Fifth Schedule; SRO 327(I)/2008",
+		"input_tax": "There is none for the buyer. The seller keeps the input tax and can ask for a refund."
+	},
+	{
+		"scenario_id": "SN008",
+		"name": "3rd Schedule Goods",
+		"description": "Consumer goods that are taxed on the retail price printed on the pack, such as soap, shampoo, cosmetics, tea, biscuits, cement in bags, paints, tyres and household appliances. The Third Schedule names them.",
+		"buyer": "Registered or not",
+		"rate": "18% of the retail price",
+		"what_to_fill_in": "The retail price on the Item, from which the app calculates the tax. SRO and serial number stay empty. No further tax.",
+		"law": "Sales Tax Act 1990, sections 2(27) and 3(2)(a) and Third Schedule; SRO 648(I)/2013, serial 6",
+		"input_tax": "A registered buyer can claim it."
+	},
+	{
+		"scenario_id": "SN009",
+		"name": "Cotton ginners",
+		"description": "Ginned cotton that a ginner sells to a registered buyer, such as a spinning mill.",
+		"buyer": "Only registered",
+		"rate": "18%",
+		"what_to_fill_in": "The buyer pays the sales tax with a challan that names the ginner, so the tax withheld is the whole sales tax, or zero if the ginner pays it. The invoice has the date of despatch.",
+		"law": "Sales Tax Act 1990, section 3(3A); SRO 1087(I)/2019",
+		"input_tax": "The buyer claims the tax that it has paid."
+	},
+	{
+		"scenario_id": "SN010",
+		"name": "Telecommunication services",
+		"description": "Calls, data and other services of telecom operators, in areas where no province collects its own sales tax on them, such as Islamabad.",
+		"buyer": "Registered or not",
+		"rate": "19.5%",
+		"what_to_fill_in": "The federal excise duty on the services as the rate. PRAL's sample still has an old rate of 17%. SRO and serial number stay empty.",
+		"law": "Federal Excise Act 2005, sections 3 and 7 and First Schedule Table II, serial 6",
+		"input_tax": "A registered buyer can claim it."
+	},
+	{
+		"scenario_id": "SN011",
+		"name": "Toll Manufacturing",
+		"description": "Billets, ingots and bars that a steel maker makes for somebody else from that person's material.",
+		"buyer": "Registered or not",
+		"rate": "18%",
+		"what_to_fill_in": "The value is the charge for the work. FBR wants this type, not Processing/Conversion of Goods, from the steel sector (error 0101).",
+		"law": "Sales Tax Act 1990, sections 2(33)(d) and 2(46)(f) and Eleventh Schedule, serial 14",
+		"input_tax": "A registered buyer can claim it."
+	},
+	{
+		"scenario_id": "SN012",
+		"name": "Petroleum Products",
+		"description": "Petroleum products that refineries, oil marketing companies and dealers sell.",
+		"buyer": "Registered or not",
+		"rate": "As FBR's list says on the day of the sale",
+		"what_to_fill_in": "Take rate, SRO and serial number from FBR's list with FBR > Rate and SRO on the Item. Petrol, high speed diesel, kerosene and light diesel oil are exempt at present: Sixth Schedule Table I, serial 176. PRAL's sample uses SRO 1450(I)/2021, which has ended.",
+		"law": "Sales Tax Act 1990, sections 3 and 13 and Sixth Schedule Table I, serial 176; SRO 923(I)/2024",
+		"input_tax": "A registered buyer can claim it."
+	},
+	{
+		"scenario_id": "SN013",
+		"name": "Electricity Supply to Retailers",
+		"description": "The sales tax that electricity companies collect from shops with the monthly bill. Tier-1 retailers do not pay it.",
+		"buyer": "Registered or not",
+		"rate": "5% up to Rs. 20,000 a month, 7.5% above",
+		"what_to_fill_in": "HS Code 2716.0000 and the quantity in KWH. Take SRO and serial number from FBR's list with FBR > Rate and SRO on the Item. FBR refuses 5% if the value is above Rs. 20,000 (error 0079).",
+		"law": "Sales Tax Act 1990, section 3(9)",
+		"input_tax": "It is the retailer's own tax on their sales, not input tax."
+	},
+	{
+		"scenario_id": "SN014",
+		"name": "Gas to CNG stations",
+		"description": "Natural gas that a gas company sells to CNG stations.",
+		"buyer": "Registered or not",
+		"rate": "18% of the notified value",
+		"what_to_fill_in": "The value is that of the CNG for motorists: Rs. 200 per kg. SRO and serial number stay empty. No further tax.",
+		"law": "Sales Tax Act 1990, section 3(8); SRO 581(I)/2024; SRO 648(I)/2013, serial 2",
+		"input_tax": "A registered buyer can claim it."
+	},
+	{
+		"scenario_id": "SN015",
+		"name": "Mobile Phones",
+		"description": "Mobile phones and satellite phones, imported or made in Pakistan.",
+		"buyer": "Registered or not",
+		"rate": "18%; 25% on the import of sets above US$ 500",
+		"what_to_fill_in": "\"NINTH SCHEDULE\" as SRO, and 1(A) as serial number up to US$ 500 per set or 1(B) above.",
+		"law": "Sales Tax Act 1990, section 3(3B) and Ninth Schedule",
+		"input_tax": "A registered buyer can claim it."
+	},
+	{
+		"scenario_id": "SN016",
+		"name": "Processing/Conversion of Goods",
+		"description": "Work on goods that belong to the customer, such as dyeing, printing, stitching, grinding or packing.",
+		"buyer": "Registered or not",
+		"rate": "18%",
+		"what_to_fill_in": "The value is the charge for the work, not the value of the goods. Steel makers use Toll Manufacturing.",
+		"law": "Sales Tax Act 1990, sections 2(33)(d) and 2(46)(f)",
+		"input_tax": "A registered buyer can claim it."
+	},
+	{
+		"scenario_id": "SN017",
+		"name": "Goods (FED in ST Mode)",
+		"description": "Goods whose federal excise duty is collected like sales tax and can be set off against it: since July 2026 petroleum top naphtha, white spirit and solvent oil.",
+		"buyer": "Registered or not",
+		"rate": "Rs. 80 per litre of excise duty, and the sales tax",
+		"what_to_fill_in": "The excise duty in the tax template. The app reports it as sales tax, not as FED payable.",
+		"law": "Federal Excise Act 2005, section 7, First Schedule Table I, serial 65 and Second Schedule, serial 5",
+		"input_tax": "A registered buyer can claim it."
+	},
+	{
+		"scenario_id": "SN018",
+		"name": "Services (FED in ST Mode)",
+		"description": "Services on which the federation collects excise duty like sales tax, such as banking, insurance, air travel, franchises and advertisements, where no province taxes them.",
+		"buyer": "Registered or not",
+		"rate": "16% for most",
+		"what_to_fill_in": "The excise duty in the tax template. The app reports it as sales tax, not as FED payable.",
+		"law": "Federal Excise Act 2005, sections 3 and 7 and First Schedule Table II",
+		"input_tax": "A registered buyer can claim it."
+	},
+	{
+		"scenario_id": "SN019",
+		"name": "Services",
+		"description": "Services supplied in Islamabad Capital Territory. Services in the provinces are taxed by the provinces, not by FBR.",
+		"buyer": "Registered or not",
+		"rate": "15% for most; 5% or 0% for some",
+		"what_to_fill_in": "\"ICTO TABLE I\" or \"ICTO TABLE II\" as SRO, and the serial number.",
+		"law": "Islamabad Capital Territory (Tax on Services) Ordinance 2001, section 3 and Schedule",
+		"input_tax": "A registered buyer can claim it for taxable supplies. At the reduced rates the provider can set off no input tax."
+	},
+	{
+		"scenario_id": "SN020",
+		"name": "Electric Vehicle",
+		"description": "Electric cars, buses, trucks, three-wheelers and motorcycles.",
+		"buyer": "Registered or not",
+		"rate": "1%; 12.5% for imported cars up to 50 kWh",
+		"what_to_fill_in": "\"EIGHTH SCHEDULE Table 1\" as SRO, and 70, 71, 79 or 80 as serial number. PRAL's sample uses \"6th Schd Table III\", 20.",
+		"law": "Sales Tax Act 1990, section 3(2)(aa) and Eighth Schedule, serial 70, 71, 79 and 80",
+		"input_tax": "A registered buyer can claim it."
+	},
+	{
+		"scenario_id": "SN021",
+		"name": "Cement /Concrete Block",
+		"description": "Pavers, blocks and kerb stones of cement or concrete, with a fixed tax per piece or square foot instead of a rate.",
+		"buyer": "Registered or not",
+		"rate": "Rs. 2 to Rs. 10 per piece or square foot",
+		"what_to_fill_in": "The rate in FBR's words, such as Rs.3, and the quantity in pieces or square feet. SRO and serial number stay empty.",
+		"law": "Sales Tax Act 1990, section 3(1B) and Tenth Schedule",
+		"input_tax": "The maker can set off no input tax against it."
+	},
+	{
+		"scenario_id": "SN022",
+		"name": "Potassium Chlorate",
+		"description": "Potassium chlorate, imported or sold in Pakistan. Match makers use it.",
+		"buyer": "Registered or not",
+		"rate": "18% and Rs. 60 per kg",
+		"what_to_fill_in": "\"18% along with rupees 60 per kilogram\" as rate, the quantity in KG, \"EIGHTH SCHEDULE Table 1\" as SRO and 56 as serial number.",
+		"law": "Sales Tax Act 1990, section 3(2)(aa) and Eighth Schedule, serial 56",
+		"input_tax": "A registered buyer can claim it."
+	},
+	{
+		"scenario_id": "SN023",
+		"name": "CNG Sales",
+		"description": "CNG that filling stations sell to motorists.",
+		"buyer": "Registered or not",
+		"rate": "Rs. 200 per unit in FBR's list",
+		"what_to_fill_in": "Rs.200 as rate, \"581(1)/2024\" as SRO, and the region as serial number: Region-I for Khyber Pakhtunkhwa, Balochistan and the Potohar, Region-II for Sindh and the rest of Punjab.",
+		"law": "Sales Tax Act 1990, section 3(8); SRO 581(I)/2024",
+		"input_tax": "A registered buyer can claim it."
+	},
+	{
+		"scenario_id": "SN024",
+		"name": "Goods as per SRO.297(I)/2023",
+		"description": "Luxury goods: 36 kinds of imported goods, such as chocolates, cosmetics, pet food, furniture and ready-made vehicles, and cars from 1400 cc or above Rs. 4 million and double cabin pick-ups made in Pakistan.",
+		"buyer": "Registered or not",
+		"rate": "25%",
+		"what_to_fill_in": "\"297(I)/2023-Table-I\" for imported goods or \"297(I)/2023-Table-II\" for vehicles made in Pakistan as SRO, and the serial number. Not for goods of the Eighth Schedule.",
+		"law": "Sales Tax Act 1990, section 3(2)(b); SRO 297(I)/2023, 370(I)/2024 and 1525(I)/2026",
+		"input_tax": "A registered buyer can claim it."
+	},
+	{
+		"scenario_id": "SN025",
+		"name": "Non-Adjustable Supplies",
+		"description": "Medicines that are registered as drugs. The tax of the maker or importer is final.",
+		"buyer": "Registered or not",
+		"rate": "1%",
+		"what_to_fill_in": "\"EIGHTH SCHEDULE Table 1\" as SRO and 81 as serial number.",
+		"law": "Sales Tax Act 1990, section 3(2)(aa) and Eighth Schedule, serial 81",
+		"input_tax": "None, for nobody in the supply chain."
+	},
+	{
+		"scenario_id": "SN026",
+		"name": "Goods at standard rate (default) - End Consumer",
+		"description": "Goods with the standard rate that a retailer sells to end consumers. Only for sellers that are registered as retailer with FBR.",
+		"buyer": "End consumer",
+		"rate": "18%",
+		"what_to_fill_in": "HS Code, unit and value. No further tax. SRO and serial number stay empty.",
+		"law": "Sales Tax Act 1990, sections 3(1) and 3(9A); SRO 648(I)/2013, serial 4 and 5",
+		"input_tax": "None, an end consumer cannot claim it."
+	},
+	{
+		"scenario_id": "SN027",
+		"name": "3rd Schedule Goods - End Consumer",
+		"description": "Goods with a printed retail price that a retailer sells to end consumers. Only for sellers that are registered as retailer with FBR.",
+		"buyer": "End consumer",
+		"rate": "18% of the retail price",
+		"what_to_fill_in": "The retail price on the Item. No further tax. SRO and serial number stay empty.",
+		"law": "Sales Tax Act 1990, sections 3(2)(a) and 3(9A) and Third Schedule; SRO 648(I)/2013, serial 4 to 6",
+		"input_tax": "None, an end consumer cannot claim it."
+	},
+	{
+		"scenario_id": "SN028",
+		"name": "Goods at Reduced Rate - End Consumer",
+		"description": "Goods with a lower rate than 18% that a retailer sells to end consumers. Only for sellers that are registered as retailer with FBR.",
+		"buyer": "End consumer",
+		"rate": "1% to 16%, by serial number",
+		"what_to_fill_in": "The rate, \"EIGHTH SCHEDULE Table 1\" as SRO, and the serial number. No further tax.",
+		"law": "Sales Tax Act 1990, sections 3(2)(aa) and 3(9A) and Eighth Schedule; SRO 648(I)/2013, serial 4 and 5",
+		"input_tax": "None, an end consumer cannot claim it."
+	}
+]

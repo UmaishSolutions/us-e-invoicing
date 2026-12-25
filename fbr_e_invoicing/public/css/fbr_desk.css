@@ -45,6 +45,21 @@
 	margin-bottom: calc(var(--spacing) * 5);
 }
 
+/* Small print below a field that can be opened. */
+.fbr-more summary {
+	cursor: pointer;
+}
+.fbr-more[open] summary {
+	margin-bottom: calc(var(--spacing) * 2);
+}
+
+.fbr-badges {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--spacing);
+	margin-top: var(--spacing);
+}
+
 .fbr-buttons {
 	display: flex;
 	flex-wrap: wrap;

@@ -22,6 +22,13 @@ The app is called `Pak Compliance` on the desk, and has its own place there next
 - invoices that were cancelled or edited in FBR's portal, with FBR's monthly limit
 - stock transfer notes for goods between your own premises, which need no invoice but a paper for the road
 
+**Sale types and the law**
+- explains each of [FBR's sale types](docs/sale-types.md): what it is for, who buys, which rate and SRO, what to fill in, and the law behind it
+- finds the sale type, SRO and serial number of an item by its HS Code, in a library of some 480 provisions of the Sales Tax Act, the Federal Excise Act, the ordinance for services in Islamabad and the SROs
+- points out items with an SRO that has ended, and what FBR would refuse for a sale type
+- sends FBR's test cases for you: those of SN001 to SN028 that FBR wants from your kind of business
+- names the type of each purchase in FBR's words, for Annex-A
+
 **Taxes**
 - creates the tax accounts and tax templates that Pakistani companies need
 - taxes goods at their own rate, 3rd Schedule goods on their retail price, and services by the province of the buyer
@@ -80,7 +87,7 @@ bench get-app --branch develop https://github.com/UmaishSolutions/us-e-invoicing
 bench --site <site-name> install-app fbr_e_invoicing
 ```
 
-This adds the workspace, the provinces and FBR's sale types. Companies in Pakistan also get their tax accounts and templates. HS Codes and units come from FBR and need a token first, see step 6 below.
+This adds the workspace, the provinces, FBR's sale types and the library of the law. Companies in Pakistan also get their tax accounts and templates. HS Codes and units come from FBR and need a token first, see step 6 below.
 
 ## Setting It Up
 
@@ -101,11 +108,11 @@ The FBR Dashboard and the workspace show the steps and tick off what is done.
 4. Choose `Sales Taxes on Invoices`: `From the Item Tax Templates` if you sell goods, `By Province of the Customer` if you sell services.
 5. Choose `Sales Invoice Posting`: `Manual`, or `Automatic` to send invoices when they are submitted. POS Invoices are always sent on submit.
 6. Open `FBR E-Invoicing Setup` and click `Fetch from FBR` to get HS Codes and units.
-7. Open the report `FBR Data Check`. It lists the items and customers that still lack something, and can fill in many at once.
+7. Open the report `FBR Data Check`. It lists the items and customers that still lack something, and can fill in many at once. If you do not know the sale type of an item, use [`FBR > Find Sale Type`](docs/sale-types.md#finding-the-right-sale-type) on it.
 8. Go back to `FBR E-Invoicing Setup`, click `Choose Print Formats` and then `Use Selected`. Invoices and receipts need FBR's logo and QR code. [More about printing](docs/administration.md#printing).
-9. Submit an invoice and use `FBR > Post to FBR`.
-
-Some of FBR's test cases have to be accepted before there is a token for production. IRIS shows which ones. The FBR Dashboard lists all 28 and marks those that were accepted. `FBR > Software Declaration` on the Company prints them as evidence.
+9. On the FBR tab of the Company, choose what it does under `Business Activities and Sectors`, as in IRIS. FBR decides by it which test cases it wants before there is a token for production.
+10. Open the FBR Dashboard and click `Run the Tests`. The app sends these [test cases](docs/sale-types.md#sending-fbrs-test-cases) with PRAL's own examples. When all are accepted, `FBR > Software Declaration` on the Company prints them as evidence.
+11. Submit an invoice of your own and use `FBR > Post to FBR`.
 
 **Then go live**
 
@@ -131,6 +138,7 @@ If you pull the code yourself, run `bench --site <site-name> migrate` and `bench
 ## Guides
 
 - [User guide](docs/user-guide.md), for the people who write invoices and file returns
+- [Sale types, schedules and SROs](docs/sale-types.md): what each sale type is for, the law behind it, how to find the right one, purchase types and FBR's test cases
 - [Administration](docs/administration.md): taxes, sending, permissions, signatures, encryption and troubleshooting
 
 ## Not Covered
@@ -138,6 +146,8 @@ If you pull the code yourself, run `bench --site <site-name> migrate` and `bench
 - **Cancelling or editing invoices at FBR.** This is only possible in FBR's portal. The app records what was done there.
 - **Filing the sales tax return and the withholding statement.** The app prepares them. You file them on FBR's portal.
 - **The sales tax returns of the provinces.** `FBR Sales Tax Report` has the figures for them. The return in the app is the one to FBR.
+- **The invoice systems of the provinces**, such as the eIMS of the Punjab Revenue Authority. The app reports to FBR only.
+- **Laws that change after a release.** The library of the law is renewed with each release. Until then, `FBR > Rate and SRO` shows what FBR accepts.
 - **Two rows of the sales tax return**: gas for CNG stations and electricity for retailers. FBR works them out by fixed values. Enter them as adjustments.
 - **Customs clearance itself.** The app takes over what the goods declaration says. It has no connection to WeBOC or Pakistan Single Window.
 - **Sales tax on toll manufacturing that you withhold.** Enter it as a deduction of your own in the taxes table.
@@ -151,7 +161,12 @@ If you pull the code yourself, run `bench --site <site-name> migrate` and `bench
 ## Rules This App Follows
 
 - [Technical Documentation for DI API v1.12](https://download1.fbr.gov.pk/Docs/20257301172130815TechnicalDocumentationforDIAPIV1.12.pdf), 24 July 2025
-- [Sales Tax Act 1990](https://download1.fbr.gov.pk/Docs/20267171373418951SalesTaxAct1990updatedupto30.06.2026.pdf), mainly sections 2(14), 3, 7, 8, 8B, 23, 24, 33 and 73 and the Eleventh, Twelfth and Thirteenth Schedules, updated to 30 June 2026
+- [Sales Tax Act 1990](https://download1.fbr.gov.pk/Docs/20267171373418951SalesTaxAct1990updatedupto30.06.2026.pdf), mainly sections 2(14), 3, 4, 7, 8, 8B, 13, 23, 24, 33 and 73 and the Third to Thirteenth Schedules, updated to 30 June 2026
+- [SRO 297(I)/2023](https://download1.fbr.gov.pk/SROs/2023382232741774SRO-297-OF-2023.pdf), on goods at 25%, as amended by [SRO 370(I)/2024](https://download1.fbr.gov.pk/SROs/202438103312693AMENDMENTINSRO297OF2023,DATED08.03.2023.pdf) and [SRO 1525(I)/2026](https://download1.fbr.gov.pk/SROs/20269141794445366SRO1525.pdf)
+- [SRO 648(I)/2013](https://download1.fbr.gov.pk/SROs/201371011740235962013sro648.pdf), on who pays no further tax, as amended up to [SRO 1223(I)/2021](https://download1.fbr.gov.pk/SROs/20219172293046818SRONOS.1222AND1223OF2021BOTHDATED17.09.2021.pdf)
+- [SRO 581(I)/2024](https://download1.fbr.gov.pk/SROs/2024418154715534SRO581-2024.pdf) on CNG, [SRO 923(I)/2024](https://download1.fbr.gov.pk/SROs/2024630156628921RESCINDINGSROSRO923OF2024.pdf) on petroleum products, [SRO 1643(I)/2024](https://download1.fbr.gov.pk/SROs/2024102313104349551SRO1643-2024.pdf) on tractors, and [SRO 1087(I)/2019](https://download1.fbr.gov.pk/SROs/2019919159432475SRO1087of2019.pdf) on ginned cotton
+- The minimum values of cement ([SRO 1126(I)/2025](https://download1.fbr.gov.pk/SROs/20256271961222242SRO1126OF2025.pdf)), tea ([SRO 1735(I)/2024](https://download1.fbr.gov.pk/SROs/202411112114837532SRO1735OF2024DATED01.11.2024.pdf)), sugar ([SRO 577(I)/2025](https://download1.fbr.gov.pk/SROs/2025481245311474SRO577of2025.pdf)), and ghee and cooking oil ([SRO 1632(I)/2026](https://download1.fbr.gov.pk/SROs/202691817955986SRO1632.pdf))
+- [Islamabad Capital Territory (Tax on Services) Ordinance 2001](https://download1.fbr.gov.pk/Docs/20237212173819448ICTOConsolidated2024.pdf), with the changes of the Finance Act 2025
 - [Sales Tax Rules 2006](https://download1.fbr.gov.pk/Docs/202691810951482SalesTaxRules.pdf), Chapters II, III, XIV and XIV-D
 - [SRO 1666(I)/2026](https://download1.fbr.gov.pk/SROs/202693089244653SRO1666dated29-09-2026.pdf), 29 September 2026
 - [SRO 2063(I)/2026](https://download1.fbr.gov.pk/SROs/202611512115850979SRO2063dated5-11-2026.pdf), 5 November 2026, on advance receipt invoices
@@ -159,7 +174,7 @@ If you pull the code yourself, run `bench --site <site-name> migrate` and `bench
 - SRO 1190(I)/2019, on the limit of input tax, as amended by [SRO 1290(I)/2019](https://download1.fbr.gov.pk/SROs/2019103018102116645SRO1290OF2019DATED30.10.2019.pdf)
 - SRO 757(I)/2016, SRO 918(I)/2019, SRO 55(I)/2025, SRO 578(I)/2025 and [SRO 800(I)/2026](https://download1.fbr.gov.pk/SROs/202655175523651SRO800.pdf), on the other annexes. Their forms are at the end of the Sales Tax Rules above.
 - [SRO 2402(I)/2025](https://download1.fbr.gov.pk/SROs/2025121012123012420SRO2402-10.12.2025.pdf), 10 December 2025, on the minimum values of steel, and [SRO 1245(I)/2026](https://download1.fbr.gov.pk/SROs/202673118749830SRO1245OF2026.pdf), 31 July 2026, on the electricity of steel makers, as amended by [SRO 1664(I)/2026](https://download1.fbr.gov.pk/SROs/2026929169105473SRO1664.pdf) and [SRO 1788(I)/2026](https://download1.fbr.gov.pk/SROs/2026101316103836291SRO1788.pdf)
-- [Federal Excise Act 2005](https://download1.fbr.gov.pk/Docs/20267171373633512FEDAct2005updatedupto30-06-2026.pdf), sections 5, 6 and 7, updated to 30 June 2026
+- [Federal Excise Act 2005](https://download1.fbr.gov.pk/Docs/20267171373633512FEDAct2005updatedupto30-06-2026.pdf), sections 3, 5, 6, 7 and 16 and its Schedules, updated to 30 June 2026
 - SRO 1006(I)/2021, on the POS service fee of integrated retailers
 - [STGO 01 of 2026](https://download1.fbr.gov.pk/Docs/2026331133557466STGO01of2026.pdf), 30 March 2026, on cancelling and editing
 - [STGO 25 of 2026](https://download1.fbr.gov.pk/Docs/20269281593856844STGO25of2026.pdf), 28 September 2026, on goods between premises of the same taxpayer
@@ -169,7 +184,7 @@ If you pull the code yourself, run `bench --site <site-name> migrate` and `bench
 - [Income Tax Ordinance 2001](https://download1.fbr.gov.pk/Docs/2026724177725705IncomeTaxOrdinanace2001.pdf), sections 118, 147, 153, 155, 164, 165, 233, 236G and 236H, updated to 30 June 2026
 - [Income Tax Rules 2002](https://download1.fbr.gov.pk/Docs/20173171231746811IncomeTaxRules2002Amendedupto10.02.2017.pdf), rules 42 and 43. This is the newest edition we found on FBR's website, updated to 10 February 2017.
 - [Withholding tax rate card for tax year 2027](https://download1.fbr.gov.pk/Docs/202681113864992WithholdingTaxRatesCard2027.pdf)
-- PRAL's Digital Invoicing User Manual v1.6, April 2026
+- PRAL's Digital Invoicing User Manual v1.6, April 2026, and its examples of the test cases for the sandbox
 
 The app helps you follow these rules. It does not replace a tax adviser.
 

@@ -1,0 +1,43 @@
+{
+ "actions": [],
+ "creation": "2026-12-30 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "business_activity",
+  "sector"
+ ],
+ "fields": [
+  {
+   "fieldname": "business_activity",
+   "fieldtype": "Select",
+   "label": "Business Activity",
+   "options": "Manufacturer\nImporter\nDistributor\nWholesaler\nExporter\nRetailer\nService Provider\nOther",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 5
+  },
+  {
+   "fieldname": "sector",
+   "fieldtype": "Select",
+   "label": "Sector",
+   "options": "All Other Sectors\nSteel\nFMCG\nTextile\nTelecom\nPetroleum\nElectricity Distribution\nGas Distribution\nServices\nAutomobile\nCNG Stations\nPharmaceuticals\nWholesale / Retails",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 5
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2027-01-02 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "FBR E-Invoicing",
+ "name": "FBR Business Activity",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

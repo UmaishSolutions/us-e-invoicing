@@ -50,8 +50,8 @@ Object.assign(fbr_e_invoicing, {
 		frappe.utils.print("Company", company, "FBR Software Declaration", "", frappe.boot.lang);
 	},
 
-	link(doctype, name) {
-		return frappe.utils.get_form_link(doctype, name, true, fbr_e_invoicing.escape(name));
+	link(doctype, name, label = name) {
+		return frappe.utils.get_form_link(doctype, name, true, fbr_e_invoicing.escape(label));
 	},
 
 	// What is left to set up. `steps` comes from `fbr_setup.get_setup_steps`. While a Company is

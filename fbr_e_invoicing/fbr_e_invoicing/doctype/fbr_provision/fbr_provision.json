@@ -1,0 +1,263 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "allow_rename": 0,
+ "creation": "2026-12-30 12:00:00.000000",
+ "description": "What the schedules of the Sales Tax Act, SROs and excise law say about goods and services",
+ "doctype": "DocType",
+ "documentation": "https://github.com/UmaishSolutions/us-e-invoicing/blob/develop/docs/sale-types.md#the-library-of-provisions",
+ "engine": "InnoDB",
+ "field_order": [
+  "schedule",
+  "serial_no",
+  "about",
+  "column_break_rate",
+  "rate",
+  "applies_to",
+  "disabled",
+  "shipped",
+  "text_section",
+  "description",
+  "conditions",
+  "hs_section",
+  "hs_codes",
+  "column_break_hs",
+  "likely_hs_codes",
+  "invoice_section",
+  "sale_type",
+  "fbr_rate",
+  "column_break_invoice",
+  "sro_schedule_no",
+  "law_section",
+  "law",
+  "source",
+  "column_break_law",
+  "valid_from",
+  "valid_until",
+  "position"
+ ],
+ "fields": [
+  {
+   "fieldname": "schedule",
+   "fieldtype": "Data",
+   "label": "Schedule or SRO",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "search_index": 1,
+   "description": "For example 8th Schedule Table I or SRO 297(I)/2023 Table I.",
+   "read_only_depends_on": "eval:doc.shipped"
+  },
+  {
+   "fieldname": "serial_no",
+   "fieldtype": "Data",
+   "label": "Serial No",
+   "read_only_depends_on": "eval:doc.shipped"
+  },
+  {
+   "fieldname": "about",
+   "fieldtype": "Select",
+   "label": "About",
+   "in_standard_filter": 1,
+   "default": "Rate",
+   "reqd": 1,
+   "options": "Rate\nFederal Excise Duty\nFurther Tax\nExtra Tax\nTax Withheld\nMinimum Value\nInput Tax\nSteel Sector\nInvoicing",
+   "read_only_depends_on": "eval:doc.shipped"
+  },
+  {
+   "fieldname": "column_break_rate",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "rate",
+   "fieldtype": "Data",
+   "label": "Rate",
+   "in_list_view": 1,
+   "width": "155px",
+   "read_only_depends_on": "eval:doc.shipped"
+  },
+  {
+   "fieldname": "applies_to",
+   "fieldtype": "Select",
+   "label": "Applies To",
+   "options": "Supplies and Imports\nSupplies\nImports",
+   "default": "Supplies and Imports",
+   "reqd": 1,
+   "read_only_depends_on": "eval:doc.shipped"
+  },
+  {
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Do Not Suggest",
+   "description": "If it no longer applies. What comes with the app is renewed with each update, but this tick stays."
+  },
+  {
+   "fieldname": "shipped",
+   "fieldtype": "Check",
+   "label": "Comes with the App",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "text_section",
+   "fieldtype": "Section Break",
+   "label": "What It Says"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Goods, Services or Case",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "width": "270px",
+   "read_only_depends_on": "eval:doc.shipped"
+  },
+  {
+   "fieldname": "conditions",
+   "fieldtype": "Small Text",
+   "label": "Conditions",
+   "read_only_depends_on": "eval:doc.shipped"
+  },
+  {
+   "fieldname": "hs_section",
+   "fieldtype": "Section Break",
+   "label": "HS Codes"
+  },
+  {
+   "fieldname": "hs_codes",
+   "fieldtype": "Small Text",
+   "label": "HS Codes in the Law",
+   "description": "Separated by commas. A chapter or heading, such as 31 or 87.03, stands for all codes that begin with it.",
+   "read_only_depends_on": "eval:doc.shipped"
+  },
+  {
+   "fieldname": "column_break_hs",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "likely_hs_codes",
+   "fieldtype": "Small Text",
+   "label": "Usual HS Codes",
+   "description": "The law names none here. These are where such goods are usually found in the tariff, and help to find this provision.",
+   "read_only_depends_on": "eval:doc.shipped"
+  },
+  {
+   "fieldname": "invoice_section",
+   "fieldtype": "Section Break",
+   "label": "On the Invoice"
+  },
+  {
+   "fieldname": "sale_type",
+   "fieldtype": "Link",
+   "label": "Sale Type",
+   "options": "FBR Sale Type",
+   "in_standard_filter": 1,
+   "read_only_depends_on": "eval:doc.shipped"
+  },
+  {
+   "fieldname": "fbr_rate",
+   "fieldtype": "Data",
+   "label": "FBR Rate",
+   "description": "Only for rates that are not a plain percentage, in FBR's words.",
+   "read_only_depends_on": "eval:doc.shipped"
+  },
+  {
+   "fieldname": "column_break_invoice",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "sro_schedule_no",
+   "fieldtype": "Data",
+   "label": "SRO / Schedule No",
+   "description": "As FBR writes it. FBR > Rate and SRO on an Item shows how FBR's list has it today.",
+   "read_only_depends_on": "eval:doc.shipped"
+  },
+  {
+   "fieldname": "law_section",
+   "fieldtype": "Section Break",
+   "label": "Where It Is Written"
+  },
+  {
+   "fieldname": "law",
+   "fieldtype": "Small Text",
+   "label": "Law",
+   "read_only_depends_on": "eval:doc.shipped"
+  },
+  {
+   "fieldname": "source",
+   "fieldtype": "Data",
+   "label": "Text of the Law",
+   "options": "URL",
+   "length": 500,
+   "read_only_depends_on": "eval:doc.shipped"
+  },
+  {
+   "fieldname": "column_break_law",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "valid_from",
+   "fieldtype": "Date",
+   "label": "Valid From",
+   "read_only_depends_on": "eval:doc.shipped"
+  },
+  {
+   "fieldname": "valid_until",
+   "fieldtype": "Date",
+   "label": "Valid Until",
+   "read_only_depends_on": "eval:doc.shipped"
+  },
+  {
+   "fieldname": "position",
+   "fieldtype": "Int",
+   "label": "Order in the Law",
+   "hidden": 1,
+   "no_copy": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2027-01-02 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "FBR E-Invoicing",
+ "name": "FBR Provision",
+ "naming_rule": "By script",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "report": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "report": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1
+  },
+  {
+   "role": "Desk User",
+   "read": 1,
+   "select": 1,
+   "report": 1
+  }
+ ],
+ "search_fields": "description, rate, hs_codes",
+ "sort_field": "position",
+ "sort_order": "ASC",
+ "states": [],
+ "track_changes": 1
+}

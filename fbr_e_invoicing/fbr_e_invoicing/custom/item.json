@@ -78,7 +78,7 @@
    "fieldtype": "Data",
    "label": "SRO / Schedule No",
    "insert_after": "custom_fbr_column",
-   "description": "For reduced rate and exempt goods."
+   "description": "FBR's name of the SRO or schedule, such as EIGHTH SCHEDULE Table 1. Goods at the standard rate have none. FBR > Find Sale Type fills it in."
   },
   {
    "name": "Item-custom_fbr_sro_item_serial_no",

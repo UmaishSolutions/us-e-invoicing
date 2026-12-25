@@ -18,6 +18,7 @@ from fbr_e_invoicing.api.fbr_taxpayer import (
 )
 from fbr_e_invoicing.api.fbr_test_case import FBRTestCase
 from fbr_e_invoicing.fbr_e_invoicing.report.fbr_withholding_statement.fbr_withholding_statement import execute
+from fbr_e_invoicing.utils import read_data
 
 GOODS, SERVICES = "WHT 153(1)(a) Goods", "WHT 153(1)(b) Services"
 RETAILERS, RENT = "WHT 236H Retailers", "WHT 155 Rent to Companies"
@@ -83,7 +84,7 @@ class WithholdingTestCase(FBRTestCase):
 
 class TestRates(WithholdingTestCase):
     def test_every_kind_of_payment_has_its_rates(self):
-        rows = setup._load("withholding_categories")
+        rows = read_data("withholding_categories")
         self.assertGreater(len(rows), 15)
         for row in rows:
             doc = frappe.get_doc(setup.WITHHOLDING_CATEGORY, row["name"])

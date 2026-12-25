@@ -66,6 +66,8 @@ TAX_FIELDS = {
 }
 # The category of a tax that the supplier is paid, but that belongs to the value of the goods.
 VALUED = "Valuation and Total"
+# The Type of a tax whose rate is an amount, not a percentage.
+PER_UNIT = "On Item Quantity"
 CHILD_FIELDS = {
     "items": (
         "item_code",
@@ -78,6 +80,9 @@ CHILD_FIELDS = {
         "item_tax_rate",
         "is_fixed_asset",
         "purchase_invoice_item",
+        "custom_fbr_purchase_type",
+        "custom_fbr_sro_schedule_no",
+        "custom_fbr_sro_item_serial_no",
     ),
     "taxes": (
         "category",
@@ -357,7 +362,7 @@ def get_purchased_items(names):
     for name in names:
         doc = frappe._dict({fieldname: rows[name] for fieldname, rows in children.items()})
         items = {item.name: item for item in doc["items"]}
-        accounts = {}
+        accounts, per_unit = {}, {tax.name for tax in doc.taxes if tax.charge_type == PER_UNIT}
         for tax in doc.taxes:
             if tax.category != "Valuation" and tax.add_deduct_tax != "Deduct":
                 accounts[tax.name] = (TAX_FIELDS.get(classify_input_tax(tax.account_head)), tax.category)
@@ -370,7 +375,7 @@ def get_purchased_items(names):
             if not fieldname or (category == VALUED and _is_valued(item)):
                 continue
             item[fieldname] += flt(amount)
-            if TAX_FIELDS[SALES_TAX] == fieldname:
+            if TAX_FIELDS[SALES_TAX] == fieldname and tax_name not in per_unit:
                 item.rate += flt(rate)
         for item in items.values():
             item.update({field: flt(item[field], 2) for field in TAX_FIELDS.values()})

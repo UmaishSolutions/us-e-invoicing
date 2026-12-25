@@ -1,6 +1,15 @@
 // {% include "fbr_e_invoicing/public/js/fbr_rate.js" %}
+// {% include "fbr_e_invoicing/public/js/fbr_provision.js" %}
 
 Object.assign(fbr_e_invoicing, {
+	show_item_help(frm) {
+		fbr_e_invoicing.show_sale_type_help(frm, {
+			sale_type: "custom_sale_type",
+			schedule: "custom_fbr_sro_schedule_no",
+			serial: "custom_fbr_sro_item_serial_no",
+		});
+	},
+
 	// An HS Code or Sale Type that FBR did not accept is corrected on the item once, and from
 	// there on all invoices that were rejected because of it.
 	async correct_rejected(frm) {
@@ -58,6 +67,19 @@ Object.assign(fbr_e_invoicing, {
 frappe.ui.form.on("Item", {
 	refresh(frm) {
 		const { custom_hs_code, custom_sale_type } = frm.doc;
+		fbr_e_invoicing.show_item_help(frm);
+		if (frm.perm[0]?.write) {
+			frm.add_custom_button(
+				__("Find Sale Type"),
+				() =>
+					fbr_e_invoicing.find_sale_type({
+						hs_code: frm.doc.custom_hs_code,
+						text: frm.doc.item_name,
+						apply: (values) => frm.set_value(values),
+					}),
+				__("FBR")
+			);
+		}
 		if (frm.is_new() || !custom_sale_type) return;
 		if (frm.perm[0]?.write) {
 			frm.add_custom_button(
@@ -79,4 +101,7 @@ frappe.ui.form.on("Item", {
 			);
 		}
 	},
+	custom_sale_type: (frm) => fbr_e_invoicing.show_item_help(frm),
+	custom_fbr_sro_schedule_no: (frm) => fbr_e_invoicing.show_item_help(frm),
+	custom_fbr_sro_item_serial_no: (frm) => fbr_e_invoicing.show_item_help(frm),
 });

@@ -197,6 +197,11 @@ def describe_user(user=None):
     return f"{full_name} ({email})" if full_name and email else full_name or email or user
 
 
+def read_data(name):
+    """What a file in the folder `data` of the app says"""
+    return frappe.get_file_json(frappe.get_app_path("fbr_e_invoicing", "data", f"{name}.json"))
+
+
 def get_children(doctype, fieldname, names, fields):
     """{document: rows} of a child table, with those of the fields that this version of ERPNext has."""
     children = defaultdict(list)
@@ -224,7 +229,7 @@ def get_report_column(label, fieldname, width, fieldtype="Data", options=None, *
         "width": width,
         **values,
     }
-    if fieldtype == "Data":
+    if fieldtype in ("Data", "Link", "Dynamic Link"):
         # Otherwise a column whose first cell is empty or looks like a number goes to the right.
         column["align"] = "left"
     return column

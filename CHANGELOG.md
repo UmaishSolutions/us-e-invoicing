@@ -1,5 +1,39 @@
 # Changelog
 
+## 1.20.0 (December 2026)
+
+The app now knows what each of FBR's sale types is for, and the law behind it. It finds the right one for an item by its HS Code, names the kind of each purchase, and sends FBR's test cases for you. [All about sale types, schedules and SROs](docs/sale-types.md)
+
+### After upgrading
+
+1. **Check your items.** Open `FBR Data Check` with the type `Sale Types`. It lists the items that the law names under another sale type than yours, and those with an SRO that has ended, such as serial 73 of the Eighth Schedule for hybrid vehicles, which applied until 30 June 2026. The app does not change them. Read the conditions before you do: the same goods can be in two places of the law.
+2. **Annex-C, I and L** now have the sale types in FBR's own words, for example `Goods at standard rate (default)` without the buyer. If you use formulas or macros on the exported files that look for the old names, change them.
+3. **If you still test with FBR's sandbox**, open the FBR tab of the Company and choose what it does under `Business Activities and Sectors`. The dashboard then shows the test cases that FBR wants from you, and `Run the Tests` sends them. What the sandbox has accepted before still counts.
+4. **Cotton ginners.** FBR takes invoices with this sale type only for registered buyers (error 0100). The app now stops the others before they are submitted.
+
+### New
+
+- `FBR > Find Sale Type` on the Item searches the law for its HS Code and its name, and fills in the sale type, the SRO, the serial number and the rate. [How it works](docs/sale-types.md#finding-the-right-sale-type)
+- `FBR Provision`: a library of what the law says about certain goods, services and cases, with rates, conditions, HS Codes and links to the text. It has the schedules of the Sales Tax Act and the Federal Excise Act, the ordinance for services in Islamabad, SRO 297(I)/2023, SRO 648(I)/2013 and others. You can add your own. An `HS Code` also shows what the law says about it.
+- Each `FBR Sale Type` now says what it is for, who buys, which rate it has, what to fill in, which law it follows, and whether the buyer can claim the tax. You see it below the field on the Item.
+- `FBR Scenario Test`: FBR's test cases SN001 to SN028 with PRAL's own examples. `Run the Tests` on the dashboard sends those that your business needs. You need no items, customers or invoices for it, and nothing goes into your books. [How it works](docs/sale-types.md#sending-fbrs-test-cases)
+- `Purchase Type`, `SRO / Schedule No` and `SRO Item Serial No` in the rows of a Purchase Invoice, for Annex-A. You rarely need them, because the app sees the kind of purchase by the item and the tax. [How it decides](docs/sale-types.md#purchase-types)
+- `FBR Data Check` has the type `Sale Types`. It also finds a sale type for items that have none yet, if the law names their HS Code. `Fill In for Selected` can also fill in the `FBR Rate`.
+- `Fetch from FBR` and the weekly update add the sale types that FBR has besides these 28, such as `SIM` or `DTRE goods`. They are `Disabled` until you need them.
+
+### Changed
+
+- `Check FBR Data` knows more of what FBR wants with each sale type: the SRO for all types that need one, SROs that have ended, the limit of 5% for the electricity of retailers, steel under `Toll Manufacturing`, and potassium chlorate in KG. [The whole list](docs/sale-types.md#what-the-app-checks)
+- The hint about missing further tax now also comes for goods at a reduced rate and for those of SRO 297(I)/2023. It no longer comes for goods without further tax under SRO 648(I)/2013.
+- The `Software Declaration` names your business activities and says how many of the test cases that FBR wants are accepted.
+- The setup on the dashboard has the steps `Business Activity` and `Test Cases` instead of `Test Invoice`.
+
+### Fixed
+
+- Annex-A had no `Purchase Type` for goods that you only buy, and one that was wrong if the tax on the invoice did not fit the sale type of the item.
+- Annex-A showed a tax per unit, such as Rs 60 per kg, as a percentage.
+- If FBR's sandbox has no test case for a sale type, the message now names it.
+
 ## 1.19.0 (December 2026)
 
 The app now prepares all annexes of the monthly sales tax return. Two new statements work out what FBR wants to know about your goods: what your inputs were used for, and what steel makers and ship breakers must have produced at least.

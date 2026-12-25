@@ -457,9 +457,9 @@ class TestSetup(FBRTestCase):
         steps = self.steps()
         self.assertTrue(steps["Tax ID"] and steps["Province"] and steps["Address"])
         self.assertTrue(steps["Enable FBR Digital Invoicing"] and steps["Sandbox Testing Token"])
-        self.assertFalse(steps["Test Invoice"] or steps["Go Live"])
+        self.assertFalse(steps["Test Cases"] or steps["Go Live"])
         self.process(self.invoice(submit=True), fbr_answer())
-        self.assertTrue(self.steps()["Test Invoice"])
+        self.assertTrue(self.steps()["Test Cases"])
 
         guide = get_setup_guide()
         self.assertEqual((guide["company"], len(guide["steps"])), (self.company.name, len(steps)))
@@ -484,8 +484,9 @@ class TestSetup(FBRTestCase):
     def test_scenarios_that_the_sandbox_has_accepted(self):
         self.process(self.invoice(submit=True), fbr_answer())
         data = fbr_dashboard.get_dashboard(self.company.name)
-        self.assertEqual([row["scenario"] for row in data["scenarios"] if row["accepted"]], ["SN001"])
-        self.assertEqual(len(data["scenarios"]), 28)
+        rows = data["scenarios"]["rows"]
+        self.assertEqual([row["scenario"] for row in rows if row["accepted"]], ["SN001"])
+        self.assertEqual(len(rows), 28)
         self.assertIsNone(data["allowance"])
 
     def test_going_live_starts_the_record(self):

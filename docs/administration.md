@@ -1,6 +1,6 @@
 # Administration
 
-For those who set up the app and keep it running. The first setup is in the [README](../README.md#setting-it-up). Daily work with invoices is in the [User Guide](user-guide.md).
+For those who set up the app and keep it running. The first setup is in the [README](../README.md#setting-it-up). Daily work with invoices is in the [User Guide](user-guide.md), and what each sale type is for in [Sale Types, Schedules and SROs](sale-types.md).
 
 **Settings**
 - [The FBR tab of the Company](#the-fbr-tab-of-the-company)
@@ -39,6 +39,7 @@ Each Company has its own settings and tokens. The top of the tab shows what it d
 | `Reporting to FBR Since` | Set on the day you go live. Older invoices do not appear as missing. |
 | `Licensed Integrator` | Who passes your invoices on to FBR. Leave it blank if that is PRAL. See [Licensed integrator](#licensed-integrator). |
 | `Sandbox Token`, `Production Token` | The tokens from PRAL or your licensed integrator. They are stored encrypted. |
+| `Business Activities and Sectors` | What the Company does, as chosen in IRIS. FBR decides by it [which test cases](sale-types.md#which-test-cases-fbr-wants) it wants before you get the token for production. |
 | `Sales Invoice Posting` | `Automatic` sends Sales Invoices when they are submitted. With `Manual`, somebody clicks `Post to FBR`. POS Invoices are always sent on submit. |
 | `Returns` | Whether returns go to FBR, and as what. See the [User Guide](user-guide.md#returns-and-debit-notes). |
 | `Sales Taxes on Invoices` | Where the tax comes from. See [Taxes](#which-tax-an-invoice-gets). |
@@ -79,7 +80,7 @@ Invoices reach FBR through a licensed integrator, which you choose in IRIS under
 
 The app sends every integrator the invoice in FBR's own format (DI API v1.12). If yours wants another one, a small app of your own can [translate it](#connecting-other-apps).
 
-**What the integrator wants from you.** Before it takes you on, it has to know which software you use, and needs your signature that no sales are kept from FBR. `FBR > Software Declaration` on the Company prints both, together with the test cases that FBR's sandbox has accepted. Keep these tests as evidence: the order asks for it. Retailers of Tier 1 also enter each machine that sells, under `Terminals` on its [`FBR Outlet`](#outlets-signboard-and-camera).
+**What the integrator wants from you.** Before it takes you on, it has to know which software you use, and needs your signature that no sales are kept from FBR. `FBR > Software Declaration` on the Company prints both, together with the test cases that FBR's sandbox has accepted. The app [sends these tests for you](sale-types.md#sending-fbrs-test-cases). Keep them as evidence: the order asks for it. Retailers of Tier 1 also enter each machine that sells, under `Terminals` on its [`FBR Outlet`](#outlets-signboard-and-camera).
 
 Good to know:
 - The order gives you 10 working days to register through your integrator, and 15 working days for the tests after it got the sandbox token.
@@ -105,6 +106,11 @@ The withholding categories are the one exception: ERPNext needs a rate for every
 ### When rates change
 
 Rates change every July with the budget. Check your templates against the new law then. The app cannot do this for you.
+
+The sale types and SROs of your items may change as well:
+
+1. Update the app. Each release renews its [library of the law](sale-types.md#the-library-of-provisions).
+2. Open `FBR Data Check` with the type `Sale Types`. It lists the items with an SRO that has ended, and those that the law now names under another sale type.
 
 The province templates come with these standard rates on services:
 
@@ -293,13 +299,13 @@ The app uses ERPNext's own roles. You can change them in the `Role Permissions M
 
 | Role | What it can do |
 | --- | --- |
-| `Accounts User` | Open the dashboard and the reports, compare with FBR's lists, enter goods declarations, prepare the sales tax return and its statements, read closings and the queue, record failures and send their report, mark tax deadlines as done. |
-| `Accounts Manager` | All of that. Also submit the sales tax return and its statements, create closings, manage outlets and the queue, read `FBR Logs`, and create missing tax accounts and templates. |
+| `Accounts User` | Open the dashboard and the reports, compare with FBR's lists, enter goods declarations, prepare the sales tax return and its statements, send FBR's test cases, read closings and the queue, record failures and send their report, mark tax deadlines as done. |
+| `Accounts Manager` | All of that. Also submit the sales tax return and its statements, create closings, manage outlets and the queue, read `FBR Logs`, add an `FBR Provision`, and create missing tax accounts and templates. |
 | `Auditor` | Read the sales tax return and its statements, goods declarations, stock transfer notes, the withholding statement with its deposits and certificates, and the tax deadlines. |
 | `Stock User`, `Stock Manager` | Write stock transfer notes and acknowledge what has arrived. |
 | `Purchase User` | Write drafts of goods declarations. Somebody from accounts submits them. |
 | `Sales Manager` | Manage the queue. |
-| `System Manager` | Everything, including the settings, licensed integrators and `Fetch from FBR`. |
+| `System Manager` | Everything, including the settings, licensed integrators, sale types, HS Codes and `Fetch from FBR`. |
 
 Some actions follow the rights on ERPNext's own documents:
 
@@ -435,7 +441,7 @@ Choose the `POS Profile` that is used there. Its invoices then get the `Province
 | Closings of the days, weeks and months that ended | every night. If one fails, the dashboard says so. |
 | Tax deadlines of the next three months | every night |
 | Ask FBR about [customers and suppliers](#active-taxpayers-and-filers) | every night |
-| Update HS Codes and units from FBR | every week |
+| Update HS Codes, units and sale types from FBR | every week |
 | Withholding rates for a new tax year | every month |
 
 They need the scheduler and at least one worker for each of the queues `short` and `long`. `bench doctor` shows whether both are running. If the scheduler is off, or no worker takes the invoices that are due, the FBR Dashboard says so.
@@ -478,6 +484,8 @@ The first one gets the invoice in FBR's format and returns what the integrator w
 | `Test Connection` or `Fetch from FBR` fails | Is there a token for the selected `Mode`? Has PRAL whitelisted the public IP address of this server? Tell PRAL before the address changes. If you have another [licensed integrator](#licensed-integrator), ask it instead, and see whether its record has an `Address for Lookups`. |
 | Invoices stay in the queue | Read `What Happened` in the `FBR Queue`. If it is empty, run `bench doctor`: the scheduler or the workers may be off. On a [copy of a site](#copies-and-backups), nothing is sent. |
 | An `HS Code` cannot be found | Click `Fetch from FBR` on `FBR E-Invoicing Setup`. |
+| A `Sale Type` cannot be found | It may be `Disabled` in `FBR Sale Type`, like all those that [FBR has no test case for](sale-types.md#all-sale-types). Take off the tick. |
+| `Run the Tests` sends nothing | The tests wait for a worker of the queue `long`. Run `bench doctor`. |
 | Tax is missing, doubled or at an old rate | Run `FBR Data Check` with the type `Tax Templates`. |
 | `FBR Logs` says that a record cannot be decrypted | The `encryption_key` in `site_config.json` is not the one it was stored with. Bring back the old one. |
 | New fields or buttons are missing after an update | Run `bench --site <site-name> migrate` and `bench restart`. |

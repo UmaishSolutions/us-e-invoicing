@@ -199,7 +199,11 @@ def get_amounts(doc, rule):
     """{kind of tax: amount} to keep back, in the currency of the invoice."""
     amounts = defaultdict(float)
     if rule == OF_VALUE:
-        goods = [item for item in doc.items if is_taxable_good(item.item_code)]
+        goods = [
+            item
+            for item in doc.items
+            if is_taxable_good(item.item_code, item.get("custom_fbr_purchase_type"))
+        ]
         # Somebody who chooses it knows better what the rows are about. A return has no choice of its own.
         choice = doc.get(CHOICE_FIELD) or _get_original(doc, CHOICE_FIELD)
         if not goods and choice == OF_VALUE:
@@ -240,7 +244,8 @@ def is_inactive(supplier):
     return not get_numbers("Supplier", supplier)
 
 
-def is_taxable_good(item_code):
+def is_taxable_good(item_code, purchase_type=None):
+    """`purchase_type`: what the row says, if it says something else than the Item."""
     if not item_code:
         return False
     item = frappe.get_cached_value(
@@ -249,7 +254,7 @@ def is_taxable_good(item_code):
         ["custom_hs_code", "custom_sale_type", "is_stock_item", "is_fixed_asset"],
         as_dict=True,
     )
-    if not item or item.custom_sale_type in EXEMPT_SALE_TYPES:
+    if not item or (purchase_type or item.custom_sale_type) in EXEMPT_SALE_TYPES:
         return False
     hs_code = cstr(item.custom_hs_code)
     if hs_code.startswith(EXEMPT_HEADINGS):

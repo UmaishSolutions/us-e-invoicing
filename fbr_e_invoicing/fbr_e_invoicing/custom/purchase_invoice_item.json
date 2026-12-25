@@ -1,0 +1,62 @@
+{
+ "doctype": "Purchase Invoice Item",
+ "sync_on_migrate": 1,
+ "custom_fields": [
+  {
+   "name": "Purchase Invoice Item-custom_fbr_purchase_section",
+   "dt": "Purchase Invoice Item",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_fbr_purchase_section",
+   "fieldtype": "Section Break",
+   "label": "Sales Tax Return",
+   "insert_after": "rm_supp_cost",
+   "collapsible": 1,
+   "collapsible_depends_on": "eval:doc.custom_fbr_purchase_type || doc.custom_fbr_sro_schedule_no"
+  },
+  {
+   "name": "Purchase Invoice Item-custom_fbr_purchase_type",
+   "dt": "Purchase Invoice Item",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_fbr_purchase_type",
+   "fieldtype": "Link",
+   "label": "Purchase Type",
+   "options": "FBR Sale Type",
+   "length": 64,
+   "insert_after": "custom_fbr_purchase_section",
+   "allow_on_submit": 1,
+   "print_hide": 1,
+   "description": "For Annex-A. Leave it blank if it is the same as on the Item: the app also looks at the tax that was charged."
+  },
+  {
+   "name": "Purchase Invoice Item-custom_fbr_purchase_column",
+   "dt": "Purchase Invoice Item",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_fbr_purchase_column",
+   "fieldtype": "Column Break",
+   "insert_after": "custom_fbr_purchase_type"
+  },
+  {
+   "name": "Purchase Invoice Item-custom_fbr_sro_schedule_no",
+   "dt": "Purchase Invoice Item",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_fbr_sro_schedule_no",
+   "fieldtype": "Small Text",
+   "label": "SRO / Schedule No",
+   "insert_after": "custom_fbr_purchase_column",
+   "allow_on_submit": 1,
+   "print_hide": 1
+  },
+  {
+   "name": "Purchase Invoice Item-custom_fbr_sro_item_serial_no",
+   "dt": "Purchase Invoice Item",
+   "module": "FBR E-Invoicing",
+   "fieldname": "custom_fbr_sro_item_serial_no",
+   "fieldtype": "Small Text",
+   "label": "SRO Item Serial No",
+   "insert_after": "custom_fbr_sro_schedule_no",
+   "allow_on_submit": 1,
+   "print_hide": 1
+  }
+ ],
+ "property_setters": []
+}

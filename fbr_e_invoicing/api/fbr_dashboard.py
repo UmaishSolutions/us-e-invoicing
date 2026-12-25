@@ -47,7 +47,8 @@ from fbr_e_invoicing.api.fbr_errors import as_text, get_messages
 from fbr_e_invoicing.api.fbr_purchase import get_purchases
 from fbr_e_invoicing.api.fbr_queue import FAILED as NEEDS_PERSON
 from fbr_e_invoicing.api.fbr_queue import get_pause
-from fbr_e_invoicing.api.fbr_setup import get_reporting_start, get_scenarios, get_setup_steps
+from fbr_e_invoicing.api.fbr_scenarios import get_overview
+from fbr_e_invoicing.api.fbr_setup import get_reporting_start, get_setup_steps
 from fbr_e_invoicing.api.fbr_status import (
     ERROR,
     INVALID,
@@ -227,7 +228,7 @@ def get_dashboard(company: str | None = None):
         "month": get_month(company),
         "trend": get_trend(company, invoices),
         "allowance": get_correction_allowance(company) if production and may_see_allowance() else None,
-        "scenarios": [] if production else get_scenarios(company),
+        "scenarios": get_overview(company) if status["enabled"] and not production else None,
         "closing": _get_last_closing(company) if production else None,
         "tax_return": get_return_checks(company) if production else None,
         "deadlines": get_panel(company),
