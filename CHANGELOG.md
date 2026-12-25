@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.19.0 (December 2026)
+
+The app now prepares all annexes of the monthly sales tax return. Two new statements work out what FBR wants to know about your goods: what your inputs were used for, and what steel makers and ship breakers must have produced at least.
+
+### After upgrading
+
+1. **Drafts of the sales tax return.** You had to enter rows 1a, 7, 19, 20, 23, 23c, 27, 31, 33, 34, 34a and 34b as adjustments. The app now calculates them, as far as it knows what they are made of, and still adds your adjustments. If a draft has an adjustment for the same amount, take it off. `To Check` names these rows.
+2. **Levies.** Do you charge the petroleum levy, the climate support levy or the NEV adoption levy? Until now, an account for them with the type `Tax` counted as sales tax: FBR got the levy as sales tax, and the return had it in row 9. The app now knows these accounts by their name. If yours are called something else, choose the levy as their `FBR Tax Type`. If a draft of the return has an adjustment that takes a levy off row 9, remove it. Also check what FBR has got so far. [More about levies](docs/administration.md#levies)
+3. **Steel makers and ship breakers.** Until now, the return asked you to move your sales tax from row 9 to row 19 or 20. That was wrong. The tax on your supplies stays in row 9. Rows 19 and 20 only have the tax on what you should have produced, but have not supplied. If you have filed a return that way, ask your tax adviser. If a draft has these adjustments, remove them, and create an `FBR Steel Statement`. [How it works](docs/user-guide.md#the-steel-statement)
+4. **Exempt sales, commercial imports and refunds.** If you have any of them, the return now asks for an `FBR Stock Statement`. The first one estimates what was there at the start of the month. Compare it with the last Annex-F or Annex-H that you have filed. [How it works](docs/user-guide.md#the-stock-statement)
+
+### New
+
+- `FBR Return Annexes`: Annex-E and E1 (excise duty), F (carried forward), G (arrears), H (use of inputs), K (steel and ship breaking), L (petroleum levies) and P (services by province). [What each of them lists](docs/user-guide.md#the-annexes)
+- `FBR Stock Statement`: what was bought in a month, what it was used for, and what is left, with the input tax on it. It is filled in from your purchases, imports and stock. The return takes rows 7 and 27 from it, and tells you how much FBR will refund at most.
+- `FBR Steel Statement`: the minimum production by the electricity you have used or by the weight of the ships, the minimum values of your supplies, and the tax on the power you generate yourself, which is due on the 5th of the next month. The return takes rows 19, 20, 1a and 23c from it.
+- `Arrears` on the return: what you owe for earlier months, with default surcharge and penalties, for sales tax and excise duty
+- `Federal Excise Duty on Inputs` on the return: the duty that was paid on what your excisable goods are made of. It lowers what you pay, or becomes your drawback if you export.
+- `FBR Tax Type` on the Account has a choice for each of the three levies. The return has them in rows 34, 34a and 34b, and `FBR Sales Tax Report` in columns of their own.
+
+### Changed
+
+- Row 27 of the return never has more than the credit that is left. `To Check` tells you if it would.
+
+### Fixed
+
+- If you cancelled and amended a return that was filed, the new one still had the date of filing, the date of payment and the CPR number of the old one. If it was revised more than once, the last payment was missing in row 36.
+- Row 33 was below zero if more excise duty was given back than charged in a month.
+- If you create a return for a month that has one, the message now has a link to it and says how to revise it.
+
 ## 1.18.0 (December 2026)
 
 FBR has two new rules, about who passes on your invoices and about goods on the road between your own premises. The app now follows both. It also keeps the customs papers of your imports and exports, and prepares the annexes of the monthly sales tax return.

@@ -1,0 +1,75 @@
+{
+ "actions": [],
+ "creation": "2026-12-29 13:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "consumer_no",
+  "is_own",
+  "units",
+  "additional_tax",
+  "currency"
+ ],
+ "fields": [
+  {
+   "fieldname": "consumer_no",
+   "fieldtype": "Data",
+   "label": "Consumer Number",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 3,
+   "width": "200px",
+   "description": "As on the electricity bill. Your own generator gets any name."
+  },
+  {
+   "fieldname": "is_own",
+   "fieldtype": "Check",
+   "label": "Own Generation",
+   "in_list_view": 1,
+   "columns": 2,
+   "width": "120px"
+  },
+  {
+   "fieldname": "units",
+   "fieldtype": "Float",
+   "label": "Units (kWh)",
+   "non_negative": 1,
+   "in_list_view": 1,
+   "columns": 2,
+   "width": "110px"
+  },
+  {
+   "fieldname": "additional_tax",
+   "fieldtype": "Currency",
+   "label": "Additional Sales Tax",
+   "non_negative": 1,
+   "in_list_view": 1,
+   "columns": 3,
+   "width": "160px",
+   "options": "currency",
+   "description": "As on the electricity bill. For your own generation it is calculated."
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "hidden": 1,
+   "print_hide": 1,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-29 13:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "FBR E-Invoicing",
+ "name": "FBR Steel Statement Meter",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

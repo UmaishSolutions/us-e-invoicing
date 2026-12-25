@@ -26,8 +26,17 @@ SERVICE_TAX = "Sales Tax on Services"
 # What integrated retailers collect with each invoice, SRO 1006(I)/2021. It is no tax, and has a row of its
 # own on the return.
 POS_FEE = "POS Service Fee"
+# So do the levies on petroleum products, and on vehicles with an engine. The names they are known by:
+PETROLEUM_LEVY = "Petroleum Levy"
+CLIMATE_LEVY = "Climate Support Levy"
+NEV_LEVY = "NEV Adoption Levy"
+LEVIES = {
+    PETROLEUM_LEVY: r"petroleum\b.*\blevy\b|\bpdl\b",
+    CLIMATE_LEVY: r"climate\b.*\blevy\b|\bcarbon levy\b|\bcsl\b",
+    NEV_LEVY: r"(\bnev\b|new energy vehicle).*\blevy\b",
+}
 # These can be on an invoice as well, but not among the taxes that FBR's interface asks for.
-NO_SALES_TAX = (NOT_REPORTED, SALES_TAX_WITHHELD, POS_FEE)
+NO_SALES_TAX = (NOT_REPORTED, SALES_TAX_WITHHELD, POS_FEE, *LEVIES)
 ON_TOTAL_SO_FAR = "On Previous Row Total"
 
 
@@ -35,12 +44,14 @@ def classify_tax_account(account):
     """FBR bucket of an Account. FBR's interface has one field for the sales tax on goods and that on
     services, so they are the same here."""
     bucket = classify_output_tax(account)
-    return {SERVICE_TAX: SALES_TAX, POS_FEE: NOT_REPORTED}.get(bucket, bucket)
+    if bucket == POS_FEE or bucket in LEVIES:
+        return NOT_REPORTED
+    return SALES_TAX if bucket == SERVICE_TAX else bucket
 
 
 def classify_output_tax(account):
-    """The same, but with the sales tax of the provinces and the POS service fee apart. What was chosen
-    as `FBR Tax Type` counts, otherwise the name decides."""
+    """The same, but with the sales tax of the provinces, the POS service fee and the levies apart. What
+    was chosen as `FBR Tax Type` counts, otherwise the name decides."""
     row = get_account(account)
     return row.custom_fbr_tax_type or get_bucket_by_name(row.account_name, row.account_type, on_sales=True)
 
@@ -79,9 +90,13 @@ def get_bucket_by_name(name, account_type, on_sales=False):
     if "withholding" in name or (on_sales and ("input" in name or "purchase" in name)):
         return NOT_REPORTED
     is_sales_tax = re.search(r"sales tax|\bgst\b", name)
-    # ERPNext wants the type Tax for whatever is in the taxes of a document, also at the customs.
-    if not is_sales_tax and re.search(r"\bduty\b|\bcess\b|\badvance tax\b", name):
-        return NOT_REPORTED
+    if not is_sales_tax:
+        for levy, pattern in LEVIES.items():
+            if re.search(pattern, name):
+                return levy if on_sales else NOT_REPORTED
+        # Often of the type Tax, like whatever is in the taxes of a document, also at the customs.
+        if re.search(r"\bduty\b|\bcess\b|\blevy\b|\badvance tax\b", name):
+            return NOT_REPORTED
     if is_sales_tax or account_type == "Tax":
         return SERVICE_TAX if is_provincial(name) else SALES_TAX
     return NOT_REPORTED

@@ -88,6 +88,7 @@
 	background: var(--surface-gray-2);
 	color: var(--ink-gray-5);
 	font-weight: var(--font-weight-regular);
+	vertical-align: bottom;
 }
 .fbr-table tr + tr td,
 .fbr-table thead + tbody td {
@@ -97,6 +98,10 @@
 	font-variant-numeric: tabular-nums;
 	text-align: end;
 	white-space: nowrap;
+}
+/* For the long name of a column of numbers */
+.fbr-table .fbr-wrap {
+	white-space: normal;
 }
 
 .fbr-checklist {

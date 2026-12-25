@@ -99,8 +99,8 @@ KINDS_OF_SCENARIOS = {"SN006": EXEMPT, "SN007": ZERO_RATED}
 
 def get_annex_h1(company, from_date, to_date):
     """One line for each HS Code, unit and rate."""
-    produced = _get_produced_items(company)
-    stock = _get_stock(company, from_date, to_date)
+    produced = get_produced_items(company)
+    stock = get_stock(company, from_date, to_date)
     items = _get_items([item_code for item_code in stock if item_code not in produced])
     groups = defaultdict(_make_balance)
     for item_code, item in items.items():
@@ -127,8 +127,8 @@ def get_annex_h1(company, from_date, to_date):
 
 def get_annex_j(company, from_date, to_date):
     """One line for each item that the Company makes."""
-    produced = _get_produced_items(company)
-    stock = _get_stock(company, from_date, to_date)
+    produced = get_produced_items(company)
+    stock = get_stock(company, from_date, to_date)
     items = _get_items([item_code for item_code in stock if item_code in produced])
     lines = []
     for item in sorted(items.values(), key=lambda item: (item.custom_hs_code or "", item.name)):
@@ -189,7 +189,7 @@ def _get_closing(balance, kind_of_receipt):
 # ============================================================
 
 
-def _get_stock(company, from_date, to_date):
+def get_stock(company, from_date, to_date):
     """{item: {kind: [quantity, value]}}"""
     ledger = frappe.qb.DocType("Stock Ledger Entry")
     query = (
@@ -239,7 +239,7 @@ def _get_kind(item_code, quantity, doctype, document):
         # Goods that stay within the Company are not supplied to anybody.
         return OTHER
     if doctype in DELIVERIES:
-        return EXPORTED if document.is_abroad else _get_kind_of_sale(_get_sale_type(item_code))
+        return EXPORTED if document.is_abroad else get_kind_of_sale(_get_sale_type(item_code))
     if doctype in RECEIPTS:
         return PURCHASED
     # What is made comes in, and what is used up goes out. If it is undone, it is the other way round.
@@ -248,7 +248,7 @@ def _get_kind(item_code, quantity, doctype, document):
     return PRODUCED if is_production and (flt(quantity) > 0) != bool(is_undone) else OTHER
 
 
-def _get_produced_items(company):
+def get_produced_items(company):
     """The items that the Company has ever made, or that somebody has made for it."""
     return {
         *_get_items_of(STOCK_ENTRY, "Stock Entry Detail", company),
@@ -306,13 +306,13 @@ def _get_sale_type(item_code):
     return frappe.get_cached_value("Item", item_code, "custom_sale_type")
 
 
-def _get_kind_of_sale(sale_type):
+def get_kind_of_sale(sale_type):
     return KINDS_OF_SCENARIOS.get(get_scenario_id(sale_type), TAXABLE)
 
 
 def _get_rate(item):
     """The rate at which it is usually sold, as FBR writes it."""
-    kind = _get_kind_of_sale(item.custom_sale_type)
+    kind = get_kind_of_sale(item.custom_sale_type)
     if kind == EXEMPT:
         return "Exempt"
     if item.custom_fbr_rate:

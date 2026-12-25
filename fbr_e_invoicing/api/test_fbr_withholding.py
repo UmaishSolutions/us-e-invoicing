@@ -198,7 +198,8 @@ class TestRates(WithholdingTestCase):
         self.assertEqual(self.get_withheld(self.buy(100000, supplier, submit=False)), 1180)
 
     def get_rate(self, category):
-        row = category.rates[0]
+        """The period that it is now. A site can have rates for other tax years as well."""
+        row = next(row for row in category.rates if row.from_date <= getdate() <= row.to_date)
         return {"from_date": row.from_date, "to_date": row.to_date}
 
     def test_status_that_nobody_knows(self):

@@ -73,6 +73,7 @@ CHILD_FIELDS = {
         "description",
         "qty",
         "uom",
+        "conversion_factor",
         "base_net_amount",
         "item_tax_rate",
         "is_fixed_asset",

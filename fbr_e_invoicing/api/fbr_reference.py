@@ -7,6 +7,7 @@ import frappe
 import requests
 from frappe import _
 from frappe.utils import cstr, flt, getdate, nowdate
+from frappe.utils.caching import request_cache
 
 from fbr_e_invoicing.utils import FBR_GATEWAY, get_lookup_address, get_lookup_error, get_request_headers
 
@@ -135,6 +136,26 @@ def map_uom(uom):
         if mapped:
             return mapped
     return _UOM_MAP.get(uom.casefold(), uom)
+
+
+@request_cache
+def get_factor(uom, unit):
+    """How many of FBR's `unit`, such as "MT" or "Liter", are in one `uom`. None if ERPNext cannot tell."""
+    name = map_uom(uom)
+    if name == unit:
+        return 1.0
+    if (name, unit) == ("KG", "MT"):
+        return 0.001
+    for row in frappe.get_all(
+        "UOM Conversion Factor",
+        or_filters={"from_uom": uom, "to_uom": uom},
+        fields=["from_uom", "to_uom", "value"],
+        order_by="name",
+    ):
+        is_first = row.from_uom == uom
+        if flt(row.value) and map_uom(row.to_uom if is_first else row.from_uom) == unit:
+            return flt(row.value) if is_first else 1 / flt(row.value)
+    return None
 
 
 def get_known_uoms():

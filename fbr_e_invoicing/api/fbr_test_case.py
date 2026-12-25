@@ -6,9 +6,18 @@ from zoneinfo import ZoneInfo
 
 import frappe
 import requests
+from erpnext.accounts.utils import get_fiscal_year
 from erpnext.setup.setup_wizard.setup_wizard import setup_complete
 from frappe.tests import IntegrationTestCase
-from frappe.utils import get_datetime, get_system_timezone, getdate, now_datetime, nowdate, random_string
+from frappe.utils import (
+    add_months,
+    get_datetime,
+    get_system_timezone,
+    getdate,
+    now_datetime,
+    nowdate,
+    random_string,
+)
 
 from fbr_e_invoicing.api import fbr_queue
 from fbr_e_invoicing.master_data import create_fixed_lists
@@ -38,12 +47,25 @@ def before_tests():
     frappe.db.commit()  # nosemgrep
 
 
+def have_last_year():
+    """Some tests are about the months before this one. A new site only has the year that it is now."""
+    year = add_months(getdate(), -12).year
+    if not get_fiscal_year(f"{year}-12-31", raise_on_missing=False):
+        frappe.get_doc(
+            doctype="Fiscal Year",
+            year=f"_FBR {year}",
+            year_start_date=f"{year}-01-01",
+            year_end_date=f"{year}-12-31",
+        ).insert()
+
+
 def fbr_answer(status="Valid", number="7654321DI1", http_status=200, body=None):
-    """What `requests.post` returns when FBR answers."""
+    """What `requests.post` returns when FBR answers. The time counts: an invoice can be corrected for 72
+    hours."""
     if body is None:
         body = {
             "invoiceNumber": number if status == "Valid" else "",
-            "dated": "2026-12-23 10:00:00",
+            "dated": f"{now_datetime():%Y-%m-%d %H:%M:%S}",
             "validationResponse": {
                 "statusCode": "00" if status == "Valid" else "01",
                 "status": status,
@@ -59,6 +81,7 @@ class FBRTestCase(IntegrationTestCase):
         super().setUpClass()
         suffix = random_string(5).upper()
         create_fixed_lists()
+        have_last_year()
         # Its tax accounts and templates come with it.
         cls.company = frappe.get_doc(
             doctype="Company",
@@ -77,8 +100,6 @@ class FBRTestCase(IntegrationTestCase):
         cls._address("Customer", cls.customer)
         cls._address("Company", cls.company.name)
 
-        if not frappe.db.exists("HS Code", "0101.2100"):
-            frappe.get_doc(doctype="HS Code", code_number="0101.2100").insert()
         cls.item = cls._item(f"_FBR Item {suffix}", STANDARD)
 
     @classmethod
@@ -119,6 +140,9 @@ class FBRTestCase(IntegrationTestCase):
             "custom_sale_type": sale_type,
             **values,
         }
+        code = values["custom_hs_code"]
+        if code and not frappe.db.exists("HS Code", code):
+            frappe.get_doc(doctype="HS Code", code_number=code).insert()
         return frappe.get_doc(values).insert().name
 
     def setUp(self):

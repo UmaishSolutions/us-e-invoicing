@@ -115,6 +115,28 @@
    "collapsible": 1,
    "indent": 0,
    "keep_closed": 0,
+   "label": "FBR Stock Statement",
+   "link_to": "FBR Stock Statement",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "FBR Steel Statement",
+   "link_to": "FBR Steel Statement",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 0,
    "label": "FBR Sales Tax Report",
    "link_to": "FBR Sales Tax Report",
    "link_type": "Report",
@@ -419,7 +441,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-28 11:00:00.000000",
+ "modified": "2026-12-29 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "FBR E-Invoicing",
  "name": "Pak Compliance",

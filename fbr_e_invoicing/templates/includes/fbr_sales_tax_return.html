@@ -56,6 +56,17 @@
     </table>
     {% endif %}
 
+    {% if doc.arrears %}
+    <table class="fbr-box">
+        <thead><tr><th>{{ _("Arrears") }}</th><th>{{ _("For the Month") }}</th><th>{{ _("Details") }}</th><th class="right">{{ _("Amount") }}</th></tr></thead>
+        <tbody>
+        {% for line in doc.arrears %}
+            <tr><td>{{ _(line.tax) }}: {{ _(line.type) }}</td><td>{% if line.tax_period %}{{ frappe.utils.formatdate(line.tax_period, "MMMM yyyy") }}{% endif %}</td><td>{{ (line.details or "") | e }}</td><td class="num">{{ amount(line.amount) }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
     {#- The signatures are never alone on a page. #}
     <div class="fbr-together">
         {% if doc.to_check %}

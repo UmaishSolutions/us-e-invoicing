@@ -2,11 +2,12 @@
 gives them, in its order and with its names. One line per item, to compare with FBR's portal.
 
 What only the portal knows stays empty, such as the status of a line or of the supplier's return.
-The other annexes are in `fbr_more_annexes.py` and `fbr_stock_annexes.py`.
+The other annexes are in `fbr_more_annexes.py`, `fbr_duty_annexes.py`, `fbr_stock_annexes.py`,
+`fbr_stock_statement.py` and `fbr_steel_statement.py`.
 """
 
 import frappe
-from frappe.utils import cint, create_batch, flt, formatdate
+from frappe.utils import cint, create_batch, cstr, flt, formatdate
 
 from fbr_e_invoicing.api.build_fbr_payload import RATE_FIELDS, format_rate, get_in_sales_tax_mode
 from fbr_e_invoicing.api.fbr_purchase import (
@@ -21,7 +22,7 @@ from fbr_e_invoicing.api.fbr_taxpayer import ACTIVE, INACTIVE, NOT_REGISTERED
 from fbr_e_invoicing.utils import get_children, get_report_column
 
 ANNEX_A, ANNEX_C = "Annex-A", "Annex-C"
-TEXT, DATE, NUMBER, MONEY = "Data", "Date", "Float", "Currency"
+TEXT, DATE, COUNT, NUMBER, MONEY = "Data", "Date", "Int", "Float", "Currency"
 # FBR's own words, which are not translated: (name of the column, type)
 COLUMNS = {
     ANNEX_A: (
@@ -101,20 +102,26 @@ COLUMNS = {
         ("Total Value of Sales (In case of PAID only)", MONEY),
     ),
 }
-WIDTHS = {DATE: 110, NUMBER: 110, MONEY: 140, TEXT: 150}
-ROW_NUMBERS, WIDTH_OF_ROW_NUMBER = ("S. No.", "Sr."), 95
+WIDTHS = {DATE: 110, COUNT: 110, NUMBER: 110, MONEY: 140, TEXT: 150}
+ROW_NUMBERS, WIDTH_OF_ROW_NUMBER = ("S. No.", "Sr", "Ref."), 95
+MAX_WIDTH, MAX_WIDTH_OF_DESCRIPTION = 420, 680
 
 
-def get_annex_columns(names):
+def get_annex_columns(names, rows=()):
     """The columns of a report. `names`: what is in COLUMNS for the annex"""
     columns = []
     for number, (label, fieldtype) in enumerate(names, 1):
         options = "Company:company:default_currency" if fieldtype == MONEY else None
         values = {"disable_total": 1} if fieldtype == NUMBER else {}
         # The names are long, and the number is how the SRO refers to a column.
-        width = max(WIDTHS[fieldtype], 9 * len(label) + 40)
+        width = min(max(WIDTHS[fieldtype], 9 * len(label) + 40), MAX_WIDTH)
         if label.startswith(ROW_NUMBERS):
             width = WIDTH_OF_ROW_NUMBER
+        elif fieldtype == TEXT and rows:
+            # As wide as the texts in it. Some descriptions are whole sentences.
+            longest = max(len(cstr(row.get(f"column_{number}"))) for row in rows)
+            most = MAX_WIDTH_OF_DESCRIPTION if "Description" in label else MAX_WIDTH
+            width = min(max(width, 8 * longest + 10), most)
         columns.append(
             get_report_column(
                 f"{number}. {label}",

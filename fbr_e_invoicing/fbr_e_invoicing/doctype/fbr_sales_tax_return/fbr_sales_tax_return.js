@@ -1,37 +1,31 @@
 // Copyright (c) 2027, Umaish Solutions and contributors
 // For license information, please see license.txt
 
-// {% include "fbr_e_invoicing/public/js/fbr_actions.js" %}
+// {% include "fbr_e_invoicing/public/js/fbr_monthly.js" %}
 
 frappe.ui.form.on("FBR Sales Tax Return", {
+	...fbr_e_invoicing.MONTHLY_FORM,
+
 	setup(frm) {
-		frm.set_query("company", () => ({ filters: { custom_fbr_enabled: 1 } }));
+		fbr_e_invoicing.MONTHLY_FORM.setup(frm);
 		frm.set_query("payable_account", () => ({
 			filters: { company: frm.doc.company, is_group: 0, root_type: "Liability" },
 		}));
 	},
 
-	onload(frm) {
-		if (!frm.is_new()) return;
-		// The month that is due next.
-		if (!frm.doc.from_date) {
-			frm.set_value("from_date", frappe.datetime.add_months(frappe.datetime.month_start(), -1));
-		}
-	},
-
 	refresh(frm) {
-		// The table with the same rows is easier to read. These fields are for exports.
-		frm.toggle_display(["lines", "to_check"], false);
+		// The table with the same rows is easier to read. This one is for exports.
+		frm.toggle_display("lines", false);
 		if (frm.is_new()) {
 			frm.set_intro(
 				__("Save it, and the rows of form STR-7 are calculated from your invoices of this month.")
 			);
+			frm.toggle_display("to_check", false);
 			frm.get_field("lines_html").$wrapper.empty();
 			return;
 		}
 		fbr_e_invoicing.show_return_state(frm);
-		const notes = (frm.doc.to_check || "").split("\n").filter(Boolean);
-		frm.get_field("check_html").$wrapper.html(notes.length ? fbr_e_invoicing.list(notes) : "");
+		fbr_e_invoicing.show_notes(frm);
 		fbr_e_invoicing.show_return_rows(frm);
 		fbr_e_invoicing.add_return_buttons(frm);
 	},
@@ -54,7 +48,7 @@ Object.assign(fbr_e_invoicing, {
 		const is_open = balance_payable > 0 && !paid_on;
 		if (frm.doc.__onload?.is_outdated) {
 			const text = __(
-				"Invoices or declarations of this month were added or cancelled after it was calculated."
+				"Invoices, declarations or statements of this month were added, changed or cancelled after it was calculated."
 			);
 			const advice = docstatus
 				? __("If the return is wrong now, revise it at FBR as well: cancel and amend it here.")
@@ -136,6 +130,13 @@ Object.assign(fbr_e_invoicing, {
 		show(__("Sales"), "query-report", "FBR Sales Tax Report", { ...period, layout: "Annex-C" });
 		show(__("Purchases"), "query-report", "FBR Input Tax Report", { ...period, layout: "Annex-A" });
 		show(__("Annexes"), "query-report", "FBR Return Annexes", { ...period, annex: "Annex-B" });
+		for (const { doctype, label, name } of frm.doc.__onload?.statements || []) {
+			if (name) show(label, "Form", doctype, name);
+			else if (frappe.model.can_create(doctype)) {
+				const open_new = () => frappe.new_doc(doctype, { company, from_date });
+				frm.add_custom_button(label, open_new, __("Create"));
+			}
+		}
 		if (entry) show(__("Journal Entry"), "Form", "Journal Entry", entry);
 
 		const may_write = frm.perm[0]?.write;

@@ -22,6 +22,8 @@ For the people who write invoices and file returns. Setup, taxes, permissions an
 - [Before the sales tax return](#before-the-sales-tax-return)
 - [The sales tax return](#the-sales-tax-return)
 - [The annexes](#the-annexes)
+- [The stock statement](#the-stock-statement)
+- [The steel statement](#the-steel-statement)
 - [Purchases and input tax](#purchases-and-input-tax)
 - [Goods declarations](#goods-declarations)
 - [Comparing with FBR's list](#comparing-with-fbrs-list)
@@ -53,7 +55,7 @@ Its modules are on the left edge:
 | Module | What you find there |
 | --- | --- |
 | `FBR E-Invoicing` | the home page, the dashboard, invoices and the queue, customers and suppliers, goods on the road between your own premises, what is missing in your data, and the records of what was sent |
-| `Tax Return` | tax deadlines, the sales tax return with its annexes, goods declarations, the comparison with FBR's list, and closings |
+| `Tax Return` | tax deadlines, the sales tax return with its annexes and statements, goods declarations, the comparison with FBR's list, and closings |
 | `Withholding Tax` | the quarterly statement, deposits and certificates |
 | `FBR Setup` | the settings, outlets, licensed integrators, HS Codes and FBR's other lists |
 
@@ -318,15 +320,24 @@ An `FBR Sales Tax Return` works out the return of a month from your invoices. It
 | `Limit on Input Tax` | How much of the output tax you can set off: usually 90% (section 8B). SRO 1190(I)/2019 has other limits, such as 95% for wholesalers of yarn. |
 | `No Limit on Input Tax` | Tick it if the same SRO excludes you from the limit, as it does with several sectors. |
 | `Refund Claimed` | Row 29 |
-| `Adjustments` | Everything else, by row. The amount is added to what the invoices say. Enter a minus to take something off. Examples: input tax on exempt sales (row 7), arrears (row 23). |
+| `Arrears` | What you owe for earlier months, with default surcharge and penalties. For sales tax it goes to row 23 and Annex-G, for excise duty (FED) to row 33 and Annex-E. |
+| `Federal Excise Duty on Inputs` | Only if you make excisable goods: the FED that was paid on what they are made of (section 6 of the Federal Excise Act). It lowers what you pay in row 33. If you have paid more for goods that you exported than you owe, the rest is your drawback in row 31. |
+| `Adjustments` | Everything else, by row. The amount is added to what the documents say. Enter a minus to take something off. Example: input tax that is not admissible (row 6a). |
 
-4. **Compare it with FBR's portal**, and submit it once the two agree. If invoices or goods declarations were added since you saved it, click `Calculate Again`.
-5. **File the return on the portal**, then click `Mark as Filed`. When it is paid, enter the date and the number of the challan (CPR). The [deadlines](#tax-deadlines) of this month are then done.
-6. **`Create Journal Entry`** makes a draft that moves the month's sales tax from your tax accounts to the `Payable Account`. Check it before you submit it. The payment to FBR is then booked against that account.
+4. **Add a statement if you need one.** `To Check` tells you if it is missing. `Create` on the return makes it for the same month:
 
-**To revise a return**, cancel it and amend it. What was paid on the first one is taken off.
+| Statement | Who needs it | What it fills in |
+| --- | --- | --- |
+| [Stock statement](#the-stock-statement) | who sells exempt goods, imports goods with value addition tax, or claims a refund | rows 7 and 27, Annex-F and Annex-H |
+| [Steel statement](#the-steel-statement) | steel makers, re-rollers and ship breakers | rows 19 and 20, 1a and 23c, Annex-K |
 
-**The figures behind it** are under `Show`: `Sales`, `Purchases` and [`Annexes`](#the-annexes).
+5. **Compare it with FBR's portal**, and submit it once the two agree. If invoices, goods declarations or statements were added since you saved it, click `Calculate Again`.
+6. **File the return on the portal**, then click `Mark as Filed`. When it is paid, enter the date and the number of the challan (CPR). The [deadlines](#tax-deadlines) of this month are then done.
+7. **`Create Journal Entry`** makes a draft that moves the month's sales tax from your tax accounts to the `Payable Account`. Check it before you submit it. The payment to FBR is then booked against that account.
+
+**To revise a return**, cancel it and amend it. What was paid on the ones before is taken off.
+
+**The figures behind it** are under `Show`: `Sales`, `Purchases`, [`Annexes`](#the-annexes) and the statements of the month.
 
 Good to know:
 - FBR has not explained the new columns `Gross Value` and `Taxable Value`. The app takes the value without sales tax as the gross value, and the part of it on which sales tax is charged as the taxable value.
@@ -336,12 +347,14 @@ Good to know:
 - The sales tax on imports comes from your [goods declarations](#goods-declarations). Do not enter it as an adjustment as well.
 - The [POS service fee](administration.md#pos-service-fee) is in row 35a. It is not part of the balance in row 37: you pay it on its own, to the account that FBR's form names.
 - If you manufacture or import, and sell to distributors who are not registered and whose CNIC or NTN is not on the invoice, the input tax for these sales is not admissible (section 8(1)(m) of the Sales Tax Act). `To Check` tells you how much of your sales went to customers without a number. Ask your tax adviser whether this applies to you.
-- Not calculated, because only some companies have them: the sectors with fixed values (CNG, steel, ship breaking, electricity to retailers) and the petroleum levies. Enter them as adjustments.
+- Excise duty (FED) on your sales is in row 33, unless it is collected like sales tax. Then it is in row 9.
+- The petroleum levy, the climate support levy and the NEV adoption levy are in rows 34, 34a and 34b. [How the app knows them](administration.md#levies)
+- Not calculated, because FBR works them out in its own way: gas for CNG stations (row 14) and electricity for retailers (row 18). Their tax is in row 9. `To Check` tells you how much you have to move.
 - The app does not know which purchases the law excludes. Ask your tax adviser before you file the first one.
 
 ## The annexes
 
-A return is invalid if an annex that applies to you is not filled in (rule 18(1) of the Sales Tax Rules). The report `FBR Return Annexes` has eight of them, with FBR's columns in FBR's order. Export one, for example to Excel, and compare it with the portal or copy it from there.
+A return is invalid if an annex that applies to you is not filled in (rule 18(1) of the Sales Tax Rules). The report `FBR Return Annexes` has all of them, with FBR's columns in FBR's order. Export one, for example to Excel, and compare it with the portal or copy it from there.
 
 | Annex | What it lists | Good to know |
 | --- | --- | --- |
@@ -350,13 +363,90 @@ A return is invalid if an annex that applies to you is not filled in (rule 18(1)
 | C | sales in Pakistan | FBR fills it in from your digital invoices. Due by the 10th. |
 | C1 | payments that customers in Pakistan have made for their invoices | with the number of the cheque or transfer. The bank is that of the `Party Bank Account` on the Payment Entry. |
 | D | exports | from your goods declarations. Enter yourself what is admissible for a refund. |
+| E | federal excise duty: what you have charged, what you owe, and your drawback | The arrears and the duty on inputs come from the [return](#the-sales-tax-return). |
+| E1 | excise duty on natural gas (HS Code 2711.21) | Enter yourself where the well is. |
+| F | value, sales tax and value addition tax that are carried forward | from your [stock statement](#the-stock-statement) |
+| G | arrears of sales tax | from the return |
+| H | what you have bought, and what it was used for | from your stock statement. FBR pays no refund without this annex, and takes it until 120 days after the return was due. |
 | H1 | goods you have bought and sold, by HS Code | for commercial importers, distributors and wholesalers (rule 14(1)) |
 | I | debit and credit notes, with the original and the revised amounts | Due by the 10th, like Annex-C. |
 | J | goods you have made and sold, by item | for manufacturers (rule 14(1)) |
+| K | electricity, production and supplies of steel makers. Part B is for ship breakers, and `Ships` lists what they are breaking. | from your [steel statement](#the-steel-statement) |
+| L | petroleum products with the petroleum levy and the climate support levy, in liters | for sales with one of the levies or the sale type `Petroleum Products` |
+| P | services on which FBR charges sales tax or FED, by province | FBR divides the tax among the provinces by it. |
+
+**F, H and K** are about one month: the one in which the period of the report ends. They also show a statement that is still a draft.
 
 **H1 and J** come from the stock ledger. All values are what the goods have cost, not what you have sold them for, because FBR calculates the closing balance from the other columns. If the stock has changed in other ways too, for example by a `Stock Reconciliation`, this is in the last two columns. They are not on FBR's form, and FBR's closing balance is then not that of your books. An item is in Annex-J as soon as you have made it once.
 
 What only the portal knows stays empty.
+
+## The stock statement
+
+FBR wants to know what has become of the goods you have bought: how much was used for taxable, exempt and zero-rated sales, and how much is left. An `FBR Stock Statement` works this out for a month. Three things in the return depend on it:
+
+- **Row 7:** input tax on what you have used for exempt sales cannot be claimed (rule 25 of the Sales Tax Rules).
+- **Row 27:** value addition tax on imports is not refunded. What is left of it is carried forward.
+- **Annex-H,** without which FBR pays no refund.
+
+![The stock statement of a made-up company](images/stock-statement.png)
+
+1. **Create it** under `Tax Return` > `FBR Stock Statement`, or with `Create` > `Stock Statement` on the return. Choose the month and save. The app fills it in.
+2. **Go through `To Check`**, and through the rows. Change the quantities if something was used in another way. Value and tax follow when you save.
+3. **Submit it.** Then click `Calculate Again` on the return.
+
+How the app fills it in:
+
+| | Where it comes from |
+| --- | --- |
+| What was there | From the statement of the month before. In the first one it is an estimate: what was in stock, at the value and tax of your last purchases within 12 months. Compare it with the last Annex-F or Annex-H that you have filed. |
+| What came in | The same purchases and imports as in rows 1, 3 and 4 of the return |
+| What is left | What the stock ledger has at the end of the month. The rest was used. Services, and items that you do not keep in stock, are used at once. |
+| What it was used for | How the item itself was sold in this month, or the goods that were made of it. If that does not tell, for example for electricity, the value of all your sales decides. |
+| `Item Type` | A suggestion, by the HS Code and by how you use the item. The next statement takes over what you choose. |
+
+Good to know:
+- What was made of a material comes from Stock Entries (`Manufacture`, `Repack` and `Material Consumption for Manufacture`) and from Subcontracting Receipts.
+- If you have bought the same item in Pakistan and abroad, it has two rows. Open a row, and `Origin` tells you which one it is. Nobody can tell which of them was used, so both are used in equal parts.
+- `Fill In Again` replaces all rows. Do this if purchases were added later. The statement tells you if that has happened.
+- If you claim a refund, the return tells you if FBR will pay less: only the input tax of what was used counts, less your output tax.
+
+## The steel statement
+
+For steel makers and ship breakers, the law fixes how much they must have produced at least (Thirteenth Schedule to the Sales Tax Act). If they have supplied less, they owe the tax on the difference as well. An `FBR Steel Statement` works this out for a month, for rows 19 and 20 of the return and for Annex-K.
+
+![The steel statement of a made-up steel maker](images/steel-statement.png)
+
+1. **Create it** under `Tax Return` > `FBR Steel Statement`, or with `Create` > `Steel Statement` on the return. Choose the month and save. The app fills in your supplies.
+2. **`Meters`:** enter the units that each electricity meter has counted. Tick `Own Generation` for your own generators. From the electricity bill, enter the additional sales tax.
+3. **`Retail Price of Steel Bars`:** enter the average of the six cities that the Pakistan Bureau of Statistics publishes. The minimum values follow from it (SRO 2402(I)/2025).
+4. **`Supplies in Pakistan`:** check the product and the quantity in metric tons of each row.
+5. **`Ships under Breakage`:** the app adds ships from your [goods declarations](#goods-declarations) (HS Code 8908). Enter how many months it takes to break each of them.
+6. **Submit it.** Then click `Calculate Again` on the return.
+
+What counts:
+
+| | |
+| --- | --- |
+| Billets and ingots | one metric ton for every 700 units of electricity |
+| Bars and other long profiles | one metric ton for every 110 units, or 810 if you make the billets yourself |
+| Ships | 85% of the weight (LDT), in equal parts for the months that breaking takes |
+| Value of a supply | what you have charged, but at least the minimum value |
+
+**If you generate electricity yourself**, you owe Rs 35 for each unit that you use for steel (SRO 1245(I)/2026). This is an advance on your sales tax:
+
+1. The statement tells you how much it is. Pay it by the 5th of the next month, with the special PSID that FBR has for it (STGO 31 of 2026). Book the payment to the `Payable Account` of your return.
+2. Enter the CPR No on the statement. You can also do that after you have submitted it.
+3. Only then does the return have this tax: in row 23c, and as input tax in row 1a. It is a part of the balance in row 37. `To Check` tells you that you have paid it already.
+
+If another rate applies to you, change `Sales Tax per Unit of Own Generation`. For those who only re-roll steel, FBR's notification has a rate of Rs 30 as well. Ask your tax adviser which one counts for own generation.
+
+Good to know:
+- What you have paid on the minimum production comes back in a later month with more supplies, but only within the same financial year. The app carries it forward from one statement to the next.
+- Your supplies come from invoices with the sale types `Steel melting and re-rolling` and `Ship breaking`. Their tax is in row 9. Annex-C does not have exports, so they are left out here too.
+- If an item is not sold by weight, give it a conversion factor for `Kg` or `Tonne` in its `UOMs` table. Otherwise, enter the quantity yourself.
+- If you have charged less than the minimum value, `To Check` tells you how much sales tax is missing on the invoices.
+- The additional tax on your electricity bill is part of the purchase in row 1. The app moves it to row 1a.
 
 ## Purchases and input tax
 
@@ -379,7 +469,7 @@ Good to know:
 - Tax with the category `Valuation and Total` becomes part of the value of stock and assets, so it is not listed for them.
 - Tax that you book to an expense account counts as not claimed and is left out.
 - Imports have a [goods declaration](#goods-declarations) instead of an FBR Invoice Number, so none is asked for.
-- The report cannot know whether the law lets you claim the tax on a purchase at all. Section 8 lists what is excluded. Ask your tax adviser.
+- The report cannot know whether the law lets you claim the tax on a purchase at all. Section 8 lists what is excluded. For steel makers, makers of ghee and cooking oil, and exporters of textiles, carpets, leather, surgical or sports goods, FBR also has lists of HS Codes without input tax (STGO 12 of 2022 and STGO 09 of 2023, with their additions). Ask your tax adviser.
 
 ## Goods declarations
 
@@ -406,7 +496,7 @@ What happens with them:
 Good to know:
 - `Posting Date` decides in which month the tax is claimed. If you leave it blank, it is the day on which you paid at the customs.
 - An invoice can have several declarations, and a declaration several invoices.
-- FBR does not refund value addition tax. If you claim a refund, the return tells you how much of your input tax it is.
+- FBR does not refund value addition tax. A [stock statement](#the-stock-statement) works out how much of it you carry forward.
 - The income tax paid at the customs (section 148) goes to an account of its own. You need it for your income tax return.
 - The [FBR Dashboard](#before-the-sales-tax-return) and the return show how many imports and exports of the month have no declaration yet. The return also names those that are not booked.
 - A declaration can only be cancelled after its Journal Entry.
@@ -681,7 +771,7 @@ A receipt also shows [tax that the customer has withheld](#tax-that-customers-wi
 | `FBR Invoice Status` | Every invoice with its status at FBR, its number, how long it has been waiting, and why. Tick invoices and click `Post Selected to FBR` to send them. Filter by `POS Profile` to see one till, or tick `Only What FBR Does Not Have`. |
 | `FBR Sales Tax Report` | Sales and taxes by item, for the monthly return. Choose `Goods` under `Sales Tax On` for the return to FBR. Choose `Services` and a province for the return to its authority. The `Layout` `Annex-C` has the columns of [FBR's annex](#the-sales-tax-return). |
 | `FBR Input Tax Report` | Purchases with the taxes on them, and what could keep FBR from accepting the [input tax](#purchases-and-input-tax). The `Layout` `Annex-A` has the columns of [FBR's annex](#the-sales-tax-return). |
-| `FBR Return Annexes` | Eight [annexes](#the-annexes) of the sales tax return, with the columns of FBR's forms. |
+| `FBR Return Annexes` | The [annexes](#the-annexes) of the sales tax return, with the columns of FBR's forms. |
 | `FBR Stock Transfer Register` | [Goods between your own premises](#goods-between-your-own-premises): what the notes say, what the books say, and what has arrived. |
 | `FBR Withholding Statement` | Income tax you have [withheld](#tax-you-withhold), with the deposits, for the quarterly statement. |
 | `FBR Data Check` | Items, customers, tax templates and tills that need attention. |

@@ -9,7 +9,7 @@
    "fieldname": "custom_fbr_tax_type",
    "fieldtype": "Select",
    "label": "FBR Tax Type",
-   "options": "\nSales Tax\nSales Tax on Services\nFurther Tax\nExtra Tax\nFED\nSales Tax Withheld\nPOS Service Fee\nNot Reported",
+   "options": "\nSales Tax\nSales Tax on Services\nFurther Tax\nExtra Tax\nFED\nSales Tax Withheld\nPOS Service Fee\nPetroleum Levy\nClimate Support Levy\nNEV Adoption Levy\nNot Reported",
    "insert_after": "tax_rate",
    "depends_on": "eval:!doc.is_group",
    "description": "What the app takes this tax for, in what it reports to FBR and in the sales tax return. Blank: decided from the account name. Sales Tax on Services is that of a province, POS Service Fee the Rs 1 that integrated retailers collect with each invoice."

@@ -1,0 +1,430 @@
+{
+ "actions": [],
+ "creation": "2026-12-29 13:00:00.000000",
+ "doctype": "DocType",
+ "documentation": "https://github.com/UmaishSolutions/us-e-invoicing/blob/develop/docs/user-guide.md#the-steel-statement",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "column_break_period",
+  "from_date",
+  "to_date",
+  "result_section",
+  "adjustment",
+  "ship_adjustment",
+  "column_break_power",
+  "own_power_tax",
+  "own_power_cpr",
+  "grid_power_tax",
+  "column_break_forward",
+  "carried_forward",
+  "ship_carried_forward",
+  "currency",
+  "check_section",
+  "check_html",
+  "to_check",
+  "fill_notes",
+  "electricity_section",
+  "meters",
+  "choices_section",
+  "own_power_rate",
+  "column_break_product",
+  "main_product",
+  "column_break_brought",
+  "brought_forward",
+  "ship_brought_forward",
+  "prices_section",
+  "bar_price",
+  "column_break_values",
+  "value_of_bars",
+  "value_of_billets",
+  "value_of_ingots",
+  "column_break_plates",
+  "value_of_plates",
+  "value_of_scrap",
+  "supplies_section",
+  "supplies",
+  "ships_section",
+  "ships",
+  "lines_section",
+  "lines_html",
+  "fingerprint",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "set_only_once": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "column_break_period",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "Month",
+   "reqd": 1,
+   "set_only_once": 1,
+   "in_list_view": 1,
+   "description": "Any day of the month will do."
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To",
+   "read_only": 1
+  },
+  {
+   "fieldname": "result_section",
+   "fieldtype": "Section Break",
+   "label": "For the Return",
+   "depends_on": "eval:!doc.__islocal"
+  },
+  {
+   "fieldname": "adjustment",
+   "fieldtype": "Currency",
+   "label": "Steel, Row 19",
+   "in_list_view": 1,
+   "bold": 1,
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Tax on the minimum production that was not supplied. Below zero: what comes back."
+  },
+  {
+   "fieldname": "ship_adjustment",
+   "fieldtype": "Currency",
+   "label": "Ship Breaking, Row 20",
+   "in_list_view": 1,
+   "bold": 1,
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "column_break_power",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "own_power_tax",
+   "fieldtype": "Currency",
+   "label": "Tax on Own Generation, Rows 23c and 1a",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "own_power_cpr",
+   "fieldtype": "Data",
+   "label": "CPR No for Own Generation",
+   "length": 60,
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "depends_on": "own_power_tax",
+   "description": "Of the special PSID, STGO 31 of 2026. The return has this tax only after you enter it."
+  },
+  {
+   "fieldname": "grid_power_tax",
+   "fieldtype": "Currency",
+   "label": "Additional Tax on Electricity Bills, Row 1a",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "column_break_forward",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "carried_forward",
+   "fieldtype": "Currency",
+   "label": "Steel, Carried Forward",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "ship_carried_forward",
+   "fieldtype": "Currency",
+   "label": "Ship Breaking, Carried Forward",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "hidden": 1,
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "check_section",
+   "fieldtype": "Section Break",
+   "label": "To Check",
+   "depends_on": "to_check"
+  },
+  {
+   "fieldname": "check_html",
+   "fieldtype": "HTML"
+  },
+  {
+   "fieldname": "to_check",
+   "fieldtype": "Long Text",
+   "label": "To Check",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "fill_notes",
+   "fieldtype": "Small Text",
+   "label": "Notes on the Supplies",
+   "hidden": 1,
+   "print_hide": 1,
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "electricity_section",
+   "fieldtype": "Section Break",
+   "label": "Electricity"
+  },
+  {
+   "fieldname": "meters",
+   "fieldtype": "Table",
+   "label": "Meters",
+   "options": "FBR Steel Statement Meter",
+   "description": "Those of the electric supply company and those of your own generators."
+  },
+  {
+   "fieldname": "choices_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "own_power_rate",
+   "fieldtype": "Currency",
+   "label": "Sales Tax per Unit of Own Generation",
+   "options": "currency",
+   "non_negative": 1,
+   "description": "Rs 35 under SRO 1245(I)/2026. It is input tax as soon as you have paid it."
+  },
+  {
+   "fieldname": "column_break_product",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "main_product",
+   "fieldtype": "Select",
+   "label": "Main Product",
+   "options": "\nBillets\nIngots and Bala\nBars from Purchased Billets\nBars from Own Billets",
+   "description": "What the electricity was for in a month without supplies."
+  },
+  {
+   "fieldname": "column_break_brought",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "brought_forward",
+   "fieldtype": "Currency",
+   "label": "Steel, Brought Forward",
+   "options": "currency",
+   "non_negative": 1,
+   "no_copy": 1,
+   "description": "Row K of Annex-K. A new financial year begins with zero."
+  },
+  {
+   "fieldname": "ship_brought_forward",
+   "fieldtype": "Currency",
+   "label": "Ship Breaking, Brought Forward",
+   "options": "currency",
+   "non_negative": 1,
+   "no_copy": 1,
+   "description": "Row Z"
+  },
+  {
+   "fieldname": "prices_section",
+   "fieldtype": "Section Break",
+   "label": "Minimum Values per Metric Ton, without Sales Tax"
+  },
+  {
+   "fieldname": "bar_price",
+   "fieldtype": "Currency",
+   "label": "Retail Price of Steel Bars",
+   "options": "currency",
+   "non_negative": 1,
+   "description": "With sales tax: the average of the six cities that the Pakistan Bureau of Statistics publishes. The other values follow from it, SRO 2402(I)/2025."
+  },
+  {
+   "fieldname": "column_break_values",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "value_of_bars",
+   "fieldtype": "Currency",
+   "label": "Bars and Long Profiles",
+   "options": "currency",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "value_of_billets",
+   "fieldtype": "Currency",
+   "label": "Billets",
+   "options": "currency",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "value_of_ingots",
+   "fieldtype": "Currency",
+   "label": "Ingots and Bala",
+   "options": "currency",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "column_break_plates",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "value_of_plates",
+   "fieldtype": "Currency",
+   "label": "Ship Plates",
+   "options": "currency",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "value_of_scrap",
+   "fieldtype": "Currency",
+   "label": "Other Re-Rollable Scrap",
+   "options": "currency",
+   "non_negative": 1,
+   "description": "FBR has fixed none for ship breakers. Enter your usual price."
+  },
+  {
+   "fieldname": "supplies_section",
+   "fieldtype": "Section Break",
+   "label": "Supplies"
+  },
+  {
+   "fieldname": "supplies",
+   "fieldtype": "Table",
+   "label": "Supplies in Pakistan",
+   "options": "FBR Steel Statement Supply",
+   "allow_bulk_edit": 1,
+   "description": "Filled in from your invoices with the sale types for steel and ship breaking."
+  },
+  {
+   "fieldname": "ships_section",
+   "fieldtype": "Section Break",
+   "label": "Ships",
+   "collapsible": 1,
+   "collapsible_depends_on": "eval:doc.ships?.length"
+  },
+  {
+   "fieldname": "ships",
+   "fieldtype": "Table",
+   "label": "Ships under Breakage",
+   "options": "FBR Steel Statement Ship"
+  },
+  {
+   "fieldname": "lines_section",
+   "fieldtype": "Section Break",
+   "label": "Annex-K",
+   "depends_on": "eval:!doc.__islocal"
+  },
+  {
+   "fieldname": "lines_html",
+   "fieldtype": "HTML"
+  },
+  {
+   "fieldname": "fingerprint",
+   "fieldtype": "Small Text",
+   "label": "Fingerprint of the Sales",
+   "hidden": 1,
+   "print_hide": 1,
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "options": "FBR Steel Statement",
+   "print_hide": 1,
+   "search_index": 1,
+   "read_only": 1,
+   "no_copy": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-29 13:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "FBR E-Invoicing",
+ "name": "FBR Steel Statement",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "report": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "report": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "report": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1
+  },
+  {
+   "role": "Auditor",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "from_date",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

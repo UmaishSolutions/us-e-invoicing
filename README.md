@@ -42,7 +42,9 @@ The app is called `Pak Compliance` on the desk, and has its own place there next
 **The monthly sales tax return**
 - shows on the dashboard what is still open before you file
 - calculates the return in the rows of form STR-7, and drafts the Journal Entry for it
-- prepares eight of its annexes: purchases, imports, sales, payments received, exports, stock, notes and production
+- prepares its annexes, from purchases and sales to excise duty, petroleum levies, arrears and production
+- works out what your inputs were used for: what exempt sales cost you, what is carried forward, and what FBR refunds
+- works out the minimum production of steel makers and ship breakers
 - keeps the goods declarations of imports and exports, and books what was paid at the customs
 - reports the sales tax by item, and the input tax with what could keep FBR from accepting it
 - compares sales and purchases with the list from FBR's portal
@@ -136,7 +138,7 @@ If you pull the code yourself, run `bench --site <site-name> migrate` and `bench
 - **Cancelling or editing invoices at FBR.** This is only possible in FBR's portal. The app records what was done there.
 - **Filing the sales tax return and the withholding statement.** The app prepares them. You file them on FBR's portal.
 - **The sales tax returns of the provinces.** `FBR Sales Tax Report` has the figures for them. The return in the app is the one to FBR.
-- **Annexes E, F, G, H, K, L and P of the sales tax return**, about excise duty, credit carried forward, arrears, refund claims, steel, petroleum levies and services by province. Enter what they add to the return as an adjustment.
+- **Two rows of the sales tax return**: gas for CNG stations and electricity for retailers. FBR works them out by fixed values. Enter them as adjustments.
 - **Customs clearance itself.** The app takes over what the goods declaration says. It has no connection to WeBOC or Pakistan Single Window.
 - **Sales tax on toll manufacturing that you withhold.** Enter it as a deduction of your own in the taxes table.
 - **Withholding tax on salaries, imports and payments abroad.** The rates of other sections can be entered in categories of your own.
@@ -149,16 +151,19 @@ If you pull the code yourself, run `bench --site <site-name> migrate` and `bench
 ## Rules This App Follows
 
 - [Technical Documentation for DI API v1.12](https://download1.fbr.gov.pk/Docs/20257301172130815TechnicalDocumentationforDIAPIV1.12.pdf), 24 July 2025
-- [Sales Tax Act 1990](https://download1.fbr.gov.pk/Docs/20267171373418951SalesTaxAct1990updatedupto30.06.2026.pdf), mainly sections 2(14), 3, 7, 8, 8B, 23, 24, 33 and 73 and the Eleventh Schedule, updated to 30 June 2026
+- [Sales Tax Act 1990](https://download1.fbr.gov.pk/Docs/20267171373418951SalesTaxAct1990updatedupto30.06.2026.pdf), mainly sections 2(14), 3, 7, 8, 8B, 23, 24, 33 and 73 and the Eleventh, Twelfth and Thirteenth Schedules, updated to 30 June 2026
 - [Sales Tax Rules 2006](https://download1.fbr.gov.pk/Docs/202691810951482SalesTaxRules.pdf), Chapters II, III, XIV and XIV-D
 - [SRO 1666(I)/2026](https://download1.fbr.gov.pk/SROs/202693089244653SRO1666dated29-09-2026.pdf), 29 September 2026
 - [SRO 2063(I)/2026](https://download1.fbr.gov.pk/SROs/202611512115850979SRO2063dated5-11-2026.pdf), 5 November 2026, on advance receipt invoices
 - [SRO 2271(I)/2026](https://download1.fbr.gov.pk/SROs/2026112315111835527SRO2271.pdf), 23 November 2026, on the new form of the sales tax return with its Annex-A and Annex-C
 - SRO 1190(I)/2019, on the limit of input tax, as amended by [SRO 1290(I)/2019](https://download1.fbr.gov.pk/SROs/2019103018102116645SRO1290OF2019DATED30.10.2019.pdf)
-- SRO 757(I)/2016, SRO 55(I)/2025 and SRO 578(I)/2025, on the other annexes. Their forms are at the end of the Sales Tax Rules above.
+- SRO 757(I)/2016, SRO 918(I)/2019, SRO 55(I)/2025, SRO 578(I)/2025 and [SRO 800(I)/2026](https://download1.fbr.gov.pk/SROs/202655175523651SRO800.pdf), on the other annexes. Their forms are at the end of the Sales Tax Rules above.
+- [SRO 2402(I)/2025](https://download1.fbr.gov.pk/SROs/2025121012123012420SRO2402-10.12.2025.pdf), 10 December 2025, on the minimum values of steel, and [SRO 1245(I)/2026](https://download1.fbr.gov.pk/SROs/202673118749830SRO1245OF2026.pdf), 31 July 2026, on the electricity of steel makers, as amended by [SRO 1664(I)/2026](https://download1.fbr.gov.pk/SROs/2026929169105473SRO1664.pdf) and [SRO 1788(I)/2026](https://download1.fbr.gov.pk/SROs/2026101316103836291SRO1788.pdf)
+- [Federal Excise Act 2005](https://download1.fbr.gov.pk/Docs/20267171373633512FEDAct2005updatedupto30-06-2026.pdf), sections 5, 6 and 7, updated to 30 June 2026
 - SRO 1006(I)/2021, on the POS service fee of integrated retailers
 - [STGO 01 of 2026](https://download1.fbr.gov.pk/Docs/2026331133557466STGO01of2026.pdf), 30 March 2026, on cancelling and editing
 - [STGO 25 of 2026](https://download1.fbr.gov.pk/Docs/20269281593856844STGO25of2026.pdf), 28 September 2026, on goods between premises of the same taxpayer
+- [STGO 31 of 2026](https://download1.fbr.gov.pk/Docs/20261029161041583STGO31Of2026.pdf), 29 October 2026, on the tax that steel makers pay for electricity they generate
 - [STGO 46 of 2026](https://download1.fbr.gov.pk/Docs/202612219124226709STGO46IRPolicy.pdf), 18 December 2026, on licensed integrators
 - [Checking the Active Taxpayer status by SMS](https://www.fbr.gov.pk/categ/check-active-taxpayer-status/51147/30859/71169)
 - [Income Tax Ordinance 2001](https://download1.fbr.gov.pk/Docs/2026724177725705IncomeTaxOrdinanace2001.pdf), sections 118, 147, 153, 155, 164, 165, 233, 236G and 236H, updated to 30 June 2026

@@ -22,6 +22,7 @@
 		"fbr_e_invoicing": "readonly",
 		"flt": "readonly",
 		"format_currency": "readonly",
+		"format_number": "readonly",
 		"frappe": "readonly",
 		"moment": "readonly",
 		"strip_html": "readonly"

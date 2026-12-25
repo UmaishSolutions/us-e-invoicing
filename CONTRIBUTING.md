@@ -13,7 +13,7 @@ bench --site test.localhost set-config allow_tests true
 bench --site test.localhost run-tests --app fbr_e_invoicing
 ```
 
-The tests never contact FBR. What it answers is made up in [`fbr_test_case.py`](fbr_e_invoicing/api/fbr_test_case.py).
+The tests never contact FBR. What it answers is made up in [`fbr_test_case.py`](fbr_e_invoicing/api/fbr_test_case.py). They have to pass on any day of the year: take dates from `nowdate()`, or set the day in the test.
 
 To try the app by hand, choose `Sandbox Testing` on the Company and enter the sandbox token from FBR's IRIS portal. Never test in `Production` mode: every invoice sent there is a real one.
 
@@ -35,7 +35,10 @@ In the folder `fbr_e_invoicing`:
 | `api/fbr_withholding.py` | withholding tax: which rate, the statement, deposits and certificates |
 | `api/fbr_withheld_sales_tax.py`, `fbr_sales_tax_certificate.py` | sales tax that is withheld from suppliers, and its certificate |
 | `api/fbr_return.py`, `fbr_annex.py` | the sales tax return, form STR-7, with Annex-A and Annex-C |
-| `api/fbr_more_annexes.py`, `fbr_stock_annexes.py` | the other annexes: B, C1, D and I from documents, H1 and J from the stock ledger |
+| `api/fbr_claims.py`, `fbr_monthly.py` | the input tax of a month line by line, and what all documents about one month have in common |
+| `api/fbr_more_annexes.py`, `fbr_duty_annexes.py`, `fbr_stock_annexes.py` | the other annexes: B, C1, D and I from documents, E, G, L and P about duty, arrears, levies and services, H1 and J from the stock ledger |
+| `api/fbr_stock_statement.py` | what inputs were used for: Annexes F and H, and rows 7 and 27 of the return |
+| `api/fbr_steel_statement.py` | the minimum production of steel makers and ship breakers: Annex-K, and rows 19 and 20 |
 | `api/fbr_customs.py` | goods declarations of imports and exports, and what follows from them |
 | `api/fbr_stock_transfer.py` | goods between premises of the same company, and the notes that go with them |
 | `api/fbr_deadlines.py` | tax deadlines: when something is due, and reminding people of it |

@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Pak Compliance VERSION\n"
 "Report-Msgid-Bugs-To: UmaishSolutions@users.noreply.github.com\n"
-"POT-Creation-Date: 2026-12-25 04:50+0000\n"
-"PO-Revision-Date: 2026-12-25 04:50+0000\n"
+"POT-Creation-Date: 2026-12-25 07:12+0000\n"
+"PO-Revision-Date: 2026-12-25 07:12+0000\n"
 "Last-Translator: UmaishSolutions@users.noreply.github.com\n"
 "Language-Team: UmaishSolutions@users.noreply.github.com\n"
 "MIME-Version: 1.0\n"
@@ -285,6 +285,12 @@ msgstr ""
 msgid "A note cannot change more than the original invoice contains."
 msgstr ""
 
+#. Description of the 'Value Addition Tax Left' (Currency) field in DocType
+#. 'FBR Stock Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:136
+msgid "A part of it, row 27 of the return. FBR does not refund it."
+msgstr ""
+
 #. Description of a DocType
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_tax_deposit/fbr_tax_deposit.json:6
 msgid "A payment of withheld income tax to FBR"
@@ -343,7 +349,7 @@ msgid "Accepted by FBR"
 msgstr ""
 
 #. Label of a number card in the Pak Compliance Workspace
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:401
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:421
 msgid "Accepted by FBR This Month"
 msgstr ""
 
@@ -398,7 +404,9 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_logs/fbr_logs.json:251
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_outlet/fbr_outlet.json:204
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_queue/fbr_queue.json:173
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:332
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:396
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:392
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:229
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_transfer_note/fbr_stock_transfer_note.json:323
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_tax_deposit/fbr_tax_deposit.json:197
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_withholding_certificate/fbr_withholding_certificate.json:279
@@ -414,7 +422,9 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_integrator/fbr_integrator.json:209
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_outlet/fbr_outlet.json:216
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_queue/fbr_queue.json:195
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:347
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:411
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:407
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:244
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_transfer_note/fbr_stock_transfer_note.json:332
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_tax_deposit/fbr_tax_deposit.json:209
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_withholding_certificate/fbr_withholding_certificate.json:294
@@ -494,7 +504,7 @@ msgstr ""
 
 #. Description of the 'Adjustments' (Table) field in DocType 'FBR Sales Tax
 #. Return'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:278
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:286
 msgid "Added to what the invoices say. Enter a minus to take something off."
 msgstr ""
 
@@ -510,6 +520,18 @@ msgstr ""
 #. Logs'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_logs/fbr_logs.json:206
 msgid "Additional Information"
+msgstr ""
+
+#. Label of the additional_tax (Currency) field in DocType 'FBR Steel Statement
+#. Meter'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_meter/fbr_steel_statement_meter.json:45
+msgid "Additional Sales Tax"
+msgstr ""
+
+#. Label of the grid_power_tax (Currency) field in DocType 'FBR Steel
+#. Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:137
+msgid "Additional Tax on Electricity Bills, Row 1a"
 msgstr ""
 
 #. Label of the address (Small Text) field in DocType 'FBR Outlet'
@@ -555,7 +577,7 @@ msgid "Address."
 msgstr ""
 
 #. Label of the adjustments (Table) field in DocType 'FBR Sales Tax Return'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:276
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:284
 #: fbr_e_invoicing/templates/includes/fbr_sales_tax_return.html:50
 msgid "Adjustments"
 msgstr ""
@@ -660,7 +682,7 @@ msgstr ""
 msgid "All records of this period are as they were when it was closed."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:91
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:145
 msgid "All values are what the goods have cost."
 msgstr ""
 
@@ -673,23 +695,35 @@ msgstr ""
 msgid "Also on the day itself, and every week after it until it is done."
 msgstr ""
 
+#. Option for the 'Item Type' (Select) field in DocType 'FBR Stock Statement
+#. Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:98
+msgid "Alternate energy (furnace oil, diesel, coal etc.)"
+msgstr ""
+
 #: fbr_e_invoicing/api/fbr_correction.py:421
 msgid "Amend this invoice now and enter the details as edited at FBR. The amended invoice keeps the FBR Invoice Number and is not sent again."
 msgstr ""
 
 #. Label of the amended_from (Link) field in DocType 'FBR Closing'
 #. Label of the amended_from (Link) field in DocType 'FBR Goods Declaration'
+#. Label of the amended_from (Link) field in DocType 'FBR Steel Statement'
+#. Label of the amended_from (Link) field in DocType 'FBR Stock Statement'
 #. Label of the amended_from (Link) field in DocType 'FBR Stock Transfer Note'
 #. Label of the amended_from (Link) field in DocType 'FBR Withholding
 #. Certificate'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_closing/fbr_closing.json:209
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration/fbr_goods_declaration.json:326
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:359
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:196
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_transfer_note/fbr_stock_transfer_note.json:259
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_withholding_certificate/fbr_withholding_certificate.json:246
 msgid "Amended From"
 msgstr ""
 
 #. Label of the amount_column (Autocomplete) field in DocType 'FBR Comparison'
+#. Label of the amount (Currency) field in DocType 'FBR Sales Tax Return
+#. Arrear'
 #. Label of the amount (Currency) field in DocType 'FBR Tax Deposit'
 #. Label of the amount (Currency) field in DocType 'FBR Withholding Certificate
 #. Deposit'
@@ -697,12 +731,14 @@ msgstr ""
 #. Certificate Detail'
 #: fbr_e_invoicing/api/fbr_documents.py:388
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_comparison/fbr_comparison.json:203
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_arrear/fbr_sales_tax_return_arrear.json:54
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_tax_deposit/fbr_tax_deposit.json:115
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_withholding_certificate_deposit/fbr_withholding_certificate_deposit.json:38
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_withholding_certificate_detail/fbr_withholding_certificate_detail.json:50
 #: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:446
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_withholding_statement/fbr_withholding_statement.py:79
 #: fbr_e_invoicing/templates/includes/fbr_comparison.html:18
+#: fbr_e_invoicing/templates/includes/fbr_sales_tax_return.html:61
 #: fbr_e_invoicing/templates/includes/fbr_withholding_certificate.html:104
 #: fbr_e_invoicing/templates/includes/pak_document.html:29
 msgid "Amount"
@@ -793,12 +829,30 @@ msgstr ""
 msgid "Annex"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:138
+#. Description of the 'Arrears' (Table) field in DocType 'FBR Sales Tax Return'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:300
+msgid "Annex-G, or Annex-E for FED: what is owed for earlier months, and what was added to it."
+msgstr ""
+
+#. Label of the lines_section (Section Break) field in DocType 'FBR Steel
+#. Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:340
+msgid "Annex-K"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:132
 msgid "Annexes"
 msgstr ""
 
 #. Description of the 'Month' (Date) field in DocType 'FBR Sales Tax Return'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:67
+#. Description of the 'For the Month' (Date) field in DocType 'FBR Sales Tax
+#. Return Arrear'
+#. Description of the 'Month' (Date) field in DocType 'FBR Steel Statement'
+#. Description of the 'Month' (Date) field in DocType 'FBR Stock Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:75
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_arrear/fbr_sales_tax_return_arrear.json:49
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:77
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:55
 msgid "Any day of the month will do."
 msgstr ""
 
@@ -812,7 +866,7 @@ msgid "Apply"
 msgstr ""
 
 #: fbr_e_invoicing/api/fbr_documents.py:419
-#: fbr_e_invoicing/templates/includes/fbr_sales_tax_return.html:66
+#: fbr_e_invoicing/templates/includes/fbr_sales_tax_return.html:77
 msgid "Approved By"
 msgstr ""
 
@@ -820,6 +874,24 @@ msgstr ""
 #. 'Company'
 #: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:649
 msgid "April"
+msgstr ""
+
+#. Label of the arrears_section (Section Break) field in DocType 'FBR Sales Tax
+#. Return'
+#. Label of the arrears (Table) field in DocType 'FBR Sales Tax Return'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:291
+#: fbr_e_invoicing/templates/includes/fbr_sales_tax_return.html:61
+msgid "Arrears"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:164
+msgid "Arrears of sales tax, as they are entered on the FBR Sales Tax Return."
+msgstr ""
+
+#. Description of the 'Item Type' (Select) field in DocType 'FBR Stock
+#. Statement Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:103
+msgid "As Annex-H tells them apart. The next statement takes it over."
 msgstr ""
 
 #. Description of the 'Amount at FBR' (Currency) field in DocType 'FBR
@@ -831,6 +903,18 @@ msgstr ""
 #. Description of the 'GD Type' (Data) field in DocType 'FBR Goods Declaration'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration/fbr_goods_declaration.json:105
 msgid "As on the declaration, for example HC for home consumption"
+msgstr ""
+
+#. Description of the 'Additional Sales Tax' (Currency) field in DocType 'FBR
+#. Steel Statement Meter'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_meter/fbr_steel_statement_meter.json:51
+msgid "As on the electricity bill. For your own generation it is calculated."
+msgstr ""
+
+#. Description of the 'Consumer Number' (Data) field in DocType 'FBR Steel
+#. Statement Meter'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_meter/fbr_steel_statement_meter.json:23
+msgid "As on the electricity bill. Your own generator gets any name."
 msgstr ""
 
 #. Description of the 'Email Invoices to Customers' (Check) field in DocType
@@ -879,6 +963,17 @@ msgstr ""
 msgid "At least one item is required."
 msgstr ""
 
+#. Label of the opening_tax (Currency) field in DocType 'FBR Stock Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:72
+msgid "At the Start of the Month"
+msgstr ""
+
+#. Description of the 'Input Tax Left' (Currency) field in DocType 'FBR Stock
+#. Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:127
+msgid "At the end of the month"
+msgstr ""
+
 #: fbr_e_invoicing/api/fbr_signature.py:50
 msgid "Attach the picture of the signature as a private file."
 msgstr ""
@@ -909,7 +1004,9 @@ msgstr ""
 
 #. Name of a role
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration/fbr_goods_declaration.json:399
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:358
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:422
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:418
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:255
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_transfer_note/fbr_stock_transfer_note.json:341
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_tax_deposit/fbr_tax_deposit.json:220
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_withholding_certificate/fbr_withholding_certificate.json:306
@@ -971,6 +1068,29 @@ msgstr ""
 msgid "Bank"
 msgstr ""
 
+#. Label of the value_of_bars (Currency) field in DocType 'FBR Steel Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:274
+msgid "Bars and Long Profiles"
+msgstr ""
+
+#. Option for the 'Main Product' (Select) field in DocType 'FBR Steel
+#. Statement'
+#. Option for the 'Product' (Select) field in DocType 'FBR Steel Statement
+#. Supply'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:229
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_supply/fbr_steel_statement_supply.json:40
+msgid "Bars from Own Billets"
+msgstr ""
+
+#. Option for the 'Main Product' (Select) field in DocType 'FBR Steel
+#. Statement'
+#. Option for the 'Product' (Select) field in DocType 'FBR Steel Statement
+#. Supply'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:229
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_supply/fbr_steel_statement_supply.json:40
+msgid "Bars from Purchased Billets"
+msgstr ""
+
 #: fbr_e_invoicing/api/fbr_documents.py:255
 msgid "Batch"
 msgstr ""
@@ -983,6 +1103,18 @@ msgstr ""
 #. Deposit'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_tax_deposit/fbr_tax_deposit.json:164
 msgid "Below zero: more was deposited than ERPNext has entries for."
+msgstr ""
+
+#. Option for the 'Main Product' (Select) field in DocType 'FBR Steel
+#. Statement'
+#. Label of the value_of_billets (Currency) field in DocType 'FBR Steel
+#. Statement'
+#. Option for the 'Product' (Select) field in DocType 'FBR Steel Statement
+#. Supply'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:229
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:281
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_supply/fbr_steel_statement_supply.json:40
+msgid "Billets"
 msgstr ""
 
 #: fbr_e_invoicing/api/fbr_documents.py:168
@@ -1005,9 +1137,27 @@ msgstr ""
 msgid "Both premises have to be under this Sales Tax Registration Number."
 msgstr ""
 
+#. Label of the received_qty (Float) field in DocType 'FBR Stock Statement
+#. Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:127
+msgid "Bought"
+msgstr ""
+
 #: fbr_e_invoicing/api/fbr_dashboard.py:651
 #, python-brace-format
 msgid "Bought from suppliers who are not active taxpayers, without withholding sales tax: {0}"
+msgstr ""
+
+#. Label of the received_tax (Currency) field in DocType 'FBR Stock Statement'
+#. Label of the received_value (Currency) field in DocType 'FBR Stock Statement
+#. Item'
+#. Label of the received_tax (Currency) field in DocType 'FBR Stock Statement
+#. Item'
+#. Label of the received_vat (Currency) field in DocType 'FBR Stock Statement
+#. Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:80
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:190
+msgid "Bought or Imported"
 msgstr ""
 
 #. Label of the branch (Data) field in DocType 'FBR Tax Deposit'
@@ -1017,6 +1167,11 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_withholding_certificate_deposit/fbr_withholding_certificate_deposit.json:32
 #: fbr_e_invoicing/templates/includes/fbr_withholding_certificate.html:65
 msgid "Branch / City"
+msgstr ""
+
+#. Label of the first_month (Date) field in DocType 'FBR Steel Statement Ship'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_ship/fbr_steel_statement_ship.json:61
+msgid "Broken Since"
 msgstr ""
 
 #: fbr_e_invoicing/templates/includes/fbr_invoice.html:72
@@ -1067,7 +1222,7 @@ msgstr ""
 #. Label of the nic (Data) field in DocType 'Customer'
 #. Label of the custom_cnic (Data) field in DocType 'Supplier'
 #. Label of the cnic (Data) field in DocType 'FBR Withholding Certificate'
-#: fbr_e_invoicing/api/fbr_reference.py:98
+#: fbr_e_invoicing/api/fbr_reference.py:99
 #: fbr_e_invoicing/fbr_e_invoicing/custom/customer.json:37
 #: fbr_e_invoicing/fbr_e_invoicing/custom/supplier.json:11
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_withholding_certificate/fbr_withholding_certificate.json:208
@@ -1077,12 +1232,17 @@ msgstr ""
 
 #. Label of the cpr_no (Data) field in DocType 'FBR Sales Tax Return'
 #. Label of the cpr_no (Data) field in DocType 'FBR Tax Deposit'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:187
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:167
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:188
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:175
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_tax_deposit/fbr_tax_deposit.json:99
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_withholding_statement/fbr_withholding_statement.py:90
 #: fbr_e_invoicing/templates/includes/fbr_sales_tax_return.html:21
 msgid "CPR No"
+msgstr ""
+
+#. Label of the own_power_cpr (Data) field in DocType 'FBR Steel Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:127
+msgid "CPR No for Own Generation"
 msgstr ""
 
 #. Label of the attachment (Attach) field in DocType 'FBR Tax Deposit'
@@ -1100,18 +1260,18 @@ msgstr ""
 msgid "CREDIT NOTE"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:143
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:144
 msgid "Calculate Again"
 msgstr ""
 
 #. Label of the calculated_on (Datetime) field in DocType 'FBR Sales Tax
 #. Return'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:283
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:347
 #: fbr_e_invoicing/templates/includes/fbr_sales_tax_return.html:19
 msgid "Calculated On"
 msgstr ""
 
-#: fbr_e_invoicing/templates/includes/fbr_sales_tax_return.html:65
+#: fbr_e_invoicing/templates/includes/fbr_sales_tax_return.html:76
 msgid "Calculated in ERPNext with the rows of form STR-7. The return itself is filed on FBR's portal."
 msgstr ""
 
@@ -1138,7 +1298,7 @@ msgid "Cancel and amend it, and enter the details as they are at FBR now."
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration/fbr_goods_declaration.py:172
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:194
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:168
 #, python-brace-format
 msgid "Cancel its Journal Entry first: {0}"
 msgstr ""
@@ -1426,15 +1586,35 @@ msgstr ""
 
 #. Label of the claim_service_tax (Check) field in DocType 'FBR Sales Tax
 #. Return'
-#: fbr_e_invoicing/api/fbr_return.py:419
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:244
+#: fbr_e_invoicing/api/fbr_return.py:430
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:252
 msgid "Claim Sales Tax on Services"
+msgstr ""
+
+#. Option for the 'FBR Tax Type' (Select) field in DocType 'Account'
+#: fbr_e_invoicing/fbr_e_invoicing/custom/account.json:12
+msgid "Climate Support Levy"
 msgstr ""
 
 #. Label of the closed_on (Datetime) field in DocType 'FBR Closing'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_closing/fbr_closing.json:91
 #: fbr_e_invoicing/templates/includes/fbr_closing.html:29
 msgid "Closed On"
+msgstr ""
+
+#. Label of the closing_qty (Float) field in DocType 'FBR Stock Statement Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:170
+msgid "Closing"
+msgstr ""
+
+#. Label of the closing_value (Currency) field in DocType 'FBR Stock Statement
+#. Item'
+#. Label of the closing_tax (Currency) field in DocType 'FBR Stock Statement
+#. Item'
+#. Label of the closing_vat (Currency) field in DocType 'FBR Stock Statement
+#. Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:225
+msgid "Closing Balance"
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_closing/fbr_closing.py:27
@@ -1452,7 +1632,9 @@ msgid "Code Number"
 msgstr ""
 
 #. Label of the collectorate (Data) field in DocType 'FBR Goods Declaration'
+#. Label of the collectorate (Data) field in DocType 'FBR Steel Statement Ship'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration/fbr_goods_declaration.json:114
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_ship/fbr_steel_statement_ship.json:32
 msgid "Collectorate"
 msgstr ""
 
@@ -1491,6 +1673,8 @@ msgstr ""
 #. Label of the company (Link) field in DocType 'FBR Outlet'
 #. Label of the company (Link) field in DocType 'FBR Queue'
 #. Label of the company (Link) field in DocType 'FBR Sales Tax Return'
+#. Label of the company (Link) field in DocType 'FBR Steel Statement'
+#. Label of the company (Link) field in DocType 'FBR Stock Statement'
 #. Label of the company (Link) field in DocType 'FBR Stock Transfer Note'
 #. Label of the company (Link) field in DocType 'FBR Tax Deposit'
 #. Label of the company (Link) field in DocType 'FBR Withholding Certificate'
@@ -1506,7 +1690,9 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_logs/fbr_logs.json:77
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_outlet/fbr_outlet.json:47
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_queue/fbr_queue.json:57
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:52
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:60
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:58
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:36
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_transfer_note/fbr_stock_transfer_note.json:60
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_tax_deposit/fbr_tax_deposit.json:37
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_withholding_certificate/fbr_withholding_certificate.json:56
@@ -1520,9 +1706,9 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_stock_transfer_register/fbr_stock_transfer_register.js:9
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_withholding_statement/fbr_withholding_statement.js:12
 #: fbr_e_invoicing/fbr_e_invoicing/sidebar/fbr_setup/fbr_setup.json:34
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:319
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:339
 #: fbr_e_invoicing/public/js/fbr_rate.js:45
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:349
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:371
 msgid "Company"
 msgstr ""
 
@@ -1557,7 +1743,7 @@ msgstr ""
 msgid "Compare Again"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:65
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:59
 msgid "Compare it with what FBR's portal has calculated, and submit it once the two agree."
 msgstr ""
 
@@ -1620,6 +1806,11 @@ msgstr ""
 #: fbr_e_invoicing/public/js/company.js:77
 #: fbr_e_invoicing/templates/includes/fbr_software_declaration.html:12
 msgid "Connection to FBR"
+msgstr ""
+
+#. Label of the consumer_no (Data) field in DocType 'FBR Steel Statement Meter'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_meter/fbr_steel_statement_meter.json:18
+msgid "Consumer Number"
 msgstr ""
 
 #: fbr_e_invoicing/api/fbr_documents.py:115
@@ -1710,7 +1901,7 @@ msgstr ""
 msgid "Could not be loaded."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_reference.py:349
+#: fbr_e_invoicing/api/fbr_reference.py:370
 #, python-brace-format
 msgid "Could not match the Province of Company {0} with FBR's list."
 msgstr ""
@@ -1723,6 +1914,7 @@ msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration/fbr_goods_declaration.js:49
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration/fbr_goods_declaration.js:59
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:137
 #: fbr_e_invoicing/public/js/payment_entry.js:49
 #: fbr_e_invoicing/public/js/purchase_invoice.js:31
 #: fbr_e_invoicing/public/js/sales_invoice.js:25
@@ -1734,7 +1926,7 @@ msgstr ""
 msgid "Create Certificates"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:150
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:151
 msgid "Create Journal Entry"
 msgstr ""
 
@@ -1747,6 +1939,10 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_withholding_statement/fbr_withholding_statement.js:128
 #, python-brace-format
 msgid "Create a draft for everybody from whom tax was withheld between {0} and {1}, one for each section?"
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_stock_statement.py:660
+msgid "Create an FBR Stock Statement for this month: it works this out."
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_e_invoicing_setup/fbr_e_invoicing_setup.js:111
@@ -1779,14 +1975,14 @@ msgstr ""
 
 #. Label of the credit_brought_forward (Currency) field in DocType 'FBR Sales
 #. Tax Return'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:214
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:222
 msgid "Credit Brought Forward"
 msgstr ""
 
 #. Label of the credit_carried_forward (Currency) field in DocType 'FBR Sales
 #. Tax Return'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:92
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:218
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:100
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:186
 msgid "Credit Carried Forward"
 msgstr ""
 
@@ -1803,7 +1999,13 @@ msgstr ""
 #. Label of the currency (Link) field in DocType 'FBR Sales Tax Return'
 #. Label of the currency (Link) field in DocType 'FBR Sales Tax Return
 #. Adjustment'
+#. Label of the currency (Link) field in DocType 'FBR Sales Tax Return Arrear'
 #. Label of the currency (Link) field in DocType 'FBR Sales Tax Return Line'
+#. Label of the currency (Link) field in DocType 'FBR Steel Statement'
+#. Label of the currency (Link) field in DocType 'FBR Steel Statement Meter'
+#. Label of the currency (Link) field in DocType 'FBR Steel Statement Supply'
+#. Label of the currency (Link) field in DocType 'FBR Stock Statement'
+#. Label of the currency (Link) field in DocType 'FBR Stock Statement Item'
 #. Label of the currency (Link) field in DocType 'FBR Stock Transfer Note'
 #. Label of the currency (Link) field in DocType 'FBR Tax Deposit'
 #. Label of the currency (Link) field in DocType 'FBR Withholding Certificate'
@@ -1818,9 +2020,15 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_comparison_difference/fbr_comparison_difference.json:124
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration/fbr_goods_declaration.json:317
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration_item/fbr_goods_declaration_item.json:197
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:129
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_adjustment/fbr_sales_tax_return_adjustment.json:60
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:137
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_adjustment/fbr_sales_tax_return_adjustment.json:61
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_arrear/fbr_sales_tax_return_arrear.json:64
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_line/fbr_sales_tax_return_line.json:76
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:165
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_meter/fbr_steel_statement_meter.json:56
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_supply/fbr_steel_statement_supply.json:100
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:141
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:339
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_transfer_note/fbr_stock_transfer_note.json:168
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_tax_deposit/fbr_tax_deposit.json:169
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_withholding_certificate/fbr_withholding_certificate.json:238
@@ -1842,7 +2050,7 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:141
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_invoice_status/fbr_invoice_status.py:45
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.js:45
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:76
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:91
 #: fbr_e_invoicing/fbr_e_invoicing/sidebar/fbr_e_invoicing/fbr_e_invoicing.json:98
 msgid "Customer"
 msgstr ""
@@ -1960,7 +2168,7 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_withholding_certificate_detail/fbr_withholding_certificate_detail.json:21
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_input_tax_report/fbr_input_tax_report.py:53
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_invoice_status/fbr_invoice_status.py:44
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:75
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:90
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_withholding_statement/fbr_withholding_statement.py:76
 #: fbr_e_invoicing/templates/includes/fbr_debit_note.html:10
 #: fbr_e_invoicing/templates/includes/fbr_invoice.html:138
@@ -2029,7 +2237,7 @@ msgstr ""
 msgid "Debit Note No"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:105
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:170
 msgid "Debit and credit notes. Submit this annex and Annex-C by the 10th of the next month."
 msgstr ""
 
@@ -2063,6 +2271,12 @@ msgstr ""
 #. 'FBR Goods Declaration Item'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration_item/fbr_goods_declaration_item.json:109
 msgid "Declared, but not shipped"
+msgstr ""
+
+#. Option for the 'Type' (Select) field in DocType 'FBR Sales Tax Return
+#. Arrear'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_arrear/fbr_sales_tax_return_arrear.json:30
+msgid "Default Surcharge"
 msgstr ""
 
 #: fbr_e_invoicing/api/fbr_documents.py:111
@@ -2118,9 +2332,15 @@ msgstr ""
 #. Adjustment'
 #. Label of the description (Small Text) field in DocType 'FBR Sales Tax Return
 #. Line'
+#. Label of the description (Data) field in DocType 'FBR Steel Statement
+#. Supply'
+#. Label of the description (Data) field in DocType 'FBR Stock Statement Item'
 #. Label of the description (Small Text) field in DocType 'HS Code'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_adjustment/fbr_sales_tax_return_adjustment.json:28
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_line/fbr_sales_tax_return_line.json:35
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.js:38
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_supply/fbr_steel_statement_supply.json:24
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:58
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/hs_code/hs_code.json:26
 #: fbr_e_invoicing/templates/includes/fbr_debit_note.html:33
 #: fbr_e_invoicing/templates/includes/fbr_invoice.html:81
@@ -2180,11 +2400,14 @@ msgid "Despatching Unit"
 msgstr ""
 
 #. Label of the details (Table) field in DocType 'FBR Closing'
+#. Label of the details (Data) field in DocType 'FBR Sales Tax Return Arrear'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_closing/fbr_closing.json:168
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_arrear/fbr_sales_tax_return_arrear.json:39
 #: fbr_e_invoicing/templates/includes/fbr_comparison.html:15
 #: fbr_e_invoicing/templates/includes/fbr_debit_note.html:27
 #: fbr_e_invoicing/templates/includes/fbr_invoice.html:73
 #: fbr_e_invoicing/templates/includes/fbr_sales_tax_certificate.html:13
+#: fbr_e_invoicing/templates/includes/fbr_sales_tax_return.html:61
 #: fbr_e_invoicing/templates/includes/pak_document.html:17
 #: fbr_e_invoicing/templates/includes/pak_payment.html:23
 msgid "Details"
@@ -2231,6 +2454,12 @@ msgstr ""
 #: fbr_e_invoicing/templates/includes/fbr_receipt.html:128
 #, python-brace-format
 msgid "Digitally signed by {0} on {1}, certificate {2}"
+msgstr ""
+
+#. Option for the 'Item Type' (Select) field in DocType 'FBR Stock Statement
+#. Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:98
+msgid "Direct raw material"
 msgstr ""
 
 #: fbr_e_invoicing/api/fbr_documents.py:281
@@ -2317,6 +2546,11 @@ msgstr ""
 msgid "Documents to Look At"
 msgstr ""
 
+#. Option for the 'Origin' (Select) field in DocType 'FBR Stock Statement Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:90
+msgid "Domestic"
+msgstr ""
+
 #. Option for the 'Status' (Select) field in DocType 'Tax Deadline'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/tax_deadline/tax_deadline.json:86
 #: fbr_e_invoicing/public/js/fbr_ui.js:159
@@ -2391,6 +2625,17 @@ msgstr ""
 msgid "Duplicate"
 msgstr ""
 
+#. Option for the 'Item Type' (Select) field in DocType 'FBR Stock Statement
+#. Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:98
+msgid "Dyes and Chemicals"
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_steel_statement.py:364
+#, python-brace-format
+msgid "ERPNext does not know how heavy these are: {0}. Enter their quantity in metric tons, or give the Item a conversion factor for kilograms."
+msgstr ""
+
 #: fbr_e_invoicing/api/fbr_comparison.py:351
 msgid "ERPNext does not know this invoice. Look at it in FBR's portal."
 msgstr ""
@@ -2415,6 +2660,16 @@ msgstr ""
 
 #: fbr_e_invoicing/api/fbr_comparison.py:298
 msgid "Edited at FBR. Use FBR > Record FBR Correction on the invoice, then cancel and amend it."
+msgstr ""
+
+#. Label of the electricity_section (Section Break) field in DocType 'FBR Steel
+#. Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:200
+msgid "Electricity"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:172
+msgid "Electricity and supplies of steel makers."
 msgstr ""
 
 #. Option for the 'Reported Through' (Select) field in DocType 'FBR Incident'
@@ -2466,6 +2721,11 @@ msgstr ""
 msgid "Enter a token on the FBR tab of a Company first. If a licensed integrator gave it to you, FBR Integrator also needs its Address for Lookups."
 msgstr ""
 
+#: fbr_e_invoicing/api/fbr_steel_statement.py:452
+#, python-brace-format
+msgid "Enter how many months it takes to break these ships, and check their weight: {0}."
+msgstr ""
+
 #: fbr_e_invoicing/api/fbr_rejection.py:72
 msgid "Enter the HS Code and the Sale Type of the item first."
 msgstr ""
@@ -2484,6 +2744,10 @@ msgstr ""
 
 #: fbr_e_invoicing/api/fbr_incident.py:320
 msgid "Enter the Reason. Rule 150XA asks for it."
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.py:49
+msgid "Enter the Retail Price of Steel Bars, or the minimum values."
 msgstr ""
 
 #: fbr_e_invoicing/api/fbr_errors.py:79
@@ -2524,6 +2788,10 @@ msgstr ""
 msgid "Enter the name of the customer."
 msgstr ""
 
+#: fbr_e_invoicing/api/fbr_steel_statement.py:500
+msgid "Enter the retail price of steel bars from the Pakistan Bureau of Statistics. The minimum values follow from it, SRO 2402(I)/2025."
+msgstr ""
+
 #: fbr_e_invoicing/api/fbr_withholding.py:442
 #, python-brace-format
 msgid "Enter the section in the category {0}."
@@ -2531,6 +2799,11 @@ msgstr ""
 
 #: fbr_e_invoicing/api/fbr_setup.py:258
 msgid "Enter the token for Production and change the Mode."
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_steel_statement.py:496
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.py:46
+msgid "Enter the units that the meters have counted in this month."
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration/fbr_goods_declaration.js:33
@@ -2545,7 +2818,11 @@ msgstr ""
 msgid "Enter who has received the goods."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:99
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:161
+msgid "Enter yourself where the well is."
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:153
 msgid "Enter yourself which part of the value is admissible for a refund."
 msgstr ""
 
@@ -2595,6 +2872,11 @@ msgstr ""
 msgid "Excise duty only. Printed on invoices."
 msgstr ""
 
+#. Label of the exempt_qty (Float) field in DocType 'FBR Stock Statement Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:148
+msgid "Exempt"
+msgstr ""
+
 #: fbr_e_invoicing/api/fbr_precheck.py:122
 msgid "Exempt goods cannot carry sales tax"
 msgstr ""
@@ -2610,7 +2892,7 @@ msgstr ""
 msgid "Exports without a Goods Declaration: {0}"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:98
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:152
 msgid "Exports, from the FBR Goods Declarations of the period."
 msgstr ""
 
@@ -2619,7 +2901,7 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/custom/account.json:12
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_closing_detail/fbr_closing_detail.json:82
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_input_tax_report/fbr_input_tax_report.py:62
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:95
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:110
 #: fbr_e_invoicing/templates/includes/fbr_closing.html:8
 #: fbr_e_invoicing/templates/includes/fbr_invoice.html:11
 #: fbr_e_invoicing/templates/includes/fbr_invoice.html:19
@@ -2672,9 +2954,9 @@ msgstr ""
 #. Label of a Link in the Pak Compliance Workspace
 #. Label of a Workspace Sidebar Item
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_closing/fbr_closing.json:223
-#: fbr_e_invoicing/fbr_e_invoicing/sidebar/tax_return/tax_return.json:130
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:157
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:162
+#: fbr_e_invoicing/fbr_e_invoicing/sidebar/tax_return/tax_return.json:162
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:177
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:184
 msgid "FBR Closing"
 msgstr ""
 
@@ -2688,9 +2970,9 @@ msgstr ""
 #. Label of a Link in the Pak Compliance Workspace
 #. Label of a Workspace Sidebar Item
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_comparison/fbr_comparison.json:241
-#: fbr_e_invoicing/fbr_e_invoicing/sidebar/tax_return/tax_return.json:114
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:147
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:151
+#: fbr_e_invoicing/fbr_e_invoicing/sidebar/tax_return/tax_return.json:146
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:167
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:173
 msgid "FBR Comparison"
 msgstr ""
 
@@ -2717,8 +2999,8 @@ msgstr ""
 #. Label of a Workspace Sidebar Item
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.json:19
 #: fbr_e_invoicing/fbr_e_invoicing/sidebar/fbr_e_invoicing/fbr_e_invoicing.json:226
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:261
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:283
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:281
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:305
 msgid "FBR Data Check"
 msgstr ""
 
@@ -2754,8 +3036,8 @@ msgstr ""
 #. Label of a Workspace Sidebar Item
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_e_invoicing_setup/fbr_e_invoicing_setup.json:148
 #: fbr_e_invoicing/fbr_e_invoicing/sidebar/fbr_setup/fbr_setup.json:18
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:309
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:338
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:329
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:360
 msgid "FBR E-Invoicing Setup"
 msgstr ""
 
@@ -2764,9 +3046,9 @@ msgstr ""
 #. Label of a Link in the Pak Compliance Workspace
 #. Label of a Workspace Sidebar Item
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration/fbr_goods_declaration.json:340
-#: fbr_e_invoicing/fbr_e_invoicing/sidebar/tax_return/tax_return.json:98
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:137
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:140
+#: fbr_e_invoicing/fbr_e_invoicing/sidebar/tax_return/tax_return.json:130
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:157
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:162
 msgid "FBR Goods Declaration"
 msgstr ""
 
@@ -2786,8 +3068,8 @@ msgstr ""
 #. Label of a Workspace Sidebar Item
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_incident/fbr_incident.json:252
 #: fbr_e_invoicing/fbr_e_invoicing/sidebar/fbr_e_invoicing/fbr_e_invoicing.json:274
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:291
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:316
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:311
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:338
 msgid "FBR Incident"
 msgstr ""
 
@@ -2796,9 +3078,9 @@ msgstr ""
 #. Label of a Link in the Pak Compliance Workspace
 #. Label of a Workspace Sidebar Item
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_input_tax_report/fbr_input_tax_report.json:19
-#: fbr_e_invoicing/fbr_e_invoicing/sidebar/tax_return/tax_return.json:82
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:127
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:129
+#: fbr_e_invoicing/fbr_e_invoicing/sidebar/tax_return/tax_return.json:114
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:147
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:151
 msgid "FBR Input Tax Report"
 msgstr ""
 
@@ -2808,8 +3090,8 @@ msgstr ""
 #. Label of a Workspace Sidebar Item
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_integrator/fbr_integrator.json:183
 #: fbr_e_invoicing/fbr_e_invoicing/sidebar/fbr_setup/fbr_setup.json:66
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:339
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:371
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:359
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:393
 msgid "FBR Integrator"
 msgstr ""
 
@@ -2837,7 +3119,7 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_logs/fbr_logs.json:69
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_input_tax_report/fbr_input_tax_report.py:68
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_invoice_status/fbr_invoice_status.py:48
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:100
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:116
 #: fbr_e_invoicing/public/js/fbr_actions.js:327
 msgid "FBR Invoice Number"
 msgstr ""
@@ -2865,7 +3147,7 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_invoice_status/fbr_invoice_status.json:19
 #: fbr_e_invoicing/fbr_e_invoicing/sidebar/fbr_e_invoicing/fbr_e_invoicing.json:210
 #: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:6
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:272
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:294
 msgid "FBR Invoice Status"
 msgstr ""
 
@@ -2875,8 +3157,8 @@ msgstr ""
 #. Label of a Workspace Sidebar Item
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_logs/fbr_logs.json:232
 #: fbr_e_invoicing/fbr_e_invoicing/sidebar/fbr_e_invoicing/fbr_e_invoicing.json:258
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:281
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:305
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:301
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:327
 msgid "FBR Logs"
 msgstr ""
 
@@ -2897,8 +3179,8 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_incident/fbr_incident.json:72
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_outlet/fbr_outlet.json:187
 #: fbr_e_invoicing/fbr_e_invoicing/sidebar/fbr_setup/fbr_setup.json:50
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:329
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:360
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:349
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:382
 msgid "FBR Outlet"
 msgstr ""
 
@@ -2994,8 +3276,8 @@ msgstr ""
 #. Label of a Workspace Sidebar Item
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sale_type/fbr_sale_type.json:26
 #: fbr_e_invoicing/fbr_e_invoicing/sidebar/fbr_setup/fbr_setup.json:130
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:359
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:393
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:379
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:415
 msgid "FBR Sale Type"
 msgstr ""
 
@@ -3004,9 +3286,9 @@ msgstr ""
 #. Label of a Link in the Pak Compliance Workspace
 #. Label of a Workspace Sidebar Item
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.json:19
-#: fbr_e_invoicing/fbr_e_invoicing/sidebar/tax_return/tax_return.json:66
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:117
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:118
+#: fbr_e_invoicing/fbr_e_invoicing/sidebar/tax_return/tax_return.json:98
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:137
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:140
 msgid "FBR Sales Tax Report"
 msgstr ""
 
@@ -3014,7 +3296,7 @@ msgstr ""
 #. Label of a Sidebar Item
 #. Label of a Link in the Pak Compliance Workspace
 #. Label of a Workspace Sidebar Item
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:313
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:377
 #: fbr_e_invoicing/fbr_e_invoicing/sidebar/tax_return/tax_return.json:34
 #: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:97
 #: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:96
@@ -3022,8 +3304,13 @@ msgid "FBR Sales Tax Return"
 msgstr ""
 
 #. Name of a DocType
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_adjustment/fbr_sales_tax_return_adjustment.json:73
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_adjustment/fbr_sales_tax_return_adjustment.json:74
 msgid "FBR Sales Tax Return Adjustment"
+msgstr ""
+
+#. Name of a DocType
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_arrear/fbr_sales_tax_return_arrear.json:77
+msgid "FBR Sales Tax Return Arrear"
 msgstr ""
 
 #. Name of a DocType
@@ -3047,7 +3334,7 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_invoice_status/fbr_invoice_status.js:31
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_invoice_status/fbr_invoice_status.py:47
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.js:51
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:99
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:115
 #: fbr_e_invoicing/templates/includes/fbr_closing.html:61
 msgid "FBR Status"
 msgstr ""
@@ -3060,9 +3347,51 @@ msgid "FBR Status and Messages"
 msgstr ""
 
 #. Name of a DocType
+#. Label of a Sidebar Item
+#. Label of a Link in the Pak Compliance Workspace
+#. Label of a Workspace Sidebar Item
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:373
+#: fbr_e_invoicing/fbr_e_invoicing/sidebar/tax_return/tax_return.json:82
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:127
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:129
+msgid "FBR Steel Statement"
+msgstr ""
+
+#. Name of a DocType
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_meter/fbr_steel_statement_meter.json:69
+msgid "FBR Steel Statement Meter"
+msgstr ""
+
+#. Name of a DocType
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_ship/fbr_steel_statement_ship.json:105
+msgid "FBR Steel Statement Ship"
+msgstr ""
+
+#. Name of a DocType
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_supply/fbr_steel_statement_supply.json:113
+msgid "FBR Steel Statement Supply"
+msgstr ""
+
+#. Name of a DocType
+#. Label of a Sidebar Item
+#. Label of a Link in the Pak Compliance Workspace
+#. Label of a Workspace Sidebar Item
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:210
+#: fbr_e_invoicing/fbr_e_invoicing/sidebar/tax_return/tax_return.json:66
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:117
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:118
+msgid "FBR Stock Statement"
+msgstr ""
+
+#. Name of a DocType
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:352
+msgid "FBR Stock Statement Item"
+msgstr ""
+
+#. Name of a DocType
 #. Label of a Link in the Pak Compliance Workspace
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_transfer_note/fbr_stock_transfer_note.json:273
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:223
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:243
 msgid "FBR Stock Transfer Note"
 msgstr ""
 
@@ -3074,7 +3403,7 @@ msgstr ""
 #. Name of a report
 #. Label of a Link in the Pak Compliance Workspace
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_stock_transfer_register/fbr_stock_transfer_register.json:19
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:233
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:253
 msgid "FBR Stock Transfer Register"
 msgstr ""
 
@@ -3087,8 +3416,8 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_tax_deposit/fbr_tax_deposit.json:180
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_withholding_certificate_deposit/fbr_withholding_certificate_deposit.json:51
 #: fbr_e_invoicing/fbr_e_invoicing/sidebar/withholding_tax/withholding_tax.json:34
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:185
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:195
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:205
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:217
 msgid "FBR Tax Deposit"
 msgstr ""
 
@@ -3103,8 +3432,8 @@ msgstr ""
 #. Label of a Workspace Sidebar Item
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_taxpayer_status/fbr_taxpayer_status.json:19
 #: fbr_e_invoicing/fbr_e_invoicing/sidebar/fbr_e_invoicing/fbr_e_invoicing.json:130
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:271
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:294
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:291
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:316
 msgid "FBR Taxpayer Status"
 msgstr ""
 
@@ -3129,8 +3458,8 @@ msgstr ""
 #. Label of a Workspace Sidebar Item
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_withholding_certificate/fbr_withholding_certificate.json:259
 #: fbr_e_invoicing/fbr_e_invoicing/sidebar/withholding_tax/withholding_tax.json:50
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:195
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:206
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:215
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:228
 msgid "FBR Withholding Certificate"
 msgstr ""
 
@@ -3150,8 +3479,8 @@ msgstr ""
 #. Label of a Workspace Sidebar Item
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_withholding_statement/fbr_withholding_statement.json:19
 #: fbr_e_invoicing/fbr_e_invoicing/sidebar/withholding_tax/withholding_tax.json:18
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:175
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:184
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:195
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:206
 msgid "FBR Withholding Statement"
 msgstr ""
 
@@ -3278,8 +3607,14 @@ msgstr ""
 msgid "FBR has all sales"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_purchase.py:469
+#: fbr_e_invoicing/api/fbr_purchase.py:470
 msgid "FBR has another amount."
+msgstr ""
+
+#. Description of the 'Other Re-Rollable Scrap' (Currency) field in DocType
+#. 'FBR Steel Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:309
+msgid "FBR has fixed none for ship breakers. Enter your usual price."
 msgstr ""
 
 #: fbr_e_invoicing/public/js/fbr_actions.js:375
@@ -3368,6 +3703,11 @@ msgstr ""
 msgid "FBR only edits item details. Date and Customer must stay the same as on {0}."
 msgstr ""
 
+#: fbr_e_invoicing/api/fbr_stock_statement.py:685
+#, python-brace-format
+msgid "FBR pays no refund without Annex-H, and takes it until {0}."
+msgstr ""
+
 #: fbr_e_invoicing/api/fbr_client.py:198
 msgid "FBR rejected the invoice."
 msgstr ""
@@ -3406,6 +3746,11 @@ msgstr ""
 
 #: fbr_e_invoicing/public/js/fbr_party.js:35
 msgid "FBR was not asked: no Company has a token for FBR yet."
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_stock_statement.py:722
+#, python-brace-format
+msgid "FBR will refund {0} at most: the input tax of what was used for exports and taxable supplies, less the output tax."
 msgstr ""
 
 #: fbr_e_invoicing/public/js/fbr_actions.js:251
@@ -3482,7 +3827,7 @@ msgstr ""
 msgid "FBR's list does not have it. Look the number up in FBR's portal."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_purchase.py:465
+#: fbr_e_invoicing/api/fbr_purchase.py:466
 msgid "FBR's list does not have the invoice."
 msgstr ""
 
@@ -3491,7 +3836,7 @@ msgstr ""
 msgid "FBR's list of document types has no {0}."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_reference.py:383
+#: fbr_e_invoicing/api/fbr_reference.py:404
 #, python-brace-format
 msgid "FBR's list of sale types has no {0}, or is unavailable."
 msgstr ""
@@ -3521,12 +3866,14 @@ msgstr ""
 #. Label of the fed (Currency) field in DocType 'FBR Closing Detail'
 #. Label of the total_fed (Currency) field in DocType 'FBR Goods Declaration'
 #. Label of the fed (Currency) field in DocType 'FBR Goods Declaration Item'
+#. Option for the 'Tax' (Select) field in DocType 'FBR Sales Tax Return Arrear'
 #: fbr_e_invoicing/fbr_e_invoicing/custom/account.json:12
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_closing_detail/fbr_closing_detail.json:89
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration/fbr_goods_declaration.json:205
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration_item/fbr_goods_declaration_item.json:132
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_arrear/fbr_sales_tax_return_arrear.json:20
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_input_tax_report/fbr_input_tax_report.py:63
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:96
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:111
 #: fbr_e_invoicing/templates/includes/fbr_closing.html:8
 #: fbr_e_invoicing/templates/includes/fbr_invoice.html:12
 #: fbr_e_invoicing/templates/includes/fbr_receipt.html:12
@@ -3567,6 +3914,21 @@ msgstr ""
 msgid "Federal Excise Duty"
 msgstr ""
 
+#. Label of the fed_section (Section Break) field in DocType 'FBR Sales Tax
+#. Return'
+#: fbr_e_invoicing/api/fbr_return.py:512
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:306
+msgid "Federal Excise Duty on Inputs"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:160
+msgid "Federal excise duty on natural gas."
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:156
+msgid "Federal excise duty, except what is collected like sales tax."
+msgstr ""
+
 #: fbr_e_invoicing/api/fbr_setup.py:216
 msgid "Fetch FBR's lists on FBR E-Invoicing Setup."
 msgstr ""
@@ -3585,11 +3947,11 @@ msgstr ""
 msgid "Fields left empty here are not changed."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:165
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:139
 msgid "Figures Have Changed"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:68
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:62
 msgid "File the return on FBR's portal, and enter here when that was done."
 msgstr ""
 
@@ -3598,8 +3960,8 @@ msgid "Filed"
 msgstr ""
 
 #. Label of the filed_on (Date) field in DocType 'FBR Sales Tax Return'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:174
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:144
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:175
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:152
 #: fbr_e_invoicing/templates/includes/fbr_sales_tax_return.html:20
 msgid "Filed On"
 msgstr ""
@@ -3636,12 +3998,16 @@ msgstr ""
 
 #. Label of the filing_section (Section Break) field in DocType 'FBR Sales Tax
 #. Return'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:138
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:146
 msgid "Filing"
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:105
 msgid "Fill In"
+msgstr ""
+
+#: fbr_e_invoicing/public/js/fbr_monthly.js:54
+msgid "Fill In Again"
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:81
@@ -3653,6 +4019,11 @@ msgstr ""
 msgid "Fill In for {0} Rows"
 msgstr ""
 
+#. Label of the filled_on (Datetime) field in DocType 'FBR Stock Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:180
+msgid "Filled In On"
+msgstr ""
+
 #. Description of the 'Advances Taken Off This Invoice' (Table) field in
 #. DocType 'Sales Invoice'
 #: fbr_e_invoicing/fbr_e_invoicing/custom/sales_invoice.json:294
@@ -3661,6 +4032,18 @@ msgstr ""
 
 #: fbr_e_invoicing/public/js/fbr_actions.js:335
 msgid "Filled in from the number."
+msgstr ""
+
+#. Description of the 'Supplies in Pakistan' (Table) field in DocType 'FBR
+#. Steel Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:322
+msgid "Filled in from your invoices with the sale types for steel and ship breaking."
+msgstr ""
+
+#. Description of the 'Goods and Services' (Table) field in DocType 'FBR Stock
+#. Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:175
+msgid "Filled in from your purchases, imports and stock. Change the quantities if they were used in another way: the rest is calculated when you save."
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:123
@@ -3675,8 +4058,18 @@ msgstr ""
 
 #. Label of the fingerprint (Small Text) field in DocType 'FBR Sales Tax
 #. Return'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:290
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:354
 msgid "Fingerprint of the Invoices"
+msgstr ""
+
+#. Label of the fingerprint (Small Text) field in DocType 'FBR Stock Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:187
+msgid "Fingerprint of the Purchases"
+msgstr ""
+
+#. Label of the fingerprint (Small Text) field in DocType 'FBR Steel Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:350
+msgid "Fingerprint of the Sales"
 msgstr ""
 
 #. Label of the is_fixed_asset (Check) field in DocType 'FBR Goods Declaration
@@ -3689,10 +4082,40 @@ msgstr ""
 msgid "For"
 msgstr ""
 
+#. Label of the exempt_value (Currency) field in DocType 'FBR Stock Statement
+#. Item'
+#. Label of the exempt_tax (Currency) field in DocType 'FBR Stock Statement
+#. Item'
+#. Label of the exempt_vat (Currency) field in DocType 'FBR Stock Statement
+#. Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:207
+msgid "For Exempt Supplies"
+msgstr ""
+
+#. Label of the taxable_value (Currency) field in DocType 'FBR Stock Statement
+#. Item'
+#. Label of the taxable_tax (Currency) field in DocType 'FBR Stock Statement
+#. Item'
+#. Label of the taxable_vat (Currency) field in DocType 'FBR Stock Statement
+#. Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:200
+msgid "For Taxable Supplies"
+msgstr ""
+
 #. Description of the 'Production, Check Only' (Data) field in DocType 'FBR
 #. Integrator'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_integrator/fbr_integrator.json:97
 msgid "For Validate with FBR. Leave it empty if the integrator has none: then nothing is sent."
+msgstr ""
+
+#. Label of the zero_rated_value (Currency) field in DocType 'FBR Stock
+#. Statement Item'
+#. Label of the zero_rated_tax (Currency) field in DocType 'FBR Stock Statement
+#. Item'
+#. Label of the zero_rated_vat (Currency) field in DocType 'FBR Stock Statement
+#. Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:214
+msgid "For Zero-Rated Supplies"
 msgstr ""
 
 #: fbr_e_invoicing/public/js/fbr_actions.js:321
@@ -3733,13 +4156,26 @@ msgstr ""
 
 #. Description of the 'Payable Account' (Link) field in DocType 'FBR Sales Tax
 #. Return'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:267
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:275
 msgid "For the Journal Entry: where you book what you owe to FBR."
+msgstr ""
+
+#. Label of the tax_period (Date) field in DocType 'FBR Sales Tax Return
+#. Arrear'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_arrear/fbr_sales_tax_return_arrear.json:46
+#: fbr_e_invoicing/templates/includes/fbr_sales_tax_return.html:61
+msgid "For the Month"
 msgstr ""
 
 #. Label of the details_section (Section Break) field in DocType 'FBR Incident'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_incident/fbr_incident.json:124
 msgid "For the Report"
+msgstr ""
+
+#. Label of the result_section (Section Break) field in DocType 'FBR Steel
+#. Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:88
+msgid "For the Return"
 msgstr ""
 
 #. Description of the 'Print Color' (Color) field in DocType 'Company'
@@ -3878,8 +4314,8 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/custom/account.json:12
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_closing_detail/fbr_closing_detail.json:74
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_input_tax_report/fbr_input_tax_report.py:61
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:94
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:332
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:109
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:357
 #: fbr_e_invoicing/templates/includes/fbr_closing.html:8
 #: fbr_e_invoicing/templates/includes/fbr_invoice.html:10
 #: fbr_e_invoicing/templates/includes/fbr_invoice.html:18
@@ -3901,7 +4337,9 @@ msgid "GD Date"
 msgstr ""
 
 #. Label of the gd_no (Data) field in DocType 'FBR Goods Declaration'
+#. Label of the gd_detail (Data) field in DocType 'FBR Steel Statement Ship'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration/fbr_goods_declaration.json:86
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_ship/fbr_steel_statement_ship.json:37
 msgid "GD Number"
 msgstr ""
 
@@ -3947,6 +4385,11 @@ msgstr ""
 msgid "Goods Declaration"
 msgstr ""
 
+#. Label of the items (Table) field in DocType 'FBR Stock Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:172
+msgid "Goods and Services"
+msgstr ""
+
 #: fbr_e_invoicing/templates/includes/fbr_stock_transfer_note.html:58
 msgid "Goods between two premises of the same registered person are no supply. This note goes with them instead of a digital invoice, Sales Tax General Order No. 25 of 2026."
 msgstr ""
@@ -3961,16 +4404,16 @@ msgstr ""
 #. Label of a Card Break in the Pak Compliance Workspace
 #. Label of a Workspace Sidebar Item
 #: fbr_e_invoicing/fbr_e_invoicing/sidebar/fbr_e_invoicing/fbr_e_invoicing.json:146
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:215
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:229
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:235
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:251
 msgid "Goods in Transit"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:102
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:167
 msgid "Goods that were bought and sold. Importers, distributors and wholesalers need this annex."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:106
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:171
 msgid "Goods that were made and sold. Manufacturers need this annex."
 msgstr ""
 
@@ -3994,7 +4437,7 @@ msgstr ""
 
 #. Label of the gross_value (Currency) field in DocType 'FBR Sales Tax Return
 #. Line'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:79
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:73
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_line/fbr_sales_tax_return_line.json:49
 #: fbr_e_invoicing/templates/includes/fbr_sales_tax_return.html:30
 msgid "Gross Value"
@@ -4004,6 +4447,7 @@ msgstr ""
 #. Label of the custom_hs_code (Link) field in DocType 'POS Invoice Item'
 #. Label of the custom_hs_code (Link) field in DocType 'Sales Invoice Item'
 #. Label of the hs_code (Link) field in DocType 'FBR Goods Declaration Item'
+#. Label of the hs_code (Link) field in DocType 'FBR Stock Statement Item'
 #. Label of the hs_code (Link) field in DocType 'FBR Stock Transfer Note Item'
 #. Name of a DocType
 #. Label of a Sidebar Item
@@ -4013,20 +4457,21 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/custom/pos_invoice_item.json:11
 #: fbr_e_invoicing/fbr_e_invoicing/custom/sales_invoice_item.json:51
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration_item/fbr_goods_declaration_item.json:42
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:73
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_transfer_note/fbr_stock_transfer_note.py:84
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_transfer_note_item/fbr_stock_transfer_note_item.json:36
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/hs_code/hs_code.json:40
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:18
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:78
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:82
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:97
 #: fbr_e_invoicing/fbr_e_invoicing/sidebar/fbr_setup/fbr_setup.json:114
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:349
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:369
 #: fbr_e_invoicing/templates/includes/fbr_debit_note.html:33
 #: fbr_e_invoicing/templates/includes/fbr_invoice.html:82
 #: fbr_e_invoicing/templates/includes/fbr_receipt.html:81
 #: fbr_e_invoicing/templates/includes/fbr_sales_tax_certificate.html:19
 #: fbr_e_invoicing/templates/includes/pak_document.html:41
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:382
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:404
 msgid "HS Code"
 msgstr ""
 
@@ -4103,7 +4548,7 @@ msgstr ""
 msgid "Header with the Token: enter only its name, for example X-API-Key."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:124
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:118
 msgid "Hide Empty Rows"
 msgstr ""
 
@@ -4134,9 +4579,15 @@ msgstr ""
 msgid "How customers pay you, for example bank, account title and IBAN, or a Raast ID. Printed on invoices, quotations and orders."
 msgstr ""
 
+#. Description of the 'Months' (Int) field in DocType 'FBR Steel Statement
+#. Ship'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_ship/fbr_steel_statement_ship.json:76
+msgid "How many it takes to break the ship. A part of a month counts as a full one."
+msgstr ""
+
 #. Description of the 'Limit on Input Tax' (Percent) field in DocType 'FBR
 #. Sales Tax Return'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:259
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:267
 #, python-format
 msgid "How much of the output tax can be set off: 90%, or 95% for those in Table 2 of SRO 1190(I)/2019."
 msgstr ""
@@ -4174,8 +4625,12 @@ msgstr ""
 msgid "If it was a genuine mistake, cancel it in FBR's portal before {0} or the end of the month, whichever is earlier."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:60
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:54
 msgid "If the return is wrong now, revise it at FBR as well: cancel and amend it here."
+msgstr ""
+
+#: fbr_e_invoicing/public/js/fbr_monthly.js:37
+msgid "If the statement is wrong now, cancel and amend it."
 msgstr ""
 
 #: fbr_e_invoicing/api/fbr_taxpayer.py:412
@@ -4192,12 +4647,17 @@ msgstr ""
 msgid "Import"
 msgstr ""
 
+#. Option for the 'Origin' (Select) field in DocType 'FBR Stock Statement Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:90
+msgid "Imported"
+msgstr ""
+
 #: fbr_e_invoicing/api/fbr_dashboard.py:659
 #, python-brace-format
 msgid "Imports without a Goods Declaration: {0}"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:94
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:148
 msgid "Imports, from the FBR Goods Declarations of the period."
 msgstr ""
 
@@ -4327,14 +4787,43 @@ msgstr ""
 msgid "Inconsistent Data"
 msgstr ""
 
+#. Option for the 'Item Type' (Select) field in DocType 'FBR Stock Statement
+#. Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:98
+msgid "Indirect raw material (accessories)"
+msgstr ""
+
 #. Option for the 'Kind of Taxpayer' (Select) field in DocType 'Company'
 #: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:634
 msgid "Individual"
 msgstr ""
 
+#. Option for the 'Main Product' (Select) field in DocType 'FBR Steel
+#. Statement'
+#. Label of the value_of_ingots (Currency) field in DocType 'FBR Steel
+#. Statement'
+#. Option for the 'Product' (Select) field in DocType 'FBR Steel Statement
+#. Supply'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:229
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:288
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_supply/fbr_steel_statement_supply.json:40
+msgid "Ingots and Bala"
+msgstr ""
+
+#. Label of the tax_section (Section Break) field in DocType 'FBR Stock
+#. Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:66
+msgid "Input Tax"
+msgstr ""
+
+#. Label of the closing_tax (Currency) field in DocType 'FBR Stock Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:121
+msgid "Input Tax Left"
+msgstr ""
+
 #. Label of the admissible_credit (Currency) field in DocType 'FBR Sales Tax
 #. Return'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:113
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:121
 msgid "Input Tax Set Off"
 msgstr ""
 
@@ -4386,7 +4875,7 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_queue/fbr_queue.json:46
 #: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:444
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_invoice_status/fbr_invoice_status.py:43
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:74
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:89
 #: fbr_e_invoicing/templates/includes/fbr_comparison.html:33
 #: fbr_e_invoicing/templates/includes/fbr_failure_report.html:41
 #: fbr_e_invoicing/templates/includes/fbr_software_declaration.html:34
@@ -4421,7 +4910,7 @@ msgstr ""
 msgid "Invoices FBR Does Not Have"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:338
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:363
 msgid "Invoices Not at FBR"
 msgstr ""
 
@@ -4431,12 +4920,12 @@ msgid "Invoices That Match"
 msgstr ""
 
 #. Label of a number card in the Pak Compliance Workspace
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:393
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:413
 msgid "Invoices That Need Attention"
 msgstr ""
 
 #. Label of a number card in the Pak Compliance Workspace
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:397
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:417
 msgid "Invoices Waiting for FBR"
 msgstr ""
 
@@ -4491,10 +4980,6 @@ msgstr ""
 msgid "Invoices only go to FBR's test system. They are not tax invoices."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:56
-msgid "Invoices or declarations of this month were added or cancelled after it was calculated."
-msgstr ""
-
 #: fbr_e_invoicing/templates/includes/fbr_failure_report.html:36
 #, python-brace-format
 msgid "Invoices that could not be sent during this time, by the system log: {0}. Uploaded since: {1}."
@@ -4512,6 +4997,10 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_e_invoicing_setup/fbr_e_invoicing_setup.js:33
 #, python-brace-format
 msgid "Invoices to look up in IRIS: {0}"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:50
+msgid "Invoices, declarations or statements of this month were added, changed or cancelled after it was calculated."
 msgstr ""
 
 #: fbr_e_invoicing/templates/includes/fbr_software_declaration.html:11
@@ -4586,14 +5075,18 @@ msgstr ""
 
 #. Label of the item_code (Link) field in DocType 'FBR Advance Adjustment'
 #. Label of the item_code (Link) field in DocType 'FBR Goods Declaration Item'
+#. Label of the item_code (Link) field in DocType 'FBR Steel Statement Supply'
+#. Label of the item_code (Link) field in DocType 'FBR Stock Statement Item'
 #. Label of the item_code (Link) field in DocType 'FBR Stock Transfer Note
 #. Item'
 #. Label of a Sidebar Item
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_advance_adjustment/fbr_advance_adjustment.json:27
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration_item/fbr_goods_declaration_item.json:34
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_supply/fbr_steel_statement_supply.json:33
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:67
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_transfer_note_item/fbr_stock_transfer_note_item.json:22
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:75
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:81
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:96
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_stock_transfer_register/fbr_stock_transfer_register.py:78
 #: fbr_e_invoicing/fbr_e_invoicing/sidebar/fbr_setup/fbr_setup.json:98
 msgid "Item"
@@ -4606,6 +5099,11 @@ msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:76
 msgid "Item Name"
+msgstr ""
+
+#. Label of the item_type (Select) field in DocType 'FBR Stock Statement Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:97
+msgid "Item Type"
 msgstr ""
 
 #: fbr_e_invoicing/api/fbr_setup.py:222
@@ -4635,7 +5133,7 @@ msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration/fbr_goods_declaration.js:53
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration/fbr_goods_declaration.js:58
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:139
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:140
 msgid "Journal Entry"
 msgstr ""
 
@@ -4670,6 +5168,11 @@ msgstr ""
 #. Label of the custom_fbr_taxpayer_kind (Select) field in DocType 'Company'
 #: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:631
 msgid "Kind of Taxpayer"
+msgstr ""
+
+#. Label of the ldt (Float) field in DocType 'FBR Steel Statement Ship'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_ship/fbr_steel_statement_ship.json:50
+msgid "LDT (MT)"
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration/fbr_goods_declaration.js:63
@@ -4735,7 +5238,7 @@ msgstr ""
 msgid "Leave it blank to keep back 5% of the value of goods from suppliers who are not active taxpayers. The law asks for another part on advertisements (whole sales tax) and on coal, lead, gypsum, limestone, crushed stone, silica, waste paper and plastic waste (80%)."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:185
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:186
 msgid "Leave it empty if it is not paid yet."
 msgstr ""
 
@@ -4751,7 +5254,12 @@ msgstr ""
 msgid "Leave it empty if the integrator returns FBR's answer as it is. Otherwise the field that has it, for example data.fbr_response"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_return.py:368
+#: fbr_e_invoicing/api/fbr_steel_statement.py:370
+#, python-brace-format
+msgid "Left out, because Annex-C does not have exports: {0}."
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_return.py:393
 #, python-brace-format
 msgid "Left out, because their Goods Declaration has the sales tax as well: {0}."
 msgstr ""
@@ -4800,6 +5308,12 @@ msgstr ""
 msgid "Licensed Integrator"
 msgstr ""
 
+#. Description of the 'LDT (MT)' (Float) field in DocType 'FBR Steel Statement
+#. Ship'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_ship/fbr_steel_statement_ship.json:56
+msgid "Light displacement tonnage: the weight of the empty ship"
+msgstr ""
+
 #. Option for the 'Filer Status (Income Tax)' (Select) field in DocType
 #. 'Customer'
 #. Option for the 'Filer Status (Income Tax)' (Select) field in DocType
@@ -4811,7 +5325,7 @@ msgstr ""
 
 #. Label of the input_tax_limit (Percent) field in DocType 'FBR Sales Tax
 #. Return'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:256
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:264
 msgid "Limit on Input Tax"
 msgstr ""
 
@@ -4834,7 +5348,7 @@ msgstr ""
 msgid "Look Up in IRIS"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:111
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:185
 msgid "Look at the last two columns: the stock has changed in other ways too, for example by a Stock Reconciliation. FBR's closing balance does not have that."
 msgstr ""
 
@@ -4869,6 +5383,17 @@ msgstr ""
 msgid "MR / Consignment Shipping No"
 msgstr ""
 
+#. Option for the 'Item Type' (Select) field in DocType 'FBR Stock Statement
+#. Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:98
+msgid "Machinery"
+msgstr ""
+
+#. Label of the main_product (Select) field in DocType 'FBR Steel Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:228
+msgid "Main Product"
+msgstr ""
+
 #: fbr_e_invoicing/api/fbr_taxpayer.py:457
 msgid "Make sure first, there can be other reasons for not being active:"
 msgstr ""
@@ -4895,11 +5420,11 @@ msgstr ""
 msgid "Mark as Done"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:159
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:160
 msgid "Mark as Filed"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:159
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:160
 msgid "Mark as Paid"
 msgstr ""
 
@@ -4928,6 +5453,35 @@ msgstr ""
 msgid "Message"
 msgstr ""
 
+#. Label of the meters (Table) field in DocType 'FBR Steel Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:205
+msgid "Meters"
+msgstr ""
+
+#. Description of the 'Minimum Production' (Float) field in DocType 'FBR Steel
+#. Statement Ship'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_ship/fbr_steel_statement_ship.json:90
+msgid "Metric tons that must come of it in this month"
+msgstr ""
+
+#. Label of the minimum_production (Float) field in DocType 'FBR Steel
+#. Statement Ship'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_ship/fbr_steel_statement_ship.json:85
+msgid "Minimum Production"
+msgstr ""
+
+#. Label of the minimum_value (Currency) field in DocType 'FBR Steel Statement
+#. Supply'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_supply/fbr_steel_statement_supply.json:82
+msgid "Minimum Value"
+msgstr ""
+
+#. Label of the prices_section (Section Break) field in DocType 'FBR Steel
+#. Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:257
+msgid "Minimum Values per Metric Ton, without Sales Tax"
+msgstr ""
+
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_transfer_note/fbr_stock_transfer_note.py:86
 msgid "Missing on the Stock Transfer Note"
 msgstr ""
@@ -4949,8 +5503,12 @@ msgstr ""
 
 #. Option for the 'Period' (Select) field in DocType 'FBR Closing'
 #. Label of the from_date (Date) field in DocType 'FBR Sales Tax Return'
+#. Label of the from_date (Date) field in DocType 'FBR Steel Statement'
+#. Label of the from_date (Date) field in DocType 'FBR Stock Statement'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_closing/fbr_closing.json:51
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:63
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:71
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:73
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:51
 msgid "Month"
 msgstr ""
 
@@ -4970,6 +5528,11 @@ msgstr ""
 msgid "Monthly closing needs attention"
 msgstr ""
 
+#. Label of the months (Int) field in DocType 'FBR Steel Statement Ship'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_ship/fbr_steel_statement_ship.json:70
+msgid "Months"
+msgstr ""
+
 #. Label of the more_headers (Small Text) field in DocType 'FBR Integrator'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_integrator/fbr_integrator.json:154
 msgid "More Headers"
@@ -4978,6 +5541,11 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_integrator/fbr_integrator.py:71
 #, python-brace-format
 msgid "More Headers, line {0}: write it as Name: Value."
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_stock_statement.py:250
+#, python-brace-format
+msgid "More of these counts as used than the stock ledger has issued: {0}. That is right if the goods came before their invoice. If they are still on the way, lower what was used."
 msgstr ""
 
 #: fbr_e_invoicing/api/fbr_correction.py:222
@@ -4997,13 +5565,18 @@ msgstr ""
 msgid "N/A"
 msgstr ""
 
+#. Option for the 'FBR Tax Type' (Select) field in DocType 'Account'
+#: fbr_e_invoicing/fbr_e_invoicing/custom/account.json:12
+msgid "NEV Adoption Levy"
+msgstr ""
+
 #: fbr_e_invoicing/api/fbr_sales_tax_certificate.py:72
 msgid "NO SALES TAX WAS WITHHELD ON THIS INVOICE"
 msgstr ""
 
 #. Label of the ntn (Data) field in DocType 'Customer'
 #. Label of the ntn (Data) field in DocType 'FBR Withholding Certificate'
-#: fbr_e_invoicing/api/fbr_reference.py:98
+#: fbr_e_invoicing/api/fbr_reference.py:99
 #: fbr_e_invoicing/fbr_e_invoicing/custom/customer.json:23
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_withholding_certificate/fbr_withholding_certificate.json:202
 msgid "NTN"
@@ -5011,7 +5584,7 @@ msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:144
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_input_tax_report/fbr_input_tax_report.py:71
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:78
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:93
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_withholding_statement/fbr_withholding_statement.py:74
 msgid "NTN / CNIC"
 msgstr ""
@@ -5041,7 +5614,7 @@ msgstr ""
 msgid "Name and Designation"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:77
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:92
 msgid "Name of Buyer"
 msgstr ""
 
@@ -5117,7 +5690,7 @@ msgstr ""
 
 #. Label of the no_input_tax_limit (Check) field in DocType 'FBR Sales Tax
 #. Return'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:250
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:258
 msgid "No Limit on Input Tax"
 msgstr ""
 
@@ -5289,12 +5862,12 @@ msgstr ""
 msgid "Not at FBR"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_return.py:410
+#: fbr_e_invoicing/api/fbr_return.py:421
 #, python-brace-format
 msgid "Not claimed: {0} from suppliers who are not registered for sales tax."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_return.py:417
+#: fbr_e_invoicing/api/fbr_return.py:428
 #, python-brace-format
 msgid "Not claimed: {0} of provincial sales tax on services. Section 2(14)(d) of the Sales Tax Act allows it, except for the services that FBR has excluded. Tick {1} if it applies to you."
 msgstr ""
@@ -5317,7 +5890,7 @@ msgstr ""
 msgid "Not in the FBR Input Tax Report: {0}. If it is sales tax that you claim, choose its FBR Tax Type on the Account."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_return.py:480
+#: fbr_e_invoicing/api/fbr_return.py:476
 #, python-brace-format
 msgid "Not in this return: {0} of sales tax on services, which is declared to the province."
 msgstr ""
@@ -5326,7 +5899,7 @@ msgstr ""
 msgid "Not known"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_purchase.py:481
+#: fbr_e_invoicing/api/fbr_purchase.py:482
 #, python-brace-format
 msgid "Not paid within {0} days."
 msgstr ""
@@ -5352,6 +5925,11 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/custom/pos_invoice.json:146
 #: fbr_e_invoicing/fbr_e_invoicing/custom/sales_invoice.json:146
 msgid "Notes and Corrections"
+msgstr ""
+
+#. Label of the fill_notes (Small Text) field in DocType 'FBR Steel Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:191
+msgid "Notes on the Supplies"
 msgstr ""
 
 #. Option for the 'Withhold Sales Tax' (Select) field in DocType 'Purchase
@@ -5391,6 +5969,10 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:328
 #, python-brace-format
 msgid "Nothing to do since {0}"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.py:42
+msgid "Nothing was bought in this month, and nothing was left from before."
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_e_invoicing_setup/fbr_e_invoicing_setup.js:112
@@ -5433,6 +6015,18 @@ msgstr ""
 msgid "October"
 msgstr ""
 
+#. Label of the fed_on_exports (Currency) field in DocType 'FBR Sales Tax
+#. Return'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:326
+msgid "Of Goods Exported"
+msgstr ""
+
+#. Label of the fed_on_inputs (Currency) field in DocType 'FBR Sales Tax
+#. Return'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:313
+msgid "Of Goods Sold in Pakistan"
+msgstr ""
+
 #. Description of the 'Value Addition Tax' (Currency) field in DocType 'FBR
 #. Goods Declaration Item'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration_item/fbr_goods_declaration_item.json:179
@@ -5449,6 +6043,12 @@ msgstr ""
 msgid "Of the Income Tax Ordinance"
 msgstr ""
 
+#. Description of the 'CPR No for Own Generation' (Data) field in DocType 'FBR
+#. Steel Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:132
+msgid "Of the special PSID, STGO 31 of 2026. The return has this tax only after you enter it."
+msgstr ""
+
 #: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:361
 #, python-brace-format, python-format
 msgid "Of {0}, 10% of last month's sales"
@@ -5463,6 +6063,12 @@ msgstr ""
 #. Integrator'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_integrator/fbr_integrator.json:138
 msgid "Often Authorization or X-API-Key."
+msgstr ""
+
+#. Option for the 'Item Type' (Select) field in DocType 'FBR Stock Statement
+#. Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:98
+msgid "Oil and lubricants"
 msgstr ""
 
 #: fbr_e_invoicing/public/js/fbr_actions.js:394
@@ -5520,6 +6126,12 @@ msgstr ""
 
 #: fbr_e_invoicing/api/fbr_setup.py:195
 msgid "On the FBR tab of the Company. Start with the Mode Sandbox Testing."
+msgstr ""
+
+#. Description of the 'Sales Tax Due' (Currency) field in DocType 'FBR Steel
+#. Statement Supply'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_supply/fbr_steel_statement_supply.json:95
+msgid "On the higher of the two values"
 msgstr ""
 
 #. Description of the 'More Headers' (Small Text) field in DocType 'FBR
@@ -5661,6 +6273,21 @@ msgstr ""
 msgid "Open these and see what else they need: {0}"
 msgstr ""
 
+#. Label of the opening_qty (Float) field in DocType 'FBR Stock Statement Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:119
+msgid "Opening"
+msgstr ""
+
+#. Label of the opening_value (Currency) field in DocType 'FBR Stock Statement
+#. Item'
+#. Label of the opening_tax (Currency) field in DocType 'FBR Stock Statement
+#. Item'
+#. Label of the opening_vat (Currency) field in DocType 'FBR Stock Statement
+#. Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:184
+msgid "Opening Balance"
+msgstr ""
+
 #: fbr_e_invoicing/api/build_fbr_payload.py:150
 msgid "Opening invoices are not reported to FBR. They only bring a balance into ERPNext."
 msgstr ""
@@ -5674,6 +6301,11 @@ msgstr ""
 #. Option for the 'Type' (Select) field in DocType 'FBR Incident'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_incident/fbr_incident.json:64
 msgid "Operational Failure"
+msgstr ""
+
+#. Label of the origin (Select) field in DocType 'FBR Stock Statement Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:89
+msgid "Origin"
 msgstr ""
 
 #: fbr_e_invoicing/templates/includes/fbr_withholding_certificate.html:30
@@ -5710,6 +6342,15 @@ msgstr ""
 msgid "Other Charges and Rounding"
 msgstr ""
 
+#. Label of the value_of_scrap (Currency) field in DocType 'FBR Steel
+#. Statement'
+#. Option for the 'Product' (Select) field in DocType 'FBR Steel Statement
+#. Supply'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:306
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_supply/fbr_steel_statement_supply.json:40
+msgid "Other Re-Rollable Scrap"
+msgstr ""
+
 #: fbr_e_invoicing/api/fbr_stock_annexes.py:152
 msgid "Other Stock Movements: Quantity"
 msgstr ""
@@ -5718,9 +6359,24 @@ msgstr ""
 msgid "Other Stock Movements: Value"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_return.py:636
+#: fbr_e_invoicing/api/fbr_return.py:640
 #, python-brace-format
 msgid "Other documents than invoices have changed the sales tax accounts by {0} in this month. If a part of it is tax on purchases or sales, enter it as an adjustment. For imports, enter an FBR Goods Declaration instead."
+msgstr ""
+
+#. Option for the 'Item Type' (Select) field in DocType 'FBR Stock Statement
+#. Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:98
+msgid "Other fixed assets"
+msgstr ""
+
+#. Option for the 'Type' (Select) field in DocType 'FBR Sales Tax Return
+#. Arrear'
+#. Option for the 'Item Type' (Select) field in DocType 'FBR Stock Statement
+#. Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_arrear/fbr_sales_tax_return_arrear.json:30
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:98
+msgid "Others"
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_incident/fbr_incident.py:34
@@ -5741,8 +6397,8 @@ msgid "Outlet {0} belongs to another Company."
 msgstr ""
 
 #. Label of the output_tax (Currency) field in DocType 'FBR Sales Tax Return'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:105
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:216
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:113
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:184
 msgid "Output Tax"
 msgstr ""
 
@@ -5753,6 +6409,11 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/tax_deadline/tax_deadline_list.js:14
 #: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:616
 msgid "Overdue"
+msgstr ""
+
+#. Label of the is_own (Check) field in DocType 'FBR Steel Statement Meter'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_meter/fbr_steel_statement_meter.json:28
+msgid "Own Generation"
 msgstr ""
 
 #: fbr_e_invoicing/api/fbr_documents.py:449
@@ -5812,6 +6473,12 @@ msgstr ""
 msgid "PURCHASE ORDER"
 msgstr ""
 
+#. Option for the 'Item Type' (Select) field in DocType 'FBR Stock Statement
+#. Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:98
+msgid "Packing material"
+msgstr ""
+
 #. Label of the paid_from (Link) field in DocType 'FBR Goods Declaration'
 #: fbr_e_invoicing/api/fbr_documents.py:376
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration/fbr_goods_declaration.json:276
@@ -5819,8 +6486,8 @@ msgid "Paid From"
 msgstr ""
 
 #. Label of the paid_on (Date) field in DocType 'FBR Sales Tax Return'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:183
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:156
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:184
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:164
 #: fbr_e_invoicing/templates/includes/fbr_sales_tax_return.html:21
 msgid "Paid On"
 msgstr ""
@@ -5853,13 +6520,13 @@ msgstr ""
 msgid "Paid in Advance"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_purchase.py:477
+#: fbr_e_invoicing/api/fbr_purchase.py:478
 #, python-brace-format
 msgid "Paid in cash, but above Rs {0} a month the law wants a bank."
 msgstr ""
 
 #. Label of the already_paid (Currency) field in DocType 'FBR Sales Tax Return'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:231
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:239
 msgid "Paid on the Previous Return"
 msgstr ""
 
@@ -5872,7 +6539,7 @@ msgstr ""
 #. Name of a Workspace
 #. Title of a Workspace Sidebar
 #: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:25
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:428
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:450
 msgid "Pak Compliance"
 msgstr ""
 
@@ -5913,8 +6580,13 @@ msgstr ""
 msgid "Pay with it what was withheld from suppliers:"
 msgstr ""
 
+#: fbr_e_invoicing/api/fbr_steel_statement.py:519
+#, python-brace-format
+msgid "Pay {0} of tax on your own generation by {1}, with the special PSID that FBR has for it. Then enter the CPR No: without it, the return cannot have this tax in rows {2} and {3}."
+msgstr ""
+
 #. Label of the payable_account (Link) field in DocType 'FBR Sales Tax Return'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:264
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:272
 msgid "Payable Account"
 msgstr ""
 
@@ -5940,6 +6612,12 @@ msgstr ""
 
 #: fbr_e_invoicing/templates/includes/fbr_withholding_certificate.html:100
 msgid "Payments and tax in detail"
+msgstr ""
+
+#. Option for the 'Type' (Select) field in DocType 'FBR Sales Tax Return
+#. Arrear'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_arrear/fbr_sales_tax_return_arrear.json:30
+msgid "Penalty"
 msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'FBR Queue'
@@ -5970,11 +6648,20 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_closing/fbr_closing.json:50
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_closing/fbr_closing.py:78
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_comparison/fbr_comparison.py:46
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:215
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:183
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_withholding_certificate/fbr_withholding_certificate.py:92
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/tax_deadline/tax_deadline.json:96
 #: fbr_e_invoicing/templates/includes/fbr_closing.html:28
 msgid "Period"
+msgstr ""
+
+#. Option for the 'FBR Tax Type' (Select) field in DocType 'Account'
+#: fbr_e_invoicing/fbr_e_invoicing/custom/account.json:12
+msgid "Petroleum Levy"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:175
+msgid "Petroleum levy and climate support levy on petroleum products."
 msgstr ""
 
 #: fbr_e_invoicing/templates/includes/fbr_print_parts.html:83
@@ -6033,7 +6720,7 @@ msgid "Premises"
 msgstr ""
 
 #: fbr_e_invoicing/api/fbr_documents.py:419
-#: fbr_e_invoicing/templates/includes/fbr_sales_tax_return.html:66
+#: fbr_e_invoicing/templates/includes/fbr_sales_tax_return.html:77
 msgid "Prepared By"
 msgstr ""
 
@@ -6052,6 +6739,12 @@ msgstr ""
 #: fbr_e_invoicing/templates/includes/fbr_closing.html:85
 #, python-brace-format
 msgid "Previous closing: {0}"
+msgstr ""
+
+#. Option for the 'Type' (Select) field in DocType 'FBR Sales Tax Return
+#. Arrear'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_arrear/fbr_sales_tax_return_arrear.json:30
+msgid "Principal Amount"
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:636
@@ -6126,6 +6819,17 @@ msgstr ""
 msgid "Processing Time (ms)"
 msgstr ""
 
+#. Option for the 'Item Type' (Select) field in DocType 'FBR Stock Statement
+#. Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:98
+msgid "Processing charges"
+msgstr ""
+
+#. Label of the product (Select) field in DocType 'FBR Steel Statement Supply'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_supply/fbr_steel_statement_supply.json:39
+msgid "Product"
+msgstr ""
+
 #. Option for the 'Mode' (Select) field in DocType 'Company'
 #. Label of the production_url (Data) field in DocType 'FBR Integrator'
 #: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:64
@@ -6166,11 +6870,11 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/province/province.json:22
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:35
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:146
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:80
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:95
 #: fbr_e_invoicing/fbr_e_invoicing/sidebar/fbr_setup/fbr_setup.json:146
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:369
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:389
 #: fbr_e_invoicing/templates/includes/fbr_invoice.html:39
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:404
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:426
 msgid "Province"
 msgstr ""
 
@@ -6199,13 +6903,13 @@ msgstr ""
 
 #. Description of the 'Claim Sales Tax on Services' (Check) field in DocType
 #. 'FBR Sales Tax Return'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:245
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:253
 msgid "Provincial sales tax on services you bought. Section 2(14)(d) of the Sales Tax Act allows it, except for the services that FBR has excluded."
 msgstr ""
 
 #. Label of a Sidebar Item
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_input_tax_report/fbr_input_tax_report.py:52
-#: fbr_e_invoicing/fbr_e_invoicing/sidebar/tax_return/tax_return.json:146
+#: fbr_e_invoicing/fbr_e_invoicing/sidebar/tax_return/tax_return.json:178
 #: fbr_e_invoicing/fbr_e_invoicing/sidebar/withholding_tax/withholding_tax.json:82
 msgid "Purchase Invoice"
 msgstr ""
@@ -6217,7 +6921,7 @@ msgstr ""
 
 #. Option for the 'Compare' (Select) field in DocType 'FBR Comparison'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_comparison/fbr_comparison.json:52
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:137
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:131
 msgid "Purchases"
 msgstr ""
 
@@ -6230,7 +6934,7 @@ msgstr ""
 msgid "Purchases differ from FBR's list: {0}"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:93
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:147
 msgid "Purchases in Pakistan."
 msgstr ""
 
@@ -6240,6 +6944,10 @@ msgstr ""
 
 #: fbr_e_invoicing/api/fbr_dashboard.py:626
 msgid "Purchases not compared with FBR's list yet"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.js:12
+msgid "Purchases or imports of this month were added or cancelled after it was filled in."
 msgstr ""
 
 #: fbr_e_invoicing/api/fbr_dashboard.py:643
@@ -6256,16 +6964,30 @@ msgid "QUOTATION"
 msgstr ""
 
 #. Label of the qty (Float) field in DocType 'FBR Goods Declaration Item'
+#. Label of the qty_section (Section Break) field in DocType 'FBR Stock
+#. Statement Item'
 #. Label of the qty (Float) field in DocType 'FBR Stock Transfer Note Item'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration_item/fbr_goods_declaration_item.json:64
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:114
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_transfer_note_item/fbr_stock_transfer_note_item.json:50
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:84
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:99
 #: fbr_e_invoicing/templates/includes/fbr_debit_note.html:33
 #: fbr_e_invoicing/templates/includes/fbr_invoice.html:83
 #: fbr_e_invoicing/templates/includes/fbr_sales_tax_certificate.html:19
 #: fbr_e_invoicing/templates/includes/fbr_stock_transfer_note.html:28
 #: fbr_e_invoicing/templates/includes/pak_document.html:26
 msgid "Quantity"
+msgstr ""
+
+#. Label of the quantity (Float) field in DocType 'FBR Steel Statement Supply'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_supply/fbr_steel_statement_supply.json:54
+msgid "Quantity (MT)"
+msgstr ""
+
+#. Label of the quantity_adjustment (Float) field in DocType 'FBR Steel
+#. Statement Ship'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_ship/fbr_steel_statement_ship.json:95
+msgid "Quantity Adjustment (MT)"
 msgstr ""
 
 #. Label of the custom_fbr_advance_qty (Float) field in DocType 'Sales Invoice
@@ -6281,7 +7003,7 @@ msgstr ""
 #. Label of the rate (Percent) field in DocType 'FBR Withholding Certificate
 #. Detail'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_withholding_certificate_detail/fbr_withholding_certificate_detail.json:58
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:87
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:102
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_withholding_statement/fbr_withholding_statement.py:87
 #: fbr_e_invoicing/public/js/fbr_rate.js:62
 #: fbr_e_invoicing/public/js/payment_entry.js:131
@@ -6467,7 +7189,7 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_closing/fbr_closing.py:77
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_comparison/fbr_comparison.py:45
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_incident/fbr_incident.py:32
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:214
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:182
 #: fbr_e_invoicing/templates/includes/fbr_closing.html:27
 #: fbr_e_invoicing/templates/includes/fbr_failure_report.html:26
 #: fbr_e_invoicing/templates/includes/fbr_sales_tax_return.html:18
@@ -6480,7 +7202,7 @@ msgstr ""
 
 #. Label of the refund_claimed (Currency) field in DocType 'FBR Sales Tax
 #. Return'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:222
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:230
 msgid "Refund Claimed"
 msgstr ""
 
@@ -6498,7 +7220,7 @@ msgid "Registered for Sales Tax"
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:145
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:79
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:94
 #: fbr_e_invoicing/templates/includes/fbr_invoice.html:42
 msgid "Registration"
 msgstr ""
@@ -6553,6 +7275,10 @@ msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration/fbr_goods_declaration.js:170
 msgid "Replace the goods that are entered already?"
+msgstr ""
+
+#: fbr_e_invoicing/public/js/fbr_monthly.js:55
+msgid "Replace the rows? What you have changed in them is lost."
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_incident/fbr_incident.js:67
@@ -6693,8 +7419,8 @@ msgstr ""
 
 #. Label of a Card Break in the Pak Compliance Workspace
 #. Label of a Workspace Sidebar Item
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:243
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:262
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:263
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:284
 msgid "Reports and Records"
 msgstr ""
 
@@ -6748,7 +7474,12 @@ msgstr ""
 msgid "Retail / notified value"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:90
+#. Label of the bar_price (Currency) field in DocType 'FBR Steel Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:262
+msgid "Retail Price of Steel Bars"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:105
 msgid "Retail Value"
 msgstr ""
 
@@ -6804,7 +7535,7 @@ msgid "Revised"
 msgstr ""
 
 #. Label of the amended_from (Link) field in DocType 'FBR Sales Tax Return'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:299
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:363
 msgid "Revision Of"
 msgstr ""
 
@@ -6815,9 +7546,10 @@ msgstr ""
 
 #. Label of the row (Select) field in DocType 'FBR Sales Tax Return Adjustment'
 #. Label of the row (Data) field in DocType 'FBR Sales Tax Return Line'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:100
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:94
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_adjustment/fbr_sales_tax_return_adjustment.json:19
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_line/fbr_sales_tax_return_line.json:27
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.js:38
 #: fbr_e_invoicing/public/js/fbr_rate.js:53
 #: fbr_e_invoicing/templates/includes/fbr_sales_tax_return.html:29
 #: fbr_e_invoicing/templates/includes/fbr_sales_tax_return.html:50
@@ -6826,19 +7558,19 @@ msgstr ""
 
 #. Description of the 'No Limit on Input Tax' (Check) field in DocType 'FBR
 #. Sales Tax Return'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:251
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:259
 msgid "Row 24. For those whom SRO 1190(I)/2019 excludes from section 8B(1)."
 msgstr ""
 
 #. Description of the 'Refund Claimed' (Currency) field in DocType 'FBR Sales
 #. Tax Return'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:226
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:234
 msgid "Row 29"
 msgstr ""
 
 #. Description of the 'Paid on the Previous Return' (Currency) field in DocType
 #. 'FBR Sales Tax Return'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:235
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:243
 msgid "Row 36. Only for a revised return."
 msgstr ""
 
@@ -6848,20 +7580,50 @@ msgstr ""
 msgid "Row 4 of the return instead of row 3"
 msgstr ""
 
+#. Description of the 'Of Goods Sold in Pakistan' (Currency) field in DocType
+#. 'FBR Sales Tax Return'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:317
+msgid "Row 6 of Annex-E. The duty that was paid on what your excisable goods are made of, section 6 of the Federal Excise Act."
+msgstr ""
+
 #. Description of the 'Credit Brought Forward' (Currency) field in DocType 'FBR
 #. Sales Tax Return'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:217
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:225
 msgid "Row 6. From the return of the month before."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_return.py:404
+#. Description of the 'Used for Exempt Supplies' (Currency) field in DocType
+#. 'FBR Stock Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:104
+msgid "Row 7 of the return. It cannot be claimed."
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_return.py:415
 #, python-brace-format
 msgid "Row 7a has the input tax of purchases that FBR's list does not have: {0}."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_return.py:502
+#. Description of the 'Of Goods Exported' (Currency) field in DocType 'FBR
+#. Sales Tax Return'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:330
+msgid "Row 8 of Annex-E. What is more than the duty to pay becomes the drawback in row 31."
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_return.py:491
 #, python-brace-format
 msgid "Row 9 has {0} of sales tax that FBR calculates in its own way in row {1}. Move it with two adjustments."
+msgstr ""
+
+#. Description of the 'Steel, Brought Forward' (Currency) field in DocType 'FBR
+#. Steel Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:243
+msgid "Row K of Annex-K. A new financial year begins with zero."
+msgstr ""
+
+#. Description of the 'Ship Breaking, Brought Forward' (Currency) field in
+#. DocType 'FBR Steel Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:252
+msgid "Row Z"
 msgstr ""
 
 #. Label of the stock_entry_detail (Data) field in DocType 'FBR Stock Transfer
@@ -6875,7 +7637,12 @@ msgstr ""
 msgid "Row {0}"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_return.py:288
+#: fbr_e_invoicing/api/fbr_return.py:340
+#, python-brace-format
+msgid "Row {0} has {1} without your adjustment. If the adjustment is about the same, take it off."
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_return.py:306
 #, python-brace-format
 msgid "Row {0} is not part of the balance in row {1}: {2} of POS service fee is paid on its own."
 msgstr ""
@@ -6883,6 +7650,11 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_outlet/fbr_outlet.py:47
 #, python-brace-format
 msgid "Row {0}: a MAC Address has 12 digits, for example 00:1A:2B:3C:4D:5E."
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.py:38
+#, python-brace-format
+msgid "Row {0}: a ship takes one month at least."
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration/fbr_goods_declaration.py:121
@@ -6893,6 +7665,11 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_transfer_note/fbr_stock_transfer_note.py:51
 #, python-brace-format
 msgid "Row {0}: enter how much is dispatched."
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.py:34
+#, python-brace-format
+msgid "Row {0}: more of {1} was used than there was."
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration/fbr_goods_declaration.py:145
@@ -6927,19 +7704,35 @@ msgid "Row {0}: {1} has only {2} {3} left that are on no other note."
 msgstr ""
 
 #. Label of the lines (Table) field in DocType 'FBR Sales Tax Return'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:201
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:209
 msgid "Rows"
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_stock_statement.py:712
+#, python-brace-format
+msgid "Rows 1 to 4 have {0} of input tax, but {1} has {2}. FBR compares the two: revise the statement, or your adjustments."
 msgstr ""
 
 #. Label of the lines_section (Section Break) field in DocType 'FBR Sales Tax
 #. Return'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:192
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:200
 msgid "Rows of the Return"
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_steel_statement.py:592
+#, python-brace-format
+msgid "Rows {0} and {1} do not have the {2} of tax on your own generation of electricity: FBR takes it only once it is paid with its special PSID, STGO 31 of 2026. Enter the CPR No in {3}."
 msgstr ""
 
 #: fbr_e_invoicing/api/fbr_precheck.py:74
 #, python-brace-format
 msgid "Rows {0}: {1}"
+msgstr ""
+
+#. Description of the 'Sales Tax per Unit of Own Generation' (Currency) field
+#. in DocType 'FBR Steel Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:219
+msgid "Rs 35 under SRO 1245(I)/2026. It is input tax as soon as you have paid it."
 msgstr ""
 
 #. Description of the 'Signboard' (Section Break) field in DocType 'FBR Outlet'
@@ -7072,7 +7865,7 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/custom/sales_invoice_item.json:69
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.js:24
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:79
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:83
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:98
 #: fbr_e_invoicing/templates/includes/fbr_software_declaration.html:34
 msgid "Sale Type"
 msgstr ""
@@ -7093,7 +7886,7 @@ msgstr ""
 
 #. Option for the 'Compare' (Select) field in DocType 'FBR Comparison'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_comparison/fbr_comparison.json:52
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:136
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:130
 msgid "Sales"
 msgstr ""
 
@@ -7161,8 +7954,11 @@ msgstr ""
 #. Item'
 #. Label of the amount (Currency) field in DocType 'FBR Sales Tax Return
 #. Adjustment'
+#. Option for the 'Tax' (Select) field in DocType 'FBR Sales Tax Return Arrear'
 #. Label of the sales_tax (Currency) field in DocType 'FBR Sales Tax Return
 #. Line'
+#. Label of the tax_section (Section Break) field in DocType 'FBR Stock
+#. Statement Item'
 #: fbr_e_invoicing/api/fbr_notes.py:116
 #: fbr_e_invoicing/api/fbr_print_data.py:83
 #: fbr_e_invoicing/fbr_e_invoicing/custom/account.json:12
@@ -7170,14 +7966,16 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_closing_detail/fbr_closing_detail.json:65
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration/fbr_goods_declaration.json:218
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration_item/fbr_goods_declaration_item.json:161
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:81
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_adjustment/fbr_sales_tax_return_adjustment.json:52
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:75
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_adjustment/fbr_sales_tax_return_adjustment.json:53
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_arrear/fbr_sales_tax_return_arrear.json:20
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_line/fbr_sales_tax_return_line.json:67
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:232
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:205
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_input_tax_report/fbr_input_tax_report.py:57
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_input_tax_report/fbr_input_tax_report.py:91
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:91
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:330
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:106
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:355
 #: fbr_e_invoicing/public/js/fbr_party.js:85
 #: fbr_e_invoicing/public/js/fbr_party.js:121
 #: fbr_e_invoicing/public/js/payment_entry.js:138
@@ -7201,6 +7999,11 @@ msgstr ""
 msgid "Sales Tax Certificate"
 msgstr ""
 
+#. Label of the tax (Currency) field in DocType 'FBR Steel Statement Supply'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_supply/fbr_steel_statement_supply.json:92
+msgid "Sales Tax Due"
+msgstr ""
+
 #: fbr_e_invoicing/api/fbr_acceptance.py:122
 #, python-brace-format
 msgid "Sales Tax Invoice {0} from {1}"
@@ -7212,7 +8015,7 @@ msgstr ""
 
 #. Label of the sales_tax_payable (Currency) field in DocType 'FBR Sales Tax
 #. Return'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:121
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:129
 msgid "Sales Tax Payable"
 msgstr ""
 
@@ -7223,7 +8026,11 @@ msgstr ""
 
 #. Label of the sales_tax_rate (Percent) field in DocType 'FBR Goods
 #. Declaration Item'
+#. Label of the sales_tax_rate (Percent) field in DocType 'FBR Stock Statement
+#. Item'
+#: fbr_e_invoicing/api/fbr_stock_statement.py:803
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration_item/fbr_goods_declaration_item.json:155
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:108
 #: fbr_e_invoicing/templates/includes/fbr_debit_note.html:34
 #: fbr_e_invoicing/templates/includes/fbr_invoice.html:86
 msgid "Sales Tax Rate"
@@ -7246,12 +8053,12 @@ msgid "Sales Tax Registration Number (STRN). Printed on purchase orders and debi
 msgstr ""
 
 #. Option for the 'What Is Due' (Select) field in DocType 'Tax Deadline'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:206
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:177
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/tax_deadline/tax_deadline.json:47
 msgid "Sales Tax Return"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:206
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:177
 msgid "Sales Tax Return (Revised)"
 msgstr ""
 
@@ -7273,7 +8080,7 @@ msgstr ""
 #: fbr_e_invoicing/api/fbr_withheld_sales_tax.py:156
 #: fbr_e_invoicing/fbr_e_invoicing/custom/account.json:12
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_input_tax_report/fbr_input_tax_report.py:65
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:98
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:114
 #: fbr_e_invoicing/templates/includes/fbr_invoice.html:13
 #: fbr_e_invoicing/templates/includes/fbr_sales_tax_certificate.html:31
 msgid "Sales Tax Withheld"
@@ -7317,8 +8124,8 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/custom/account.json:12
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_input_tax_report/fbr_input_tax_report.py:60
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_input_tax_report/fbr_input_tax_report.py:85
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:93
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:331
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:108
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:356
 msgid "Sales Tax on Services"
 msgstr ""
 
@@ -7330,6 +8137,18 @@ msgstr ""
 #. 'Company'
 #: fbr_e_invoicing/fbr_e_invoicing/custom/company.json:682
 msgid "Sales Tax on Services of a Province"
+msgstr ""
+
+#. Label of the sales_tax (Currency) field in DocType 'FBR Steel Statement
+#. Supply'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_supply/fbr_steel_statement_supply.json:72
+msgid "Sales Tax on the Invoices"
+msgstr ""
+
+#. Label of the own_power_rate (Currency) field in DocType 'FBR Steel
+#. Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:216
+msgid "Sales Tax per Unit of Own Generation"
 msgstr ""
 
 #: fbr_e_invoicing/public/js/fbr_party.js:130
@@ -7357,7 +8176,7 @@ msgstr ""
 msgid "Sales in ERPNext"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:95
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:149
 msgid "Sales in Pakistan. Submit this annex and Annex-I by the 10th of the next month."
 msgstr ""
 
@@ -7367,6 +8186,10 @@ msgstr ""
 
 #: fbr_e_invoicing/api/fbr_dashboard.py:619
 msgid "Sales not compared with FBR's list yet"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.js:12
+msgid "Sales of steel were added or cancelled in this month after it was filled in."
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:339
@@ -7397,7 +8220,7 @@ msgstr ""
 msgid "Sales tax is not the rate times the value of the item. Check the Item Tax Template and the taxes table of the invoice."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_purchase.py:272
+#: fbr_e_invoicing/api/fbr_purchase.py:273
 #, python-brace-format
 msgid "Sales tax of {0} was not withheld, but the supplier is not an active taxpayer."
 msgstr ""
@@ -7418,6 +8241,12 @@ msgstr ""
 
 #: fbr_e_invoicing/api/fbr_dashboard.py:620
 msgid "Sales were entered after the comparison with FBR's list"
+msgstr ""
+
+#. Option for the 'Item Type' (Select) field in DocType 'FBR Stock Statement
+#. Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:98
+msgid "Same-state goods"
 msgstr ""
 
 #. Label of the sandbox_url (Data) field in DocType 'FBR Integrator'
@@ -7456,14 +8285,22 @@ msgid "Sandbox, Check Only"
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_incident/fbr_incident.js:10
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:191
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:192
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_transfer_note/fbr_stock_transfer_note.js:143
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/tax_deadline/tax_deadline.js:80
 msgid "Save"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:27
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.js:11
+msgid "Save it, and it is filled in from your purchases, imports and stock of this month."
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:21
 msgid "Save it, and the rows of form STR-7 are calculated from your invoices of this month."
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.js:11
+msgid "Save it, and the supplies are filled in from your invoices of this month."
 msgstr ""
 
 #: fbr_e_invoicing/public/js/company.js:10
@@ -7650,6 +8487,21 @@ msgstr ""
 msgid "Series"
 msgstr ""
 
+#. Option for the 'Item Type' (Select) field in DocType 'FBR Stock Statement
+#. Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:98
+msgid "Services"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:177
+msgid "Services with federal sales tax. FBR divides the tax among the provinces by this annex."
+msgstr ""
+
+#. Label of the fed_set_off (Currency) field in DocType 'FBR Sales Tax Return'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:339
+msgid "Set Off Against the Duty to Pay"
+msgstr ""
+
 #: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:572
 msgid "Set Up FBR Digital Invoicing"
 msgstr ""
@@ -7679,9 +8531,52 @@ msgstr ""
 
 #. Label of a Card Break in the Pak Compliance Workspace
 #. Label of a Workspace Sidebar Item
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:301
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:328
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:321
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:350
 msgid "Setup"
+msgstr ""
+
+#. Label of the ship_brought_forward (Currency) field in DocType 'FBR Steel
+#. Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:248
+msgid "Ship Breaking, Brought Forward"
+msgstr ""
+
+#. Label of the ship_carried_forward (Currency) field in DocType 'FBR Steel
+#. Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:157
+msgid "Ship Breaking, Carried Forward"
+msgstr ""
+
+#. Label of the ship_adjustment (Currency) field in DocType 'FBR Steel
+#. Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:105
+msgid "Ship Breaking, Row 20"
+msgstr ""
+
+#. Label of the ship_no (Data) field in DocType 'FBR Steel Statement Ship'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_ship/fbr_steel_statement_ship.json:23
+msgid "Ship No"
+msgstr ""
+
+#. Label of the value_of_plates (Currency) field in DocType 'FBR Steel
+#. Statement'
+#. Option for the 'Product' (Select) field in DocType 'FBR Steel Statement
+#. Supply'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:299
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_supply/fbr_steel_statement_supply.json:40
+msgid "Ship Plates"
+msgstr ""
+
+#. Label of the ships_section (Section Break) field in DocType 'FBR Steel
+#. Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:327
+msgid "Ships"
+msgstr ""
+
+#. Label of the ships (Table) field in DocType 'FBR Steel Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:334
+msgid "Ships under Breakage"
 msgstr ""
 
 #. Label of the total_short_shipped (Currency) field in DocType 'FBR Goods
@@ -7697,9 +8592,10 @@ msgid "Shorter ones are only logged. The rule itself sets no minimum: 0 reports 
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration/fbr_goods_declaration.js:55
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:135
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:129
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_taxpayer_status/fbr_taxpayer_status.js:9
 #: fbr_e_invoicing/public/js/fbr_invoice.js:407
+#: fbr_e_invoicing/public/js/fbr_monthly.js:50
 msgid "Show"
 msgstr ""
 
@@ -7707,8 +8603,8 @@ msgstr ""
 msgid "Show All"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:120
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:124
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:114
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:118
 msgid "Show Empty Rows"
 msgstr ""
 
@@ -7829,6 +8725,12 @@ msgstr ""
 msgid "Some of them have to be accepted before there is a Production Token. IRIS shows which ones. Print them as evidence for your licensed integrator."
 msgstr ""
 
+#. Option for the 'Item Type' (Select) field in DocType 'FBR Stock Statement
+#. Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:98
+msgid "Spare parts"
+msgstr ""
+
 #. Label of the alerted_on (Datetime) field in DocType 'FBR Incident'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_incident/fbr_incident.json:225
 msgid "Staff Alerted On"
@@ -7886,8 +8788,34 @@ msgstr ""
 msgid "Status: {0}"
 msgstr ""
 
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:41
+msgid "Steel Statement"
+msgstr ""
+
 #: fbr_e_invoicing/api/fbr_errors.py:97
 msgid "Steel is invoiced with the Sale Type for toll manufacturing."
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_steel_statement.py:565
+#, python-brace-format
+msgid "Steel makers and ship breakers need Annex-K. Create an FBR Steel Statement for this month: it works out the minimum production, and rows {0} and {1}."
+msgstr ""
+
+#. Label of the brought_forward (Currency) field in DocType 'FBR Steel
+#. Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:239
+msgid "Steel, Brought Forward"
+msgstr ""
+
+#. Label of the carried_forward (Currency) field in DocType 'FBR Steel
+#. Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:149
+msgid "Steel, Carried Forward"
+msgstr ""
+
+#. Label of the adjustment (Currency) field in DocType 'FBR Steel Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:94
+msgid "Steel, Row 19"
 msgstr ""
 
 #: fbr_e_invoicing/public/js/fbr_invoice.js:274
@@ -7909,13 +8837,17 @@ msgstr ""
 msgid "Stock Manager"
 msgstr ""
 
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:39
+msgid "Stock Statement"
+msgstr ""
+
 #. Label of a Sidebar Item
 #. Label of a Workspace Sidebar Item
 #: fbr_e_invoicing/api/fbr_stock_transfer.py:149
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_stock_transfer_register/fbr_stock_transfer_register.py:69
 #: fbr_e_invoicing/fbr_e_invoicing/sidebar/fbr_e_invoicing/fbr_e_invoicing.json:162
 #: fbr_e_invoicing/public/js/stock_entry.js:16
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:239
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:261
 msgid "Stock Transfer Note"
 msgstr ""
 
@@ -7930,7 +8862,7 @@ msgstr ""
 #. Label of a Sidebar Item
 #. Label of a Workspace Sidebar Item
 #: fbr_e_invoicing/fbr_e_invoicing/sidebar/fbr_e_invoicing/fbr_e_invoicing.json:178
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:250
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:272
 msgid "Stock Transfer Register"
 msgstr ""
 
@@ -7947,6 +8879,10 @@ msgstr ""
 msgid "Submit it and then use Post to FBR."
 msgstr ""
 
+#: fbr_e_invoicing/public/js/fbr_monthly.js:42
+msgid "Submit it once it is right. The sales tax return takes its figures only then."
+msgstr ""
+
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_stock_transfer_register/fbr_stock_transfer_register.py:45
 msgid "Submit the Stock Entry."
 msgstr ""
@@ -7955,7 +8891,7 @@ msgstr ""
 msgid "Submit the declaration of an import first."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_return.py:703
+#: fbr_e_invoicing/api/fbr_return.py:695
 msgid "Submit the return first."
 msgstr ""
 
@@ -8031,7 +8967,7 @@ msgstr ""
 msgid "Supplier Invoice No"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_purchase.py:452
+#: fbr_e_invoicing/api/fbr_purchase.py:453
 msgid "Supplier Invoice No is missing."
 msgstr ""
 
@@ -8048,6 +8984,21 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_taxpayer_status/fbr_taxpayer_status.js:13
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_taxpayer_status/fbr_taxpayer_status.py:93
 msgid "Suppliers"
+msgstr ""
+
+#. Label of the supplies_section (Section Break) field in DocType 'FBR Steel
+#. Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:314
+msgid "Supplies"
+msgstr ""
+
+#. Label of the supplies (Table) field in DocType 'FBR Steel Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:319
+msgid "Supplies in Pakistan"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:173
+msgid "Supplies of ship breakers."
 msgstr ""
 
 #. Label of the support_email (Data) field in DocType 'FBR Integrator'
@@ -8076,7 +9027,9 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_outlet/fbr_outlet.json:192
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_queue/fbr_queue.json:162
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sale_type/fbr_sale_type.json:31
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:317
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:381
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:377
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:214
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_transfer_note/fbr_stock_transfer_note.json:308
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_tax_deposit/fbr_tax_deposit.json:185
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_withholding_certificate/fbr_withholding_certificate.json:264
@@ -8105,9 +9058,11 @@ msgstr ""
 msgid "Tampering"
 msgstr ""
 
+#. Label of the tax (Select) field in DocType 'FBR Sales Tax Return Arrear'
 #. Label of the tax (Currency) field in DocType 'FBR Withholding Certificate
 #. Detail'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_closing/fbr_closing.py:83
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_arrear/fbr_sales_tax_return_arrear.json:19
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_withholding_certificate/fbr_withholding_certificate.py:93
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_withholding_certificate_detail/fbr_withholding_certificate_detail.json:65
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_withholding_statement/fbr_withholding_statement.py:88
@@ -8173,7 +9128,7 @@ msgstr ""
 #. Title of a Sidebar
 #. Label of a Card Break in the Pak Compliance Workspace
 #. Label of a Workspace Sidebar Item
-#: fbr_e_invoicing/fbr_e_invoicing/sidebar/tax_return/tax_return.json:160
+#: fbr_e_invoicing/fbr_e_invoicing/sidebar/tax_return/tax_return.json:192
 #: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:79
 #: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:75
 msgid "Tax Return"
@@ -8205,8 +9160,8 @@ msgstr ""
 #. Label of a Link in the Pak Compliance Workspace
 #. Label of a Workspace Sidebar Item
 #: fbr_e_invoicing/fbr_e_invoicing/sidebar/withholding_tax/withholding_tax.json:114
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:205
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:217
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:225
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:239
 msgid "Tax Withholding Category"
 msgstr ""
 
@@ -8234,12 +9189,28 @@ msgstr ""
 msgid "Tax is withheld at the rate for {0}, but {1} belongs to {2}."
 msgstr ""
 
+#. Label of the own_power_tax (Currency) field in DocType 'FBR Steel Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:119
+msgid "Tax on Own Generation, Rows 23c and 1a"
+msgstr ""
+
+#. Description of the 'Steel, Row 19' (Currency) field in DocType 'FBR Steel
+#. Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:100
+msgid "Tax on the minimum production that was not supplied. Below zero: what comes back."
+msgstr ""
+
+#. Label of the taxable_qty (Float) field in DocType 'FBR Stock Statement Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:139
+msgid "Taxable"
+msgstr ""
+
 #. Label of the taxable_value (Currency) field in DocType 'FBR Goods
 #. Declaration Item'
 #. Label of the taxable_value (Currency) field in DocType 'FBR Sales Tax Return
 #. Line'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration_item/fbr_goods_declaration_item.json:140
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:80
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:74
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_line/fbr_sales_tax_return_line.json:58
 #: fbr_e_invoicing/templates/includes/fbr_sales_tax_return.html:30
 msgid "Taxable Value"
@@ -8334,17 +9305,17 @@ msgstr ""
 msgid "The CNIC of the driver has 13 digits."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_purchase.py:160
+#: fbr_e_invoicing/api/fbr_purchase.py:161
 #, python-brace-format
 msgid "The FBR Invoice Number belongs to the NTN or CNIC {0}, but the supplier has {1}."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_purchase.py:165
+#: fbr_e_invoicing/api/fbr_purchase.py:166
 #, python-brace-format
 msgid "The FBR Invoice Number is on {0} as well."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_purchase.py:157
+#: fbr_e_invoicing/api/fbr_purchase.py:158
 msgid "The FBR Invoice Number is one of your own Company."
 msgstr ""
 
@@ -8358,6 +9329,11 @@ msgstr ""
 msgid "The Filer Status is of {0}. Ask FBR again:"
 msgstr ""
 
+#: fbr_e_invoicing/api/fbr_stock_statement.py:263
+#, python-brace-format
+msgid "The Goods Declaration does not say which Item these are, so they count as used: {0}. Lower what was used if some of it is left."
+msgstr ""
+
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:111
 msgid "The HS Code must look like 0000.0000."
 msgstr ""
@@ -8367,7 +9343,7 @@ msgstr ""
 msgid "The Last {0} Days"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:93
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:83
 msgid "The Limit on Input Tax is a percentage."
 msgstr ""
 
@@ -8375,7 +9351,7 @@ msgstr ""
 msgid "The NTN or CNIC the Company is registered with."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:129
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:105
 msgid "The Payable Account has to be an account of the Company, not a group."
 msgstr ""
 
@@ -8383,7 +9359,7 @@ msgstr ""
 msgid "The Production Token is still missing. Until it is entered, sales wait in the FBR Queue."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_purchase.py:450
+#: fbr_e_invoicing/api/fbr_purchase.py:451
 msgid "The Tax ID of the supplier is not an NTN or CNIC."
 msgstr ""
 
@@ -8420,7 +9396,11 @@ msgstr ""
 msgid "The app was updated, but this site was not: run bench migrate. Invoices wait until then."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_return.py:438
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:157
+msgid "The arrears and the duty on inputs come from the FBR Sales Tax Return."
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_return.py:443
 #, python-brace-format
 msgid "The books do not have what was paid at the customs, their Journal Entry is missing: {0}."
 msgstr ""
@@ -8487,6 +9467,24 @@ msgstr ""
 msgid "The discount is higher than the price without sales tax, which is due on the retail price"
 msgstr ""
 
+#: fbr_e_invoicing/api/fbr_steel_statement.py:574
+msgid "The earlier months have an FBR Steel Statement, this one has none. Electricity counts in months without sales as well."
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_stock_statement.py:692
+msgid "The earlier months have an FBR Stock Statement, this one has none."
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:200
+#, python-brace-format
+msgid "The figures come from {0}, a draft."
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:200
+#, python-brace-format
+msgid "The figures come from {0}."
+msgstr ""
+
 #. Description of the 'Stock Entry' (Link) field in DocType 'FBR Stock Transfer
 #. Note'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_transfer_note/fbr_stock_transfer_note.json:94
@@ -8527,7 +9525,7 @@ msgstr ""
 msgid "The invoice is no longer submitted."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_purchase.py:455
+#: fbr_e_invoicing/api/fbr_purchase.py:456
 #, python-brace-format
 msgid "The invoice is older than {0} tax periods."
 msgstr ""
@@ -8536,12 +9534,17 @@ msgstr ""
 msgid "The invoice is on its way to FBR."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:163
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:137
 msgid "The invoices have changed since the return was calculated. Use Calculate Again first."
 msgstr ""
 
 #: fbr_e_invoicing/public/js/company.js:43
 msgid "The invoices of this Company are not sent to FBR."
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_stock_statement.py:225
+#, python-brace-format
+msgid "The last FBR Stock Statement is that of {0}. What was bought and used in between is missing."
 msgstr ""
 
 #: fbr_e_invoicing/api/fbr_dashboard.py:437
@@ -8558,8 +9561,19 @@ msgstr ""
 msgid "The licensed integrator records the invoicing software and gets this declaration before it takes on a registered person, Sales Tax General Order No. 46 of 2026, paragraph 1(6). The registered person keeps the evidence of the tests, paragraph 1(3)."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:134
+#: fbr_e_invoicing/api/fbr_steel_statement.py:511
+#, python-brace-format
+msgid "The minimum value is higher than what was charged for: {0}. {1} of sales tax is missing on the invoices."
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_monthly.py:56
 msgid "The month is not over yet."
+msgstr ""
+
+#. Description of the 'Product' (Select) field in DocType 'FBR Steel Statement
+#. Supply'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_supply/fbr_steel_statement_supply.json:45
+msgid "The next statement takes it over."
 msgstr ""
 
 #: fbr_e_invoicing/api/fbr_submission.py:419
@@ -8594,16 +9608,16 @@ msgstr ""
 msgid "The report to FBR could not be emailed: {0}"
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_return.py:706
+#: fbr_e_invoicing/api/fbr_return.py:698
 #, python-brace-format
 msgid "The return is booked already: {0}"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:72
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:66
 msgid "The return is filed and settled."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:70
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:64
 msgid "The return is filed, but not paid."
 msgstr ""
 
@@ -8611,12 +9625,12 @@ msgstr ""
 msgid "The return of a month is filed by the 18th of the next one, rule 18 of the Sales Tax Rules."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:140
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:114
 #, python-brace-format
 msgid "The return of the month before carries forward {0}, but Credit Brought Forward is {1}."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:151
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:125
 msgid "The return of the month before is missing here, or not submitted. If it leaves you a credit, enter it as Credit Brought Forward."
 msgstr ""
 
@@ -8634,6 +9648,10 @@ msgstr ""
 
 #: fbr_e_invoicing/api/fbr_queue.py:534
 msgid "The server stopped while this invoice was being sent. FBR may have recorded it: look it up in IRIS."
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:174
+msgid "The ships that are being broken: rows Q to V of the form."
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_logs/fbr_logs.js:29
@@ -8681,7 +9699,7 @@ msgstr ""
 msgid "The statement of a quarter is filed by the 20th after it, section 165 of the Income Tax Ordinance."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_purchase.py:467
+#: fbr_e_invoicing/api/fbr_purchase.py:468
 msgid "The supplier has cancelled the invoice at FBR."
 msgstr ""
 
@@ -8689,7 +9707,7 @@ msgstr ""
 msgid "The supplier has cancelled this invoice at FBR: its input tax cannot be claimed."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_purchase.py:448
+#: fbr_e_invoicing/api/fbr_purchase.py:449
 msgid "The supplier has no NTN or CNIC."
 msgstr ""
 
@@ -8697,15 +9715,15 @@ msgstr ""
 msgid "The supplier has not reported this invoice to FBR. Ask for it before you claim the input tax."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_purchase.py:461
+#: fbr_e_invoicing/api/fbr_purchase.py:462
 msgid "The supplier is not on the Active Taxpayers List for sales tax."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_purchase.py:463
+#: fbr_e_invoicing/api/fbr_purchase.py:464
 msgid "The supplier is not registered for sales tax."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_purchase.py:459
+#: fbr_e_invoicing/api/fbr_purchase.py:460
 msgid "The supplier's FBR Invoice Number is missing."
 msgstr ""
 
@@ -8772,11 +9790,6 @@ msgstr ""
 msgid "There is a Goods Declaration for this invoice already: {0}"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:116
-#, python-brace-format
-msgid "There is a return for this month already: {0}. To revise it, cancel and amend it."
-msgstr ""
-
 #: fbr_e_invoicing/public/js/fbr_invoice.js:12
 msgid "There is news from FBR about this invoice. Save it to see more."
 msgstr ""
@@ -8802,7 +9815,12 @@ msgstr ""
 msgid "There is no Purchase Invoice from {0} for it yet."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_customs.py:356 fbr_e_invoicing/api/fbr_return.py:732
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:197
+#, python-brace-format
+msgid "There is no {0} for {1} yet: create one."
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_customs.py:356 fbr_e_invoicing/api/fbr_return.py:724
 msgid "There is nothing to book."
 msgstr ""
 
@@ -8812,6 +9830,11 @@ msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:56
 msgid "There is nothing to check."
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_monthly.py:49
+#, python-brace-format
+msgid "There is one for this month already: {0}. To revise it, cancel and amend it."
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_comparison/fbr_comparison.js:117
@@ -8938,12 +9961,16 @@ msgstr ""
 msgid "This is probably the FBR Invoice Number of {0}. Use Enter Numbers."
 msgstr ""
 
+#: fbr_e_invoicing/api/fbr_stock_statement.py:232
+msgid "This is the first FBR Stock Statement. The opening balance is an estimate: what was in stock, at the value and tax of the last purchases. Compare it with the last Annex-F or H at FBR."
+msgstr ""
+
 #: fbr_e_invoicing/templates/includes/fbr_withholding_certificate.html:62
 #, python-brace-format
 msgid "This is to further certify that the tax {0} has been deposited in the Federal Government Account as per the following details:"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:91
+#: fbr_e_invoicing/api/fbr_monthly.py:42
 msgid "This month has not begun yet."
 msgstr ""
 
@@ -8978,6 +10005,11 @@ msgstr ""
 msgid "This was a test. The invoice is not a tax invoice."
 msgstr ""
 
+#. Description of the 'Meters' (Table) field in DocType 'FBR Steel Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:207
+msgid "Those of the electric supply company and those of your own generators."
+msgstr ""
+
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_invoice_status/fbr_invoice_status.js:62
 msgid "Tick invoices that FBR does not have yet first."
 msgstr ""
@@ -9007,10 +10039,14 @@ msgstr ""
 
 #. Label of the to_date (Date) field in DocType 'FBR Closing'
 #. Label of the to_date (Date) field in DocType 'FBR Sales Tax Return'
+#. Label of the to_date (Date) field in DocType 'FBR Steel Statement'
+#. Label of the to_date (Date) field in DocType 'FBR Stock Statement'
 #. Label of the to_date (Date) field in DocType 'FBR Withholding Certificate'
 #: fbr_e_invoicing/api/fbr_stock_transfer.py:343
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_closing/fbr_closing.json:70
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:72
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:80
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:82
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:60
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_withholding_certificate/fbr_withholding_certificate.json:120
 msgid "To"
 msgstr ""
@@ -9019,10 +10055,18 @@ msgstr ""
 #. Label of the check_section (Section Break) field in DocType 'FBR Sales Tax
 #. Return'
 #. Label of the to_check (Long Text) field in DocType 'FBR Sales Tax Return'
+#. Label of the check_section (Section Break) field in DocType 'FBR Steel
+#. Statement'
+#. Label of the to_check (Long Text) field in DocType 'FBR Steel Statement'
+#. Label of the check_section (Section Break) field in DocType 'FBR Stock
+#. Statement'
+#. Label of the to_check (Long Text) field in DocType 'FBR Stock Statement'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_closing/fbr_closing.json:107
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:175
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:183
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:174
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:150
 #: fbr_e_invoicing/templates/includes/fbr_closing.html:77
-#: fbr_e_invoicing/templates/includes/fbr_sales_tax_return.html:62
+#: fbr_e_invoicing/templates/includes/fbr_sales_tax_return.html:73
 msgid "To Check"
 msgstr ""
 
@@ -9051,8 +10095,8 @@ msgstr ""
 
 #. Label of the balance_payable (Currency) field in DocType 'FBR Sales Tax
 #. Return'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:82
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:217
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:90
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:185
 msgid "To Pay"
 msgstr ""
 
@@ -9082,7 +10126,7 @@ msgstr ""
 #: fbr_e_invoicing/api/fbr_documents.py:279
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_closing_detail/fbr_closing_detail.json:96
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_input_tax_report/fbr_input_tax_report.py:67
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:97
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:113
 #: fbr_e_invoicing/templates/includes/fbr_closing.html:11
 #: fbr_e_invoicing/templates/includes/fbr_debit_note.html:35
 #: fbr_e_invoicing/templates/includes/fbr_debit_note.html:50
@@ -9137,28 +10181,32 @@ msgstr ""
 #. Label of the invoice_type (Link) field in DocType 'FBR Goods Declaration
 #. Invoice'
 #. Label of the incident_type (Select) field in DocType 'FBR Incident'
+#. Label of the type (Select) field in DocType 'FBR Sales Tax Return Arrear'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration_invoice/fbr_goods_declaration_invoice.json:16
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_incident/fbr_incident.json:63
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_incident/fbr_incident.py:33
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_arrear/fbr_sales_tax_return_arrear.json:29
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:202
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_invoice_status/fbr_invoice_status.py:42
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:73
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:88
 #: fbr_e_invoicing/templates/includes/fbr_failure_report.html:27
 msgid "Type"
 msgstr ""
 
 #. Label of the uom (Link) field in DocType 'FBR Goods Declaration Item'
+#. Label of the uom (Link) field in DocType 'FBR Stock Statement Item'
 #. Label of the uom (Link) field in DocType 'FBR Stock Transfer Note Item'
 #. Label of a Link in the Pak Compliance Workspace
 #. Label of a Workspace Sidebar Item
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration_item/fbr_goods_declaration_item.json:70
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:79
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_transfer_note/fbr_stock_transfer_note.js:131
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_transfer_note_item/fbr_stock_transfer_note_item.json:59
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:86
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:101
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_stock_transfer_register/fbr_stock_transfer_register.py:83
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:379
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:399
 #: fbr_e_invoicing/templates/includes/fbr_stock_transfer_note.html:28
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:415
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:437
 msgid "UOM"
 msgstr ""
 
@@ -9183,6 +10231,11 @@ msgstr ""
 #: fbr_e_invoicing/templates/includes/fbr_invoice.html:84
 #: fbr_e_invoicing/templates/includes/pak_document.html:28
 msgid "Unit Price"
+msgstr ""
+
+#. Label of the units (Float) field in DocType 'FBR Steel Statement Meter'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_meter/fbr_steel_statement_meter.json:36
+msgid "Units (kWh)"
 msgstr ""
 
 #: fbr_e_invoicing/master_data.py:246
@@ -9221,12 +10274,16 @@ msgstr ""
 msgid "Update"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:61
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.js:55
 msgid "Use Calculate Again."
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_invoice_status/fbr_invoice_status.py:141
 msgid "Use Create > Advance Receipt Invoice on the payment."
+msgstr ""
+
+#: fbr_e_invoicing/public/js/fbr_monthly.js:38
+msgid "Use Fill In Again, or change the rows."
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_e_invoicing_setup/fbr_e_invoicing_setup.js:80
@@ -9237,12 +10294,53 @@ msgstr ""
 msgid "Use These"
 msgstr ""
 
+#. Label of the tax_on_exempt (Currency) field in DocType 'FBR Stock Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:100
+msgid "Used for Exempt Supplies"
+msgstr ""
+
+#. Label of the tax_on_taxable (Currency) field in DocType 'FBR Stock
+#. Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:92
+msgid "Used for Taxable Supplies"
+msgstr ""
+
+#. Label of the tax_on_zero_rated (Currency) field in DocType 'FBR Stock
+#. Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:109
+msgid "Used for Zero-Rated Supplies and Exports"
+msgstr ""
+
+#. Description of the 'Exempt' (Float) field in DocType 'FBR Stock Statement
+#. Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:152
+msgid "Used for exempt supplies"
+msgstr ""
+
+#. Description of the 'Taxable' (Float) field in DocType 'FBR Stock Statement
+#. Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:143
+msgid "Used for taxable supplies"
+msgstr ""
+
+#. Description of the 'Zero-Rated' (Float) field in DocType 'FBR Stock
+#. Statement Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:161
+msgid "Used for zero-rated supplies and exports"
+msgstr ""
+
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/tax_deadline/tax_deadline.js:24
 msgid "Usually by the 15th of the next month. Some provinces have other dates for some services."
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/tax_deadline/tax_deadline.js:29
 msgid "Usually by the 18th of the next month. Some provinces have other dates for some services."
+msgstr ""
+
+#. Option for the 'Item Type' (Select) field in DocType 'FBR Stock Statement
+#. Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:98
+msgid "Utilities (electricity, gas)"
 msgstr ""
 
 #. Option for the 'FBR Status' (Select) field in DocType 'POS Invoice'
@@ -9270,12 +10368,17 @@ msgstr ""
 
 #. Label of the total_value (Currency) field in DocType 'FBR Goods Declaration'
 #. Label of the value (Currency) field in DocType 'FBR Goods Declaration Item'
+#. Label of the value (Currency) field in DocType 'FBR Steel Statement Supply'
+#. Label of the value_section (Section Break) field in DocType 'FBR Stock
+#. Statement Item'
 #: fbr_e_invoicing/api/fbr_documents.py:279
 #: fbr_e_invoicing/api/fbr_notes.py:115
 #: fbr_e_invoicing/api/fbr_print_data.py:82
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_closing/fbr_closing.py:82
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration/fbr_goods_declaration.json:178
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration_item/fbr_goods_declaration_item.json:92
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_supply/fbr_steel_statement_supply.json:62
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:179
 msgid "Value"
 msgstr ""
 
@@ -9294,9 +10397,17 @@ msgstr ""
 #. Declaration'
 #. Label of the additional_sales_tax (Currency) field in DocType 'FBR Goods
 #. Declaration Item'
+#. Label of the vat_section (Section Break) field in DocType 'FBR Stock
+#. Statement Item'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration/fbr_goods_declaration.json:227
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration_item/fbr_goods_declaration_item.json:176
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:285
 msgid "Value Addition Tax"
+msgstr ""
+
+#. Label of the closing_vat (Currency) field in DocType 'FBR Stock Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:132
+msgid "Value Addition Tax Left"
 msgstr ""
 
 #: fbr_e_invoicing/api/fbr_documents.py:282
@@ -9320,8 +10431,8 @@ msgstr ""
 #. Adjustment'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return_adjustment/fbr_sales_tax_return_adjustment.json:44
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_input_tax_report/fbr_input_tax_report.py:56
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:88
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:329
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:103
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_sales_tax_report/fbr_sales_tax_report.py:354
 #: fbr_e_invoicing/templates/includes/fbr_sales_tax_return.html:50
 msgid "Value Excl. Sales Tax"
 msgstr ""
@@ -9372,6 +10483,10 @@ msgstr ""
 
 #: fbr_e_invoicing/public/js/fbr_actions.js:402
 msgid "Value of the Corrected Items Excluding Sales Tax"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:163
+msgid "Value, sales tax and value addition tax that are carried forward."
 msgstr ""
 
 #: fbr_e_invoicing/api/fbr_stock_transfer.py:344
@@ -9462,7 +10577,7 @@ msgstr ""
 
 #. Label of the choices_section (Section Break) field in DocType 'FBR Sales Tax
 #. Return'
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:209
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.json:217
 msgid "What ERPNext Cannot Know"
 msgstr ""
 
@@ -9492,7 +10607,13 @@ msgstr ""
 msgid "What Is Sent to FBR"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:96
+#. Label of the items_section (Section Break) field in DocType 'FBR Stock
+#. Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement/fbr_stock_statement.json:167
+msgid "What Was Bought, and What It Was Used For"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:150
 msgid "What customers in Pakistan have paid for their invoices."
 msgstr ""
 
@@ -9529,6 +10650,12 @@ msgstr ""
 msgid "What the customs have cleared: imports for Annex-B, exports for Annex-D"
 msgstr ""
 
+#. Description of the 'Main Product' (Select) field in DocType 'FBR Steel
+#. Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:230
+msgid "What the electricity was for in a month without supplies."
+msgstr ""
+
 #: fbr_e_invoicing/public/js/payment_entry.js:121
 msgid "What the invoices are paid with altogether"
 msgstr ""
@@ -9550,6 +10677,10 @@ msgstr ""
 
 #: fbr_e_invoicing/public/js/fbr_party.js:105
 msgid "What to do:"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.py:165
+msgid "What was bought, and what it was used for. FBR pays no refund without this annex."
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration/fbr_goods_declaration.js:60
@@ -9644,6 +10775,12 @@ msgstr ""
 msgid "Why the original invoice changes. Printed on the note."
 msgstr ""
 
+#. Description of the 'Retail Price of Steel Bars' (Currency) field in DocType
+#. 'FBR Steel Statement'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement/fbr_steel_statement.json:265
+msgid "With sales tax: the average of the six cities that the Pakistan Bureau of Statistics publishes. The other values follow from it, SRO 2402(I)/2025."
+msgstr ""
+
 #. Description of the 'Taxable Value' (Currency) field in DocType 'FBR Goods
 #. Declaration Item'
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration_item/fbr_goods_declaration_item.json:143
@@ -9715,8 +10852,8 @@ msgstr ""
 #: fbr_e_invoicing/api/fbr_connections.py:41
 #: fbr_e_invoicing/api/fbr_connections.py:46
 #: fbr_e_invoicing/fbr_e_invoicing/sidebar/withholding_tax/withholding_tax.json:128
-#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:167
-#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:174
+#: fbr_e_invoicing/fbr_e_invoicing/workspace/pak_compliance/pak_compliance.json:187
+#: fbr_e_invoicing/workspace_sidebar/pak_compliance.json:196
 msgid "Withholding Tax"
 msgstr ""
 
@@ -9733,6 +10870,12 @@ msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_withholding_statement/fbr_withholding_statement.py:111
 msgid "Without a Deposit"
+msgstr ""
+
+#. Description of the 'Value' (Currency) field in DocType 'FBR Steel Statement
+#. Supply'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_steel_statement_supply/fbr_steel_statement_supply.json:66
+msgid "Without sales tax"
 msgstr ""
 
 #. Label of the restored_on (Datetime) field in DocType 'FBR Incident'
@@ -9777,6 +10920,12 @@ msgstr ""
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_data_check/fbr_data_check.py:45
 #, python-brace-format
 msgid "Your roles do not let you read {0}."
+msgstr ""
+
+#. Label of the zero_rated_qty (Float) field in DocType 'FBR Stock Statement
+#. Item'
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_statement_item/fbr_stock_statement_item.json:157
+msgid "Zero-Rated"
 msgstr ""
 
 #: fbr_e_invoicing/api/fbr_precheck.py:166
@@ -9976,6 +11125,7 @@ msgid "{0} already has this number."
 msgstr ""
 
 #: fbr_e_invoicing/api/fbr_closing.py:257
+#: fbr_e_invoicing/api/fbr_stock_statement.py:303
 #, python-brace-format
 msgid "{0} and {1} more"
 msgstr ""
@@ -10001,7 +11151,7 @@ msgid "{0} belongs to {1}. Goods for another company are a supply: they need a S
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_goods_declaration/fbr_goods_declaration.py:83
-#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:173
+#: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_sales_tax_return/fbr_sales_tax_return.py:147
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/fbr_stock_transfer_note/fbr_stock_transfer_note.py:138
 #, python-brace-format
 msgid "{0} cannot be in the future."
@@ -10167,6 +11317,12 @@ msgstr ""
 msgid "{0} is on its way to FBR."
 msgstr ""
 
+#: fbr_e_invoicing/api/fbr_steel_statement.py:558
+#: fbr_e_invoicing/api/fbr_stock_statement.py:654
+#, python-brace-format
+msgid "{0} is still a draft. Submit it, and this return takes rows {1} and {2} from it."
+msgstr ""
+
 #: fbr_e_invoicing/fbr_e_invoicing/doctype/tax_deadline/tax_deadline.py:48
 #, python-brace-format
 msgid "{0} is there already: {1}"
@@ -10182,9 +11338,24 @@ msgstr ""
 msgid "{0} now has its FBR Invoice Number."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_return.py:444
+#: fbr_e_invoicing/api/fbr_return.py:510
 #, python-brace-format
-msgid "{0} of the input tax is value addition tax on imports, which FBR does not refund. Enter what is left of it as an adjustment in row {1}."
+msgid "{0} of excise duty was paid on the purchases of this month. If your excisable goods are made of them, it counts against the duty to pay, section 6 of the Federal Excise Act: enter it under {1}."
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_steel_statement.py:585
+#, python-brace-format
+msgid "{0} of the balance in row {1} is tax on your own generation of electricity. You have paid it already, with the CPR {2}."
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_stock_statement.py:678
+#, python-brace-format
+msgid "{0} of the input tax is value addition tax on imports, which FBR does not refund. What is left of it belongs in row {1}."
+msgstr ""
+
+#: fbr_e_invoicing/api/fbr_stock_statement.py:701
+#, python-brace-format
+msgid "{0} of value addition tax would be carried forward, but only {1} of credit is left. Row {2} cannot have more than that."
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/page/fbr_dashboard/fbr_dashboard.js:643
@@ -10252,19 +11423,39 @@ msgstr ""
 msgid "{0} {1} more have arrived than were dispatched."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_return.py:487
+#: fbr_e_invoicing/api/fbr_stock_statement.py:671
 #, python-brace-format, python-format
-msgid "{0}% of the sales are exempt. Input tax that belongs to them cannot be claimed, rule 25 of the Sales Tax Rules: enter it as an adjustment in row {1}."
+msgid "{0}% of the sales are exempt. Input tax that belongs to them cannot be claimed, rule 25 of the Sales Tax Rules."
 msgstr ""
 
-#: fbr_e_invoicing/api/fbr_return.py:494
+#: fbr_e_invoicing/api/fbr_return.py:483
 #, python-brace-format, python-format
 msgid "{0}% of the sales went to unregistered customers whose CNIC or NTN is not known. For a manufacturer or importer who sells to distributors that way, the input tax that belongs to it is not admissible, section 8(1)(m): enter it as an adjustment in row {1}."
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.js:41
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.js:43
+#, python-brace-format
+msgid "{0}: Arrears"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.js:42
+#, python-brace-format
+msgid "{0}: Carried Forward"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.js:46
 #, python-brace-format
 msgid "{0}: Debit and Credit Notes"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.js:40
+#, python-brace-format
+msgid "{0}: Excise Duty"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.js:41
+#, python-brace-format
+msgid "{0}: Excise Duty on Natural Gas"
 msgstr ""
 
 #: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.js:39
@@ -10292,7 +11483,12 @@ msgstr ""
 msgid "{0}: Payments Received"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.js:42
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.js:51
+#, python-brace-format
+msgid "{0}: Petroleum Levy"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.js:47
 #, python-brace-format
 msgid "{0}: Production"
 msgstr ""
@@ -10307,9 +11503,34 @@ msgstr ""
 msgid "{0}: Sales"
 msgstr ""
 
-#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.js:40
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.js:52
+#, python-brace-format
+msgid "{0}: Services by Province"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.js:49
+#, python-brace-format
+msgid "{0}: Ship Breaking"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.js:50
+#, python-brace-format
+msgid "{0}: Ships"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.js:48
+#, python-brace-format
+msgid "{0}: Steel"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.js:45
 #, python-brace-format
 msgid "{0}: Stock"
+msgstr ""
+
+#: fbr_e_invoicing/fbr_e_invoicing/report/fbr_return_annexes/fbr_return_annexes.js:44
+#, python-brace-format
+msgid "{0}: Use of Inputs"
 msgstr ""
 
 #: fbr_e_invoicing/api/fbr_closing.py:333

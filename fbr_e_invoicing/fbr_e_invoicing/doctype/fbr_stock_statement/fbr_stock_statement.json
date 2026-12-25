@@ -1,0 +1,267 @@
+{
+ "actions": [],
+ "creation": "2026-12-29 13:00:00.000000",
+ "doctype": "DocType",
+ "documentation": "https://github.com/UmaishSolutions/us-e-invoicing/blob/develop/docs/user-guide.md#the-stock-statement",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "column_break_period",
+  "from_date",
+  "to_date",
+  "tax_section",
+  "opening_tax",
+  "received_tax",
+  "column_break_used",
+  "tax_on_taxable",
+  "tax_on_exempt",
+  "tax_on_zero_rated",
+  "column_break_left",
+  "closing_tax",
+  "closing_vat",
+  "currency",
+  "check_section",
+  "check_html",
+  "to_check",
+  "items_section",
+  "items",
+  "filled_on",
+  "fingerprint",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "set_only_once": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "column_break_period",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "Month",
+   "reqd": 1,
+   "set_only_once": 1,
+   "in_list_view": 1,
+   "description": "Any day of the month will do."
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tax_section",
+   "fieldtype": "Section Break",
+   "label": "Input Tax",
+   "depends_on": "eval:!doc.__islocal"
+  },
+  {
+   "fieldname": "opening_tax",
+   "fieldtype": "Currency",
+   "label": "At the Start of the Month",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "received_tax",
+   "fieldtype": "Currency",
+   "label": "Bought or Imported",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "column_break_used",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "tax_on_taxable",
+   "fieldtype": "Currency",
+   "label": "Used for Taxable Supplies",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "tax_on_exempt",
+   "fieldtype": "Currency",
+   "label": "Used for Exempt Supplies",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Row 7 of the return. It cannot be claimed."
+  },
+  {
+   "fieldname": "tax_on_zero_rated",
+   "fieldtype": "Currency",
+   "label": "Used for Zero-Rated Supplies and Exports",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "column_break_left",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "closing_tax",
+   "fieldtype": "Currency",
+   "label": "Input Tax Left",
+   "bold": 1,
+   "in_list_view": 1,
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "At the end of the month"
+  },
+  {
+   "fieldname": "closing_vat",
+   "fieldtype": "Currency",
+   "label": "Value Addition Tax Left",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "A part of it, row 27 of the return. FBR does not refund it."
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "hidden": 1,
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "check_section",
+   "fieldtype": "Section Break",
+   "label": "To Check",
+   "depends_on": "to_check"
+  },
+  {
+   "fieldname": "check_html",
+   "fieldtype": "HTML"
+  },
+  {
+   "fieldname": "to_check",
+   "fieldtype": "Long Text",
+   "label": "To Check",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "items_section",
+   "fieldtype": "Section Break",
+   "label": "What Was Bought, and What It Was Used For"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Goods and Services",
+   "options": "FBR Stock Statement Item",
+   "allow_bulk_edit": 1,
+   "description": "Filled in from your purchases, imports and stock. Change the quantities if they were used in another way: the rest is calculated when you save."
+  },
+  {
+   "fieldname": "filled_on",
+   "fieldtype": "Datetime",
+   "label": "Filled In On",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "fingerprint",
+   "fieldtype": "Small Text",
+   "label": "Fingerprint of the Purchases",
+   "hidden": 1,
+   "print_hide": 1,
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "options": "FBR Stock Statement",
+   "print_hide": 1,
+   "search_index": 1,
+   "read_only": 1,
+   "no_copy": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-29 13:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "FBR E-Invoicing",
+ "name": "FBR Stock Statement",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "report": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "report": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "report": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1
+  },
+  {
+   "role": "Auditor",
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "from_date",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

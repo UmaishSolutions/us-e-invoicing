@@ -44,7 +44,7 @@ NOTE_AMOUNTS = (
 )
 
 
-def _below(heading, columns):
+def put_below(heading, columns):
     return tuple((f"{heading}: {name}", fieldtype) for name, fieldtype in columns)
 
 
@@ -70,8 +70,8 @@ COLUMNS = {
     ANNEX_C1: (
         ("S. No.", TEXT),
         *PARTY,
-        *_below(INVOICE, (("Number", TEXT), ("Date", DATE), ("HS Code", TEXT), ("Amount", MONEY))),
-        *_below(
+        *put_below(INVOICE, (("Number", TEXT), ("Date", DATE), ("HS Code", TEXT), ("Amount", MONEY))),
+        *put_below(
             PAYMENT,
             (("Date", DATE), ("Amount Received", MONEY), ("Cheque No", TEXT), ("Issuing bank", TEXT)),
         ),
@@ -89,13 +89,13 @@ COLUMNS = {
     ANNEX_I: (
         ("Sr.", TEXT),
         *PARTY,
-        *_below(NOTE, (("Number", TEXT), ("Date", DATE), ("Type", TEXT), ("Reason", TEXT))),
-        *_below(
+        *put_below(NOTE, (("Number", TEXT), ("Date", DATE), ("Type", TEXT), ("Reason", TEXT))),
+        *put_below(
             ORIGINAL,
             (("Type", TEXT), ("Number", TEXT), ("Date", DATE), ("Sale/Purchase Type", TEXT), *NOTE_AMOUNTS),
         ),
-        *_below(REVISED, NOTE_AMOUNTS),
-        *_below(DIFFERENCE, NOTE_AMOUNTS),
+        *put_below(REVISED, NOTE_AMOUNTS),
+        *put_below(DIFFERENCE, NOTE_AMOUNTS),
     ),
 }
 
@@ -107,7 +107,7 @@ EDIBLE_OILS = {str(heading) for heading in range(1507, 1519)}
 KILOGRAMS = {"KG": 1, "MT": 1000}
 
 
-def _get_party(tax_id, name, registration):
+def get_party(tax_id, name, registration):
     tax_id = normalise_tax_id(tax_id)
     is_cnic = len(tax_id) == 13
     return {
@@ -203,7 +203,7 @@ def get_annex_c1(company, from_date, to_date):
         reference_no, bank = details.get((row.voucher_type, row.voucher_no)) or ("", "")
         values = {
             "S. No.": str(len(lines) + 1),
-            **_get_party(invoice.tax_id, invoice.customer_name, invoice.registration),
+            **get_party(invoice.tax_id, invoice.customer_name, invoice.registration),
             f"{INVOICE}: Number": get_invoice_number(invoice) or invoice.name,
             f"{INVOICE}: Date": invoice.posting_date,
             f"{INVOICE}: HS Code": ", ".join(invoice.hs_codes),
@@ -343,7 +343,7 @@ def get_annex_i(company, from_date, to_date):
         revised = [flt(before - less, 4) for before, less in zip(note.original, difference, strict=True)]
         values = {
             "Sr.": str(number),
-            **_get_party(note.tax_id, note.party_name, note.registration),
+            **get_party(note.tax_id, note.party_name, note.registration),
             f"{NOTE}: Number": note.number,
             f"{NOTE}: Date": note.date,
             f"{NOTE}: Type": note.type,

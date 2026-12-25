@@ -41,6 +41,14 @@
   "payable_account",
   "adjustments_section",
   "adjustments",
+  "arrears_section",
+  "arrears",
+  "fed_section",
+  "fed_on_inputs",
+  "column_break_fed",
+  "fed_on_exports",
+  "column_break_fed_set_off",
+  "fed_set_off",
   "calculated_on",
   "fingerprint",
   "amended_from"
@@ -278,6 +286,62 @@
    "description": "Added to what the invoices say. Enter a minus to take something off."
   },
   {
+   "fieldname": "arrears_section",
+   "fieldtype": "Section Break",
+   "label": "Arrears",
+   "collapsible_depends_on": "eval:doc.arrears?.length",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "arrears",
+   "fieldtype": "Table",
+   "label": "Arrears",
+   "options": "FBR Sales Tax Return Arrear",
+   "description": "Annex-G, or Annex-E for FED: what is owed for earlier months, and what was added to it.",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "fed_section",
+   "fieldtype": "Section Break",
+   "label": "Federal Excise Duty on Inputs",
+   "collapsible_depends_on": "eval:doc.fed_on_inputs || doc.fed_on_exports",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "fed_on_inputs",
+   "fieldtype": "Currency",
+   "label": "Of Goods Sold in Pakistan",
+   "non_negative": 1,
+   "no_copy": 1,
+   "options": "currency",
+   "description": "Row 6 of Annex-E. The duty that was paid on what your excisable goods are made of, section 6 of the Federal Excise Act."
+  },
+  {
+   "fieldname": "column_break_fed",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "fed_on_exports",
+   "fieldtype": "Currency",
+   "label": "Of Goods Exported",
+   "non_negative": 1,
+   "no_copy": 1,
+   "options": "currency",
+   "description": "Row 8 of Annex-E. What is more than the duty to pay becomes the drawback in row 31."
+  },
+  {
+   "fieldname": "column_break_fed_set_off",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "fed_set_off",
+   "fieldtype": "Currency",
+   "label": "Set Off Against the Duty to Pay",
+   "read_only": 1,
+   "no_copy": 1,
+   "options": "currency"
+  },
+  {
    "fieldname": "calculated_on",
    "fieldtype": "Datetime",
    "label": "Calculated On",
@@ -307,7 +371,7 @@
  "index_web_pages_for_search": 0,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-26 15:00:00.000000",
+ "modified": "2026-12-29 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "FBR E-Invoicing",
  "name": "FBR Sales Tax Return",

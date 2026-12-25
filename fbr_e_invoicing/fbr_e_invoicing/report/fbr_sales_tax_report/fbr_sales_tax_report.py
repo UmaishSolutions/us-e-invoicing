@@ -11,7 +11,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint, create_batch, cstr, flt
 
-from fbr_e_invoicing.api.build_fbr_payload import get_note_type, get_rate_details
+from fbr_e_invoicing.api.build_fbr_payload import get_in_sales_tax_mode, get_note_type, get_rate_details
 from fbr_e_invoicing.api.fbr_advance import get_advance_share
 from fbr_e_invoicing.api.fbr_annex import ANNEX_C, COLUMNS, get_annex_c, get_annex_columns
 from fbr_e_invoicing.api.fbr_customs import get_abroad
@@ -27,9 +27,12 @@ from fbr_e_invoicing.api.fbr_status import (
     is_till_sale,
 )
 from fbr_e_invoicing.api.fbr_tax import (
+    CLIMATE_LEVY,
     EXTRA_TAX,
     FED,
     FURTHER_TAX,
+    NEV_LEVY,
+    PETROLEUM_LEVY,
     SALES_TAX,
     SALES_TAX_WITHHELD,
     SERVICE_TAX,
@@ -39,6 +42,11 @@ from fbr_e_invoicing.api.fbr_tax import (
 )
 from fbr_e_invoicing.utils import get_children, get_report_column, is_fbr_enabled
 
+LEVY_COLUMNS = {
+    "petroleum_levy": PETROLEUM_LEVY,
+    "climate_levy": CLIMATE_LEVY,
+    "nev_levy": NEV_LEVY,
+}
 TAX_COLUMNS = {
     "sales_tax": SALES_TAX,
     "service_tax": SERVICE_TAX,
@@ -46,7 +54,10 @@ TAX_COLUMNS = {
     "extra_tax": EXTRA_TAX,
     "fed": FED,
     "sales_tax_withheld": SALES_TAX_WITHHELD,
+    **LEVY_COLUMNS,
 }
+# What the buyer pays on top of the value
+CHARGED = ("sales_tax", "service_tax", "further_tax", "extra_tax", "fed", *LEVY_COLUMNS)
 GOODS, SERVICES = "Goods", "Services"
 DOCSTATUS = {"Draft": 0, "Cancelled": 2}
 BATCH_SIZE = 500
@@ -60,11 +71,15 @@ def execute(filters=None):
         return columns, []
     frappe.has_permission("Company", "read", doc=filters.company, throw=True)
     data = get_data(filters)
+    if not is_annex:
+        columns = get_columns([field for field in LEVY_COLUMNS if any(row[field] for row in data)])
     summary = get_summary(data)
     return columns, get_annex_c(filters.company, data) if is_annex else data, None, None, summary
 
 
-def get_columns():
+def get_columns(levies=()):
+    """`levies`: the fields of those that are charged. Few Companies sell petroleum or vehicles."""
+
     def amount(label, fieldname, width=110):
         currency = "Company:company:default_currency"
         return get_report_column(label, fieldname, width, fieldtype="Currency", options=currency)
@@ -94,6 +109,7 @@ def get_columns():
         amount(_("Further Tax"), "further_tax"),
         amount(_("Extra Tax"), "extra_tax"),
         amount(_("FED"), "fed"),
+        *(amount(_(LEVY_COLUMNS[field]), field, 150) for field in levies),
         amount(_("Total"), "total", 130),
         amount(_("Sales Tax Withheld"), "sales_tax_withheld", 140),
         get_report_column(_("FBR Status"), "fbr_status", 120),
@@ -117,6 +133,16 @@ def get_data(filters, ignore_permissions=False):
     if filters.fbr_status:
         rows = [row for row in rows if row.fbr_status == filters.fbr_status]
     return sorted(rows, key=lambda row: (row.posting_date, row.name))
+
+
+def get_federal_sales_tax(row):
+    """Of one of these rows, with the excise duty that is collected as if it was sales tax"""
+    return row.sales_tax + get_in_sales_tax_mode(row.sale_type, row.fed)
+
+
+def get_excise_duty(row):
+    """The rest of it"""
+    return flt(row.fed - get_in_sales_tax_mode(row.sale_type, row.fed), 2)
 
 
 def _get_invoices(doctype, filters, ignore_permissions):
@@ -260,6 +286,7 @@ def _get_rows(doctype, invoices):
                 abroad=invoice.name in abroad,
                 rate=taxes["rates"].get(tax)
                 or get_template_rates(item.item_tax_template, classify_output_tax)[tax],
+                fed_rate=taxes["rates"].get(FED),
                 value=flt(flt(item.base_net_amount) * left, 2),
                 retail_value=flt(get_retail_value(item, get_row_price(item)) * left, 2),
                 fbr_status=get_fbr_status(invoice) if enabled else "",
@@ -267,9 +294,7 @@ def _get_rows(doctype, invoices):
                 fbr_invoice_number=get_invoice_number(invoice),
             )
             row.update({field: sign * taxes["amounts"][bucket] for field, bucket in TAX_COLUMNS.items()})
-            row.total = flt(
-                row.value + row.sales_tax + row.service_tax + row.further_tax + row.extra_tax + row.fed, 2
-            )
+            row.total = flt(row.value + sum(row[field] for field in CHARGED), 2)
             yield row
 
 

@@ -16,7 +16,7 @@ class AnnexTestCase(CustomsTestCase):
             "to_date": to_date or nowdate(),
             "annex": annex,
         }
-        columns, rows, message = report.execute(filters)
+        columns, rows, message = report.execute(filters)[:3]
         names = [name for name, _fieldtype in report.COLUMNS[annex]]
         labels = [column["label"] for column in columns]
         self.assertEqual([label.partition(". ")[2] for label in labels[: len(names)]], names)
@@ -32,9 +32,13 @@ class AnnexTestCase(CustomsTestCase):
 
 class TestAnnexes(AnnexTestCase):
     def test_columns(self):
-        # Counted on the forms: SRO 2271(I)/2026, 757(I)/2016, 578(I)/2025 and 55(I)/2025.
+        # Counted on the forms: SRO 2271(I)/2026, 757(I)/2016, 918(I)/2019, 578(I)/2025, 55(I)/2025 and
+        # 800(I)/2026.
         numbers = {annex: len(columns) for annex, columns in report.COLUMNS.items()}
-        expected = {"A": 38, "B": 16, "C": 34, "C1": 13, "D": 12, "H1": 16, "I": 25, "J": 14}
+        expected = {
+            **{"A": 38, "B": 16, "C": 34, "C1": 13, "D": 12, "E": 9, "E1": 8, "F": 5, "G": 5},
+            **{"H": 23, "H1": 16, "I": 25, "J": 14, "K": 7, "K Part B": 5, "K Ships": 6, "L": 21, "P": 5},
+        }
         self.assertEqual(numbers, {f"Annex-{name}": number for name, number in expected.items()})
         for annex, columns in report.COLUMNS.items():
             names = [name for name, _fieldtype in columns]
@@ -256,9 +260,7 @@ class TestAnnexes(AnnexTestCase):
             self.assertRaises(frappe.PermissionError, run, "FBR Return Annexes", filters)
 
 
-class TestStockAnnexes(AnnexTestCase):
-    OTHER = ("Other Stock Movements: Quantity", "Other Stock Movements: Value")
-
+class StockTestCase(AnnexTestCase):
     def setUp(self):
         super().setUp()
         self.stores = frappe.db.get_value(
@@ -301,9 +303,13 @@ class TestStockAnnexes(AnnexTestCase):
             items=[row], taxes=(), update_stock=1, custom_submit_to_fbr=0, submit=True, **values
         )
 
-    def buy(self, item, qty, rate, **values):
+    def buy(self, item, qty, rate, taxes=(), **values):
         row = {"item_code": item, "qty": qty, "rate": rate, "warehouse": self.stores}
-        return self.purchase(self.supplier, items=[row], taxes=(), update_stock=1, **values)
+        return self.purchase(self.supplier, items=[row], taxes=taxes, update_stock=1, **values)
+
+
+class TestStockAnnexes(StockTestCase):
+    OTHER = ("Other Stock Movements: Quantity", "Other Stock Movements: Value")
 
     def test_goods_bought_and_sold(self):
         taxed, exempt = self.goods("Taxed"), self.goods("Exempt", "Exempt goods")

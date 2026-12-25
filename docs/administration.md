@@ -139,7 +139,7 @@ These mistakes lead to a wrong tax. `FBR Data Check` finds them with the type `T
 
 ### How taxes are reported
 
-`FBR Tax Type` on the `Account` decides what a tax is to FBR: `Sales Tax`, `Sales Tax on Services`, `Further Tax`, `Extra Tax`, `FED`, `Sales Tax Withheld` or `Not Reported`. If it is blank, the app decides by the name of the account.
+`FBR Tax Type` on the `Account` decides what a tax is to FBR: `Sales Tax`, `Sales Tax on Services`, `Further Tax`, `Extra Tax`, `FED`, `Sales Tax Withheld`, one of the [levies](#levies) or `Not Reported`. If it is blank, the app decides by the name of the account.
 
 `Sales Tax on Services` is the tax of a province, which has a return of its own. In Islamabad, FBR taxes services as well. Accounts with `Islamabad` or `ICT` in their name therefore count as `Sales Tax`.
 
@@ -155,6 +155,18 @@ Retailers of Tier 1 whose tills are integrated with FBR collect Rs 1 with each i
 The fee is no tax. The receipt shows it, but it is not reported with the invoice. The [sales tax return](user-guide.md#the-sales-tax-return) has it in row 35a.
 
 If you have an account for it already, the app knows it by its name: `POS` or `FBR` and then `Fee`.
+
+### Levies
+
+Three levies are paid with the sales tax return, but are no sales tax. They are not reported with the invoice. The [return](user-guide.md#the-sales-tax-return) has each of them in a row of its own:
+
+| `FBR Tax Type` | Row | Known by names such as |
+| --- | --- | --- |
+| `Petroleum Levy` | 34 | `Petroleum Levy`, `Petroleum Development Levy`, `PDL` |
+| `Climate Support Levy` | 34a | `Climate Support Levy`, `Carbon Levy`, `CSL` |
+| `NEV Adoption Levy` | 34b | `NEV Adoption Levy`, `New Energy Vehicle Levy` |
+
+The app does not create accounts for them. Add an account and a row in the taxes table of your template. If the account has another name, choose the type yourself. An account whose name has the word `Levy` in it, but is none of these, counts as `Not Reported`.
 
 ### Tax on the retail price
 
@@ -281,9 +293,9 @@ The app uses ERPNext's own roles. You can change them in the `Role Permissions M
 
 | Role | What it can do |
 | --- | --- |
-| `Accounts User` | Open the dashboard and the reports, compare with FBR's lists, enter goods declarations, prepare the sales tax return, read closings and the queue, record failures and send their report, mark tax deadlines as done. |
-| `Accounts Manager` | All of that. Also submit the sales tax return, create closings, manage outlets and the queue, read `FBR Logs`, and create missing tax accounts and templates. |
-| `Auditor` | Read the sales tax return, goods declarations, stock transfer notes, the withholding statement with its deposits and certificates, and the tax deadlines. |
+| `Accounts User` | Open the dashboard and the reports, compare with FBR's lists, enter goods declarations, prepare the sales tax return and its statements, read closings and the queue, record failures and send their report, mark tax deadlines as done. |
+| `Accounts Manager` | All of that. Also submit the sales tax return and its statements, create closings, manage outlets and the queue, read `FBR Logs`, and create missing tax accounts and templates. |
+| `Auditor` | Read the sales tax return and its statements, goods declarations, stock transfer notes, the withholding statement with its deposits and certificates, and the tax deadlines. |
 | `Stock User`, `Stock Manager` | Write stock transfer notes and acknowledge what has arrived. |
 | `Purchase User` | Write drafts of goods declarations. Somebody from accounts submits them. |
 | `Sales Manager` | Manage the queue. |

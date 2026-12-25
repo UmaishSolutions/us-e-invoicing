@@ -1,0 +1,119 @@
+{
+ "actions": [],
+ "creation": "2026-12-29 13:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "description",
+  "item_code",
+  "product",
+  "column_break_quantity",
+  "quantity",
+  "value",
+  "sales_tax",
+  "column_break_minimum",
+  "minimum_value",
+  "tax",
+  "currency"
+ ],
+ "fields": [
+  {
+   "fieldname": "description",
+   "fieldtype": "Data",
+   "label": "Description",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 3,
+   "width": "160px"
+  },
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "label": "Item",
+   "options": "Item"
+  },
+  {
+   "fieldname": "product",
+   "fieldtype": "Select",
+   "label": "Product",
+   "options": "\nBillets\nIngots and Bala\nBars from Purchased Billets\nBars from Own Billets\nShip Plates\nOther Re-Rollable Scrap",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2,
+   "width": "150px",
+   "description": "The next statement takes it over."
+  },
+  {
+   "fieldname": "column_break_quantity",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "quantity",
+   "fieldtype": "Float",
+   "label": "Quantity (MT)",
+   "in_list_view": 1,
+   "columns": 1,
+   "width": "105px"
+  },
+  {
+   "fieldname": "value",
+   "fieldtype": "Currency",
+   "label": "Value",
+   "in_list_view": 1,
+   "columns": 2,
+   "width": "140px",
+   "description": "Without sales tax",
+   "options": "currency"
+  },
+  {
+   "fieldname": "sales_tax",
+   "fieldtype": "Currency",
+   "label": "Sales Tax on the Invoices",
+   "options": "currency"
+  },
+  {
+   "fieldname": "column_break_minimum",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "minimum_value",
+   "fieldtype": "Currency",
+   "label": "Minimum Value",
+   "in_list_view": 1,
+   "columns": 2,
+   "width": "140px",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tax",
+   "fieldtype": "Currency",
+   "label": "Sales Tax Due",
+   "options": "currency",
+   "read_only": 1,
+   "description": "On the higher of the two values"
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "hidden": 1,
+   "print_hide": 1,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-29 13:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "FBR E-Invoicing",
+ "name": "FBR Steel Statement Supply",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -1,0 +1,358 @@
+{
+ "actions": [],
+ "creation": "2026-12-29 13:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "description",
+  "item_code",
+  "hs_code",
+  "uom",
+  "column_break_type",
+  "origin",
+  "item_type",
+  "sales_tax_rate",
+  "qty_section",
+  "opening_qty",
+  "received_qty",
+  "column_break_qty_taxable",
+  "taxable_qty",
+  "exempt_qty",
+  "zero_rated_qty",
+  "column_break_qty_closing",
+  "closing_qty",
+  "value_section",
+  "opening_value",
+  "received_value",
+  "column_break_value_taxable",
+  "taxable_value",
+  "exempt_value",
+  "zero_rated_value",
+  "column_break_value_closing",
+  "closing_value",
+  "tax_section",
+  "opening_tax",
+  "received_tax",
+  "column_break_tax_taxable",
+  "taxable_tax",
+  "exempt_tax",
+  "zero_rated_tax",
+  "column_break_tax_closing",
+  "closing_tax",
+  "vat_section",
+  "opening_vat",
+  "received_vat",
+  "column_break_vat_taxable",
+  "taxable_vat",
+  "exempt_vat",
+  "zero_rated_vat",
+  "column_break_vat_closing",
+  "closing_vat",
+  "currency"
+ ],
+ "fields": [
+  {
+   "fieldname": "description",
+   "fieldtype": "Data",
+   "label": "Description",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2,
+   "width": "140px"
+  },
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "label": "Item",
+   "options": "Item"
+  },
+  {
+   "fieldname": "hs_code",
+   "fieldtype": "Link",
+   "label": "HS Code",
+   "options": "HS Code"
+  },
+  {
+   "fieldname": "uom",
+   "fieldtype": "Link",
+   "label": "UOM",
+   "options": "UOM"
+  },
+  {
+   "fieldname": "column_break_type",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "origin",
+   "fieldtype": "Select",
+   "label": "Origin",
+   "options": "Domestic\nImported",
+   "default": "Domestic",
+   "reqd": 1
+  },
+  {
+   "fieldname": "item_type",
+   "fieldtype": "Select",
+   "label": "Item Type",
+   "options": "\nDirect raw material\nIndirect raw material (accessories)\nDyes and Chemicals\nPacking material\nProcessing charges\nUtilities (electricity, gas)\nAlternate energy (furnace oil, diesel, coal etc.)\nSpare parts\nOil and lubricants\nMachinery\nOther fixed assets\nServices\nSame-state goods\nOthers",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2,
+   "width": "100px",
+   "description": "As Annex-H tells them apart. The next statement takes it over."
+  },
+  {
+   "fieldname": "sales_tax_rate",
+   "fieldtype": "Percent",
+   "label": "Sales Tax Rate",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "qty_section",
+   "fieldtype": "Section Break",
+   "label": "Quantity"
+  },
+  {
+   "fieldname": "opening_qty",
+   "fieldtype": "Float",
+   "label": "Opening",
+   "in_list_view": 1,
+   "columns": 1,
+   "width": "75px"
+  },
+  {
+   "fieldname": "received_qty",
+   "fieldtype": "Float",
+   "label": "Bought",
+   "in_list_view": 1,
+   "columns": 1,
+   "width": "75px"
+  },
+  {
+   "fieldname": "column_break_qty_taxable",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "taxable_qty",
+   "fieldtype": "Float",
+   "label": "Taxable",
+   "in_list_view": 1,
+   "columns": 1,
+   "width": "75px",
+   "description": "Used for taxable supplies"
+  },
+  {
+   "fieldname": "exempt_qty",
+   "fieldtype": "Float",
+   "label": "Exempt",
+   "in_list_view": 1,
+   "columns": 1,
+   "width": "75px",
+   "description": "Used for exempt supplies"
+  },
+  {
+   "fieldname": "zero_rated_qty",
+   "fieldtype": "Float",
+   "label": "Zero-Rated",
+   "in_list_view": 1,
+   "columns": 1,
+   "width": "92px",
+   "description": "Used for zero-rated supplies and exports"
+  },
+  {
+   "fieldname": "column_break_qty_closing",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "closing_qty",
+   "fieldtype": "Float",
+   "label": "Closing",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1,
+   "width": "75px"
+  },
+  {
+   "fieldname": "value_section",
+   "fieldtype": "Section Break",
+   "label": "Value"
+  },
+  {
+   "fieldname": "opening_value",
+   "fieldtype": "Currency",
+   "label": "Opening Balance",
+   "options": "currency"
+  },
+  {
+   "fieldname": "received_value",
+   "fieldtype": "Currency",
+   "label": "Bought or Imported",
+   "options": "currency"
+  },
+  {
+   "fieldname": "column_break_value_taxable",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "taxable_value",
+   "fieldtype": "Currency",
+   "label": "For Taxable Supplies",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "exempt_value",
+   "fieldtype": "Currency",
+   "label": "For Exempt Supplies",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "zero_rated_value",
+   "fieldtype": "Currency",
+   "label": "For Zero-Rated Supplies",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_value_closing",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "closing_value",
+   "fieldtype": "Currency",
+   "label": "Closing Balance",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tax_section",
+   "fieldtype": "Section Break",
+   "label": "Sales Tax"
+  },
+  {
+   "fieldname": "opening_tax",
+   "fieldtype": "Currency",
+   "label": "Opening Balance",
+   "options": "currency"
+  },
+  {
+   "fieldname": "received_tax",
+   "fieldtype": "Currency",
+   "label": "Bought or Imported",
+   "options": "currency"
+  },
+  {
+   "fieldname": "column_break_tax_taxable",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "taxable_tax",
+   "fieldtype": "Currency",
+   "label": "For Taxable Supplies",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "exempt_tax",
+   "fieldtype": "Currency",
+   "label": "For Exempt Supplies",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "zero_rated_tax",
+   "fieldtype": "Currency",
+   "label": "For Zero-Rated Supplies",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_tax_closing",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "closing_tax",
+   "fieldtype": "Currency",
+   "label": "Closing Balance",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "vat_section",
+   "fieldtype": "Section Break",
+   "label": "Value Addition Tax",
+   "depends_on": "eval:doc.origin === \"Imported\""
+  },
+  {
+   "fieldname": "opening_vat",
+   "fieldtype": "Currency",
+   "label": "Opening Balance",
+   "options": "currency"
+  },
+  {
+   "fieldname": "received_vat",
+   "fieldtype": "Currency",
+   "label": "Bought or Imported",
+   "options": "currency"
+  },
+  {
+   "fieldname": "column_break_vat_taxable",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "taxable_vat",
+   "fieldtype": "Currency",
+   "label": "For Taxable Supplies",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "exempt_vat",
+   "fieldtype": "Currency",
+   "label": "For Exempt Supplies",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "zero_rated_vat",
+   "fieldtype": "Currency",
+   "label": "For Zero-Rated Supplies",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_vat_closing",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "closing_vat",
+   "fieldtype": "Currency",
+   "label": "Closing Balance",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "hidden": 1,
+   "print_hide": 1,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-29 13:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "FBR E-Invoicing",
+ "name": "FBR Stock Statement Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

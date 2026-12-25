@@ -10,25 +10,27 @@ from collections import defaultdict
 import frappe
 from frappe import _
 from frappe.query_builder.functions import Count, Sum
-from frappe.utils import cint, create_batch, flt, fmt_money
+from frappe.utils import cint, flt
 
-from fbr_e_invoicing.api.build_fbr_payload import get_in_sales_tax_mode, get_scenario_id
-from fbr_e_invoicing.api.fbr_annex import get_supplier_type
-from fbr_e_invoicing.api.fbr_customs import (
-    DECLARATION,
-    DECLARED_INVOICE,
-    IMPORT,
-    get_declarations_of,
-    get_declared_items,
+from fbr_e_invoicing.api import fbr_monthly, fbr_steel_statement, fbr_stock_statement
+from fbr_e_invoicing.api.build_fbr_payload import get_scenario_id
+from fbr_e_invoicing.api.fbr_claims import (
+    FROM_UNREGISTERED,
+    ON_SERVICES,
+    get_import_lines,
+    get_purchase_lines,
+    split_declared,
+    sum_up,
+    write_down,
 )
+from fbr_e_invoicing.api.fbr_customs import DECLARATION, DECLARED_INVOICE, IMPORT
 from fbr_e_invoicing.api.fbr_dashboard import RETURN, get_month_checks
+from fbr_e_invoicing.api.fbr_duty_annexes import settle_excise_duty
 from fbr_e_invoicing.api.fbr_purchase import (
-    BATCH_SIZE,
     CANCELLED,
     MATCH_FIELD,
     NOT_IN_LIST,
     classify_input_tax,
-    get_purchased_items,
     get_purchases,
 )
 from fbr_e_invoicing.api.fbr_status import SUPPORTED_DOCTYPES
@@ -36,6 +38,7 @@ from fbr_e_invoicing.api.fbr_tax import (
     EXTRA_TAX,
     FED,
     FURTHER_TAX,
+    LEVIES,
     NOT_REPORTED,
     POS_FEE,
     SALES_TAX,
@@ -45,11 +48,12 @@ from fbr_e_invoicing.api.fbr_tax import (
     get_account,
     is_provincial,
 )
-from fbr_e_invoicing.api.fbr_taxpayer import NOT_REGISTERED
 from fbr_e_invoicing.api.fbr_withheld_sales_tax import ACCOUNTS
 from fbr_e_invoicing.fbr_e_invoicing.report.fbr_sales_tax_report.fbr_sales_tax_report import (
     SERVICES,
     get_data,
+    get_excise_duty,
+    get_federal_sales_tax,
 )
 from fbr_e_invoicing.utils import is_live
 
@@ -249,11 +253,16 @@ CALCULATED = {"5", "6", "7c", "8", "14b", "15", "17", "25", "26", "28", "29", "3
 ADJUSTABLE = [row for rows in ROWS.values() for row, *_details in rows if row not in CALCULATED]
 
 REDUCED_RATE = {"SN005", "SN028"}
-EXEMPT = "SN006"
 # FBR calculates the tax on these sales in its own way, in a row of their own.
-ROWS_OF_SCENARIOS = {"SN003": "19", "SN004": "20", "SN013": "18", "SN014": "14"}
+ROWS_OF_SCENARIOS = {"SN013": "18", "SN014": "14"}
+# Of the FBR Sales Tax Report
+LEVY_ROWS = {"petroleum_levy": "34", "climate_levy": "34a", "nev_levy": "34b"}
+# What the app finds out by itself since 1.19
+FOUND_SINCE = ("1a", "7", "19", "20", "23", "23c", "27", "31", "33", "34", "34a", "34b")
 
 WITHHELD_FROM_SUPPLIERS = "Withheld from Suppliers"
+# What customers pay with an invoice, and FBR gets
+COLLECTED = (SALES_TAX, FURTHER_TAX, EXTRA_TAX, FED, *LEVIES)
 INVOICES = ("Sales Invoice", "POS Invoice", "Purchase Invoice")
 
 
@@ -272,21 +281,30 @@ def calculate_return(doc):
         rows[row][TAXABLE] += value if tax else 0.0
         rows[row][TAX] += tax
 
-    purchases = get_purchases(doc.company, doc.from_date, doc.to_date, ignore_permissions=True)
-    _add_purchases(doc, purchases, add, notes)
-    _add_imports(doc, add, notes)
-    _add_sales(doc, add, notes)
+    period = {"company": doc.company, "from_date": doc.from_date, "to_date": doc.to_date}
+    purchases = get_purchases(**period, ignore_permissions=True)
+    sales = get_data(frappe._dict(period), ignore_permissions=True)
+    bought = [*_add_purchases(doc, purchases, add, notes), *_add_imports(doc, add, notes)]
+    _add_sales(doc, sales, add, notes)
+    _add_excise_duty(doc, sales, bought, add, notes)
     _add_ledger(doc, add, notes)
-    add("35a", 0, get_pos_fees(doc.company, doc.from_date, doc.to_date))
-    for line in doc.get("adjustments") or []:
-        add(line.row, flt(line.value), flt(line.amount))
+    for arrear in doc.arrears:
+        if arrear.tax == SALES_TAX:
+            add("23", 0, flt(arrear.amount))
+    add("35a", 0, get_pos_fees(**period))
+    fbr_steel_statement.add_to_return(doc, sales, add, notes)
+    statement = fbr_stock_statement.add_to_return(doc, sales, bought, add, notes)
+    _add_adjustments(doc, rows, add, notes)
+
     tax = {row: flt(rows[row][TAX], 2) for rows_ in ROWS.values() for row, *_details in rows_}
+    of_value_addition = tax["27"]
     apply_formulas(doc, tax)
+    fbr_stock_statement.check_return(doc, statement, tax, of_value_addition, notes)
     if tax["35a"]:
         notes.append(
             _(
                 "Row {0} is not part of the balance in row {1}: {2} of POS service fee is paid on its own."
-            ).format("35a", 37, _get_formatter(doc)(tax["35a"]))
+            ).format("35a", 37, doc.format_amount(tax["35a"]))
         )
 
     doc.set("lines", [])
@@ -306,11 +324,22 @@ def calculate_return(doc):
     doc.output_tax, doc.admissible_credit = tax["15"], min(tax["25"], tax["17"])
     doc.sales_tax_payable, doc.balance_payable = tax["32"], tax["37"]
     doc.credit_carried_forward = tax["30"]
-    checks = (
-        get_month_checks(doc.company, doc.from_date, doc.to_date, purchases) if is_live(doc.company) else []
-    )
+    checks = get_month_checks(**period, purchases=purchases) if is_live(doc.company) else []
     # What is wrong with FBR's list or the closing comes first: it changes the figures.
     doc.to_check = "\n".join([*(row["text"] for row in checks if row["state"] != "done"), *notes])
+
+
+def _add_adjustments(doc, rows, add, notes):
+    """These rows were left to people before 1.19, so a draft from then may have the same twice."""
+    found = {row: rows[row][TAX] for row in FOUND_SINCE if abs(rows[row][TAX]) >= 0.01}
+    for line in doc.get("adjustments") or []:
+        add(line.row, flt(line.value), flt(line.amount))
+        if amount := found.pop(line.row, 0):
+            notes.append(
+                _(
+                    "Row {0} has {1} without your adjustment. If the adjustment is about the same, take it off."
+                ).format(line.row, doc.format_amount(amount))
+            )
 
 
 def apply_formulas(doc, tax):
@@ -331,6 +360,8 @@ def apply_formulas(doc, tax):
     # On the form this is 8 - 25, also if there is less tax to set the credit off against. The rest of
     # it would be lost then, so here it stays.
     tax["26"] = tax["8"] - min(tax["25"], tax["17"])
+    # Nor can more be carried forward than is left.
+    tax["27"] = min(tax["27"], max(tax["26"], 0))
     tax["28"] = tax["26"] - tax["27"]
     tax["29"] = flt(doc.refund_claimed)
     tax["30"] = max(tax["28"] - tax["29"], 0) + tax["27"]
@@ -346,13 +377,7 @@ def apply_formulas(doc, tax):
 
 def get_previous(doc):
     """The last return before this one."""
-    return frappe.db.get_value(
-        RETURN,
-        {"company": doc.company, "docstatus": 1, "from_date": ["<", doc.from_date]},
-        ["name", "to_date", "credit_carried_forward"],
-        order_by="from_date desc",
-        as_dict=True,
-    )
+    return fbr_monthly.get_previous(RETURN, doc.company, doc.from_date, "credit_carried_forward")
 
 
 def get_amount(name, row):
@@ -360,106 +385,79 @@ def get_amount(name, row):
 
 
 def _add_purchases(doc, purchases, add, notes):
-    on_services, not_registered, not_found = 0.0, 0.0, 0.0
-    # The tax on these was paid at the customs, and the declaration has it.
-    declared = get_declarations_of("Purchase Invoice", [row.name for row in purchases if row.imported])
-    if taxed := [row.name for row in purchases if row.name in declared and row.sales_tax]:
+    """Annexes A and I. Returns the lines of the invoices."""
+    # The tax on the others was paid at the customs, and the declaration has it.
+    purchases, declared = split_declared(purchases)
+    if taxed := [row.name for row in declared if row.sales_tax]:
         notes.append(
             _("Left out, because their Goods Declaration has the sales tax as well: {0}.").format(
                 ", ".join(taxed)
             )
         )
-    purchases = [row for row in purchases if row.name not in declared]
-    for batch in create_batch(purchases, BATCH_SIZE):
-        items = get_purchased_items([row.name for row in batch])
-        for invoice in batch:
-            add("22", 0, invoice.sales_tax_withheld)
-            claimed = 0.0
-            for item in items[invoice.name]:
-                sale_type = item.item_code and frappe.get_cached_value(
-                    "Item", item.item_code, "custom_sale_type"
-                )
-                tax = item.sales_tax + get_in_sales_tax_mode(sale_type, item.fed)
-                if item.service_tax and cint(doc.claim_service_tax):
-                    tax += item.service_tax
-                elif item.service_tax:
-                    on_services += item.service_tax
-                    if not tax:
-                        continue
-                if invoice.taxpayer_status == NOT_REGISTERED and not invoice.imported:
-                    not_registered += tax
-                    tax = 0.0
-                registered = get_supplier_type(invoice, tax) == "Registered"
-                row = "3" if invoice.imported else "1" if registered else "2"
-                add("4" if cint(item.is_fixed_asset) else row, flt(item.base_net_amount), tax)
-                claimed += tax
-            if invoice[MATCH_FIELD] in (NOT_IN_LIST, CANCELLED):
-                not_found += claimed
+    for invoice in purchases:
+        add("22", 0, invoice.sales_tax_withheld)
+    lines, not_claimed, not_found = [], defaultdict(float), 0.0
+    for line in get_purchase_lines(purchases, cint(doc.claim_service_tax)):
+        for reason, amount in line.not_claimed.items():
+            not_claimed[reason] += amount
+        if not line.row:
+            continue
+        lines.append(line)
+        add(line.row, line.value, line.tax)
+        if line.invoice[MATCH_FIELD] in (NOT_IN_LIST, CANCELLED):
+            not_found += line.tax
     # Section 8(1)(l): what the supplier has not declared.
     add("7a", 0, not_found)
 
-    money = _get_formatter(doc)
+    money = doc.format_amount
     if abs(not_found) >= 1:
         notes.append(
             _("Row 7a has the input tax of purchases that FBR's list does not have: {0}.").format(
                 money(not_found)
             )
         )
-    if abs(not_registered) >= 1:
+    if abs(not_claimed[FROM_UNREGISTERED]) >= 1:
         notes.append(
             _("Not claimed: {0} from suppliers who are not registered for sales tax.").format(
-                money(not_registered)
+                money(not_claimed[FROM_UNREGISTERED])
             )
         )
-    if abs(on_services) >= 1:
+    if abs(not_claimed[ON_SERVICES]) >= 1:
         notes.append(
             _(
                 "Not claimed: {0} of provincial sales tax on services. Section 2(14)(d) of the Sales Tax Act "
                 "allows it, except for the services that FBR has excluded. Tick {1} if it applies to you."
-            ).format(money(on_services), _("Claim Sales Tax on Services"))
+            ).format(money(not_claimed[ON_SERVICES]), _("Claim Sales Tax on Services"))
         )
+    return lines
 
 
 def _add_imports(doc, add, notes):
-    """Annex-B. The value has the duties in it, section 2(46) of the Sales Tax Act."""
-    value_addition_tax = 0.0
-    rows = get_declared_items(doc.company, doc.from_date, doc.to_date, IMPORT, ignore_permissions=True)
-    for row in rows:
-        value_addition_tax += flt(row.additional_sales_tax)
-        add(
-            "4" if cint(row.is_fixed_asset) else "3",
-            flt(row.taxable_value),
-            flt(row.sales_tax) + flt(row.additional_sales_tax),
-        )
-    declared = {row.declaration for row in rows}
-    if open_ := sorted(declared - _get_booked_declarations(doc)):
+    """Annex-B. Returns the lines of the declarations."""
+    lines = get_import_lines(doc.company, doc.from_date, doc.to_date)
+    for line in lines:
+        add(line.row, line.value, line.tax + line.value_addition_tax)
+    if open_ := sorted({line.declaration for line in lines} - _get_booked_declarations(doc)):
         notes.append(
             _(
                 "The books do not have what was paid at the customs, their Journal Entry is missing: {0}."
             ).format(", ".join(open_))
         )
-    if value_addition_tax and flt(doc.refund_claimed):
-        notes.append(
-            _(
-                "{0} of the input tax is value addition tax on imports, which FBR does not refund. Enter what is "
-                "left of it as an adjustment in row {1}."
-            ).format(_get_formatter(doc)(value_addition_tax), 27)
-        )
+    return lines
 
 
-def _add_sales(doc, add, notes):
-    filters = frappe._dict(company=doc.company, from_date=doc.from_date, to_date=doc.to_date)
-    on_services, exempt, unnamed, total = 0.0, 0.0, 0.0, 0.0
+def _add_sales(doc, sales, add, notes):
+    on_services, unnamed, total = 0.0, 0.0, 0.0
     special = defaultdict(float)
-    for row in get_data(filters, ignore_permissions=True):
+    for row in sales:
+        for fieldname, line in LEVY_ROWS.items():
+            add(line, 0, row[fieldname])
         if row.sales_tax_on == SERVICES:
             on_services += row.service_tax
             continue
-        in_mode = get_in_sales_tax_mode(row.sale_type, row.fed)
-        tax, scenario = row.sales_tax + in_mode, get_scenario_id(row.sale_type)
+        tax, scenario = get_federal_sales_tax(row), get_scenario_id(row.sale_type)
         add("23a", 0, row.further_tax)
         add("23b", 0, row.extra_tax)
-        add("33", 0, row.fed - in_mode)
         total += row.value
         if row.abroad and not tax:
             add("11", row.value)
@@ -469,24 +467,15 @@ def _add_sales(doc, add, notes):
             unnamed += row.value
         if scenario in REDUCED_RATE:
             add("10", row.value, tax)
-        elif scenario == EXEMPT:
-            exempt += row.value
         elif scenario in ROWS_OF_SCENARIOS:
             special[ROWS_OF_SCENARIOS[scenario]] += tax
 
-    money = _get_formatter(doc)
+    money = doc.format_amount
     if abs(on_services) >= 1:
         notes.append(
             _("Not in this return: {0} of sales tax on services, which is declared to the province.").format(
                 money(on_services)
             )
-        )
-    if exempt > 0 and total > 0:
-        notes.append(
-            _(
-                "{0}% of the sales are exempt. Input tax that belongs to them cannot be claimed, rule 25 of "
-                "the Sales Tax Rules: enter it as an adjustment in row {1}."
-            ).format(f"{100 * exempt / total:.1f}", 7)
         )
     if unnamed > 0 and total > 0:
         notes.append(
@@ -502,6 +491,25 @@ def _add_sales(doc, add, notes):
                 "Row 9 has {0} of sales tax that FBR calculates in its own way in row {1}. Move it with two "
                 "adjustments."
             ).format(money(amount), row)
+        )
+
+
+def _add_excise_duty(doc, sales, bought, add, notes):
+    """Annex-E. Duty that is collected as if it was sales tax is in row 9 and not here."""
+    duty = flt(sum(get_excise_duty(row) for row in sales), 2)
+    on_inputs, on_exports = flt(doc.fed_on_inputs), flt(doc.fed_on_exports)
+    arrears = sum(flt(row.amount) for row in doc.arrears if row.tax == FED)
+    _payable, drawback, total = settle_excise_duty(duty, on_inputs, on_exports, arrears)
+    add("31", 0, drawback)
+    add("33", 0, total)
+    doc.fed_set_off = min(on_inputs + on_exports, max(duty, 0))
+    paid = sum(line.excise_duty for line in bought)
+    if duty > 0 and paid >= 1 and not doc.fed_set_off:
+        notes.append(
+            _(
+                "{0} of excise duty was paid on the purchases of this month. If your excisable goods are made of "
+                "them, it counts against the duty to pay, section 6 of the Federal Excise Act: enter it under {1}."
+            ).format(doc.format_amount(paid), _("Federal Excise Duty on Inputs"))
         )
 
 
@@ -526,10 +534,6 @@ def get_pos_fees(company, from_date, to_date):
             flt(amount) for account, amount in query.run() if classify_output_tax(account) == POS_FEE
         )
     return flt(total, 2)
-
-
-def _get_formatter(doc):
-    return lambda amount: fmt_money(flt(amount, 2), currency=doc.currency)
 
 
 # ============================================================
@@ -636,38 +640,26 @@ def _add_ledger(doc, add, notes):
                 "Other documents than invoices have changed the sales tax accounts by {0} in this month. "
                 "If a part of it is tax on purchases or sales, enter it as an adjustment. For imports, enter an "
                 "FBR Goods Declaration instead."
-            ).format(_get_formatter(doc)(others))
+            ).format(doc.format_amount(others))
         )
 
 
 def get_fingerprint(doc):
-    """Changes as soon as an invoice or a declaration of the month is added or cancelled."""
-    parts = []
+    """Changes as soon as an invoice, a declaration or a statement of the month is added or cancelled."""
+    period, parts = (doc.company, doc.from_date, doc.to_date), []
     for doctype in INVOICES:
-        table = frappe.qb.DocType(doctype)
-        parts += (
-            frappe.qb.from_(table)
-            .select(
-                Count(table.name),
-                Sum(table.base_net_total),
-                Sum(table.base_total_taxes_and_charges),
-            )
-            .where((table.company == doc.company) & (table.docstatus == 1))
-            .where(table.posting_date[doc.from_date : doc.to_date])
-        ).run()[0]
-    table = frappe.qb.DocType(DECLARATION)
-    count, paid = (
-        frappe.qb.from_(table)
-        .select(Count(table.name), Sum(table.total_paid))
-        .where((table.company == doc.company) & (table.docstatus == 1) & (table.direction == IMPORT))
-        .where(table.posting_date[doc.from_date : doc.to_date])
-    ).run()[0]
-    if count:
-        # Returns from before there were declarations stay as they are.
-        parts += [count, paid]
+        parts += sum_up(doctype, *period, "base_net_total", "base_total_taxes_and_charges")
+    # Returns from before there were such documents stay as they are.
+    declared = sum_up(DECLARATION, *period, "total_paid", direction=IMPORT)
+    if declared[0]:
+        parts += declared
     if exported := _count_declared_sales(doc):
         parts.append(exported)
-    return " ".join(f"{flt(part):.2f}" for part in parts)
+    for statement in (fbr_stock_statement, fbr_steel_statement):
+        amounts = statement.get_amounts_of_return(doc.company, doc.from_date)
+        if any(amounts):
+            parts += amounts
+    return write_down(parts)
 
 
 def _count_declared_sales(doc):
@@ -736,27 +728,24 @@ def make_journal_entry(source_name: str, target_doc: str | None = None):
 def get_booking(doc):
     """[(account, debit minus credit)]. The last account is None if something is left without one."""
     accounts = get_tax_accounts(doc.company)
-    booking, inputs = defaultdict(float), defaultdict(float)
+    booking, inputs, duties = defaultdict(float), defaultdict(float), defaultdict(float)
     for row in get_movements(doc, accounts):
         kind, amount = accounts[row.account], flt(row.amount)
-        if row.voucher_type in ("Purchase Invoice", DECLARATION) and (
-            kind == SALES_TAX or (kind == SERVICE_TAX and cint(doc.claim_service_tax))
-        ):
+        is_purchase = row.voucher_type in ("Purchase Invoice", DECLARATION)
+        if is_purchase and (kind == SALES_TAX or (kind == SERVICE_TAX and cint(doc.claim_service_tax))):
             inputs[row.account] += amount
+        elif is_purchase and kind == FED:
+            duties[row.account] += amount
         elif (
             kind == SALES_TAX_WITHHELD
-            or (row.voucher_type == "Sales Invoice" and kind in (SALES_TAX, FURTHER_TAX, EXTRA_TAX, FED))
+            or (row.voucher_type == "Sales Invoice" and kind in COLLECTED)
             or (row.voucher_type == "Purchase Invoice" and kind == WITHHELD_FROM_SUPPLIERS)
         ):
             booking[row.account] -= amount
-    left = flt(doc.admissible_credit)
-    for account, amount in sorted(inputs.items(), key=lambda row: -row[1]):
-        used = min(max(amount, 0), left)
-        booking[account] -= used
-        left -= used
-    if left > 0 and inputs:
-        # The credit of earlier months is on the same accounts.
-        booking[max(inputs, key=inputs.get)] -= left
+    # Row 1a has the tax on the own generation of electricity as well, which is on no purchase.
+    amounts = {line.row: flt(line.sales_tax) for line in doc.lines}
+    _set_off(booking, inputs, flt(doc.admissible_credit) - min(amounts["1a"], amounts["23c"]))
+    _set_off(booking, duties, flt(doc.fed_set_off))
     payable = flt(doc.balance_payable) + flt(doc.already_paid)
     if doc.payable_account and payable > 0:
         booking[doc.payable_account] -= payable
@@ -764,6 +753,17 @@ def get_booking(doc):
     if difference := flt(sum(amount for _account, amount in rows), 2):
         rows.append((None, -difference))
     return rows
+
+
+def _set_off(booking, inputs, left):
+    """Take this much off the accounts for `inputs`, first where the most is."""
+    for account, amount in sorted(inputs.items(), key=lambda row: -row[1]):
+        used = min(max(amount, 0), left)
+        booking[account] -= used
+        left -= used
+    if left > 0 and inputs:
+        # The credit of earlier months is on the same accounts.
+        booking[max(inputs, key=inputs.get)] -= left
 
 
 def get_journal_entry(name):
